@@ -1,0 +1,118 @@
+{
+  "cert": "ccarp",
+  "domain": 6,
+  "task": "6.2",
+  "status": "ready",
+  "slug": "trade-off-communication",
+  "domainLabel": {
+    "en": "Stakeholder Communication & Lifecycle Management",
+    "vi": "Giao tiếp với bên liên quan và quản lý vòng đời"
+  },
+  "objective": {
+    "en": "Trade-off communication",
+    "vi": "Truyền đạt đánh đổi"
+  },
+  "weight": "14%",
+  "title": {
+    "en": "Communicating architectural decisions & trade-offs",
+    "vi": "Truyền đạt quyết định kiến trúc và đánh đổi"
+  },
+  "lead": {
+    "en": "Every architectural decision is a trade-off someone outside engineering will eventually ask about — and the answer that lands is the one framed around what they lose and gain, not around what the model is called.",
+    "vi": "Mọi quyết định kiến trúc đều là một đánh đổi mà sớm muộn ai đó ngoài đội kỹ thuật sẽ hỏi tới — và câu trả lời thuyết phục là câu được đóng khung quanh điều họ được và mất, không phải quanh tên gọi của model."
+  },
+  "guideQuote": "Communicate architectural decisions and trade-offs",
+  "mechanism": {
+    "en": [
+      {
+        "h": "Translate the trade-off into what the audience cares about",
+        "p": "A stakeholder who asks 'why not just use the best model' is really asking about outcomes, not model internals. The effective answer restates the choice in terms of the accuracy already cleared, plus the speed and cost the business gets at its real volume — not parameter counts or benchmark scores the audience never asked for."
+      },
+      {
+        "h": "Disclose the limitation you already know about",
+        "p": "When a recommended architecture carries a known weak spot — retrieval missing complex, multi-clause questions, for instance — presenting it alongside the reason the architecture still fits, plus the concrete plan to address the weak spot before launch, gives leadership what they need to approve with open eyes. Omitting it just delays the same conversation to a worse moment."
+      },
+      {
+        "h": "One narrative, then a deeper review for whoever needs it",
+        "p": "For a mixed audience, write a single narrative covering the business problem, the alternatives actually considered, why this one was chosen, and the trade-offs accepted — then reserve implementation-level depth for a follow-up technical review with engineering leads, instead of forcing everyone through the same depth."
+      },
+      {
+        "h": "Ground pushback in the evaluation data you actually have",
+        "p": "When a stakeholder pushes on a trade-off after the fact, answering with the specific evaluation numbers behind it — what the extra step buys, and what it costs — turns an abstract complaint into a concrete decision, and asking which side matters more for this use case puts the choice back with the person who owns the business outcome."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Dịch đánh đổi sang đúng thứ khán giả quan tâm",
+        "p": "Một stakeholder hỏi 'sao không dùng luôn model tốt nhất' thực chất đang hỏi về kết quả, không phải về nội bộ model. Câu trả lời hiệu quả diễn đạt lại lựa chọn theo mức chính xác đã đạt, cộng với tốc độ và chi phí thực tế ở khối lượng doanh nghiệp đang chạy — không phải số lượng tham số hay điểm benchmark mà chẳng ai hỏi tới."
+      },
+      {
+        "h": "Công khai hạn chế bạn đã biết",
+        "p": "Khi một kiến trúc được đề xuất mang theo một điểm yếu đã biết — chẳng hạn retrieval bỏ sót câu hỏi phức tạp nhiều mệnh đề — trình bày nó cùng với lý do kiến trúc vẫn phù hợp, kèm kế hoạch cụ thể xử lý điểm yếu đó trước khi ra mắt, cho ban lãnh đạo đủ thông tin để phê duyệt với đôi mắt mở. Bỏ qua nó chỉ trì hoãn đúng cuộc trò chuyện đó tới một thời điểm tệ hơn."
+      },
+      {
+        "h": "Một bản tường thuật, rồi một buổi review sâu hơn cho ai cần",
+        "p": "Với một nhóm khán giả hỗn hợp, viết một bản tường thuật duy nhất phủ vấn đề nghiệp vụ, các phương án đã thực sự cân nhắc, vì sao phương án này được chọn, và những đánh đổi đã chấp nhận — rồi để dành độ sâu triển khai cho một buổi review kỹ thuật tiếp theo với engineering lead, thay vì bắt mọi người ngồi qua cùng một độ sâu."
+      },
+      {
+        "h": "Neo phản ứng chất vấn vào đúng dữ liệu đánh giá đang có",
+        "p": "Khi một stakeholder chất vấn một đánh đổi sau thực tế, trả lời bằng đúng con số đánh giá đứng sau nó — bước thêm mang lại gì, tốn gì — biến một lời than phiền trừu tượng thành một quyết định cụ thể, và hỏi bên nào quan trọng hơn cho use case này đặt lựa chọn về đúng tay người sở hữu kết quả nghiệp vụ."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "The same model-selection decision gets explained two ways: one leads with parameter counts nobody asked for, the other leads with the accuracy-cost-speed trade-off the stakeholder actually cares about — and names the one limitation still open.",
+      "vi": "Cùng một quyết định chọn model được giải thích theo hai cách: một cách mở đầu bằng số tham số chẳng ai hỏi, cách kia mở đầu bằng đánh đổi chính xác-chi phí-tốc độ mà stakeholder thực sự quan tâm — và nêu rõ đúng hạn chế còn tồn tại."
+    },
+    "examples": [
+      {
+        "kind": "jargon",
+        "en": "Explaining a model choice with parameter counts and benchmark scores answers a question the stakeholder never asked, and leaves the actual trade-off — cost and speed at no accuracy loss — unstated.",
+        "vi": "Giải thích lựa chọn model bằng số tham số và điểm benchmark trả lời một câu hỏi stakeholder chưa từng hỏi, và bỏ ngỏ chính đánh đổi thật — chi phí và tốc độ mà không mất chính xác."
+      },
+      {
+        "kind": "outcome",
+        "en": "Framing it as 'the smaller model already clears our accuracy bar on real tickets, while costing less and responding faster at our volume' gives the stakeholder something they can actually evaluate against the business goal.",
+        "vi": "Đóng khung thành 'model nhỏ hơn đã đạt ngưỡng chính xác trên ticket thật, trong khi tốn ít chi phí hơn và trả lời nhanh hơn ở khối lượng của chúng ta' cho stakeholder thứ họ thực sự có thể đối chiếu với mục tiêu nghiệp vụ."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Framing a trade-off around outcomes, not internals",
+        "vi": "Đóng khung một đánh đổi quanh kết quả, không phải nội bộ"
+      },
+      "code": "# WRONG: answers a question nobody asked\nexplain(\"Opus has more parameters and scores higher on MMLU\")\n\n# RIGHT: outcome the stakeholder can evaluate\nexplain(f\"\"\"\nHaiku already meets our {accuracy_target}% accuracy bar on real tickets.\nIt responds in {haiku_latency}s vs {opus_latency}s, at {haiku_cost} the\ncost, at our volume of {ticket_volume}/day. We'll revisit if volume or\naccuracy requirements change.\n\"\"\")"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 780 280\" role=\"img\" aria-label=\"A technical trade-off is translated into outcome language, its known limitation and mitigation plan are disclosed, and the result is presented as one narrative to a mixed audience, with a follow-up technical review branching off for engineering leads only.\">\n<defs>\n<marker id=\"arw-trade-off-communication\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n</defs>\n<text x=\"390\" y=\"22\" text-anchor=\"middle\" class=\"dg-title\">COMMUNICATING A TRADE-OFF DECISION</text>\n<rect x=\"20\" y=\"90\" width=\"150\" height=\"44\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"95\" y=\"111\" text-anchor=\"middle\" class=\"dg-t\">Technical</text>\n<text x=\"95\" y=\"127\" text-anchor=\"middle\" class=\"dg-t\">trade-off</text>\n<text x=\"95\" y=\"156\" text-anchor=\"middle\" class=\"dg-lbl\">e.g. Haiku vs Opus</text>\n<path class=\"dg-arw\" d=\"M170,112 L190,112\" marker-end=\"url(#arw-trade-off-communication)\"/>\n<rect x=\"190\" y=\"90\" width=\"190\" height=\"44\" rx=\"9\" class=\"dg-em\"/>\n<text x=\"285\" y=\"111\" text-anchor=\"middle\" class=\"dg-t\">Translate to</text>\n<text x=\"285\" y=\"127\" text-anchor=\"middle\" class=\"dg-t\">outcome</text>\n<text x=\"285\" y=\"156\" text-anchor=\"middle\" class=\"dg-lbl\">cost, speed, accuracy</text>\n<text x=\"285\" y=\"170\" text-anchor=\"middle\" class=\"dg-lbl\">stakeholder cares about</text>\n<path class=\"dg-arw\" d=\"M380,112 L396,112\" marker-end=\"url(#arw-trade-off-communication)\"/>\n<rect x=\"400\" y=\"90\" width=\"170\" height=\"44\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"485\" y=\"111\" text-anchor=\"middle\" class=\"dg-t\">Disclose</text>\n<text x=\"485\" y=\"127\" text-anchor=\"middle\" class=\"dg-t\">limitation</text>\n<text x=\"485\" y=\"156\" text-anchor=\"middle\" class=\"dg-lbl\">+ mitigation plan</text>\n<path class=\"dg-arw\" d=\"M570,112 L596,112\" marker-end=\"url(#arw-trade-off-communication)\"/>\n<rect x=\"600\" y=\"90\" width=\"160\" height=\"44\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"680\" y=\"111\" text-anchor=\"middle\" class=\"dg-t\">Mixed-audience</text>\n<text x=\"680\" y=\"127\" text-anchor=\"middle\" class=\"dg-t\">narrative</text>\n<text x=\"680\" y=\"156\" text-anchor=\"middle\" class=\"dg-lbl\">alternatives + trade-offs</text>\n<text x=\"680\" y=\"170\" text-anchor=\"middle\" class=\"dg-lbl\">accepted</text>\n<path class=\"dg-arw\" d=\"M680,134 L680,140 L772,140 L772,180 L680,180 L680,186\" marker-end=\"url(#arw-trade-off-communication)\"/>\n<rect x=\"600\" y=\"190\" width=\"160\" height=\"44\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"680\" y=\"211\" text-anchor=\"middle\" class=\"dg-t\">Follow-up</text>\n<text x=\"680\" y=\"227\" text-anchor=\"middle\" class=\"dg-t\">technical review</text>\n<text x=\"680\" y=\"256\" text-anchor=\"middle\" class=\"dg-lbl\">engineering leads only</text>\n</svg>",
+  "questionIds": [
+    "ccarp-123",
+    "ccarp-124",
+    "ccarp-125",
+    "ccarp-126"
+  ],
+  "dgvi": {
+    "aria": "Một đánh đổi kỹ thuật được dịch sang ngôn ngữ kết quả, hạn chế đã biết và kế hoạch giảm thiểu được nêu rõ, và kết quả được trình bày như một câu chuyện cho khán giả hỗn hợp, với một buổi review kỹ thuật tiếp theo tách riêng chỉ dành cho các leader kỹ thuật.",
+    "t": [
+      "TRUYỀN ĐẠT MỘT QUYẾT ĐỊNH ĐÁNH ĐỔI",
+      "Đánh đổi",
+      "kỹ thuật",
+      "vd: Haiku vs Opus",
+      "Dịch sang",
+      "kết quả",
+      "chi phí, tốc độ, chính xác",
+      "stakeholder quan tâm",
+      "Nêu rõ",
+      "hạn chế",
+      "+ kế hoạch giảm thiểu",
+      "Câu chuyện",
+      "đa khán giả",
+      "phương án + đánh đổi",
+      "chấp nhận",
+      "Buổi review",
+      "kỹ thuật tiếp theo",
+      "chỉ leader kỹ thuật"
+    ]
+  }
+}

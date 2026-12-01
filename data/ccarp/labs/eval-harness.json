@@ -1,0 +1,116 @@
+{
+  "cert": "ccarp",
+  "domain": 4,
+  "task": "4.2",
+  "status": "ready",
+  "slug": "eval-harness",
+  "domainLabel": {
+    "en": "Evaluation, Testing & Optimization",
+    "vi": "Đánh giá, kiểm thử và tối ưu"
+  },
+  "objective": {
+    "en": "Building evals",
+    "vi": "Dựng bộ eval"
+  },
+  "weight": "16%",
+  "title": {
+    "en": "Building an eval harness",
+    "vi": "Dựng bộ eval"
+  },
+  "lead": {
+    "en": "You cannot tell whether a prompt change helped or hurt by reading a few outputs — you need the same set of cases, scored the same way, every time.",
+    "vi": "Không thể biết một thay đổi prompt tốt lên hay tệ đi chỉ bằng đọc vài đầu ra — cần cùng một bộ case, chấm cùng một cách, mỗi lần như nhau."
+  },
+  "guideQuote": "Design evaluation datasets and test frameworks using mixed methodologies",
+  "mechanism": {
+    "en": [
+      {
+        "h": "Start from a dataset of cases",
+        "p": "An eval is only as good as its test cases: real or realistic inputs paired with what a correct (or acceptable) output looks like — a reference answer, a rubric, or a checkable property. Mixed methodology means this dataset mixes case types, some with one exact correct answer and some open-ended, so no single scoring method has to cover everything."
+      },
+      {
+        "h": "Run the system under test",
+        "p": "Each case's input is sent through the actual system, the same prompts, tools, and model version used in production, and its output is recorded. Nothing is scored yet at this step; it just reproduces, for every case, what would really happen."
+      },
+      {
+        "h": "Score outputs against criteria",
+        "p": "Each output is graded against the case's expected result using the scoring method that fits it: deterministic code checks (exact match, schema validation) for cases with one correct form, and an LLM-as-judge or human rubric for open-ended quality, calibrated against a human-labeled sample so the judge's grading is trustworthy."
+      },
+      {
+        "h": "Aggregate, compare, iterate",
+        "p": "Scores are rolled up per case type and overall, then compared against a baseline, the previous prompt version, the previous model, or a fixed target, often through A/B testing. A regression on any dimension (accuracy, latency, cost, safety) tells you where to change the system next, and the same harness reruns after the change to confirm it helped."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Bắt đầu từ một bộ case",
+        "p": "Một bộ eval chỉ tốt bằng các case kiểm thử của nó: đầu vào thật hoặc sát thật, đi kèm hình dạng của một đầu ra đúng (hoặc chấp nhận được) — một đáp án tham chiếu, một rubric, hoặc một tính chất kiểm tra được. Mixed methodology nghĩa là bộ dữ liệu này trộn nhiều loại case, có case chỉ một đáp án đúng duy nhất và có case mở, để không một cách chấm điểm nào phải gánh hết mọi loại."
+      },
+      {
+        "h": "Chạy hệ thống cần kiểm thử",
+        "p": "Đầu vào của từng case được đưa qua chính hệ thống thật, cùng prompt, cùng tool, cùng phiên bản model đang chạy production, và đầu ra được ghi lại. Bước này chưa chấm điểm gì cả; nó chỉ tái hiện, với từng case, điều thực sự sẽ xảy ra."
+      },
+      {
+        "h": "Chấm điểm đầu ra theo tiêu chí",
+        "p": "Mỗi đầu ra được chấm so với kết quả kỳ vọng của case đó, dùng cách chấm phù hợp: kiểm tra bằng code xác định (khớp chính xác, kiểm tra schema) cho case chỉ có một hình dạng đúng, và LLM-as-judge hoặc rubric của con người cho chất lượng mở, được hiệu chỉnh theo một mẫu người gán nhãn để việc chấm của judge đáng tin."
+      },
+      {
+        "h": "Tổng hợp, so sánh, rồi lặp lại",
+        "p": "Điểm được gộp theo từng loại case và tổng thể, rồi so với một mốc nền (baseline), phiên bản prompt trước, model trước, hoặc một mục tiêu cố định, thường qua A/B testing. Một sự sụt giảm ở bất kỳ khía cạnh nào (độ chính xác, độ trễ, chi phí, an toàn) cho biết cần sửa gì tiếp theo, và cùng bộ eval đó chạy lại sau khi sửa để xác nhận có cải thiện thật hay không."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "The same harness scores two different case types side by side: an exact-match check for a case with one correct answer, and an LLM-as-judge rubric for a case where quality is a matter of degree — both feed the same aggregated report.",
+      "vi": "Cùng một bộ eval chấm song song hai loại case khác nhau: kiểm tra khớp chính xác cho case chỉ có một đáp án đúng, và rubric LLM-as-judge cho case mà chất lượng là vấn đề mức độ — cả hai đều đổ vào cùng một báo cáo tổng hợp."
+    },
+    "examples": [
+      {
+        "kind": "exact-match",
+        "en": "Case: 'extract the invoice total as a number.' Scoring: deterministic code compares the extracted number to the labeled value — no judge needed, no ambiguity.",
+        "vi": "Case: 'trích số tiền hoá đơn thành một con số.' Cách chấm: code xác định so sánh số trích được với giá trị đã gán nhãn — không cần judge, không có gì mập mờ."
+      },
+      {
+        "kind": "llm-judge",
+        "en": "Case: 'rate the tone of this customer reply.' Scoring: an LLM-as-judge applies a rubric (empathetic, professional, on-brand), calibrated earlier against a sample of human ratings.",
+        "vi": "Case: 'chấm giọng văn của thư trả lời khách hàng này.' Cách chấm: một LLM-as-judge áp dụng rubric (đồng cảm, chuyên nghiệp, đúng phong cách thương hiệu), đã được hiệu chỉnh trước đó theo một mẫu đánh giá của con người."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "A mixed-methodology run loop",
+        "vi": "Vòng lặp chạy eval mixed-methodology"
+      },
+      "code": "for case in dataset:                          # mixed methodology\n    output = run_system(case.input)           # same prod prompts/model\n    if case.expected_type == \"exact\":\n        score = exact_match(output, case.expected)\n    else:\n        score = llm_judge(output, case.rubric)  # calibrated vs humans\n    results.append({\"id\": case.id, \"score\": score})\n\nreport = aggregate(results, group_by=\"case_type\")\ncompare(report, baseline)                     # regression on any metric?"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 740 210\" role=\"img\" aria-label=\"An eval harness runs a fixed set of test cases through the system, scores each output with the method matched to its case type, compares the results to a baseline, and reruns the same cases after each fix.\">\n<defs>\n<marker id=\"arw-eval-harness\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n<marker id=\"arwA-eval-harness\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" class=\"dg-hl-fill\"/></marker>\n</defs>\n<text x=\"370\" y=\"22\" text-anchor=\"middle\" class=\"dg-title\">BUILDING AN EVAL HARNESS</text>\n<rect x=\"15\" y=\"115\" width=\"130\" height=\"44\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"80\" y=\"142\" text-anchor=\"middle\" class=\"dg-t\">Test cases</text>\n<text x=\"80\" y=\"181\" text-anchor=\"middle\" class=\"dg-lbl\">input +</text>\n<text x=\"80\" y=\"195\" text-anchor=\"middle\" class=\"dg-lbl\">expected result</text>\n<path class=\"dg-arw\" d=\"M145,137 L171,137\" marker-end=\"url(#arw-eval-harness)\"/>\n<rect x=\"175\" y=\"115\" width=\"140\" height=\"44\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"245\" y=\"142\" text-anchor=\"middle\" class=\"dg-t\">Run system</text>\n<text x=\"245\" y=\"181\" text-anchor=\"middle\" class=\"dg-lbl\">same prod</text>\n<text x=\"245\" y=\"195\" text-anchor=\"middle\" class=\"dg-lbl\">prompts &amp; model</text>\n<path class=\"dg-arw\" d=\"M315,137 L375,137\" marker-end=\"url(#arw-eval-harness)\"/>\n<text x=\"347\" y=\"127\" text-anchor=\"middle\" class=\"dg-lbl\">output</text>\n<rect x=\"379\" y=\"115\" width=\"130\" height=\"44\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"444\" y=\"142\" text-anchor=\"middle\" class=\"dg-t\">Score</text>\n<text x=\"444\" y=\"181\" text-anchor=\"middle\" class=\"dg-lbl\">code check or</text>\n<text x=\"444\" y=\"195\" text-anchor=\"middle\" class=\"dg-lbl\">LLM-as-judge</text>\n<path class=\"dg-arw\" d=\"M509,137 L569,137\" marker-end=\"url(#arw-eval-harness)\"/>\n<text x=\"541\" y=\"127\" text-anchor=\"middle\" class=\"dg-lbl\">score</text>\n<rect x=\"573\" y=\"115\" width=\"152\" height=\"44\" rx=\"9\" class=\"dg-em\"/>\n<text x=\"649\" y=\"142\" text-anchor=\"middle\" class=\"dg-t\">Compare &amp; iterate</text>\n<text x=\"649\" y=\"181\" text-anchor=\"middle\" class=\"dg-lbl\">vs baseline,</text>\n<text x=\"649\" y=\"195\" text-anchor=\"middle\" class=\"dg-lbl\">then change</text>\n<path class=\"dg-hl\" d=\"M649,115 C649,61 245,61 245,115\" marker-end=\"url(#arwA-eval-harness)\"/>\n<text x=\"447\" y=\"63\" text-anchor=\"middle\" class=\"dg-lbl hl\">iterate: rerun the same cases after a fix</text>\n</svg>",
+  "questionIds": [
+    "ccarp-078",
+    "ccarp-079",
+    "ccarp-080",
+    "ccarp-081"
+  ],
+  "dgvi": {
+    "aria": "Một eval harness chạy một tập test case cố định qua hệ thống, chấm từng output bằng phương pháp khớp với loại case đó, so sánh kết quả với baseline, và chạy lại đúng các case đó sau mỗi lần sửa.",
+    "t": [
+      "XÂY DỰNG MỘT EVAL HARNESS",
+      "Test case",
+      "input +",
+      "kết quả mong đợi",
+      "Chạy hệ thống",
+      "cùng prod",
+      "prompt &amp; model",
+      "output",
+      "Điểm",
+      "code check hoặc",
+      "LLM-as-judge",
+      "điểm",
+      "So sánh &amp; lặp lại",
+      "vs baseline,",
+      "rồi thay đổi",
+      "lặp lại: chạy lại đúng case sau khi sửa"
+    ]
+  }
+}

@@ -1,0 +1,118 @@
+{
+  "cert": "tfa",
+  "domain": 1,
+  "task": "1.1",
+  "code": "1a",
+  "status": "ready",
+  "slug": "tf-what-is-iac",
+  "domainLabel": {
+    "en": "Infrastructure as Code (IaC) with Terraform",
+    "vi": "Hạ tầng dưới dạng code (IaC) với Terraform"
+  },
+  "objective": {
+    "en": "Explain what IaC is",
+    "vi": "Giải thích IaC là gì"
+  },
+  "title": {
+    "en": "Describing infrastructure in files instead of doing it by hand",
+    "vi": "Mô tả hạ tầng bằng file thay vì làm tay"
+  },
+  "lead": {
+    "en": "Infrastructure as code means servers, networks and services are defined in configuration files; Terraform reads the files and works out what to create, change or remove.",
+    "vi": "Hạ tầng dưới dạng code nghĩa là server, mạng và dịch vụ được định nghĩa trong các file cấu hình; Terraform đọc file rồi tự tính cái gì cần tạo, đổi hay xóa."
+  },
+  "guideQuote": "Explain what IaC is",
+  "mechanism": {
+    "en": [
+      {
+        "h": "Doing it by hand does not scale",
+        "p": "Infrastructure built by clicking in a console or running commands one at a time depends on whoever did it. Nobody can see exactly what was done, and building the same thing a second time means repeating every step and hoping none is missed. The more environments and people there are, the more the results differ."
+      },
+      {
+        "h": "Infrastructure as code: the definition is a file",
+        "p": "With IaC you write down what the infrastructure should be, in readable configuration files, instead of performing the steps. Terraform reads these files, written in its own language, and manages the resources through the APIs of the platforms. Because the definition is text, it can be versioned, reused and shared like application code."
+      },
+      {
+        "h": "What the exam asks: declarative",
+        "p": "The Terraform language is declarative: it describes the end state you want, not the steps to reach it. Terraform builds a graph of the resources, works out the dependencies from the references between them, and handles independent resources in parallel. The order in which blocks appear in the files is generally not significant. Applying a configuration that already matches reality changes nothing."
+      },
+      {
+        "h": "Easy to mix up",
+        "p": "Declarative does not mean there are no steps: Terraform still performs them, you just do not write them. Writing the code also changes nothing by itself: infrastructure changes only when you run `apply`. And IaC is not limited to virtual machines. Terraform can manage low-level parts such as compute, storage and networking, and high-level parts such as DNS entries and SaaS features."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Làm tay thì không mở rộng được",
+        "p": "Hạ tầng dựng bằng cách bấm trong console hay chạy từng lệnh phụ thuộc vào người đã làm. Không ai thấy chính xác đã làm gì, và dựng lại lần hai nghĩa là lặp mọi bước và hy vọng không sót bước nào. Càng nhiều môi trường và nhiều người, kết quả càng khác nhau."
+      },
+      {
+        "h": "Hạ tầng dưới dạng code: định nghĩa là một file",
+        "p": "Với IaC, bạn viết ra hạ tầng cần có thế nào trong các file cấu hình dễ đọc, thay vì thực hiện các bước. Terraform đọc những file này, viết bằng ngôn ngữ riêng của nó, và quản lý resource qua API của các nền tảng. Vì định nghĩa là văn bản, nó có thể quản lý phiên bản, dùng lại và chia sẻ như code ứng dụng."
+      },
+      {
+        "h": "Đề hay hỏi gì: tính khai báo",
+        "p": "Ngôn ngữ Terraform mang tính khai báo (declarative): nó mô tả trạng thái cuối bạn muốn, không mô tả các bước để đạt được. Terraform dựng một đồ thị các resource, suy ra phụ thuộc từ các tham chiếu giữa chúng, và xử lý song song các resource độc lập. Thứ tự các block trong file nhìn chung không quan trọng. Apply một cấu hình đã khớp với thực tế thì không thay đổi gì."
+      },
+      {
+        "h": "Chỗ dễ nhầm",
+        "p": "Khai báo không có nghĩa là không có bước nào: Terraform vẫn thực hiện các bước, chỉ là bạn không viết chúng. Viết code cũng không tự thay đổi gì: hạ tầng chỉ đổi khi bạn chạy `apply`. Và IaC không giới hạn ở máy ảo. Terraform quản lý được cả phần mức thấp như compute, lưu trữ, mạng, lẫn phần mức cao như bản ghi DNS và tính năng SaaS."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "A script that lists steps repeats them each time it runs; a configuration that states the end result is compared with reality, so a second run finds nothing to do.",
+      "vi": "Script liệt kê bước sẽ lặp lại các bước mỗi lần chạy; cấu hình nêu kết quả cuối được so với thực tế, nên lần chạy thứ hai không còn gì để làm."
+    },
+    "examples": [
+      {
+        "kind": "imperative-script",
+        "en": "A script runs the steps \"create server\" then \"attach disk\" and is run twice. → The script must handle \"already exists\" itself, or the second run adds another server or fails.",
+        "vi": "Một script chạy các bước \"tạo server\" rồi \"gắn ổ đĩa\" và được chạy hai lần. → Script phải tự xử lý trường hợp \"đã tồn tại\", nếu không lần hai sẽ thêm một server nữa hoặc lỗi."
+      },
+      {
+        "kind": "declarative-config",
+        "en": "A configuration states \"one bucket named demo-logs-bucket\" and is applied twice with no edits. → The first apply creates it; the second plan compares and reports no changes.",
+        "vi": "Một cấu hình nêu \"một bucket tên demo-logs-bucket\" và được apply hai lần không sửa gì. → Lần đầu tạo bucket; lần plan thứ hai so sánh và báo không có thay đổi."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "A declarative definition and what the commands report",
+        "vi": "Một định nghĩa khai báo và những gì các lệnh báo lại"
+      },
+      "code": "# main.tf: the end state, not the steps\nresource \"aws_s3_bucket\" \"logs\" {\n  bucket = \"demo-logs-bucket\"\n}\n\n# terraform plan    first run:  Plan: 1 to add, 0 to change, 0 to destroy.\n# terraform apply   creates the bucket\n# terraform plan    second run: No changes. Your infrastructure matches the configuration.\n\n# Block order in the file does not matter. Terraform orders the work from references,\n# for example a resource that uses aws_s3_bucket.logs.id is created after the bucket."
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 860 230\" role=\"img\" aria-label=\"Configuration files describe the desired end state. Terraform works out the steps and produces a plan of what to create, update or destroy, and the plan is applied to real infrastructure so that it matches the code. The configuration files are kept in version control, which gives history, review and reuse.\"><defs><marker id=\"arw-tf-what-is-iac\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker></defs><text x=\"430\" y=\"24\" text-anchor=\"middle\" class=\"dg-title\">FROM CODE TO INFRASTRUCTURE</text><rect x=\"20\" y=\"70\" width=\"190\" height=\"56\" rx=\"9\" class=\"dg-em\"/><text x=\"115\" y=\"93\" text-anchor=\"middle\" class=\"dg-t\">Configuration</text><text x=\"115\" y=\"110\" text-anchor=\"middle\" class=\"dg-t\">desired end state</text><rect x=\"240\" y=\"70\" width=\"190\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"335\" y=\"93\" text-anchor=\"middle\" class=\"dg-t\">Terraform</text><text x=\"335\" y=\"110\" text-anchor=\"middle\" class=\"dg-t\">works out the steps</text><rect x=\"460\" y=\"70\" width=\"190\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"555\" y=\"93\" text-anchor=\"middle\" class=\"dg-t\">Plan</text><text x=\"555\" y=\"110\" text-anchor=\"middle\" class=\"dg-t\">create, update, destroy</text><rect x=\"680\" y=\"70\" width=\"160\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"760\" y=\"93\" text-anchor=\"middle\" class=\"dg-t\">Real infrastructure</text><text x=\"760\" y=\"110\" text-anchor=\"middle\" class=\"dg-t\">matches the code</text><path class=\"dg-arw\" d=\"M210,98 L238,98\" marker-end=\"url(#arw-tf-what-is-iac)\"/><path class=\"dg-arw\" d=\"M430,98 L458,98\" marker-end=\"url(#arw-tf-what-is-iac)\"/><path class=\"dg-arw\" d=\"M650,98 L678,98\" marker-end=\"url(#arw-tf-what-is-iac)\"/><rect x=\"20\" y=\"166\" width=\"190\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"115\" y=\"189\" text-anchor=\"middle\" class=\"dg-t\">Version control</text><text x=\"115\" y=\"206\" text-anchor=\"middle\" class=\"dg-t\">history, review, reuse</text><path class=\"dg-arw\" d=\"M115,166 L115,128\" marker-end=\"url(#arw-tf-what-is-iac)\"/></svg>",
+  "dgvi": {
+    "aria": "File cấu hình mô tả trạng thái cuối mong muốn. Terraform tự tính các bước và tạo ra một plan về cái gì cần tạo, cập nhật hoặc xóa, rồi plan được apply lên hạ tầng thật để nó khớp với code. File cấu hình được giữ trong version control, nơi cho lịch sử, review và tái sử dụng.",
+    "t": [
+      "TỪ CODE ĐẾN HẠ TẦNG",
+      "Cấu hình",
+      "trạng thái cuối mong muốn",
+      "Terraform",
+      "tự tính các bước",
+      "Plan",
+      "tạo, cập nhật, xóa",
+      "Hạ tầng thật",
+      "khớp với code",
+      "Version control",
+      "lịch sử, review, tái dùng"
+    ]
+  },
+  "handsonNone": {
+    "kind": "read",
+    "reason": {
+      "en": "This objective is a concept: what IaC is and what declarative means. Reading the lesson and answering the questions is enough, and no cloud resources are needed.",
+      "vi": "Mục tiêu này là khái niệm: IaC là gì và khai báo nghĩa là gì. Đọc bài và làm câu hỏi là đủ, không cần tạo resource trên cloud."
+    }
+  },
+  "questionIds": [
+    "tfa-001",
+    "tfa-002",
+    "tfa-003",
+    "tfa-004"
+  ]
+}

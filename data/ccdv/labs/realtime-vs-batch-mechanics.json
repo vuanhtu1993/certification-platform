@@ -1,0 +1,116 @@
+{
+  "cert": "ccdv",
+  "domain": 5,
+  "task": "5.2",
+  "status": "ready",
+  "slug": "realtime-vs-batch-mechanics",
+  "domainLabel": {
+    "en": "Model Selection and Optimization",
+    "vi": "Chọn model và tối ưu"
+  },
+  "objective": {
+    "en": "Technical Fundamentals",
+    "vi": "Nền tảng kỹ thuật"
+  },
+  "weight": "6.1%",
+  "title": {
+    "en": "Realtime vs. batch: API integration mechanics",
+    "vi": "Realtime và batch: cơ chế tích hợp API"
+  },
+  "lead": {
+    "en": "Claude's client SDKs wrap two very different REST call patterns — a synchronous Messages API call that returns once generation finishes, and an asynchronous Message Batches API job you poll for later — and picking the wrong one for a workload is a basic engineering mistake the exam expects you to catch.",
+    "vi": "Client SDK của Claude bọc hai kiểu gọi REST rất khác nhau — một lời gọi Messages API đồng bộ trả về khi sinh xong, và một job Message Batches API bất đồng bộ mà bạn phải poll để lấy kết quả sau — chọn sai kiểu cho một khối lượng công việc là lỗi kỹ thuật nền tảng mà đề thi mong bạn phát hiện được."
+  },
+  "guideQuote": "Foundational technical concepts supporting AI application development, including basic engineering practices (integrating with SDKs that wrap REST APIs, websockets).",
+  "mechanism": {
+    "en": [
+      {
+        "h": "Two request patterns behind one SDK",
+        "p": "The Messages API is a synchronous REST call: your code sends a request and the connection stays open until Claude's response is ready. The Message Batches API is asynchronous: you submit up to thousands of requests as one job, and the SDK gives you a job ID to check later instead of holding a connection open."
+      },
+      {
+        "h": "A batch job has no per-request latency guarantee",
+        "p": "A submitted batch can take up to 24 hours to complete, and there is no promise about when any individual result inside it becomes available. Code built around a batch job has to poll or otherwise check status and fetch results once they're marked complete — it cannot assume a result is ready seconds after submission."
+      },
+      {
+        "h": "Streaming keeps a synchronous connection useful for long output",
+        "p": "A single synchronous call with a large max_tokens can run long enough to trip a client- or network-level timeout before the full response arrives. Enabling streaming keeps that same connection active and delivers tokens as they're produced, which avoids the timeout while still serving the result live."
+      },
+      {
+        "h": "Two latency metrics catch two different problems",
+        "p": "Time to first token measures the delay before any output appears; total response time measures how long the full answer takes. When the two diverge — one rises while the other holds steady — the problem sits specifically in whatever changed on that side of the split, such as streaming being disabled or a slow step added before generation starts."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Hai kiểu request đứng sau một SDK",
+        "p": "Messages API là một lời gọi REST đồng bộ: code của bạn gửi request và kết nối giữ mở cho tới khi response của Claude sẵn sàng. Message Batches API là bất đồng bộ: bạn nộp tới hàng nghìn request thành một job, và SDK trả cho bạn một job ID để kiểm tra sau thay vì giữ một kết nối luôn mở."
+      },
+      {
+        "h": "Một batch job không có cam kết độ trễ cho từng request",
+        "p": "Một batch đã nộp có thể mất tới 24 giờ để hoàn tất, và không có cam kết nào về việc khi nào một kết quả riêng lẻ bên trong nó sẽ sẵn sàng. Code dựng quanh một batch job phải poll hoặc kiểm tra trạng thái rồi lấy kết quả khi đã đánh dấu hoàn tất — không thể giả định kết quả sẵn sàng chỉ vài giây sau khi nộp."
+      },
+      {
+        "h": "Streaming giữ một kết nối đồng bộ còn hữu dụng với output dài",
+        "p": "Một lời gọi đồng bộ đơn lẻ với max_tokens lớn có thể chạy đủ lâu để gây timeout ở tầng client hoặc mạng trước khi nhận được toàn bộ response. Bật streaming giữ đúng kết nối đó luôn hoạt động và trả token về khi chúng được sinh ra, tránh được timeout mà vẫn phục vụ kết quả trực tiếp."
+      },
+      {
+        "h": "Hai chỉ số độ trễ bắt hai loại vấn đề khác nhau",
+        "p": "Time to first token đo độ trễ trước khi có bất kỳ output nào xuất hiện; total response time đo tổng thời gian để có câu trả lời đầy đủ. Khi hai chỉ số này tách nhau — một tăng trong khi cái kia đứng yên — vấn đề nằm đúng ở phần đã đổi phía đó, ví dụ streaming bị tắt hoặc có một bước chậm được thêm vào trước khi model bắt đầu sinh."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "The same 5,000-request job splits two ways depending on whether anyone is waiting: a live user routes through the synchronous Messages API (streamed if the output is long), while a latency-tolerant bulk job routes through the asynchronous Batches API and gets polled for results later.",
+      "vi": "Cùng một khối lượng 5.000 request chia làm hai hướng tuỳ vào việc có ai đang chờ hay không: một người dùng trực tiếp đi qua Messages API đồng bộ (có streaming nếu output dài), còn một job hàng loạt chấp nhận chờ đi qua Batches API bất đồng bộ và được poll lấy kết quả sau."
+    },
+    "examples": [
+      {
+        "kind": "sync",
+        "en": "A live chat widget answering a waiting customer, and a webhook validator that must return a decision in the same request, both need an answer inside the current interaction — routing either through a batch job would mean the caller waits far longer than a batch's completion window allows for something needed immediately.",
+        "vi": "Một khung chat trực tiếp trả lời khách đang chờ, và một bộ xác thực webhook phải trả quyết định ngay trong cùng request, cả hai đều cần câu trả lời trong đúng tương tác hiện tại — đưa qua một batch job nghĩa là bên gọi phải chờ lâu hơn nhiều so với thứ họ cần ngay lập tức."
+      },
+      {
+        "kind": "async",
+        "en": "Scoring 200,000 archived transcripts for a report due at the end of the week has no one waiting on any single result, so it takes the Batches API's discount and its up-to-24-hour window without costing the team anything — the same job forced through synchronous calls would tie up a connection per request for no reason.",
+        "vi": "Chấm điểm 200.000 bản ghi lưu trữ cho một báo cáo cần xong cuối tuần không có ai chờ một kết quả riêng lẻ nào, nên nó tận dụng được mức giảm giá của Batches API và cửa sổ tới 24 giờ mà không tốn gì thêm — cũng job đó nếu ép qua lời gọi đồng bộ sẽ chiếm một kết nối cho mỗi request một cách vô ích."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Choosing the request pattern",
+        "vi": "Chọn kiểu request"
+      },
+      "code": "# Someone is waiting -> synchronous, streamed if output is long\nwith client.messages.stream(model=MODEL, max_tokens=8192,\n                             messages=messages) as stream:\n    for token in stream.text_stream:\n        send_to_client(token)   # connection stays open, no timeout\n\n# No one is waiting -> asynchronous batch job\nbatch = client.messages.batches.create(requests=the_200k_requests)\n# poll later; results can take up to 24 hours\nstatus = client.messages.batches.retrieve(batch.id)"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 760 260\" role=\"img\" aria-label=\"A decision on whether anyone is waiting for the result splits into a synchronous path — a Messages API call, streamed if the output is long, returned live — versus an asynchronous path — a Batches API job that is polled and whose results are fetched within 24 hours.\">\n<defs>\n<marker id=\"arw-realtime-vs-batch-mechanics\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n</defs>\n<rect x=\"300\" y=\"100\" width=\"160\" height=\"60\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"380\" y=\"124\" text-anchor=\"middle\" class=\"dg-t\">Someone</text>\n<text x=\"380\" y=\"140\" text-anchor=\"middle\" class=\"dg-t\">waiting?</text>\n<rect x=\"40\" y=\"20\" width=\"180\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"130\" y=\"41\" text-anchor=\"middle\" class=\"dg-t\">Messages API call</text>\n<text x=\"130\" y=\"57\" text-anchor=\"middle\" class=\"dg-lbl\">synchronous</text>\n<rect x=\"40\" y=\"100\" width=\"180\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"130\" y=\"121\" text-anchor=\"middle\" class=\"dg-t\">Stream tokens</text>\n<text x=\"130\" y=\"137\" text-anchor=\"middle\" class=\"dg-lbl\">if output is long</text>\n<rect x=\"40\" y=\"180\" width=\"180\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"130\" y=\"201\" text-anchor=\"middle\" class=\"dg-t\">Return live</text>\n<text x=\"130\" y=\"217\" text-anchor=\"middle\" class=\"dg-lbl\">to the caller</text>\n<rect x=\"540\" y=\"20\" width=\"180\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"630\" y=\"41\" text-anchor=\"middle\" class=\"dg-t\">Batches API job</text>\n<text x=\"630\" y=\"57\" text-anchor=\"middle\" class=\"dg-lbl\">asynchronous</text>\n<rect x=\"540\" y=\"100\" width=\"180\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"630\" y=\"121\" text-anchor=\"middle\" class=\"dg-t\">Poll job status</text>\n<rect x=\"540\" y=\"180\" width=\"180\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"630\" y=\"201\" text-anchor=\"middle\" class=\"dg-t\">Fetch results</text>\n<text x=\"630\" y=\"217\" text-anchor=\"middle\" class=\"dg-lbl\">within 24h</text>\n<path class=\"dg-arw\" d=\"M300,120 L220,45\" marker-end=\"url(#arw-realtime-vs-batch-mechanics)\"/>\n<text x=\"240\" y=\"80\" text-anchor=\"end\" class=\"dg-lbl\">yes</text>\n<path class=\"dg-arw\" d=\"M460,120 L540,45\" marker-end=\"url(#arw-realtime-vs-batch-mechanics)\"/>\n<text x=\"520\" y=\"84\" text-anchor=\"start\" class=\"dg-lbl\">no</text>\n<path class=\"dg-arw\" d=\"M130,70 L130,100\" marker-end=\"url(#arw-realtime-vs-batch-mechanics)\"/>\n<path class=\"dg-arw\" d=\"M130,150 L130,180\" marker-end=\"url(#arw-realtime-vs-batch-mechanics)\"/>\n<path class=\"dg-arw\" d=\"M630,70 L630,100\" marker-end=\"url(#arw-realtime-vs-batch-mechanics)\"/>\n<path class=\"dg-arw\" d=\"M630,150 L630,180\" marker-end=\"url(#arw-realtime-vs-batch-mechanics)\"/>\n</svg>",
+  "questionIds": [
+    "ccdv-095",
+    "ccdv-097",
+    "ccdv-099",
+    "ccdv-102",
+    "ccdv-105"
+  ],
+  "dgvi": {
+    "aria": "Một quyết định về việc có ai đang chờ kết quả hay không tách thành một nhánh đồng bộ — một lời gọi Messages API, được stream nếu output dài, trả về trực tiếp — so với một nhánh bất đồng bộ — một job Batches API được poll và lấy kết quả trong vòng 24 giờ.",
+    "t": [
+      "Có ai",
+      "đang chờ?",
+      "Lời gọi Messages API",
+      "đồng bộ",
+      "Stream token",
+      "nếu output dài",
+      "Trả ngay",
+      "cho caller",
+      "Job Batches API",
+      "bất đồng bộ",
+      "Poll trạng thái job",
+      "Lấy kết quả",
+      "trong 24h",
+      "có",
+      "không"
+    ]
+  }
+}

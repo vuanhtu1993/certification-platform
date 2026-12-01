@@ -1,0 +1,110 @@
+{
+  "cert": "ccdv",
+  "domain": 7,
+  "task": "7.3",
+  "status": "ready",
+  "slug": "hook-safety-controls",
+  "domainLabel": {
+    "en": "Security and Safety",
+    "vi": "Bảo mật và an toàn"
+  },
+  "objective": {
+    "en": "Claude Hooks",
+    "vi": "Claude Hooks"
+  },
+  "weight": "1.0%",
+  "title": {
+    "en": "Hooks as safety controls",
+    "vi": "Hook như một kiểm soát an toàn"
+  },
+  "lead": {
+    "en": "Task 7.2's guardrail layers turn into a concrete guarantee only when one of those layers is code, not wording — hooks are that layer, and this task is about knowing exactly which hook stops an action and which one only cleans up after it already ran.",
+    "vi": "Các lớp guardrail của Task 7.2 chỉ trở thành một đảm bảo cụ thể khi một trong các lớp đó là code, không phải câu chữ — hook chính là lớp đó, và task này nói về việc biết chính xác hook nào chặn được một hành động và hook nào chỉ dọn dẹp sau khi hành động đã lỡ chạy."
+  },
+  "guideQuote": "Leveraging hooks for guardrails and safety controls to prevent destructive actions within Claude applications.",
+  "mechanism": {
+    "en": [
+      {
+        "h": "A hook runs as code, at a fixed point",
+        "p": "A hook fires at a specific point in the flow — before a tool call (PreToolUse) or after one (PostToolUse) — and because it is code rather than the model reasoning in the moment, it gives a guarantee no instruction can: the same input always produces the same outcome."
+      },
+      {
+        "h": "PreToolUse can actually prevent an action",
+        "p": "To stop something irreversible — deleting a record, terminating a production instance — the hook has to intercept the call and block it before it reaches the backend. A check that only runs afterward is too late for anything that cannot be undone."
+      },
+      {
+        "h": "PostToolUse shapes and records, it does not prevent",
+        "p": "A PostToolUse hook runs once a tool has already returned, which makes it the right place to normalize inconsistent data or write an audit log — useful, but structurally unable to stop the call it is reacting to."
+      },
+      {
+        "h": "A block needs to say why, and what to do instead",
+        "p": "When a PreToolUse hook denies a call, an opaque result reads as a broken tool, and the agent just retries it. Naming the rule that fired and pointing to an alternative — such as escalate_to_human — turns a block into a clean handoff instead of a retry loop."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Hook chạy như code, tại một điểm cố định",
+        "p": "Một hook chạy tại một điểm cụ thể trong luồng — trước một lời gọi tool (PreToolUse) hoặc sau đó (PostToolUse) — và vì nó là code chứ không phải model suy luận ngay lúc đó, nó cho một đảm bảo mà không chỉ dẫn nào có được: cùng một đầu vào luôn cho cùng một kết quả."
+      },
+      {
+        "h": "PreToolUse mới thực sự ngăn được hành động",
+        "p": "Để chặn một điều không thể hoàn tác — xoá một bản ghi, tắt một instance production — hook phải chặn lời gọi và block nó TRƯỚC khi nó tới được backend. Một kiểm tra chỉ chạy sau đó thì quá muộn cho bất cứ gì không thể đảo ngược."
+      },
+      {
+        "h": "PostToolUse định hình và ghi lại, không ngăn chặn",
+        "p": "Một PostToolUse hook chạy sau khi tool đã trả kết quả, nên đây đúng là chỗ để chuẩn hoá dữ liệu không nhất quán hoặc ghi audit log — hữu ích, nhưng về mặt cấu trúc không thể ngăn được chính lời gọi nó đang phản ứng lại."
+      },
+      {
+        "h": "Một lần chặn cần nói rõ vì sao, và bước tiếp theo là gì",
+        "p": "Khi một PreToolUse hook từ chối một lời gọi, một kết quả mờ đọc như một tool bị hỏng, và agent chỉ đơn giản gọi lại. Nêu tên luật đã kích hoạt và chỉ ra một hướng thay thế — như escalate_to_human — biến một lần chặn thành một bàn giao gọn gàng thay vì một vòng lặp gọi lại."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "The same tool call is checked by a PreToolUse hook before it can reach the backend: a policy violation is blocked with a reason and a next step, a clean call proceeds and executes, and only afterward does a PostToolUse hook normalize or log the result.",
+      "vi": "Cùng một lời gọi tool được một PreToolUse hook kiểm tra trước khi nó chạm được backend: vi phạm chính sách bị chặn kèm lý do và bước tiếp theo, lời gọi hợp lệ được tiếp tục thực thi, và chỉ sau đó một PostToolUse hook mới chuẩn hoá hoặc ghi lại kết quả."
+    },
+    "examples": [
+      {
+        "kind": "opaque-block",
+        "en": "A hook blocks refunds above $500 by returning the bare string \"ERROR\". Blocked correctly — but the agent calls process_refund two more times with the same amount, then tells the customer the system is down.",
+        "vi": "Một hook chặn refund trên $500 bằng cách trả về đúng chuỗi \"ERROR\". Đúng là bị chặn — nhưng agent gọi lại process_refund thêm hai lần với cùng số tiền, rồi báo khách hàng hệ thống đang lỗi."
+      },
+      {
+        "kind": "actionable-block",
+        "en": "The same hook instead returns {blocked: true, reason: \"policy: over $500 needs approval\", next_step: \"call escalate_to_human\"}. The same block now ends in a clean handoff instead of a retry loop.",
+        "vi": "Cùng hook đó thay vào đó trả về {blocked: true, reason: \"policy: over $500 needs approval\", next_step: \"call escalate_to_human\"}. Cùng một lần chặn giờ kết thúc bằng một bàn giao gọn gàng thay vì một vòng lặp gọi lại."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "A PreToolUse hook that blocks with a reason, and a PostToolUse hook that only logs",
+        "vi": "PreToolUse hook chặn kèm lý do, PostToolUse hook chỉ ghi log"
+      },
+      "code": "# PreToolUse: runs BEFORE the call reaches the backend — can prevent it\ndef on_process_refund(call):\n    if call.args[\"amount\"] > 500:\n        return { \"blocked\": True,\n                 \"reason\": \"policy: refunds over $500 need approval\",\n                 \"next_step\": \"call escalate_to_human with order_id\" }\n    return allow(call)\n\n# PostToolUse: runs AFTER a tool returns — logs only, cannot prevent\ndef on_any_result(tool_name, result):\n    audit_log.write(tool_name, result)\n    return result"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 800 260\" role=\"img\" aria-label=\"An agent's tool call is checked by a PreToolUse hook before it reaches the backend; a policy violation is blocked with a reason and next step, while a clean call proceeds, executes, and is then logged or normalized by a PostToolUse hook.\">\n<defs>\n<marker id=\"arw-hook-safety-controls\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n</defs>\n<rect x=\"20\" y=\"100\" width=\"160\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"100\" y=\"121\" text-anchor=\"middle\" class=\"dg-t\">Agent requests</text>\n<text x=\"100\" y=\"137\" text-anchor=\"middle\" class=\"dg-t\">tool call</text>\n<rect x=\"220\" y=\"90\" width=\"180\" height=\"70\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"310\" y=\"119\" text-anchor=\"middle\" class=\"dg-t\">PreToolUse hook:</text>\n<text x=\"310\" y=\"135\" text-anchor=\"middle\" class=\"dg-t\">check policy</text>\n<rect x=\"440\" y=\"20\" width=\"180\" height=\"55\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"530\" y=\"42\" text-anchor=\"middle\" class=\"dg-t\">Blocked:</text>\n<text x=\"530\" y=\"58\" text-anchor=\"middle\" class=\"dg-t\">reason + next step</text>\n<rect x=\"440\" y=\"150\" width=\"160\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"520\" y=\"171\" text-anchor=\"middle\" class=\"dg-t\">Allowed:</text>\n<text x=\"520\" y=\"187\" text-anchor=\"middle\" class=\"dg-t\">tool executes</text>\n<rect x=\"640\" y=\"150\" width=\"140\" height=\"70\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"710\" y=\"179\" text-anchor=\"middle\" class=\"dg-t\">PostToolUse hook:</text>\n<text x=\"710\" y=\"195\" text-anchor=\"middle\" class=\"dg-t\">log / normalize</text>\n<path class=\"dg-arw\" d=\"M180,125 L220,125\" marker-end=\"url(#arw-hook-safety-controls)\"/>\n<path class=\"dg-arw\" d=\"M310,90 L310,50 L440,50\" marker-end=\"url(#arw-hook-safety-controls)\"/>\n<text x=\"365\" y=\"40\" text-anchor=\"middle\" class=\"dg-lbl\">policy violation</text>\n<path class=\"dg-arw\" d=\"M310,160 L310,215 L520,215 L520,200\" marker-end=\"url(#arw-hook-safety-controls)\"/>\n<text x=\"415\" y=\"235\" text-anchor=\"middle\" class=\"dg-lbl\">clean call</text>\n<path class=\"dg-arw\" d=\"M600,175 L640,185\" marker-end=\"url(#arw-hook-safety-controls)\"/>\n</svg>",
+  "questionIds": [
+    "ccdv-131",
+    "ccdv-132"
+  ],
+  "dgvi": {
+    "aria": "Một lời gọi tool của agent được một PreToolUse hook kiểm tra trước khi nó chạm được backend; vi phạm chính sách bị chặn kèm lý do và bước tiếp theo, còn một lời gọi hợp lệ được tiếp tục, thực thi, và sau đó được một PostToolUse hook log lại hoặc chuẩn hoá.",
+    "t": [
+      "Agent yêu cầu",
+      "gọi tool",
+      "PreToolUse hook:",
+      "kiểm chính sách",
+      "Bị chặn:",
+      "lý do + bước tiếp theo",
+      "Được phép:",
+      "tool thực thi",
+      "PostToolUse hook:",
+      "log / chuẩn hoá",
+      "vi phạm chính sách",
+      "gọi hợp lệ"
+    ]
+  }
+}

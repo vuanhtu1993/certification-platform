@@ -1,0 +1,114 @@
+{
+  "cert": "ccarp",
+  "domain": 6,
+  "task": "6.3",
+  "status": "ready",
+  "slug": "feedback-loops-sla",
+  "domainLabel": {
+    "en": "Stakeholder Communication & Lifecycle Management",
+    "vi": "Giao tiếp với bên liên quan và quản lý vòng đời"
+  },
+  "objective": {
+    "en": "Feedback loops & SLAs",
+    "vi": "Vòng phản hồi và SLA"
+  },
+  "weight": "14%",
+  "title": {
+    "en": "Stakeholder feedback loops & SLA alignment",
+    "vi": "Vòng phản hồi với stakeholder và căn chỉnh SLA"
+  },
+  "lead": {
+    "en": "Left alone, stakeholder input arrives everywhere at once — Slack, email, a hallway comment — and expectations drift with it; managing the loop means giving that input one place to land and one rhythm to be resolved.",
+    "vi": "Nếu không quản lý, input từ stakeholder đến từ khắp nơi cùng lúc — Slack, email, một câu nói ở hành lang — và kỳ vọng trôi dạt theo đó; quản lý vòng phản hồi nghĩa là cho input đó một nơi để đến và một nhịp để được giải quyết."
+  },
+  "guideQuote": "Manage stakeholder feedback loops and expectation alignment (including SLAs)",
+  "mechanism": {
+    "en": [
+      {
+        "h": "SLA commitments should be phased, not promised blind",
+        "p": "Committing to a strong SLA before any load test locks in a number with no evidence behind it. A conservative, evidence-based target for the initial rollout, revisited once real production traffic supplies data, sets an expectation the team can actually meet while leaving room to tighten it later."
+      },
+      {
+        "h": "Scattered feedback needs one tracked channel",
+        "p": "Feedback arriving across Slack, email, hallway conversations, and document comments fragments into contradictions nobody notices. A single tracked channel with a regular review cadence gives every piece of feedback one place to be logged, prioritized, and reconciled against what came before."
+      },
+      {
+        "h": "The newest comment isn't automatically the right one",
+        "p": "Implementing whichever feedback arrived most recently assumes it is also the most considered, which is not always true — it can silently reverse an earlier decision nobody meant to undo. Reconciling new input against the documented history, not just its timestamp, is what a tracked channel makes possible."
+      },
+      {
+        "h": "A new request mid-project is a new increment, not a silent add-on",
+        "p": "When a stakeholder asks for something outside the agreed scope, naming it as a new addition and evaluating it as its own increment — with its own timeline and criteria — protects the current commitment while still giving the idea a real path forward, instead of quietly stretching the current pilot or flatly refusing to discuss it."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Cam kết SLA nên theo giai đoạn, đừng hứa mù",
+        "p": "Cam kết một SLA mạnh trước khi có bất kỳ load test nào chốt một con số không có bằng chứng đứng sau. Một mục tiêu thận trọng, dựa trên bằng chứng, cho lần triển khai đầu tiên, được xem lại khi có dữ liệu production thật, đặt ra một kỳ vọng đội có thể đáp ứng trong khi vẫn để ngỏ khả năng siết chặt sau này."
+      },
+      {
+        "h": "Phản hồi rải rác cần một kênh theo dõi duy nhất",
+        "p": "Phản hồi đến qua Slack, email, trò chuyện hành lang, và bình luận tài liệu phân mảnh thành những mâu thuẫn không ai nhận ra. Một kênh theo dõi duy nhất cùng nhịp review đều đặn cho mỗi phản hồi một nơi để được ghi lại, ưu tiên hoá, và đối chiếu với những gì đã có trước đó."
+      },
+      {
+        "h": "Bình luận mới nhất không tự động là bình luận đúng",
+        "p": "Triển khai theo bất kỳ phản hồi nào đến gần đây nhất giả định nó cũng là phản hồi được cân nhắc kỹ nhất, điều không phải lúc nào cũng đúng — nó có thể âm thầm đảo ngược một quyết định trước đó mà không ai định huỷ. Đối chiếu input mới với lịch sử đã ghi lại, chứ không chỉ theo dấu thời gian, là điều một kênh theo dõi làm được."
+      },
+      {
+        "h": "Một yêu cầu mới giữa dự án là một increment mới, không phải phần thêm âm thầm",
+        "p": "Khi một stakeholder xin thêm thứ gì đó ngoài phạm vi đã thống nhất, gọi tên nó là một bổ sung mới và đánh giá nó như một increment riêng — với timeline và tiêu chí riêng — bảo vệ cam kết hiện tại trong khi vẫn cho ý tưởng đó một con đường thật, thay vì âm thầm kéo giãn pilot hiện tại hoặc từ chối bàn bạc thẳng thừng."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "The same stakeholder input routes through one tracked channel: an SLA ask gets a phased, evidence-based answer; a new mid-project request gets logged as a separate increment instead of silently expanding the current scope.",
+      "vi": "Cùng một input từ stakeholder đi qua một kênh theo dõi duy nhất: một yêu cầu SLA nhận được câu trả lời theo giai đoạn, dựa trên bằng chứng; một yêu cầu mới giữa dự án được ghi nhận như một increment riêng thay vì âm thầm mở rộng phạm vi hiện tại."
+    },
+    "examples": [
+      {
+        "kind": "premature",
+        "en": "Agreeing to a 99.9% uptime SLA before any load test locks in a number with no evidence behind it — and missing a published SLA damages trust far more than a conservative number that gets tightened later.",
+        "vi": "Đồng ý SLA uptime 99,9% trước khi load test chốt một con số không có bằng chứng đứng sau — và việc không đạt một SLA đã công bố gây tổn hại niềm tin nhiều hơn hẳn một con số thận trọng rồi siết chặt sau."
+      },
+      {
+        "kind": "phased",
+        "en": "Proposing a conservative SLA for the initial rollout, based on early testing, with tighter targets revisited once real production traffic supplies data, keeps the commitment honest and still moving forward.",
+        "vi": "Đề xuất một SLA thận trọng cho lần triển khai đầu, dựa trên kiểm thử ban đầu, với mục tiêu chặt hơn được xem lại khi có dữ liệu production thật, giữ cam kết trung thực mà vẫn tiến tới."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Logging feedback and SLA asks in one place",
+        "vi": "Ghi nhận phản hồi và yêu cầu SLA vào một chỗ"
+      },
+      "code": "# One tracked channel, one cadence -- not five scattered ones\nfeedback_log.add(source=\"slack\", stakeholder=x, note=\"...\")\nfeedback_log.add(source=\"doc_comment\", stakeholder=x, note=\"...\")\n\n# Weekly: reconcile against prior decisions, not just latest timestamp\nfor item in feedback_log.since_last_review():\n    decision = reconcile(item, prior_decisions)\n    notify(item.stakeholder, decision)      # closes the loop"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 780 190\" role=\"img\" aria-label=\"An incoming signal, whether feedback, an SLA ask, or a scope request, is logged into a single tracked channel, reconciled against the documented baseline of prior decisions, and answered with a decision sent back to the stakeholder that closes the loop; the next signal follows the same loop.\">\n<defs>\n<marker id=\"arw-feedback-loops-sla\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n<marker id=\"arwA-feedback-loops-sla\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" class=\"dg-hl-fill\"/></marker>\n</defs>\n<text x=\"390\" y=\"22\" text-anchor=\"middle\" class=\"dg-title\">FEEDBACK LOOP: LOG, RECONCILE, ALIGN</text>\n<rect x=\"20\" y=\"90\" width=\"170\" height=\"44\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"105\" y=\"111\" text-anchor=\"middle\" class=\"dg-t\">Incoming</text>\n<text x=\"105\" y=\"127\" text-anchor=\"middle\" class=\"dg-t\">signal</text>\n<text x=\"105\" y=\"156\" text-anchor=\"middle\" class=\"dg-lbl\">feedback, SLA ask,</text>\n<text x=\"105\" y=\"170\" text-anchor=\"middle\" class=\"dg-lbl\">scope request</text>\n<path class=\"dg-arw\" d=\"M190,112 L216,112\" marker-end=\"url(#arw-feedback-loops-sla)\"/>\n<rect x=\"220\" y=\"90\" width=\"180\" height=\"44\" rx=\"9\" class=\"dg-em\"/>\n<text x=\"310\" y=\"111\" text-anchor=\"middle\" class=\"dg-t\">Single tracked</text>\n<text x=\"310\" y=\"127\" text-anchor=\"middle\" class=\"dg-t\">channel</text>\n<text x=\"310\" y=\"156\" text-anchor=\"middle\" class=\"dg-lbl\">logged, regular cadence</text>\n<path class=\"dg-arw\" d=\"M400,112 L406,112\" marker-end=\"url(#arw-feedback-loops-sla)\"/>\n<rect x=\"410\" y=\"90\" width=\"210\" height=\"44\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"515\" y=\"111\" text-anchor=\"middle\" class=\"dg-t\">Reconcile vs</text>\n<text x=\"515\" y=\"127\" text-anchor=\"middle\" class=\"dg-t\">baseline</text>\n<text x=\"515\" y=\"156\" text-anchor=\"middle\" class=\"dg-lbl\">prior decisions, evidence</text>\n<path class=\"dg-arw\" d=\"M620,112 L626,112\" marker-end=\"url(#arw-feedback-loops-sla)\"/>\n<rect x=\"630\" y=\"90\" width=\"130\" height=\"44\" rx=\"9\" class=\"dg-em\"/>\n<text x=\"695\" y=\"111\" text-anchor=\"middle\" class=\"dg-t\">Decision to</text>\n<text x=\"695\" y=\"127\" text-anchor=\"middle\" class=\"dg-t\">stakeholder</text>\n<text x=\"695\" y=\"156\" text-anchor=\"middle\" class=\"dg-lbl\">closes the loop</text>\n<path class=\"dg-hl\" d=\"M695,90 C695,50 105,50 105,90\" marker-end=\"url(#arwA-feedback-loops-sla)\"/>\n<text x=\"400\" y=\"47\" text-anchor=\"middle\" class=\"dg-lbl hl\">next signal: same loop, evidence updated</text>\n</svg>",
+  "questionIds": [
+    "ccarp-127",
+    "ccarp-128",
+    "ccarp-129"
+  ],
+  "dgvi": {
+    "aria": "Một tín hiệu đến, dù là phản hồi, yêu cầu SLA, hay yêu cầu mở rộng phạm vi, được ghi vào một kênh theo dõi duy nhất, đối chiếu với baseline các quyết định trước đó, và được trả lời bằng một quyết định gửi lại cho stakeholder để khép vòng lặp; tín hiệu kế tiếp lại đi qua đúng vòng lặp đó.",
+    "t": [
+      "VÒNG PHẢN HỒI: GHI LOG, ĐỐI CHIẾU, THỐNG NHẤT",
+      "Tín hiệu",
+      "đến",
+      "phản hồi, yêu cầu SLA,",
+      "yêu cầu phạm vi",
+      "Một kênh theo dõi",
+      "duy nhất",
+      "được log, nhịp đều",
+      "Đối chiếu với",
+      "baseline",
+      "quyết định trước, bằng chứng",
+      "Quyết định gửi",
+      "tới stakeholder",
+      "khép vòng lặp",
+      "tín hiệu kế: cùng vòng lặp, bằng chứng cập nhật"
+    ]
+  }
+}

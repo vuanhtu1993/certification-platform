@@ -1,0 +1,109 @@
+{
+  "cert": "ccarp",
+  "domain": 3,
+  "task": "3.7",
+  "status": "ready",
+  "slug": "connection-protocols",
+  "domainLabel": {
+    "en": "Integration",
+    "vi": "Tích hợp"
+  },
+  "objective": {
+    "en": "Connection protocol fit",
+    "vi": "Chọn giao thức kết nối"
+  },
+  "weight": "19%",
+  "title": {
+    "en": "Choosing MCP, a direct API, or agent-to-agent",
+    "vi": "Chọn MCP, API trực tiếp, hay agent-to-agent"
+  },
+  "lead": {
+    "en": "Three different integration mechanisms solve three different problems, and picking the wrong one either adds machinery nobody needed or forces a negotiation into a single request-response box it doesn't fit.",
+    "vi": "Ba cơ chế tích hợp khác nhau giải quyết ba vấn đề khác nhau, và chọn sai cơ chế hoặc thêm bộ máy chẳng ai cần, hoặc ép một cuộc đàm phán vào một khuôn request-response chật hẹp không vừa với nó."
+  },
+  "guideQuote": "Evaluate connection protocols and select the appropriate integration mechanism (MCP, API/CLI, agent-to-agent)",
+  "mechanism": {
+    "en": [
+      {
+        "h": "Direct API/CLI for one known caller",
+        "p": "A single application, an existing client library, a stable documented endpoint, and a tight latency budget — the shortest path is calling it directly; a protocol layer only pays off when multiple independent clients need to discover and reuse the same interface."
+      },
+      {
+        "h": "MCP for shared, discoverable capability",
+        "p": "When several separate teams need to call the same backend and reinventing a client each time creates drift, one MCP server in front of it gives every current and future caller a standardized schema to connect to once and reuse."
+      },
+      {
+        "h": "Agent-to-agent for an autonomous counterpart",
+        "p": "When the other side plans its own sub-steps, can ask clarifying questions, and may revise its position across turns, it isn't a fixed capability to call — it's a peer to negotiate with, exchanging task state across multiple turns instead of committing to one request/response."
+      },
+      {
+        "h": "Weigh reuse, schema churn, and latency, not habit",
+        "p": "Multiple independent clients and a frequently-changing schema favor MCP; a single caller and a hard sub-50ms budget favor a direct call; genuine multi-step negotiation with an independent reasoner favors agent-to-agent — those are the deciding factors, not which one sounds more sophisticated."
+      }
+    ],
+    "vi": [
+      {
+        "h": "API/CLI trực tiếp cho một bên gọi đã biết",
+        "p": "Một ứng dụng duy nhất, một client library sẵn có, một endpoint ổn định có tài liệu, và ngân sách độ trễ chặt — đường ngắn nhất là gọi thẳng; một lớp giao thức chỉ đáng giá khi có nhiều client độc lập cần khám phá và dùng chung một giao diện."
+      },
+      {
+        "h": "MCP cho capability dùng chung, có thể khám phá",
+        "p": "Khi nhiều đội riêng biệt cần gọi cùng một backend và việc mỗi đội tự viết lại client tạo ra sự lệch nhau, một MCP server đặt phía trước cho mọi bên gọi hiện tại và tương lai một schema chuẩn hoá để kết nối một lần và dùng lại."
+      },
+      {
+        "h": "Agent-to-agent cho một đối tác tự chủ",
+        "p": "Khi phía bên kia tự lập kế hoạch các bước con, có thể hỏi lại để làm rõ, và có thể thay đổi lập trường qua nhiều lượt, nó không phải một capability cố định để gọi — nó là một đối tác để đàm phán, trao đổi trạng thái công việc qua nhiều lượt thay vì chốt trong một request/response."
+      },
+      {
+        "h": "Cân nhắc mức dùng chung, tần suất đổi schema, và độ trễ, không phải theo thói quen",
+        "p": "Nhiều client độc lập và một schema hay thay đổi nghiêng về MCP; một bên gọi duy nhất và ngân sách chặt dưới 50ms nghiêng về gọi thẳng; một cuộc đàm phán nhiều bước thật sự với một bên có suy luận độc lập nghiêng về agent-to-agent — đó là các yếu tố quyết định, không phải cái nào nghe có vẻ tinh vi hơn."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "One pricing application, one stable REST endpoint, a sub-100ms budget: call it directly. Five product teams all needing the same shipping-rate lookup: one MCP server replaces five drifting point-to-point clients.",
+      "vi": "Một ứng dụng định giá duy nhất, một endpoint REST ổn định, ngân sách dưới 100ms: gọi thẳng là đủ. Năm đội cùng cần tra cứu phí vận chuyển: một MCP server duy nhất thay thế năm client rời rạc dễ lệch nhau."
+    },
+    "examples": [
+      {
+        "kind": "direct-api",
+        "en": "One pricing application, one stable REST endpoint with an official client library, and a sub-100ms budget: calling it directly keeps the request path short — an MCP server here would add unused discovery machinery.",
+        "vi": "Một ứng dụng định giá duy nhất, một endpoint REST ổn định kèm client library chính thức, và ngân sách dưới 100ms: gọi thẳng giữ đường đi của request ngắn nhất — một MCP server ở đây sẽ thêm bộ máy khám phá chẳng ai dùng."
+      },
+      {
+        "kind": "mcp",
+        "en": "Five separate product teams all need the same shipping-rate lookup: one MCP server exposing it as a discoverable tool with a defined schema replaces five drifting point-to-point clients.",
+        "vi": "Năm đội sản phẩm riêng biệt đều cần cùng một tra cứu phí vận chuyển: một MCP server duy nhất phơi bày nó thành một tool có thể khám phá được, có schema rõ ràng, thay thế năm client point-to-point đang dần lệch nhau."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Picking an integration mechanism",
+        "vi": "Chọn cơ chế tích hợp"
+      },
+      "code": "# Pick the integration mechanism by these factors, not habit\ndef choose_integration(callers, schema_churn, latency_ms, peer_plans_itself):\n    if peer_plans_itself:               # multi-step, revisable negotiation\n        return \"agent_to_agent\"\n    if callers > 1 or schema_churn == \"frequent\":\n        return \"mcp_server\"             # shared, discoverable, self-updating\n    return \"direct_api_or_cli\"          # single caller, tight latency"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 740 210\" role=\"img\" aria-label=\"Choosing an integration mechanism depends on how many callers need the capability and how much negotiation is involved: a single caller with a tight latency budget calls the API directly, several independent callers sharing one capability go through an MCP server, and an autonomous counterpart that plans its own steps is reached through agent-to-agent.\">\n<defs>\n<marker id=\"arw-connection-protocols\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n</defs>\n<text x=\"370\" y=\"20\" text-anchor=\"middle\" class=\"dg-title\">PICKING AN INTEGRATION MECHANISM</text>\n<rect x=\"270\" y=\"34\" width=\"200\" height=\"44\" rx=\"9\" class=\"dg-em\"/>\n<text x=\"370\" y=\"61\" text-anchor=\"middle\" class=\"dg-t\">Callers &amp; negotiation?</text>\n<path class=\"dg-arw\" d=\"M310,78 L125,136\" marker-end=\"url(#arw-connection-protocols)\"/>\n<path class=\"dg-arw\" d=\"M370,78 L370,136\" marker-end=\"url(#arw-connection-protocols)\"/>\n<path class=\"dg-arw\" d=\"M430,78 L615,136\" marker-end=\"url(#arw-connection-protocols)\"/>\n<rect x=\"20\" y=\"140\" width=\"210\" height=\"44\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"125\" y=\"167\" text-anchor=\"middle\" class=\"dg-t\">One caller, tight latency</text>\n<text x=\"125\" y=\"200\" text-anchor=\"middle\" class=\"dg-lbl\">→ direct API / CLI</text>\n<rect x=\"265\" y=\"140\" width=\"210\" height=\"44\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"370\" y=\"167\" text-anchor=\"middle\" class=\"dg-t\">Many callers, shared schema</text>\n<text x=\"370\" y=\"200\" text-anchor=\"middle\" class=\"dg-lbl\">→ MCP server</text>\n<rect x=\"510\" y=\"140\" width=\"210\" height=\"44\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"615\" y=\"167\" text-anchor=\"middle\" class=\"dg-t\">Autonomous counterpart</text>\n<text x=\"615\" y=\"200\" text-anchor=\"middle\" class=\"dg-lbl\">→ agent-to-agent</text>\n</svg>",
+  "questionIds": [
+    "ccarp-065",
+    "ccarp-066",
+    "ccarp-067",
+    "ccarp-068",
+    "ccarp-069"
+  ],
+  "dgvi": {
+    "aria": "Việc chọn một cơ chế tích hợp phụ thuộc vào số lượng caller cần dùng khả năng đó và mức độ cần đàm phán: một caller duy nhất với ngân sách độ trễ chặt gọi API trực tiếp, nhiều caller độc lập dùng chung một khả năng đi qua một MCP server, và một đối tác tự hoạt động tự lên kế hoạch các bước của mình được tiếp cận qua agent-to-agent.",
+    "t": [
+      "CHỌN CƠ CHẾ TÍCH HỢP",
+      "Caller &amp; mức đàm phán?",
+      "Một caller, latency chặt",
+      "→ API / CLI trực tiếp",
+      "Nhiều caller, schema chung",
+      "→ MCP server",
+      "Đối tác tự hoạt động",
+      "→ agent-to-agent"
+    ]
+  }
+}

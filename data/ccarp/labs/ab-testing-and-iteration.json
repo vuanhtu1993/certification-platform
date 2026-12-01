@@ -1,0 +1,112 @@
+{
+  "cert": "ccarp",
+  "domain": 4,
+  "task": "4.3",
+  "status": "ready",
+  "slug": "ab-testing-and-iteration",
+  "domainLabel": {
+    "en": "Evaluation, Testing & Optimization",
+    "vi": "Đánh giá, kiểm thử và tối ưu"
+  },
+  "objective": {
+    "en": "A/B testing",
+    "vi": "Kiểm thử A/B"
+  },
+  "weight": "16%",
+  "title": {
+    "en": "A/B testing and iterative improvement",
+    "vi": "A/B testing và cải tiến lặp"
+  },
+  "lead": {
+    "en": "A number that looks better after one day of traffic is not evidence yet — it might just be noise, or it might be hiding a regression on the metric nobody was watching.",
+    "vi": "Một con số trông tốt hơn sau một ngày có traffic chưa phải là bằng chứng — nó có thể chỉ là nhiễu, hoặc đang che giấu một sự sụt giảm ở chỉ số mà chẳng ai để mắt tới."
+  },
+  "guideQuote": "Conduct A/B testing and iterative improvements",
+  "mechanism": {
+    "en": [
+      {
+        "h": "Power the test before trusting a difference",
+        "p": "A 2-point gap from 50 users per arm after one day is well within the range random noise can produce on its own. Work out the sample size the effect actually needs at your chosen significance and power, and let the test run to that size — checking the result the moment it looks favorable and stopping there (optional stopping) inflates the chance of a false win far above the stated significance level."
+      },
+      {
+        "h": "Track guardrail metrics alongside the one you're optimizing",
+        "p": "A variant that wins decisively on the primary metric can still be regressing on latency, cost, or safety incidents that the test never looked at. Define guardrail metrics up front and require them to hold within an acceptable range — a win on the metric being optimized is not a green light if a guardrail broke."
+      },
+      {
+        "h": "Change one variable per test, or you can't tell which one worked",
+        "p": "Shipping a new prompt and a new model version to the same arm on the same day confounds them: the measured improvement could come from either, from their interaction, or from all three combined, and there is no way to separate the contributions from that result alone. Isolate variables — one change per arm — or run the four combinations explicitly if you must test two at once."
+      },
+      {
+        "h": "Validate a fix against the full suite, not just the cases it was written for",
+        "p": "Passing the handful of cases that originally exposed a failure shows the fix worked there, but says nothing about whether it broke something else — a system prompt is shared context for every request, so an instruction added for one failure mode can shift behavior on unrelated tasks. Re-run the full evaluation suite after every change before shipping, which is what makes iterative improvement safe to repeat."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Đủ power trước khi tin vào một chênh lệch",
+        "p": "Chênh lệch 2 điểm từ 50 người dùng mỗi nhánh sau một ngày hoàn toàn nằm trong phạm vi nhiễu ngẫu nhiên có thể tạo ra. Hãy tính cỡ mẫu hiệu ứng đó thực sự cần ở mức ý nghĩa và power đã chọn, rồi để test chạy tới cỡ mẫu đó — xem kết quả ngay khi nó vừa trông có lợi rồi dừng lại (optional stopping) làm tăng vọt khả năng kết luận sai vượt xa mức ý nghĩa đã công bố."
+      },
+      {
+        "h": "Theo dõi chỉ số guardrail song song với chỉ số đang tối ưu",
+        "p": "Một phiên bản thắng áp đảo ở chỉ số chính vẫn có thể đang xấu đi về độ trễ, chi phí, hay số sự cố an toàn mà phép thử chưa bao giờ nhìn tới. Định nghĩa trước các chỉ số guardrail và yêu cầu chúng giữ trong ngưỡng chấp nhận được — thắng ở chỉ số đang tối ưu không phải đèn xanh nếu một guardrail đã vỡ."
+      },
+      {
+        "h": "Mỗi lần test chỉ đổi một biến, nếu không sẽ không biết cái nào có tác dụng",
+        "p": "Đưa cả prompt mới lẫn model version mới vào cùng một nhánh trong cùng một ngày gây nhiễu giữa hai biến: cải thiện đo được có thể đến từ một trong hai, từ tương tác giữa chúng, hay từ cả ba cộng lại, và không có cách nào tách riêng đóng góp chỉ từ kết quả đó. Hãy tách biến — mỗi nhánh một thay đổi — hoặc chạy rõ ràng cả bốn tổ hợp nếu buộc phải test hai biến cùng lúc."
+      },
+      {
+        "h": "Kiểm chứng một bản sửa với toàn bộ bộ eval, không chỉ những case đã lộ ra lỗi",
+        "p": "Đạt ở đúng vài case ban đầu phơi bày lỗi cho thấy bản sửa có tác dụng ở đó, nhưng không nói lên gì về việc nó có làm hỏng thứ khác hay không — system prompt là ngữ cảnh dùng chung cho mọi request, nên một chỉ dẫn thêm vào cho một dạng lỗi có thể làm lệch hành vi ở những tác vụ không liên quan. Chạy lại toàn bộ bộ eval sau mỗi thay đổi trước khi ship, đó chính là điều khiến một vòng cải tiến lặp an toàn để lặp lại."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "Two variants of a support-agent prompt are compared under a powered test with guardrails tracked; when both a prompt and a model version change together, the team reruns the comparison across all four combinations instead of crediting the win to just one.",
+      "vi": "Hai phiên bản prompt của một agent hỗ trợ được so sánh dưới một phép thử đủ power có theo dõi guardrail; khi cả prompt lẫn model version cùng đổi một lúc, đội chạy lại so sánh trên cả bốn tổ hợp thay vì ghi công cho chỉ một trong hai."
+    },
+    "examples": [
+      {
+        "kind": "peeking",
+        "en": "Checking the running p-value after every new user and shipping the instant it crosses 0.05 is the classic optional-stopping trap — repeated peeking inflates the false-positive rate far above the nominal 5%, even though each individual check looks legitimate.",
+        "vi": "Xem p-value đang chạy sau mỗi người dùng mới rồi ship ngay khi nó vừa xuống dưới 0,05 là bẫy optional-stopping kinh điển — việc nhìn lại nhiều lần làm tăng vọt tỷ lệ dương tính giả vượt xa mức 5% danh nghĩa, dù mỗi lần xem riêng lẻ trông có vẻ hợp lệ."
+      },
+      {
+        "kind": "confounded",
+        "en": "A new prompt and a new pinned model version ship to the same arm on the same day; the arm wins, and a stakeholder credits the prompt. Without rerunning the four old/new prompt × old/new model combinations, that credit is a guess, not a finding.",
+        "vi": "Một prompt mới và một model version pin mới cùng lên một nhánh trong một ngày; nhánh đó thắng, và một stakeholder ghi công cho prompt. Không chạy lại bốn tổ hợp prompt cũ/mới × model cũ/mới, việc ghi công đó chỉ là đoán, không phải phát hiện."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "A guardrail-checked, properly powered test",
+        "vi": "Một phép thử đủ power, có theo dõi guardrail"
+      },
+      "code": "n = required_sample_size(effect=0.02, alpha=0.05, power=0.8)\nrun_test(variant_a, variant_b, until_n=n)      # no peeking early\n\nif primary_metric(b) > primary_metric(a):      # statistically significant\n    if guardrails_hold(b, [\"latency_p95\", \"cost\", \"safety\"]):\n        ship(b)\n    else:\n        block_and_investigate(b)               # win alone is not enough\n\n# after any fix, rerun the FULL suite -- not just the cases that failed\nresult = eval_suite.run(fixed_prompt)\nresult.regressions == []                       # confirms nothing else broke"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 780 260\" role=\"img\" aria-label=\"A test is defined with one variable and a powered sample size, run to full size without early peeking, then checked for both a primary-metric win and holding guardrails; a pass ships, a guardrail break routes to investigation, and any fix loops back into rerunning the full evaluation suite.\">\n<defs>\n<marker id=\"arw-ab-testing-and-iteration\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n<marker id=\"arwA-ab-testing-and-iteration\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" class=\"dg-hl-fill\"/></marker>\n</defs>\n<text x=\"390\" y=\"22\" text-anchor=\"middle\" class=\"dg-title\">A/B TEST WITH GUARDRAILS, THEN ITERATE</text>\n<rect x=\"14\" y=\"90\" width=\"182\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"105\" y=\"112\" text-anchor=\"middle\" class=\"dg-t\">Define test</text>\n<text x=\"105\" y=\"128\" text-anchor=\"middle\" class=\"dg-lbl\">one variable, powered N</text>\n<rect x=\"200\" y=\"90\" width=\"140\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"270\" y=\"112\" text-anchor=\"middle\" class=\"dg-t\">Run to full N</text>\n<text x=\"270\" y=\"128\" text-anchor=\"middle\" class=\"dg-lbl\">no early peeking</text>\n<rect x=\"380\" y=\"75\" width=\"170\" height=\"80\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"465\" y=\"107\" text-anchor=\"middle\" class=\"dg-t\">Primary win AND</text>\n<text x=\"465\" y=\"123\" text-anchor=\"middle\" class=\"dg-t\">guardrails hold?</text>\n<rect x=\"610\" y=\"25\" width=\"150\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"685\" y=\"47\" text-anchor=\"middle\" class=\"dg-t\">Ship</text>\n<text x=\"685\" y=\"63\" text-anchor=\"middle\" class=\"dg-lbl\">win + guardrails ok</text>\n<rect x=\"610\" y=\"150\" width=\"150\" height=\"55\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"685\" y=\"172\" text-anchor=\"middle\" class=\"dg-t\">Investigate / hold</text>\n<text x=\"685\" y=\"188\" text-anchor=\"middle\" class=\"dg-lbl\">guardrail broke</text>\n<path class=\"dg-arw\" d=\"M196,115 L200,115\" marker-end=\"url(#arw-ab-testing-and-iteration)\"/>\n<path class=\"dg-arw\" d=\"M340,115 L380,115\" marker-end=\"url(#arw-ab-testing-and-iteration)\"/>\n<path class=\"dg-arw\" d=\"M550,95 L610,50\" marker-end=\"url(#arw-ab-testing-and-iteration)\"/>\n<path class=\"dg-arw\" d=\"M550,140 L610,177\" marker-end=\"url(#arw-ab-testing-and-iteration)\"/>\n<path class=\"dg-hl\" d=\"M685,205 C 500,240 250,220 90,140\" marker-end=\"url(#arwA-ab-testing-and-iteration)\"/>\n<text x=\"390\" y=\"246\" text-anchor=\"middle\" class=\"dg-lbl hl\">iterate: rerun the FULL suite after any fix</text>\n</svg>",
+  "questionIds": [
+    "ccarp-082",
+    "ccarp-083",
+    "ccarp-084",
+    "ccarp-085"
+  ],
+  "dgvi": {
+    "aria": "Một thử nghiệm được định nghĩa với một biến số và cỡ mẫu đủ power, chạy đến đủ cỡ mà không nhìn trộm kết quả sớm, rồi được kiểm tra cả chiến thắng ở chỉ số chính lẫn việc giữ vững guardrail; một lượt pass thì ship, một guardrail bị vỡ thì chuyển sang điều tra, và bất kỳ bản sửa nào cũng quay lại chạy lại toàn bộ bộ đánh giá.",
+    "t": [
+      "A/B TEST CÓ GUARDRAIL, RỒI LẶP LẠI",
+      "Định nghĩa",
+      "một biến, N đủ power",
+      "Chạy đến đủ N",
+      "không nhìn trộm sớm",
+      "Thắng chính VÀ",
+      "guardrail giữ vững?",
+      "Ship",
+      "thắng + guardrail ok",
+      "Điều tra / giữ lại",
+      "guardrail vỡ",
+      "lặp lại: chạy lại TOÀN BỘ suite sau khi sửa"
+    ]
+  }
+}

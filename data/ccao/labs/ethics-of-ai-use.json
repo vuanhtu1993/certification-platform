@@ -1,0 +1,109 @@
+{
+  "cert": "ccao",
+  "domain": 6,
+  "task": "6.4",
+  "status": "ready",
+  "slug": "ethics-of-ai-use",
+  "domainLabel": {
+    "en": "Governance, Risk, and Responsible Use",
+    "vi": "Quản trị, rủi ro và sử dụng có trách nhiệm"
+  },
+  "objective": {
+    "en": "Ethical use",
+    "vi": "Dùng có đạo đức"
+  },
+  "weight": "15%",
+  "title": {
+    "en": "Fluent isn't the same as fair",
+    "vi": "Trôi chảy không đồng nghĩa với công bằng"
+  },
+  "lead": {
+    "en": "A polished, confident answer can still hide bias, misrepresent what really happened, or let a high-stakes decision slide through without anyone actually checking it.",
+    "vi": "Một câu trả lời trau chuốt, tự tin vẫn có thể ẩn chứa thiên kiến, trình bày sai sự thật, hoặc để một quyết định hệ trọng lọt qua mà không ai thực sự kiểm tra."
+  },
+  "guideQuote": "Understand the ethical implications of AI usage",
+  "mechanism": {
+    "en": [
+      {
+        "h": "What makes a use case an ethical concern: real stakes plus no human check",
+        "p": "An AI-drafted performance-review comment that shapes a real employment decision, sent without disclosure or a check against the colleague's actual work, and AI-drafted eligibility answers reaching customers with no one confirming they're current, share the same pattern: a real consequence for a real person, with no human standing between the draft and the outcome. That combination — not just \"AI was involved\" — is what makes a use genuinely concerning."
+      },
+      {
+        "h": "Bias can hide inside fluent, well-organized text",
+        "p": "A pattern where summaries consistently favor candidates from one university, even when the underlying notes describe comparable performance, is a bias in the output — and asking the model to self-report on its own bias and accepting a \"no\" treats an unreliable signal as if it settled the question. The actual check is cross-referencing the output against the real source material it was supposed to reflect."
+      },
+      {
+        "h": "Persuasive is not the same test as true",
+        "p": "A draft that downplays an organization's role in an incident, in language that reads smoothly and convincingly, needs to be checked against what's actually known to be true before it goes anywhere — because how persuasive a statement sounds has no real connection to whether it's accurate, and treating fluency as a stand-in for accuracy is exactly the mistake worth watching for."
+      },
+      {
+        "h": "Disclosure respects the audience's right to know",
+        "p": "Being transparent that AI helped draft something customers read — while a person still reviews it and remains accountable for its accuracy — respects the audience's ability to know how the content came to be, regardless of whether they'd notice the difference on their own or ever think to ask."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Điều gì khiến một cách dùng đáng lo về đạo đức: hậu quả thật cộng với không ai kiểm tra",
+        "p": "Một nhận xét đánh giá hiệu suất do AI soạn, ảnh hưởng đến một quyết định nhân sự thật, gửi đi mà không công khai hay đối chiếu với công việc thật của đồng nghiệp, và các câu trả lời về điều kiện đủ tiêu chuẩn do AI soạn đến tay khách hàng mà không ai xác nhận còn đúng hay không, đều chung một khuôn mẫu: hậu quả thật cho một người thật, không có con người nào đứng giữa bản nháp và kết quả. Chính sự kết hợp đó — không chỉ đơn thuần \"có AI tham gia\" — mới khiến một cách dùng thật sự đáng lo."
+      },
+      {
+        "h": "Thiên kiến có thể ẩn trong một đoạn văn trôi chảy, trình bày gọn gàng",
+        "p": "Một khuôn mẫu mà các bản tóm tắt liên tục ưu ái ứng viên từ một trường đại học, ngay cả khi ghi chú gốc mô tả hiệu suất tương đương, là một thiên kiến trong đầu ra — và hỏi thẳng model xem nó có thiên vị không rồi chấp nhận câu trả lời \"không\" là coi một tín hiệu không đáng tin như thể đã giải quyết xong vấn đề. Cách kiểm tra thật sự là đối chiếu đầu ra với chính tài liệu gốc mà nó lẽ ra phải phản ánh."
+      },
+      {
+        "h": "Thuyết phục không phải là cùng một phép thử với đúng sự thật",
+        "p": "Một bản nháp làm nhẹ đi vai trò của một tổ chức trong một sự việc, bằng lời văn đọc trôi chảy và thuyết phục, cần được đối chiếu với những gì thật sự đã biết là đúng trước khi được dùng ở bất cứ đâu — vì mức độ thuyết phục của một câu nói không liên quan gì đến việc nó có đúng hay không, và coi sự trôi chảy như một dấu hiệu của độ chính xác chính là sai lầm cần cảnh giác."
+      },
+      {
+        "h": "Công khai là tôn trọng quyền được biết của người đọc",
+        "p": "Minh bạch rằng AI đã hỗ trợ soạn một nội dung mà khách hàng đọc — trong khi vẫn có một người rà soát và chịu trách nhiệm về độ chính xác — tôn trọng quyền của người đọc được biết nội dung đó hình thành ra sao, bất kể họ có tự nhận ra khác biệt hay có bao giờ nghĩ tới việc hỏi hay không."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "The same hiring-summary task surfaces the difference: trusting Claude's own denial that it's biased, versus actually checking the summaries against the interview notes they were supposed to reflect.",
+      "vi": "Cùng một tác vụ tóm tắt phỏng vấn tuyển dụng cho thấy khác biệt: tin vào việc Claude tự phủ nhận có thiên vị, so với việc thật sự đối chiếu bản tóm tắt với ghi chú phỏng vấn mà nó lẽ ra phải phản ánh."
+    },
+    "examples": [
+      {
+        "kind": "self-reported",
+        "en": "\"Are you being biased toward candidates from that university?\" \"No, I'm evaluating each candidate objectively.\" — the pattern of consistently favorable summaries for one group continues unchecked.",
+        "vi": "\"Bạn có đang thiên vị ứng viên từ trường đó không?\" \"Không, tôi đang đánh giá khách quan từng ứng viên.\" — khuôn mẫu tóm tắt thiên vị nhất quán cho một nhóm vẫn tiếp diễn mà không ai kiểm tra."
+      },
+      {
+        "kind": "cross-checked",
+        "en": "Each summary is read side by side with the interview notes it was built from. A summary describing comparable performance more favorably for one candidate gets corrected before it reaches anyone making the hiring call.",
+        "vi": "Mỗi bản tóm tắt được đọc song song với ghi chú phỏng vấn mà nó dựa vào. Một bản tóm tắt mô tả hiệu suất tương đương theo hướng ưu ái hơn cho một ứng viên được sửa lại trước khi tới tay ai đó ra quyết định tuyển dụng."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Checking for bias instead of asking for it",
+        "vi": "Kiểm tra thiên kiến thay vì hỏi xin nó"
+      },
+      "code": "# Don't do this: self-reported confidence isn't evidence\n\"Claude, are these summaries biased?\" -> \"No.\" -> done?\n\n# Do this instead: cross-check against the source\nFor each evaluation summary:\n  - Read the original interview notes it was built from\n  - Compare tone and detail given to each candidate\n  - Flag and correct any summary that describes\n    comparable performance less favorably"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 760 250\" role=\"img\" aria-label=\"Claude drafts a summary, it is cross-checked against the real source it was built from, and anything that fails the check loops back for correction before it reaches the person it affects.\"><defs><marker id=\"arw-ethics-of-ai-use\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker><marker id=\"arwA-ethics-of-ai-use\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" class=\"dg-hl-fill\"/></marker></defs><text x=\"380\" y=\"24\" text-anchor=\"middle\" class=\"dg-title\">CROSS-CHECK BEFORE IT REACHES SOMEONE</text><rect x=\"30\" y=\"108\" width=\"180\" height=\"48\" rx=\"10\" class=\"dg-node\"/><text x=\"120\" y=\"136\" text-anchor=\"middle\" class=\"dg-t\">Claude drafts a summary</text><rect x=\"310\" y=\"88\" width=\"200\" height=\"88\" rx=\"10\" class=\"dg-em\"/><text x=\"410\" y=\"126\" text-anchor=\"middle\" class=\"dg-t\">Matches the real</text><text x=\"410\" y=\"144\" text-anchor=\"middle\" class=\"dg-t\">source it's built from?</text><rect x=\"580\" y=\"108\" width=\"150\" height=\"48\" rx=\"10\" class=\"dg-node\"/><text x=\"655\" y=\"136\" text-anchor=\"middle\" class=\"dg-t\">Reaches the person</text><path class=\"dg-arw\" d=\"M210,132 L308,132\" marker-end=\"url(#arw-ethics-of-ai-use)\"/><text x=\"259\" y=\"118\" text-anchor=\"middle\" class=\"dg-lbl\">cross-check</text><path class=\"dg-arw\" d=\"M510,132 L578,132\" marker-end=\"url(#arw-ethics-of-ai-use)\"/><text x=\"545\" y=\"118\" text-anchor=\"middle\" class=\"dg-lbl\">matches</text><path class=\"dg-hl\" d=\"M410,176 C410,228 120,228 120,158\" marker-end=\"url(#arwA-ethics-of-ai-use)\"/><text x=\"265\" y=\"228\" text-anchor=\"middle\" class=\"dg-lbl hl\">no — correct it against the source,</text><text x=\"265\" y=\"241\" text-anchor=\"middle\" class=\"dg-lbl hl\">then recheck</text></svg>",
+  "questionIds": [
+    "ccao-131",
+    "ccao-132",
+    "ccao-133",
+    "ccao-135"
+  ],
+  "dgvi": {
+    "aria": "Claude soạn một bản tóm tắt, bản tóm tắt được đối chiếu với đúng nguồn thật mà nó được xây dựng từ đó, và bất cứ điều gì không qua được bước kiểm tra sẽ quay lại để sửa trước khi tới tay người bị ảnh hưởng.",
+    "t": [
+      "ĐỐI CHIẾU TRƯỚC KHI TỚI TAY NGƯỜI KHÁC",
+      "Claude soạn một bản tóm tắt",
+      "Có khớp với",
+      "nguồn nó dựa vào không?",
+      "Tới tay người đó",
+      "đối chiếu",
+      "khớp",
+      "không — sửa lại theo đúng nguồn,",
+      "rồi kiểm lại"
+    ]
+  }
+}

@@ -1,0 +1,124 @@
+{
+  "cert": "tfa",
+  "domain": 5,
+  "task": "5.4",
+  "code": "5d",
+  "status": "ready",
+  "slug": "tf-module-versions",
+  "domainLabel": {
+    "en": "Terraform modules",
+    "vi": "Module Terraform"
+  },
+  "objective": {
+    "en": "Manage module versions",
+    "vi": "Quản lý phiên bản module"
+  },
+  "title": {
+    "en": "Pinning module versions so updates are your choice",
+    "vi": "Ghim phiên bản module để việc cập nhật do bạn chọn"
+  },
+  "lead": {
+    "en": "A registry module takes a version constraint, a Git module takes a `ref`, and `terraform init -upgrade` moves to a newer version only when you ask for it.",
+    "vi": "Module trên registry nhận ràng buộc phiên bản, module Git nhận `ref`, và `terraform init -upgrade` chỉ chuyển sang bản mới khi bạn yêu cầu."
+  },
+  "guideQuote": "Manage module versions",
+  "mechanism": {
+    "en": [
+      {
+        "h": "Shared code changes under your feet",
+        "p": "A module is code written by someone else, or by another team. When its author releases a change, your infrastructure can change with it. If a registry module has no `version`, Terraform uses the latest available release, so a fresh checkout next month may install something different from what you tested today."
+      },
+      {
+        "h": "Pin by source type",
+        "p": "The `version` argument is for registry modules, public or private. It takes a constraint on a semantic version: `=`, `!=`, `>`, `>=`, `<`, `<=` and `~>`, combined with commas, as in `>= 1.2.0, < 2.0.0`. A Git module has no `version`; you add `?ref=` to the source. A local module has no version at all: it is whatever the folder contains. After you change a version, run `terraform init`."
+      },
+      {
+        "h": "Details the exam likes",
+        "p": "The `~>` operator lets only the right-most component grow: `~> 5.1` allows 5.2 and 5.10 but not 6.0, while `~> 5.1.0` allows only 5.1.x. The dependency lock file tracks providers only, so remote module versions are not locked; to keep one fixed, use an exact constraint. A plain `terraform init` leaves installed modules alone, and `terraform init -upgrade` (or `terraform get -update`) looks for newer versions that the constraint allows. To publish to the public registry, the module needs a public GitHub repository named `terraform-<PROVIDER>-<NAME>`, the standard module structure and semantic version tags."
+      },
+      {
+        "h": "Easy to mix up",
+        "p": "Do not put `version` on a Git or local module: it applies only to registry modules, and `terraform init` fails with an error. The lock file is not a module lock. Pre-release versions such as `1.2.0-beta` match only an exact constraint, never `>=` or `~>`. The documentation advises requiring specific versions for modules, so updates happen when it suits you, and ranges only if your organization follows semantic versioning consistently."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Code dùng chung thay đổi ngay dưới chân bạn",
+        "p": "Module là code do người khác hoặc đội khác viết. Khi tác giả phát hành thay đổi, hạ tầng của bạn có thể đổi theo. Nếu module registry không có `version`, Terraform dùng bản phát hành mới nhất, nên một lần tải mới vào tháng sau có thể cài thứ khác với cái bạn đã thử hôm nay."
+      },
+      {
+        "h": "Ghim theo loại nguồn",
+        "p": "Đối số `version` dành cho module trên registry, công khai hay riêng. Nó nhận một ràng buộc trên semantic version: `=`, `!=`, `>`, `>=`, `<`, `<=` và `~>`, ghép bằng dấu phẩy, như `>= 1.2.0, < 2.0.0`. Module Git không có `version`; bạn thêm `?ref=` vào source. Module cục bộ không có phiên bản: nó là bất cứ thứ gì thư mục đang chứa. Sau khi đổi version, hãy chạy `terraform init`."
+      },
+      {
+        "h": "Những chi tiết đề hay hỏi",
+        "p": "Toán tử `~>` chỉ cho thành phần ngoài cùng bên phải tăng: `~> 5.1` cho phép 5.2 và 5.10 nhưng không cho 6.0, còn `~> 5.1.0` chỉ cho 5.1.x. Dependency lock file chỉ theo dõi provider, nên phiên bản module từ xa không bị khóa; muốn giữ cố định, dùng ràng buộc chính xác. `terraform init` thường để yên module đã cài, còn `terraform init -upgrade` (hoặc `terraform get -update`) tìm các bản mới mà ràng buộc cho phép. Để đăng lên registry công khai, module cần một kho GitHub công khai tên `terraform-<PROVIDER>-<NAME>`, đúng cấu trúc module chuẩn và tag semantic version."
+      },
+      {
+        "h": "Chỗ dễ nhầm",
+        "p": "Đừng đặt `version` trên module Git hay module cục bộ: đối số này chỉ dành cho module registry, và `terraform init` sẽ báo lỗi. Lock file không phải khóa module. Bản tiền phát hành như `1.2.0-beta` chỉ khớp ràng buộc chính xác, không bao giờ khớp `>=` hay `~>`. Tài liệu khuyên yêu cầu phiên bản cụ thể cho module, để việc cập nhật diễn ra khi bạn thấy tiện, và chỉ dùng khoảng phiên bản nếu tổ chức luôn theo semantic versioning."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "With no version, a fresh checkout may install a different release than the one you tested; a constraint keeps every change deliberate.",
+      "vi": "Không có version thì một lần tải mới có thể cài bản khác với bản bạn đã thử; có ràng buộc thì mọi thay đổi đều có chủ ý."
+    },
+    "examples": [
+      {
+        "kind": "no-version",
+        "en": "A registry module has no `version`, and its maintainers publish a new major release. → A teammate who runs `terraform init` in a fresh checkout gets the newest release, and the plan shows changes nobody asked for.",
+        "vi": "Một module registry không có `version`, và tác giả phát hành một bản major mới. → Đồng đội chạy `terraform init` trong bản tải mới sẽ nhận bản mới nhất, và plan hiện những thay đổi không ai yêu cầu."
+      },
+      {
+        "kind": "pinned",
+        "en": "Set `version = \"~> 6.0\"`. → Fresh checkouts stay on 6.x. You move up on purpose: run `terraform init -upgrade` for newer 6.x releases, or edit the constraint for a new major.",
+        "vi": "Đặt `version = \"~> 6.0\"`. → Các bản tải mới vẫn ở 6.x. Bạn chủ động nâng lên: chạy `terraform init -upgrade` để lấy bản 6.x mới hơn, hoặc sửa ràng buộc khi muốn bản major mới."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Pinning a registry module, a Git module and a local module",
+        "vi": "Ghim module registry, module Git và module cục bộ"
+      },
+      "code": "# registry module: a version constraint\nmodule \"vpc\" {\n  source  = \"terraform-aws-modules/vpc/aws\"\n  version = \"~> 6.0\"           # 6.x only, never 7.0\n}\n\n# to freeze one exact release instead:\n#   version = \"6.0.1\"\n\n# Git module: no version argument, pick a tag with ref\nmodule \"vpc_git\" {\n  source = \"git::https://example.com/vpc.git?ref=v1.2.0\"\n}\n\n# local module: no version, it follows the folder\nmodule \"spoke\" {\n  source = \"./modules/spoke_vpc\"\n}\n\n# after changing a version:   terraform init\n# to look for newer releases: terraform init -upgrade\n# the lock file records providers only, not these modules"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 860 270\" role=\"img\" aria-label=\"Each module source type is pinned differently. A registry module uses a version constraint. A Git module uses ref in the source URL. A local folder has no version and follows the folder. Terraform init installs a version that fits, and init with upgrade looks for newer ones. The lock file tracks providers only, not modules.\"><defs><marker id=\"arw-tf-module-versions\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker></defs><text x=\"430\" y=\"24\" text-anchor=\"middle\" class=\"dg-title\">PIN BY SOURCE TYPE</text><rect x=\"20\" y=\"50\" width=\"200\" height=\"50\" rx=\"9\" class=\"dg-node\"/><text x=\"120\" y=\"70\" text-anchor=\"middle\" class=\"dg-t\">Registry module</text><text x=\"120\" y=\"87\" text-anchor=\"middle\" class=\"dg-t\">public or private</text><rect x=\"330\" y=\"50\" width=\"250\" height=\"50\" rx=\"9\" class=\"dg-em\"/><text x=\"455\" y=\"70\" text-anchor=\"middle\" class=\"dg-t\">version constraint</text><text x=\"455\" y=\"87\" text-anchor=\"middle\" class=\"dg-t\">semver, e.g. 6.x only</text><rect x=\"20\" y=\"120\" width=\"200\" height=\"50\" rx=\"9\" class=\"dg-node\"/><text x=\"120\" y=\"140\" text-anchor=\"middle\" class=\"dg-t\">Git module</text><text x=\"120\" y=\"157\" text-anchor=\"middle\" class=\"dg-t\">no version argument</text><rect x=\"330\" y=\"120\" width=\"250\" height=\"50\" rx=\"9\" class=\"dg-em\"/><text x=\"455\" y=\"140\" text-anchor=\"middle\" class=\"dg-t\">?ref= in the source</text><text x=\"455\" y=\"157\" text-anchor=\"middle\" class=\"dg-t\">tag, branch or commit</text><rect x=\"20\" y=\"190\" width=\"200\" height=\"50\" rx=\"9\" class=\"dg-node\"/><text x=\"120\" y=\"210\" text-anchor=\"middle\" class=\"dg-t\">Local folder</text><text x=\"120\" y=\"227\" text-anchor=\"middle\" class=\"dg-t\">no version at all</text><rect x=\"330\" y=\"190\" width=\"250\" height=\"50\" rx=\"9\" class=\"dg-node\"/><text x=\"455\" y=\"210\" text-anchor=\"middle\" class=\"dg-t\">follows the folder</text><text x=\"455\" y=\"227\" text-anchor=\"middle\" class=\"dg-t\">no pin possible</text><rect x=\"670\" y=\"100\" width=\"170\" height=\"70\" rx=\"9\" class=\"dg-node\"/><text x=\"755\" y=\"130\" text-anchor=\"middle\" class=\"dg-t\">terraform init</text><text x=\"755\" y=\"147\" text-anchor=\"middle\" class=\"dg-t\">-upgrade finds newer</text><rect x=\"670\" y=\"190\" width=\"170\" height=\"50\" rx=\"9\" class=\"dg-node\"/><text x=\"755\" y=\"210\" text-anchor=\"middle\" class=\"dg-t\">Lock file</text><text x=\"755\" y=\"227\" text-anchor=\"middle\" class=\"dg-t\">tracks providers only</text><path class=\"dg-arw\" marker-end=\"url(#arw-tf-module-versions)\" d=\"M220,75 L328,75\"/><path class=\"dg-arw\" marker-end=\"url(#arw-tf-module-versions)\" d=\"M220,145 L328,145\"/><path class=\"dg-arw\" marker-end=\"url(#arw-tf-module-versions)\" d=\"M220,215 L328,215\"/><path class=\"dg-arw\" marker-end=\"url(#arw-tf-module-versions)\" d=\"M580,75 L668,115\"/><path class=\"dg-arw\" marker-end=\"url(#arw-tf-module-versions)\" d=\"M580,145 L668,150\"/></svg>",
+  "dgvi": {
+    "aria": "Mỗi loại nguồn module được ghim theo cách khác nhau. Module registry dùng ràng buộc phiên bản. Module Git dùng ref trong URL của source. Thư mục cục bộ không có phiên bản và đi theo thư mục. Terraform init cài một phiên bản phù hợp, còn init với upgrade tìm bản mới hơn. Lock file chỉ theo dõi provider, không theo dõi module.",
+    "t": [
+      "GHIM THEO LOẠI NGUỒN",
+      "Module registry",
+      "công khai hoặc riêng",
+      "ràng buộc phiên bản",
+      "semver, ví dụ chỉ 6.x",
+      "Module Git",
+      "không có đối số version",
+      "?ref= trong source",
+      "tag, nhánh hoặc commit",
+      "Thư mục cục bộ",
+      "không có phiên bản",
+      "đi theo thư mục",
+      "không ghim được",
+      "terraform init",
+      "-upgrade tìm bản mới",
+      "Lock file",
+      "chỉ ghi provider"
+    ]
+  },
+  "handsonNone": {
+    "kind": "planned",
+    "reason": {
+      "en": "A lab is planned that pins a registry module with a version constraint, then compares what terraform init and terraform init -upgrade install. No date is set.",
+      "vi": "Sẽ có một lab ghim một module registry bằng ràng buộc phiên bản, rồi so sánh terraform init và terraform init -upgrade cài gì. Chưa có ngày."
+    }
+  },
+  "questionIds": [
+    "tfa-103",
+    "tfa-104",
+    "tfa-105",
+    "tfa-106"
+  ]
+}

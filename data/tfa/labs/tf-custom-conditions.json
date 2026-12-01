@@ -1,0 +1,116 @@
+{
+  "cert": "tfa",
+  "domain": 4,
+  "task": "4.7",
+  "code": "4g",
+  "status": "ready",
+  "slug": "tf-custom-conditions",
+  "domainLabel": {
+    "en": "Terraform configuration",
+    "vi": "Cấu hình Terraform"
+  },
+  "objective": {
+    "en": "Validate configuration using custom conditions",
+    "vi": "Kiểm tra cấu hình bằng các điều kiện tùy chỉnh"
+  },
+  "title": {
+    "en": "Stating your assumptions in the code",
+    "vi": "Ghi các giả định của bạn ngay trong code"
+  },
+  "lead": {
+    "en": "Custom conditions let Terraform fail with your own message when a value or a result breaks an assumption, instead of a confusing provider error later.",
+    "vi": "Điều kiện tùy chỉnh cho Terraform dừng bằng thông báo của bạn khi một giá trị hay kết quả phá vỡ giả định, thay vì một lỗi provider khó hiểu về sau."
+  },
+  "guideQuote": "Validate configuration using custom conditions",
+  "mechanism": {
+    "en": [
+      {
+        "h": "Catch mistakes early",
+        "p": "A configuration can be valid HCL and still wrong: an environment name that does not exist, an AMI that is not available. Custom conditions let you state your assumptions in the code, so Terraform stops with your message instead of a confusing provider error."
+      },
+      {
+        "h": "Where the conditions live",
+        "p": "A `validation` block inside a `variable` checks the input and runs before the plan is built. A `precondition` is checked before Terraform handles an object: it goes in the `lifecycle` of a resource or data block, or directly in an `output` block. A `postcondition` goes in the `lifecycle` of a resource or data block and is checked afterwards, so it can test the result through `self`. Each has a `condition` and an `error_message`, and a false one stops the run."
+      },
+      {
+        "h": "The check block",
+        "p": "A top-level `check` block holds one or more `assert` blocks, each with a `condition` and an `error_message`, and it can hold a scoped `data` block that fetches what the assertion tests, such as a web page. It runs as the last step of plan and apply. A failed assertion only produces a warning, so it suits health-style tests that must not block a change. `check` needs Terraform 1.5; `precondition` and `postcondition` need 1.2."
+      },
+      {
+        "h": "Easy to mix up",
+        "p": "Only `check` warns; `validation`, `precondition` and `postcondition` stop the run. A failed `postcondition` does not roll back work that already completed, and dependent actions simply do not run. Use `validation` for inputs, `precondition` for assumptions before an object is touched, and `postcondition` for guarantees about its result. A `check` block is its own top-level block, never inside `lifecycle`."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Bắt lỗi sớm",
+        "p": "Một cấu hình có thể đúng cú pháp HCL mà vẫn sai: tên môi trường không tồn tại, một AMI chưa sẵn sàng. Điều kiện tùy chỉnh cho bạn ghi các giả định ngay trong code, để Terraform dừng bằng thông báo của bạn thay vì một lỗi provider khó hiểu."
+      },
+      {
+        "h": "Điều kiện nằm ở đâu",
+        "p": "`validation` block bên trong `variable` kiểm tra đầu vào và chạy trước khi lập plan. `precondition` được kiểm tra trước khi Terraform xử lý một object: nó nằm trong `lifecycle` của resource hoặc data block, hoặc nằm thẳng trong `output` block. `postcondition` nằm trong `lifecycle` của resource hoặc data block và được kiểm tra sau đó, nên nó test được kết quả qua `self`. Mỗi cái có `condition` và `error_message`, và cái nào sai thì dừng lần chạy."
+      },
+      {
+        "h": "check block",
+        "p": "`check` block ở cấp cao nhất chứa một hoặc nhiều `assert` block, mỗi cái có `condition` và `error_message`, và có thể chứa một `data` block riêng để lấy thứ mà assertion kiểm tra, như một trang web. Nó chạy ở bước cuối của plan và apply. Assertion sai chỉ tạo cảnh báo, nên hợp với các phép thử kiểu sức khỏe hệ thống mà không được chặn một thay đổi. `check` cần Terraform 1.5; `precondition` và `postcondition` cần 1.2."
+      },
+      {
+        "h": "Chỗ dễ nhầm",
+        "p": "Chỉ `check` là cảnh báo; `validation`, `precondition` và `postcondition` dừng lần chạy. `postcondition` sai không hoàn tác việc đã xong, các việc phụ thuộc chỉ đơn giản là không chạy. Dùng `validation` cho đầu vào, `precondition` cho giả định trước khi động tới một object, và `postcondition` cho cam kết về kết quả của nó. `check` là block cấp cao nhất riêng, không bao giờ nằm trong `lifecycle`."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "Without a condition a bad value travels to the cloud API and fails there; with one, the run stops first and says what is wrong.",
+      "vi": "Không có điều kiện thì giá trị sai đi tới API của cloud rồi lỗi ở đó; có điều kiện thì lần chạy dừng trước và nói rõ cái gì sai."
+    },
+    "examples": [
+      {
+        "kind": "no-validation",
+        "en": "Pass `env = \"production\"` to a variable that only expects dev, stage or prod. → The value travels on, and the failure shows up later as an odd error from a resource.",
+        "vi": "Truyền `env = \"production\"` cho một biến chỉ mong dev, stage hoặc prod. → Giá trị đi tiếp, và lỗi hiện ra muộn dưới dạng một lỗi lạ từ một resource."
+      },
+      {
+        "kind": "validation",
+        "en": "Add a `validation` block with `contains([\"dev\", \"stage\", \"prod\"], var.env)`. → `terraform plan` stops at once and prints your `error_message`, before anything is read or planned.",
+        "vi": "Thêm `validation` block với `contains([\"dev\", \"stage\", \"prod\"], var.env)`. → `terraform plan` dừng ngay và in `error_message` của bạn, trước khi đọc hay lập kế hoạch gì."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Validation, precondition, postcondition and check",
+        "vi": "Validation, precondition, postcondition và check"
+      },
+      "code": "variable \"env\" {\n  type = string\n\n  validation {\n    condition     = contains([\"dev\", \"stage\", \"prod\"], var.env)\n    error_message = \"env must be dev, stage or prod.\"\n  }\n}\n\ndata \"aws_ami\" \"app\" {\n  most_recent = true\n  owners      = [\"amazon\"]\n\n  filter {\n    name   = \"name\"\n    values = [\"al2023-ami-*-arm64\"]\n  }\n\n  lifecycle {\n    # checked after the read, so it can test the result through self\n    postcondition {\n      condition     = self.state == \"available\"\n      error_message = \"The AMI is not available.\"\n    }\n  }\n}\n\nresource \"aws_instance\" \"web\" {\n  ami           = data.aws_ami.app.id\n  instance_type = \"t4g.nano\"\n\n  lifecycle {\n    # checked before Terraform handles this instance\n    precondition {\n      condition     = data.aws_ami.app.architecture == \"arm64\"\n      error_message = \"The AMI must be arm64 for this instance type.\"\n    }\n  }\n}\n\n# warns only, never blocks (needs the hashicorp/http provider)\ncheck \"site_health\" {\n  data \"http\" \"app\" {\n    url = \"https://example.com\"\n  }\n\n  assert {\n    condition     = data.http.app.status_code == 200\n    error_message = \"The site did not answer with 200.\"\n  }\n}"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 860 230\" role=\"img\" aria-label=\"The order in which custom conditions run: variable validation before the plan, precondition before the object is handled, postcondition after the object is handled, and a check block with assert as the last step. The first three stop the run when false; check only warns.\"><defs><marker id=\"arw-tf-custom-conditions\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker></defs><text x=\"430\" y=\"24\" text-anchor=\"middle\" class=\"dg-title\">WHEN EACH CONDITION RUNS</text><rect x=\"20\" y=\"70\" width=\"180\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"110\" y=\"93\" text-anchor=\"middle\" class=\"dg-t\">validation</text><text x=\"110\" y=\"110\" text-anchor=\"middle\" class=\"dg-t\">before the plan</text><rect x=\"230\" y=\"70\" width=\"180\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"320\" y=\"93\" text-anchor=\"middle\" class=\"dg-t\">precondition</text><text x=\"320\" y=\"110\" text-anchor=\"middle\" class=\"dg-t\">before the object</text><rect x=\"440\" y=\"70\" width=\"180\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"530\" y=\"93\" text-anchor=\"middle\" class=\"dg-t\">postcondition</text><text x=\"530\" y=\"110\" text-anchor=\"middle\" class=\"dg-t\">after the object</text><rect x=\"650\" y=\"70\" width=\"190\" height=\"56\" rx=\"9\" class=\"dg-em\"/><text x=\"745\" y=\"93\" text-anchor=\"middle\" class=\"dg-t\">check + assert</text><text x=\"745\" y=\"110\" text-anchor=\"middle\" class=\"dg-t\">last step, warns only</text><path class=\"dg-arw\" d=\"M200,98 L228,98\" marker-end=\"url(#arw-tf-custom-conditions)\"/><path class=\"dg-arw\" d=\"M410,98 L438,98\" marker-end=\"url(#arw-tf-custom-conditions)\"/><path class=\"dg-arw\" d=\"M620,98 L648,98\" marker-end=\"url(#arw-tf-custom-conditions)\"/><rect x=\"20\" y=\"160\" width=\"820\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"430\" y=\"183\" text-anchor=\"middle\" class=\"dg-t\">A false condition prints its error_message</text><text x=\"430\" y=\"200\" text-anchor=\"middle\" class=\"dg-t\">validation, precondition and postcondition stop the run; check only warns</text><path class=\"dg-arw\" d=\"M110,126 L110,158\" marker-end=\"url(#arw-tf-custom-conditions)\"/><path class=\"dg-arw\" d=\"M745,126 L745,158\" marker-end=\"url(#arw-tf-custom-conditions)\"/></svg>",
+  "dgvi": {
+    "aria": "Thứ tự chạy của các điều kiện tùy chỉnh: validation của biến trước khi lập plan, precondition trước khi xử lý object, postcondition sau khi xử lý object, và check block với assert ở bước cuối. Ba cái đầu dừng lần chạy khi sai; check chỉ cảnh báo.",
+    "t": [
+      "MỖI ĐIỀU KIỆN CHẠY KHI NÀO",
+      "validation",
+      "trước khi lập plan",
+      "precondition",
+      "trước khi xử lý object",
+      "postcondition",
+      "sau khi xử lý object",
+      "check + assert",
+      "bước cuối, chỉ cảnh báo",
+      "Điều kiện sai sẽ in error_message",
+      "validation, precondition, postcondition dừng lần chạy; check chỉ cảnh báo"
+    ]
+  },
+  "handson": "ans-01",
+  "handsonNote": {
+    "en": "In `variables.tf`, the variable `vpc_cidr` has a `validation` block: `can(cidrhost(var.vpc_cidr, 0))` must be true. Try it without creating anything: run `terraform plan -var vpc_cidr=not-a-cidr` in the lab folder and read the error. Terraform stops with the validation error, so nothing is created. The lab has no `precondition`, `postcondition` or `check` block, so for those use the demo code.",
+    "vi": "Trong `variables.tf`, biến `vpc_cidr` có một `validation` block: `can(cidrhost(var.vpc_cidr, 0))` phải đúng. Hãy thử mà không tạo gì: chạy `terraform plan -var vpc_cidr=not-a-cidr` trong thư mục lab và đọc lỗi. Terraform dừng với lỗi validation, nên không có gì được tạo. Lab không có `precondition`, `postcondition` hay `check` block, nên với các loại đó hãy dùng code trong ví dụ."
+  },
+  "questionIds": [
+    "tfa-083",
+    "tfa-084",
+    "tfa-085",
+    "tfa-086"
+  ]
+}

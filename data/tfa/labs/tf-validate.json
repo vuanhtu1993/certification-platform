@@ -1,0 +1,112 @@
+{
+  "cert": "tfa",
+  "domain": 3,
+  "task": "3.3",
+  "code": "3c",
+  "status": "ready",
+  "slug": "tf-validate",
+  "domainLabel": {
+    "en": "Core Terraform workflow",
+    "vi": "Quy trình làm việc cốt lõi"
+  },
+  "objective": {
+    "en": "Validate a Terraform configuration",
+    "vi": "Kiểm tra (validate) một cấu hình Terraform"
+  },
+  "title": {
+    "en": "Catching mistakes with terraform validate",
+    "vi": "Bắt lỗi sớm bằng terraform validate"
+  },
+  "lead": {
+    "en": "`terraform validate` reads your files and checks syntax and internal consistency, with no calls to the cloud. It is fast and safe to automate, but it cannot tell you whether apply will succeed.",
+    "vi": "`terraform validate` đọc các file của bạn và kiểm tra cú pháp cùng tính nhất quán nội bộ, không gọi gì tới cloud. Nó nhanh và an toàn để tự động hóa, nhưng không cho bạn biết apply có thành công hay không."
+  },
+  "guideQuote": "Validate a Terraform configuration",
+  "mechanism": {
+    "en": [
+      {
+        "h": "Find mistakes where they are cheapest",
+        "p": "A typo or a missing brace is easy to fix in the editor and annoying to find in the middle of a plan. A quick check that needs no cloud access can run on every save and in every CI job. That is what `terraform validate` is for."
+      },
+      {
+        "h": "What validate checks",
+        "p": "It checks the configuration files in a directory for syntax and internal consistency: argument names, value types and references between objects. It does not validate remote services, such as remote state or provider APIs. Its checks apply regardless of any variable values or existing state; to check a configuration in the context of a specific run, use `terraform plan`, which includes an implied validation."
+      },
+      {
+        "h": "It needs an initialized directory",
+        "p": "Validation needs the providers and modules that the configuration refers to, because the provider describes which arguments each resource accepts. Run `terraform init` first. To initialize without accessing the configured backend, use `terraform init -backend=false`. `-json` prints the result as JSON for editors and automation, with fields such as `valid` and `error_count`."
+      },
+      {
+        "h": "Easy to mix up",
+        "p": "A configuration that passes validate can still fail at plan or apply: a name that is already taken, a missing permission or a quota is known only to the cloud. Validate is also not `fmt`, which only changes layout, and not `plan`, which compares the configuration with real objects. Treat it as a first filter, not a guarantee."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Tìm lỗi ở nơi rẻ nhất",
+        "p": "Một lỗi gõ sai hay thiếu một dấu ngoặc thì dễ sửa ngay trong editor nhưng khó chịu khi gặp giữa chừng một lần plan. Một bước kiểm tra nhanh không cần truy cập cloud có thể chạy mỗi lần lưu file và trong mọi job CI. Đó là việc của `terraform validate`."
+      },
+      {
+        "h": "Validate kiểm tra gì",
+        "p": "Nó kiểm tra các file cấu hình trong một thư mục về cú pháp và tính nhất quán nội bộ: tên đối số, kiểu giá trị và tham chiếu giữa các object. Nó không kiểm tra các dịch vụ từ xa, như remote state hay API của provider. Các kiểm tra của nó áp dụng bất kể giá trị biến hay state hiện có; muốn kiểm tra cấu hình trong ngữ cảnh một lần chạy cụ thể, hãy dùng `terraform plan`, vốn đã gồm một bước validate ngầm."
+      },
+      {
+        "h": "Cần thư mục đã init",
+        "p": "Validate cần các provider và module mà cấu hình tham chiếu, vì provider mô tả mỗi resource nhận những đối số nào. Hãy chạy `terraform init` trước. Để khởi tạo mà không truy cập backend đã cấu hình, dùng `terraform init -backend=false`. `-json` in kết quả dạng JSON cho editor và tự động hóa, với các trường như `valid` và `error_count`."
+      },
+      {
+        "h": "Chỗ dễ nhầm",
+        "p": "Cấu hình qua được validate vẫn có thể lỗi lúc plan hoặc apply: tên đã bị chiếm, thiếu quyền hay hết hạn mức chỉ cloud mới biết. Validate cũng không phải `fmt`, thứ chỉ đổi cách trình bày, và không phải `plan`, thứ so sánh cấu hình với object thật. Hãy coi nó là bộ lọc đầu tiên, không phải bảo đảm."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "Validate catches a misspelled argument in a second without any cloud call, but it cannot see that a name is already taken in the cloud.",
+      "vi": "Validate bắt một đối số viết sai chỉ trong một giây mà không gọi gì tới cloud, nhưng nó không thấy được một cái tên đã bị chiếm trên cloud."
+    },
+    "examples": [
+      {
+        "kind": "typo-caught",
+        "en": "Misspell `cidr_block` as `cidr_blok` in a resource and run `terraform validate`. → An error names the file and line and says the argument is not expected, before anything touches the cloud.",
+        "vi": "Viết sai `cidr_block` thành `cidr_blok` trong một resource rồi chạy `terraform validate`. → Một lỗi nêu rõ file và dòng và nói đối số này không được mong đợi, trước khi có gì chạm tới cloud."
+      },
+      {
+        "kind": "name-taken",
+        "en": "Use an S3 bucket name that another account already owns and run `terraform validate`. → It reports success, because only the AWS API knows the name is taken; the failure comes later, at apply.",
+        "vi": "Dùng một tên S3 bucket mà tài khoản khác đã sở hữu rồi chạy `terraform validate`. → Nó báo thành công, vì chỉ API của AWS biết tên đã bị chiếm; lỗi đến sau, lúc apply."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Validate in a fresh clone",
+        "vi": "Validate trong một bản clone mới"
+      },
+      "code": "terraform init -backend=false\nterraform validate\n# Success! The configuration is valid.\n\nterraform validate -json\n# {\"format_version\":\"1.0\",\"valid\":true,\"error_count\":0,\"warning_count\":0,\"diagnostics\":[]}\n\n# a misspelled argument is reported with its file and line:\n#   Error: Unsupported argument\n#     on network.tf line 12, in resource \"aws_vpc\" \"main\":\n#     An argument named \"cidr_blok\" is not expected here."
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 860 230\" role=\"img\" aria-label=\"terraform validate needs an initialized folder. It checks syntax and internal consistency, such as argument names, value types and references. It does not check remote services such as provider APIs, remote state or the real objects.\"><defs><marker id=\"arw-tf-validate\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker></defs><text x=\"430\" y=\"24\" text-anchor=\"middle\" class=\"dg-title\">WHAT VALIDATE CAN SEE</text><rect x=\"20\" y=\"95\" width=\"220\" height=\"70\" rx=\"9\" class=\"dg-em\"/><text x=\"130\" y=\"125\" text-anchor=\"middle\" class=\"dg-t\">terraform validate</text><text x=\"130\" y=\"142\" text-anchor=\"middle\" class=\"dg-t\">needs an initialized folder</text><rect x=\"400\" y=\"50\" width=\"440\" height=\"60\" rx=\"9\" class=\"dg-node\"/><text x=\"620\" y=\"76\" text-anchor=\"middle\" class=\"dg-t\">Checked: syntax and consistency</text><text x=\"620\" y=\"94\" text-anchor=\"middle\" class=\"dg-t\">argument names, value types, references</text><rect x=\"400\" y=\"150\" width=\"440\" height=\"60\" rx=\"9\" class=\"dg-node\"/><text x=\"620\" y=\"176\" text-anchor=\"middle\" class=\"dg-t\">Not checked: remote services</text><text x=\"620\" y=\"194\" text-anchor=\"middle\" class=\"dg-t\">provider APIs, remote state, real objects</text><path class=\"dg-arw\" d=\"M240,115 L398,82\" marker-end=\"url(#arw-tf-validate)\"/><path class=\"dg-arw\" d=\"M240,145 L398,178\" marker-end=\"url(#arw-tf-validate)\"/></svg>",
+  "dgvi": {
+    "aria": "terraform validate cần một thư mục đã init. Nó kiểm tra cú pháp và tính nhất quán nội bộ, như tên đối số, kiểu giá trị và tham chiếu. Nó không kiểm tra các dịch vụ từ xa như API của provider, remote state hay các object thật.",
+    "t": [
+      "VALIDATE NHÌN THẤY GÌ",
+      "terraform validate",
+      "cần thư mục đã init",
+      "Có kiểm tra: cú pháp, nhất quán",
+      "tên đối số, kiểu giá trị, tham chiếu",
+      "Không kiểm tra: dịch vụ từ xa",
+      "API provider, remote state, object thật"
+    ]
+  },
+  "handson": "ans-01",
+  "handsonNote": {
+    "en": "Step 2 of the lab runs `terraform validate` after `init` and `fmt -check`, and expects `Success! The configuration is valid.` Nothing in that step contacts AWS: the first calls to AWS come with the plan in step 3, which is where problems that validate cannot see would show up.",
+    "vi": "Bước 2 của lab chạy `terraform validate` sau `init` và `fmt -check`, và mong đợi dòng `Success! The configuration is valid.` Không có gì trong bước đó liên hệ AWS: những lần gọi AWS đầu tiên đến cùng plan ở bước 3, nơi các vấn đề mà validate không thấy sẽ lộ ra."
+  },
+  "questionIds": [
+    "tfa-037",
+    "tfa-038",
+    "tfa-039",
+    "tfa-040"
+  ]
+}

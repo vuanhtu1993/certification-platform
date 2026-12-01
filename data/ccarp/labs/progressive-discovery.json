@@ -1,0 +1,107 @@
+{
+  "cert": "ccarp",
+  "domain": 3,
+  "task": "3.8",
+  "status": "ready",
+  "slug": "progressive-discovery",
+  "domainLabel": {
+    "en": "Integration",
+    "vi": "Tích hợp"
+  },
+  "objective": {
+    "en": "Progressive discovery",
+    "vi": "Progressive discovery"
+  },
+  "weight": "19%",
+  "title": {
+    "en": "Progressive discovery vs. monolithic context",
+    "vi": "Progressive discovery và context monolithic"
+  },
+  "lead": {
+    "en": "Loading everything an agent might ever need, on every single turn, is the simplest design to build and the most expensive one to run — the alternative is showing a short summary of everything and the full detail of almost nothing, until a specific step actually asks for it.",
+    "vi": "Nạp sẵn mọi thứ agent có thể cần, ở mọi lượt, là thiết kế đơn giản nhất để xây nhưng lại tốn kém nhất để vận hành — cách khác là chỉ hiện một bản tóm tắt ngắn cho mọi thứ, còn chi tiết đầy đủ thì gần như không nạp gì cả, cho tới khi một bước cụ thể thực sự cần đến nó."
+  },
+  "guideQuote": "Evaluate progressive discovery vs. monolithic context strategy",
+  "mechanism": {
+    "en": [
+      {
+        "h": "Monolithic loads everything up front",
+        "p": "Every tool schema, every Skill body, every subagent manifest gets concatenated into context before a single user turn begins — simple to build, but every irrelevant entry still burns tokens and competes for the model's attention on every request."
+      },
+      {
+        "h": "Progressive discovery shows a summary, defers the detail",
+        "p": "Keep only a short name and one-line description visible by default for each item, and load a given item's full definition only once the agent has judged it relevant to the current task — almost nothing is loaded that won't be used."
+      },
+      {
+        "h": "The trade-off is round trips versus wasted context",
+        "p": "Discovery adds a lookup step for whatever detail gets fetched on demand, so it pays off when most items are irrelevant to a typical task and the full content is large; a small, stable, near-universally-used block is often cheaper to just keep inline."
+      },
+      {
+        "h": "Selection accuracy degrades before cost does",
+        "p": "Past a few hundred competing tool schemas or Skill bodies, the model's ability to pick the right one starts declining even before token cost becomes the dominant concern — which is usually the earlier, more urgent reason to switch."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Monolithic nạp mọi thứ ngay từ đầu",
+        "p": "Mọi schema tool, mọi nội dung Skill, mọi manifest subagent đều được ghép vào context trước cả khi có lượt hỏi nào của người dùng — đơn giản để xây, nhưng mỗi mục không liên quan vẫn tốn token và cạnh tranh sự chú ý của model ở mọi request."
+      },
+      {
+        "h": "Progressive discovery hiện tóm tắt, hoãn chi tiết lại",
+        "p": "Chỉ giữ tên và một dòng mô tả hiển thị theo mặc định cho mỗi mục, và chỉ nạp định nghĩa đầy đủ của một mục khi agent đã xác định nó liên quan tới tác vụ hiện tại — gần như không nạp gì mà sẽ không được dùng tới."
+      },
+      {
+        "h": "Đánh đổi là thêm lượt gọi hay lãng phí context",
+        "p": "Discovery thêm một bước tra cứu cho bất cứ chi tiết nào được lấy theo yêu cầu, nên nó đáng giá khi phần lớn các mục không liên quan tới một tác vụ điển hình và nội dung đầy đủ lớn; một khối nhỏ, ổn định, gần như luôn được dùng thường rẻ hơn nếu cứ giữ inline."
+      },
+      {
+        "h": "Độ chính xác chọn giảm trước cả khi chi phí tăng",
+        "p": "Qua khỏi vài trăm schema tool hay nội dung Skill cạnh tranh nhau, khả năng model chọn đúng bắt đầu giảm trước cả khi chi phí token trở thành mối lo chính — đây thường là lý do sớm hơn, cấp bách hơn để chuyển sang progressive discovery."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "40 MCP servers expose 600 tools: loading every full schema into every request degrades tool-selection accuracy; a 15-item, 700-token policy checklist that nearly every conversation touches is small and universal enough to just keep inline.",
+      "vi": "40 MCP server phơi bày 600 tool: nạp đủ schema vào mọi request làm giảm độ chính xác chọn tool; một checklist chính sách 15 mục, 700 token mà gần như mọi hội thoại đều dùng tới thì nên giữ inline."
+    },
+    "examples": [
+      {
+        "kind": "discovery-wins",
+        "en": "40 MCP servers exposing 600 tools: loading every full schema into every request degrades tool-selection accuracy; a compact name+summary catalog with on-demand schema fetch fixes both the cost and the accuracy.",
+        "vi": "40 MCP server phơi bày 600 tool: nạp đủ schema vào mọi request làm giảm độ chính xác chọn tool; một danh mục gọn gồm tên + tóm tắt, chỉ lấy schema đầy đủ khi cần, sửa được cả chi phí lẫn độ chính xác."
+      },
+      {
+        "kind": "inline-wins",
+        "en": "A 700-token, 15-item policy checklist that nearly every conversation touches is small and near-universal enough that splitting it behind 15 lookup tools would only add round trips for no real savings.",
+        "vi": "Một checklist chính sách 15 mục, 700 token mà gần như mọi cuộc hội thoại đều chạm tới đủ nhỏ và đủ phổ biến để việc tách nó ra sau 15 lookup tool chỉ thêm lượt gọi mà không tiết kiệm được gì đáng kể."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Deciding inline vs. progressive discovery",
+        "vi": "Quyết định giữ inline hay progressive discovery"
+      },
+      "code": "# Decide per content block: inline, or discover-then-fetch?\ndef context_strategy(block):\n    if block.size_tokens < 1000 and block.used_in_pct(sessions) > 80:\n        return \"inline\"             # small, near-universal → keep it\n    return \"progressive_discovery\"  # summary now, full body on demand"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 740 210\" role=\"img\" aria-label=\"Loading every tool schema or Skill body into context on every turn burns tokens on content that will not be used and degrades selection accuracy; showing only a short name and summary by default, then fetching the full definition once an item is actually selected, keeps context small until it is needed.\">\n<defs>\n<marker id=\"arw-progressive-discovery\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n<marker id=\"arwA-progressive-discovery\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" class=\"dg-hl-fill\"/></marker>\n</defs>\n<text x=\"370\" y=\"20\" text-anchor=\"middle\" class=\"dg-title\">MONOLITHIC VS PROGRESSIVE DISCOVERY</text>\n<rect x=\"20\" y=\"38\" width=\"170\" height=\"44\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"105\" y=\"65\" text-anchor=\"middle\" class=\"dg-t\">600 full schemas</text>\n<path class=\"dg-arw\" d=\"M190,60 L216,60\" marker-end=\"url(#arw-progressive-discovery)\"/>\n<rect x=\"220\" y=\"38\" width=\"220\" height=\"44\" rx=\"9\" class=\"dg-em\"/>\n<text x=\"330\" y=\"65\" text-anchor=\"middle\" class=\"dg-t\">Loaded into every request</text>\n<path class=\"dg-arw\" d=\"M440,60 L466,60\" marker-end=\"url(#arw-progressive-discovery)\"/>\n<rect x=\"470\" y=\"38\" width=\"220\" height=\"44\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"580\" y=\"65\" text-anchor=\"middle\" class=\"dg-t\">Selection accuracy drops</text>\n<rect x=\"20\" y=\"140\" width=\"170\" height=\"44\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"105\" y=\"167\" text-anchor=\"middle\" class=\"dg-t\">600 name + summary</text>\n<path class=\"dg-arw\" d=\"M190,162 L216,162\" marker-end=\"url(#arw-progressive-discovery)\"/>\n<rect x=\"220\" y=\"140\" width=\"220\" height=\"44\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"330\" y=\"167\" text-anchor=\"middle\" class=\"dg-t\">Agent selects 2–3 relevant</text>\n<path class=\"dg-hl\" d=\"M440,162 L466,162\" marker-end=\"url(#arwA-progressive-discovery)\"/>\n<rect x=\"470\" y=\"140\" width=\"220\" height=\"44\" rx=\"9\" class=\"dg-em\"/>\n<text x=\"580\" y=\"167\" text-anchor=\"middle\" class=\"dg-t\">Full schema fetched on demand</text>\n</svg>",
+  "questionIds": [
+    "ccarp-070",
+    "ccarp-071",
+    "ccarp-072",
+    "ccarp-073"
+  ],
+  "dgvi": {
+    "aria": "Nạp toàn bộ tool schema hay nội dung Skill vào context ở mỗi lượt tốn token vào nội dung sẽ không được dùng và làm giảm độ chính xác lựa chọn; chỉ hiện tên ngắn và tóm tắt theo mặc định, rồi lấy định nghĩa đầy đủ khi một mục thực sự được chọn, giữ context nhỏ cho tới khi cần.",
+    "t": [
+      "MONOLITHIC VS PROGRESSIVE DISCOVERY",
+      "600 schema đầy đủ",
+      "Nạp vào mọi request",
+      "Độ chính xác lựa chọn giảm",
+      "600 tên + tóm tắt",
+      "Agent chọn 2–3 mục liên quan",
+      "Schema đầy đủ lấy khi cần"
+    ]
+  }
+}

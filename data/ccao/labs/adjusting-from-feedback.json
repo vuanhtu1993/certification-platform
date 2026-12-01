@@ -1,0 +1,111 @@
+{
+  "cert": "ccao",
+  "domain": 7,
+  "task": "7.2",
+  "status": "ready",
+  "slug": "adjusting-from-feedback",
+  "domainLabel": {
+    "en": "Troubleshooting and Optimization",
+    "vi": "Xử lý sự cố và tối ưu"
+  },
+  "objective": {
+    "en": "Adjusting from feedback",
+    "vi": "Điều chỉnh theo phản hồi"
+  },
+  "weight": "10%",
+  "title": {
+    "en": "Turning repeated feedback into a changed approach",
+    "vi": "Biến phản hồi lặp lại thành cách làm mới"
+  },
+  "lead": {
+    "en": "A single mistake and a recurring complaint call for two different responses — mixing them up wastes effort either way.",
+    "vi": "Một lần sai và một lời phàn nàn lặp lại cần hai cách xử lý khác nhau — lẫn lộn hai thứ này thì tốn công theo cả hai hướng."
+  },
+  "guideQuote": "Adjust approach based on feedback and results",
+  "mechanism": {
+    "en": [
+      {
+        "h": "Tell a one-off slip apart from a pattern",
+        "p": "A single wrong date, caught and corrected in the moment, is normal and doesn't call for any process change. The same kind of issue showing up independently, repeatedly, across different weeks or different people, is a different signal — it means the underlying approach, not just that one output, needs to change."
+      },
+      {
+        "h": "Once it's a pattern, change the input, not the output",
+        "p": "If reviewers keep flagging drafts as \"too formal\" for a client base, the fix is updating the standing instruction — the audience description, the tone guidance — so every future draft starts right. Continuing to manually soften each draft after the fact treats the symptom and leaves the same instruction to produce the same problem next time."
+      },
+      {
+        "h": "Match the fix to where the pattern actually lives",
+        "p": "A pattern can be task-specific: reliably strong results on one recurring task (internal meeting summaries) alongside weak results on a different one (legal-sounding contract clauses) calls for a different adjustment on each — keep the approach that's working, and add stronger review, more context, or a different task assignment where it isn't."
+      },
+      {
+        "h": "Re-check after adjusting",
+        "p": "After changing an instruction, a prompt, or which task Claude handles, check the next few outputs against the same complaint before assuming it's fixed. An adjustment that actually worked shows up as the same feedback no longer recurring — not as a one-time reassurance."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Phân biệt một lần lỡ tay và một khuôn mẫu lặp lại",
+        "p": "Một ngày tháng bị sai, được phát hiện và sửa ngay lúc đó, là bình thường và không cần thay đổi quy trình gì. Cùng một kiểu lỗi xuất hiện độc lập, lặp lại, qua nhiều tuần hoặc nhiều người khác nhau, lại là một tín hiệu khác — nó nghĩa là cách làm nền tảng, chứ không chỉ một đầu ra đó, cần thay đổi."
+      },
+      {
+        "h": "Khi đã thành khuôn mẫu, đổi đầu vào chứ không phải sửa từng đầu ra",
+        "p": "Nếu người rà soát liên tục ghi nhận bản nháp \"quá trang trọng\" so với nhóm khách hàng, cách sửa là cập nhật chỉ dẫn cố định — mô tả đối tượng đọc, hướng dẫn giọng điệu — để mọi bản nháp sau này bắt đầu đúng ngay. Tiếp tục tự tay làm mềm từng bản nháp sau khi viết xong chỉ chữa triệu chứng và để nguyên chỉ dẫn đó tiếp tục gây ra vấn đề lần sau."
+      },
+      {
+        "h": "Sửa đúng nơi khuôn mẫu thực sự nằm",
+        "p": "Một khuôn mẫu có thể chỉ đúng với một tác vụ cụ thể: kết quả tốt ổn định ở một việc lặp lại (tóm tắt họp nội bộ) đi kèm kết quả yếu ở một việc khác (soạn điều khoản hợp đồng nghe như văn bản pháp lý) đòi hỏi điều chỉnh khác nhau cho từng việc — giữ nguyên cách đang hiệu quả, và thêm rà soát chặt hơn, thêm bối cảnh, hoặc giao việc khác ở chỗ chưa hiệu quả."
+      },
+      {
+        "h": "Kiểm lại sau khi đã điều chỉnh",
+        "p": "Sau khi đổi một chỉ dẫn, một prompt, hay việc nào Claude đảm nhận, hãy kiểm vài đầu ra tiếp theo với đúng lời phàn nàn cũ trước khi cho là đã xong. Một điều chỉnh thực sự hiệu quả thể hiện ở việc cùng phản hồi đó không còn lặp lại nữa — chứ không phải một lần trấn an duy nhất."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "The same complaint — \"too formal\" — can be handled by rewriting each email after the fact, forever, or by fixing the one instruction that's producing every one of them the same wrong way. Only one of these makes the complaint stop recurring.",
+      "vi": "Cùng một lời phàn nàn — \"quá trang trọng\" — có thể xử lý bằng cách viết lại từng email sau khi xong, mãi mãi, hoặc bằng cách sửa đúng một chỉ dẫn đang khiến mọi email đều sai theo cùng một kiểu. Chỉ một trong hai cách khiến lời phàn nàn đó thực sự hết lặp lại."
+    },
+    "examples": [
+      {
+        "kind": "keep fixing symptoms",
+        "en": "Four weeks in a row, reviewers flag client emails as too formal, and each week someone manually rewrites the draft to sound more casual before it goes out.",
+        "vi": "Bốn tuần liên tiếp, người rà soát ghi nhận email gửi khách quá trang trọng, và mỗi tuần ai đó lại tự tay viết lại bản nháp cho bớt trang trọng trước khi gửi."
+      },
+      {
+        "kind": "fix the cause",
+        "en": "Updating the standing project instruction to describe this client base's actual tone once — casual, direct — so every future draft starts in the right register without a manual rewrite.",
+        "vi": "Cập nhật một lần chỉ dẫn cố định của Project để mô tả đúng giọng điệu thật của nhóm khách hàng này — thân mật, trực tiếp — để mọi bản nháp sau này bắt đầu đúng tông mà không cần viết lại tay."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Updating the standing instruction, once",
+        "vi": "Cập nhật một lần chỉ dẫn cố định"
+      },
+      "code": "Updated project instruction:\n\nWhen drafting emails for [Client X], use a casual, direct tone —\nshort sentences, no formal openers like \"I hope this finds you\nwell,\" first names only. This client's team has told us repeatedly\nthat our previous drafts read as too formal for how they work.\n\nApply this to every email for this client from now on, not just\nthis one."
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 760 330\" role=\"img\" aria-label=\"The same complaint appearing is checked for whether it is a one-off slip or a repeating pattern; a one-off gets fixed in place, while a pattern updates the standing instruction and gets re-checked on the next outputs.\"><defs><marker id=\"arw-adjusting-from-feedback\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker></defs><text x=\"380\" y=\"24\" text-anchor=\"middle\" class=\"dg-title\">ONE-OFF SLIP, OR A PATTERN?</text><g class=\"dg-shift\" transform=\"translate(0,30)\"><rect x=\"290\" y=\"16\" width=\"180\" height=\"42\" rx=\"9\" class=\"dg-node\"/><text x=\"380\" y=\"42\" text-anchor=\"middle\" class=\"dg-t\">Same complaint appears</text><path class=\"dg-arw\" d=\"M380,58 L380,88\" marker-end=\"url(#arw-adjusting-from-feedback)\"/><rect x=\"230\" y=\"90\" width=\"300\" height=\"90\" rx=\"12\" class=\"dg-em\"/><text x=\"380\" y=\"128\" text-anchor=\"middle\" class=\"dg-t\">One-off, or a repeating</text><text x=\"380\" y=\"146\" text-anchor=\"middle\" class=\"dg-t\">pattern across attempts?</text><path class=\"dg-arw\" d=\"M300,180 C260,205 210,210 170,220\" marker-end=\"url(#arw-adjusting-from-feedback)\"/><text x=\"195\" y=\"195\" text-anchor=\"middle\" class=\"dg-lbl\">one-off</text><rect x=\"30\" y=\"222\" width=\"300\" height=\"62\" rx=\"10\" class=\"dg-node\"/><text x=\"180\" y=\"245\" text-anchor=\"middle\" class=\"dg-t\">Fix this one instance;</text><text x=\"180\" y=\"263\" text-anchor=\"middle\" class=\"dg-t\">no process change needed</text><path class=\"dg-arw\" d=\"M460,180 C500,205 550,210 590,220\" marker-end=\"url(#arw-adjusting-from-feedback)\"/><text x=\"565\" y=\"195\" text-anchor=\"middle\" class=\"dg-lbl\">pattern</text><rect x=\"430\" y=\"222\" width=\"310\" height=\"62\" rx=\"10\" class=\"dg-node\"/><text x=\"585\" y=\"245\" text-anchor=\"middle\" class=\"dg-t\">Update the standing instruction,</text><text x=\"585\" y=\"263\" text-anchor=\"middle\" class=\"dg-t\">then re-check the next outputs</text></g>\n</svg>",
+  "questionIds": [
+    "ccao-141",
+    "ccao-142",
+    "ccao-143",
+    "ccao-144",
+    "ccao-145"
+  ],
+  "dgvi": {
+    "aria": "Cùng một lời phàn nàn xuất hiện lại được kiểm tra xem đó là một lỗi một lần hay một kiểu lặp lại; lỗi một lần thì sửa ngay tại chỗ, còn một kiểu lặp lại thì cập nhật chỉ dẫn chuẩn và được kiểm lại ở các output tiếp theo.",
+    "t": [
+      "LỖI MỘT LẦN, HAY LẶP THÀNH KIỂU?",
+      "Cùng một lời phàn nàn",
+      "Một lần, hay lặp",
+      "thành kiểu qua nhiều lần?",
+      "một lần",
+      "Sửa đúng lần này;",
+      "không cần đổi quy trình",
+      "lặp lại",
+      "Cập nhật chỉ dẫn chuẩn,",
+      "rồi kiểm lại các output sau"
+    ]
+  }
+}

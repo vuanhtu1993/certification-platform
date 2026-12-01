@@ -1,0 +1,118 @@
+{
+  "cert": "ccdv",
+  "domain": 2,
+  "task": "2.5",
+  "status": "ready",
+  "slug": "claude-application-design",
+  "domainLabel": {
+    "en": "Applications and Integration",
+    "vi": "Ứng dụng và tích hợp"
+  },
+  "objective": {
+    "en": "Claude Application Design",
+    "vi": "Thiết kế ứng dụng Claude"
+  },
+  "weight": "8.6%",
+  "title": {
+    "en": "Designing across interfaces, boundaries, and schemas",
+    "vi": "Thiết kế xuyên giao diện, ranh giới nội dung, và schema"
+  },
+  "lead": {
+    "en": "The same Claude model sits behind Claude Code, claude.ai Projects, and a raw API call — but none of those interfaces shares its configuration with any other, and the exam expects you to design around that fact, not assume it away.",
+    "vi": "Cùng một model Claude đứng sau Claude Code, claude.ai Project, và một lời gọi API thô — nhưng không giao diện nào trong số đó chia sẻ cấu hình với giao diện khác, và đề thi mong bạn thiết kế dựa trên sự thật đó, không giả định nó không tồn tại."
+  },
+  "guideQuote": "Design considerations for building Claude applications, including how Claude interprets instructions across interfaces (Claude Code, Desktop, claude.ai, API, SDKs), content boundaries, schema design, session hygiene, and plugin management.",
+  "mechanism": {
+    "en": [
+      {
+        "h": "Every interface keeps its own configuration — none of them sync",
+        "p": "A CLAUDE.md file that Claude Code discovers and loads is a feature of the Claude Code harness, not of the model. A claude.ai Project's custom instructions and uploaded knowledge live only inside that Project's own interface. A raw Messages API request starts from nothing: whatever instructions or reference material an application needs have to be read and included explicitly in that request, every time."
+      },
+      {
+        "h": "Mark content boundaries instead of concatenating everything",
+        "p": "Pasting a customer's message and internal policy notes into one undifferentiated block gives Claude no signal that they're different kinds of content — it can end up treating internal text as something the customer said. Wrapping each piece in a distinct, labeled section, and stating the assistant's intended scope up front, removes that ambiguity instead of hoping the model infers it."
+      },
+      {
+        "h": "Design the output schema so downstream code never has to guess",
+        "p": "Prose that varies in wording between requests breaks any parser written against one phrasing. A schema with typed, named fields — an enum for a fixed category, a nullable field for genuine uncertainty — gives Claude a fixed structure to fill and gives your code a fixed structure to read, with no regular expression standing between them."
+      },
+      {
+        "h": "Keep sessions scoped and plugins deliberately managed",
+        "p": "A shared, ever-growing message history leaks one user's details into another's replies; scoping each session to one user and one task, and ending it when that task is done, is what session hygiene means in practice. Plugins need the same discipline: review what each one actually contributes before enabling it alongside others, choose project scope for team-wide conventions versus personal scope for individual preference, and tell the team when a project-level plugin changes."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Mỗi giao diện giữ cấu hình riêng — không cái nào tự đồng bộ",
+        "p": "Một file CLAUDE.md mà Claude Code tự phát hiện và nạp là tính năng của harness Claude Code, không phải của model. Custom instructions và knowledge đã tải lên của một claude.ai Project chỉ sống bên trong chính giao diện của Project đó. Một request Messages API thô bắt đầu từ con số không: bất kỳ chỉ dẫn hay tài liệu tham khảo nào ứng dụng cần đều phải được đọc ra và đưa tường minh vào request đó, mỗi lần."
+      },
+      {
+        "h": "Đánh dấu ranh giới nội dung thay vì gộp chung mọi thứ",
+        "p": "Dán tin nhắn của khách hàng và ghi chú chính sách nội bộ vào một khối không phân biệt không cho Claude tín hiệu nào rằng đây là hai loại nội dung khác nhau — nó có thể coi văn bản nội bộ như điều khách hàng đã nói. Bọc mỗi phần trong một đoạn có nhãn riêng, rõ ràng, và nói rõ phạm vi dự định của trợ lý ngay từ đầu, xoá bỏ sự mập mờ đó thay vì trông chờ model tự suy ra."
+      },
+      {
+        "h": "Thiết kế schema đầu ra để code downstream không bao giờ phải đoán",
+        "p": "Văn xuôi diễn đạt khác nhau giữa các lần gọi phá hỏng bất kỳ parser nào viết theo một cách diễn đạt cụ thể. Một schema với các trường có tên, có kiểu — một enum cho một phân loại cố định, một trường nullable cho sự không chắc chắn thật sự — cho Claude một cấu trúc cố định để điền, và cho code của bạn một cấu trúc cố định để đọc, không có regular expression nào đứng giữa cả hai."
+      },
+      {
+        "h": "Giữ session đúng phạm vi và quản lý plugin có chủ đích",
+        "p": "Một lịch sử tin nhắn dùng chung, phình to mãi làm rò rỉ chi tiết của người dùng này sang câu trả lời cho người dùng khác; giới hạn mỗi session vào một người dùng và một tác vụ, rồi kết thúc nó khi tác vụ xong, chính là session hygiene trong thực tế. Plugin cũng cần cùng kỷ luật đó: rà soát xem mỗi plugin thực sự đóng góp gì trước khi bật nó cùng plugin khác, chọn phạm vi project cho quy ước dùng chung của team so với phạm vi cá nhân cho sở thích riêng, và báo cho team khi một plugin cấp project thay đổi."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "The same customer message reaches Claude two different ways — labeled and scoped, or dumped in as one undifferentiated block — and only one of them gives Claude, and the code around it, something reliable to act on.",
+      "vi": "Cùng một tin nhắn khách hàng tới Claude theo hai cách khác nhau — có nhãn và có phạm vi rõ ràng, hoặc bị dồn vào một khối không phân biệt — và chỉ một trong hai cho Claude, cùng code xung quanh nó, thứ gì đó đáng tin để hành động theo."
+    },
+    "examples": [
+      {
+        "kind": "unlabeled",
+        "en": "A support app concatenates a customer's raw message with internal policy notes into one block with no separation. Claude starts quoting the policy wording back to the customer as \"what you said earlier\" — it was never told which part was whose.",
+        "vi": "Một ứng dụng hỗ trợ gộp tin nhắn gốc của khách hàng với ghi chú chính sách nội bộ vào một khối, không có ranh giới nào. Claude bắt đầu trích lại câu chữ của chính sách cho khách hàng như \"điều bạn đã nói lúc trước\" — nó chưa từng được cho biết phần nào là của ai."
+      },
+      {
+        "kind": "schema",
+        "en": "An invoice-extraction app asks for a prose paragraph, and a regex-based parser downstream breaks every time Claude phrases the same fields slightly differently. Replacing the paragraph with typed fields — invoice_number as a string, amount as a number — removes the parsing problem at its source.",
+        "vi": "Một ứng dụng trích xuất hoá đơn yêu cầu một đoạn văn xuôi, và một parser dựa trên regex ở downstream bị hỏng mỗi khi Claude diễn đạt cùng các trường hơi khác nhau. Thay đoạn văn bằng các trường có kiểu — invoice_number kiểu string, amount kiểu number — xoá bỏ vấn đề phân tích ngay từ gốc."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Content boundaries and a typed output schema",
+        "vi": "Ranh giới nội dung và schema output có kiểu"
+      },
+      "code": "# Content boundary: label each source, never concatenate\nsystem = \"You only handle billing questions. Redirect anything else.\"\nuser_turn = (\n  \"<customer_message>\" + msg + \"</customer_message>\\n\"\n  \"<internal_policy_notes>\" + policy + \"</internal_policy_notes>\"\n)\n\n# Schema design: typed fields, not a prose paragraph\n{\n  \"invoice_number\": \"string\",\n  \"due_date\": \"YYYY-MM-DD\",\n  \"amount\": \"number\",\n  \"status\": \"enum: paid|overdue|unknown\"   # unknown, not a guess\n}"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 760 260\" role=\"img\" aria-label=\"Claude Code with its own CLAUDE.md, a claude.ai Project with its own custom instructions, and a direct API or SDK call each hold separate configuration, and Claude only ever sees what the specific request in front of it carries.\">\n<defs>\n<marker id=\"arw-claude-application-design\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n</defs>\n<rect x=\"20\" y=\"30\" width=\"200\" height=\"55\" rx=\"10\" class=\"dg-node\"/>\n<text x=\"120\" y=\"53\" text-anchor=\"middle\" class=\"dg-t\">Claude Code</text>\n<text x=\"120\" y=\"69\" text-anchor=\"middle\" class=\"dg-lbl\">CLAUDE.md, local config</text>\n<rect x=\"265\" y=\"30\" width=\"230\" height=\"55\" rx=\"10\" class=\"dg-node\"/>\n<text x=\"380\" y=\"53\" text-anchor=\"middle\" class=\"dg-t\">claude.ai Project</text>\n<text x=\"380\" y=\"69\" text-anchor=\"middle\" class=\"dg-lbl\">custom instructions + knowledge</text>\n<rect x=\"540\" y=\"30\" width=\"200\" height=\"55\" rx=\"10\" class=\"dg-node\"/>\n<text x=\"640\" y=\"53\" text-anchor=\"middle\" class=\"dg-t\">Direct API / SDK</text>\n<text x=\"640\" y=\"69\" text-anchor=\"middle\" class=\"dg-lbl\">starts from nothing</text>\n<rect x=\"280\" y=\"170\" width=\"200\" height=\"60\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"380\" y=\"194\" text-anchor=\"middle\" class=\"dg-t\">Claude</text>\n<text x=\"380\" y=\"210\" text-anchor=\"middle\" class=\"dg-lbl\">sees only this request</text>\n<path class=\"dg-arw\" d=\"M120,85 L280,170\" marker-end=\"url(#arw-claude-application-design)\"/>\n<path class=\"dg-arw\" d=\"M380,85 L380,170\" marker-end=\"url(#arw-claude-application-design)\"/>\n<path class=\"dg-arw\" d=\"M640,85 L480,170\" marker-end=\"url(#arw-claude-application-design)\"/>\n<text x=\"380\" y=\"18\" text-anchor=\"middle\" class=\"dg-lbl\">no shared config channel between interfaces</text>\n</svg>",
+  "questionIds": [
+    "ccdv-023",
+    "ccdv-024",
+    "ccdv-025",
+    "ccdv-026",
+    "ccdv-027",
+    "ccdv-028",
+    "ccdv-029",
+    "ccdv-030",
+    "ccdv-031",
+    "ccdv-032",
+    "ccdv-033",
+    "ccdv-034",
+    "ccdv-035"
+  ],
+  "dgvi": {
+    "aria": "Claude Code với CLAUDE.md riêng của nó, một claude.ai Project với custom instructions riêng, và một lời gọi API hoặc SDK trực tiếp đều giữ cấu hình tách biệt, và Claude chỉ bao giờ thấy những gì request cụ thể trước mắt nó mang theo.",
+    "t": [
+      "Claude Code",
+      "CLAUDE.md, config cục bộ",
+      "claude.ai Project",
+      "custom instructions + knowledge",
+      "API / SDK trực tiếp",
+      "bắt đầu từ số 0",
+      "Claude",
+      "chỉ thấy request này",
+      "không có kênh config chung giữa các interface"
+    ]
+  }
+}

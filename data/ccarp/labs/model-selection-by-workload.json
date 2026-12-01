@@ -1,0 +1,112 @@
+{
+  "cert": "ccarp",
+  "domain": 2,
+  "task": "2.1",
+  "status": "ready",
+  "slug": "model-selection-by-workload",
+  "domainLabel": {
+    "en": "Claude Models, Prompting & Context Engineering",
+    "vi": "Model Claude, prompting và context engineering"
+  },
+  "objective": {
+    "en": "Model selection",
+    "vi": "Chọn model"
+  },
+  "weight": "13%",
+  "title": {
+    "en": "Choosing a model tier for the workload",
+    "vi": "Chọn tier model theo khối lượng công việc"
+  },
+  "lead": {
+    "en": "Every production Claude deployment eventually asks the same question: which model tier actually fits this workload, and what happens to cost and latency once volume multiplies that choice by millions of calls.",
+    "vi": "Mọi triển khai Claude trong production sớm muộn cũng gặp cùng một câu hỏi: tier model nào thực sự phù hợp với khối lượng công việc này, và điều gì xảy ra với chi phí, độ trễ khi khối lượng nhân con số đó lên hàng triệu lượt gọi."
+  },
+  "guideQuote": "Select appropriate Claude models based on trade-offs",
+  "mechanism": {
+    "en": [
+      {
+        "h": "Start from what the task actually needs",
+        "p": "The reasoning depth a task genuinely requires sets the floor for which tier can handle it — not habit, not whichever tier the last project used, and not a vendor's reported parameter count. A bigger headline number does not guarantee a better result on your specific workload."
+      },
+      {
+        "h": "Cost and latency compound at volume",
+        "p": "A per-call cost difference that looks trivial in isolation multiplies hard once a workload runs at production volume, and different tiers carry meaningfully different typical response times. Both have to be weighed against what the product's latency budget and finance's cost cap actually allow."
+      },
+      {
+        "h": "Escalate only the hard cases",
+        "p": "For high-volume, low-complexity work, route the bulk of traffic to the fastest, cheapest tier that clears the accuracy bar, and escalate only the subset flagged as low-confidence or ambiguous to a stronger tier for a second pass. This cascade pattern is what lets a system hit both a tight latency SLA and a tight budget at real scale."
+      },
+      {
+        "h": "Offline work flips the calculus",
+        "p": "When a job runs as an unattended batch with no interactive latency requirement, the top tier's higher per-call cost and latency stop being a liability — correctness is what matters, and batch processing can reduce the cost further on top of that. The right tier is not fixed; it follows the task's SLA and volume, not the other way around."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Bắt đầu từ thứ tác vụ thực sự cần",
+        "p": "Độ sâu suy luận mà một tác vụ thực sự đòi hỏi mới là thứ quyết định tier nào đảm đương được nó — không phải thói quen, không phải tier dự án trước đã dùng, và không phải số tham số nhà cung cấp công bố. Một con số nghe hoành tráng hơn không đảm bảo kết quả tốt hơn trên đúng workload của bạn."
+      },
+      {
+        "h": "Chi phí và độ trễ nhân lên theo quy mô",
+        "p": "Một chênh lệch chi phí mỗi lượt gọi tưởng như không đáng kể sẽ nhân lên rất mạnh khi workload chạy ở quy mô production, và các tier khác nhau có thời gian phản hồi điển hình khác nhau đáng kể. Cả hai phải được cân với đúng ngân sách độ trễ sản phẩm chấp nhận được và trần chi phí tài chính cho phép."
+      },
+      {
+        "h": "Chỉ đẩy lên tier mạnh những ca khó",
+        "p": "Với công việc khối lượng lớn, độ phức tạp thấp, hãy đưa phần lớn lưu lượng vào tier nhanh, rẻ nhất mà vẫn đạt ngưỡng chính xác, và chỉ đẩy phần bị đánh dấu không chắc chắn hoặc mập mờ lên tier mạnh hơn để xử lý lần hai. Mẫu hình cascade này là thứ giúp hệ thống đạt cả SLA độ trễ chặt lẫn ngân sách chặt ở quy mô thật."
+      },
+      {
+        "h": "Công việc offline đảo ngược phép tính",
+        "p": "Khi một công việc chạy như một batch không cần giám sát, không có yêu cầu độ trễ tương tác, chi phí và độ trễ mỗi lượt gọi cao hơn của tier mạnh nhất không còn là điểm yếu — độ chính xác mới là thứ quan trọng, và xử lý theo batch còn có thể giảm thêm chi phí. Tier đúng không cố định; nó đi theo SLA và khối lượng của tác vụ, chứ không phải ngược lại."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "The same decision, two directions: a 50-million-a-day moderation queue routes to the cheapest tier that clears the bar with escalation for the ambiguous minority, while an overnight legal due-diligence pass routes to the top tier precisely because it runs offline.",
+      "vi": "Cùng một quyết định, hai hướng khác nhau: một hàng đợi kiểm duyệt 50 triệu lượt/ngày định tuyến vào tier rẻ nhất vẫn đạt yêu cầu, kèm escalation cho phần thiểu số mập mờ, còn một đợt rà soát pháp lý qua đêm định tuyến vào tier mạnh nhất chính vì nó chạy offline."
+    },
+    "examples": [
+      {
+        "kind": "cascade",
+        "en": "Content moderation at 50M comments/day, sub-300ms SLA, tight budget: route the bulk to the fastest/cheapest tier, escalate only low-confidence flags to a stronger tier for a second pass.",
+        "vi": "Kiểm duyệt nội dung 50 triệu bình luận/ngày, SLA dưới 300ms, ngân sách chặt: đưa phần lớn vào tier nhanh/rẻ nhất, chỉ đẩy các trường hợp bị đánh dấu không chắc chắn lên tier mạnh hơn để xử lý lần hai."
+      },
+      {
+        "kind": "batch",
+        "en": "Legal due-diligence across interacting clauses, correctness over speed, unattended overnight batch: the top-capability tier's higher cost and latency stop being a weakness once there's no interactive SLA to violate.",
+        "vi": "Rà soát pháp lý trên các điều khoản tương tác nhau, độ chính xác quan trọng hơn tốc độ, chạy batch qua đêm không giám sát: chi phí và độ trễ cao hơn của tier mạnh nhất không còn là điểm yếu một khi không có SLA tương tác nào để vi phạm."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "A tier-selection function, in pseudocode",
+        "vi": "Hàm chọn tier, dạng mã giả"
+      },
+      "code": "def choose_tier(task, volume, has_sla):\n    if not has_sla and task.needs_deep_reasoning():\n        return \"top_tier\", \"batch\"       # offline: depth wins, cost is ok\n    tier = \"cheapest_tier\"               # default: bulk, shallow work\n    result = run(tier, task)\n    if result.confidence == \"low\":\n        tier = \"stronger_tier\"           # escalate only the hard cases\n        result = run(tier, task)\n    return tier, result"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 780 260\" role=\"img\" aria-label=\"A new workload's reasoning depth and latency/cost SLA decide the model tier: deep offline work routes to the top tier with batch processing, while shallow high-volume work routes to the cheapest tier that clears the bar, escalating only low-confidence outputs to a stronger tier.\">\n<defs>\n<marker id=\"arw-model-selection-by-workload\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n</defs>\n<rect x=\"20\" y=\"100\" width=\"170\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"105\" y=\"121\" text-anchor=\"middle\" class=\"dg-t\">New workload</text>\n<text x=\"105\" y=\"137\" text-anchor=\"middle\" class=\"dg-t\">arrives</text>\n<rect x=\"230\" y=\"90\" width=\"170\" height=\"70\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"315\" y=\"115\" text-anchor=\"middle\" class=\"dg-t\">Reasoning depth vs.</text>\n<text x=\"315\" y=\"131\" text-anchor=\"middle\" class=\"dg-t\">latency/cost SLA?</text>\n<rect x=\"440\" y=\"5\" width=\"180\" height=\"55\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"530\" y=\"27\" text-anchor=\"middle\" class=\"dg-t\">Top tier +</text>\n<text x=\"530\" y=\"43\" text-anchor=\"middle\" class=\"dg-t\">batch overnight</text>\n<rect x=\"440\" y=\"180\" width=\"170\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"525\" y=\"201\" text-anchor=\"middle\" class=\"dg-t\">Cheapest tier</text>\n<text x=\"525\" y=\"217\" text-anchor=\"middle\" class=\"dg-t\">that clears the bar</text>\n<rect x=\"620\" y=\"180\" width=\"140\" height=\"70\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"690\" y=\"205\" text-anchor=\"middle\" class=\"dg-t\">Escalate only</text>\n<text x=\"690\" y=\"221\" text-anchor=\"middle\" class=\"dg-t\">low-confidence</text>\n<text x=\"690\" y=\"237\" text-anchor=\"middle\" class=\"dg-lbl\">to a stronger tier</text>\n<path class=\"dg-arw\" d=\"M190,125 L230,125\" marker-end=\"url(#arw-model-selection-by-workload)\"/>\n<path class=\"dg-arw\" d=\"M400,105 L420,105 L420,32 L440,32\" marker-end=\"url(#arw-model-selection-by-workload)\"/>\n<text x=\"412\" y=\"72\" text-anchor=\"end\" class=\"dg-lbl\">deep, offline</text>\n<path class=\"dg-arw\" d=\"M400,145 L420,145 L420,205 L440,205\" marker-end=\"url(#arw-model-selection-by-workload)\"/>\n<text x=\"412\" y=\"175\" text-anchor=\"end\" class=\"dg-lbl\">shallow, high-volume</text>\n<path class=\"dg-arw\" d=\"M610,205 L620,215\" marker-end=\"url(#arw-model-selection-by-workload)\"/>\n</svg>",
+  "questionIds": [
+    "ccarp-026",
+    "ccarp-027",
+    "ccarp-028"
+  ],
+  "dgvi": {
+    "aria": "Độ sâu suy luận và SLA về độ trễ/chi phí của một workload mới quyết định tier model: việc sâu chạy offline dẫn tới tier cao nhất kèm batch processing, còn việc nông khối lượng lớn dẫn tới tier rẻ nhất vẫn đạt yêu cầu, chỉ đẩy lên tier mạnh hơn với các kết quả độ tin cậy thấp.",
+    "t": [
+      "Workload mới",
+      "xuất hiện",
+      "Độ sâu suy luận so với",
+      "SLA latency/chi phí?",
+      "Tier cao +",
+      "batch qua đêm",
+      "Tier rẻ nhất",
+      "vẫn đạt yêu cầu",
+      "Chỉ đẩy lên",
+      "độ tin cậy thấp",
+      "sang tier mạnh hơn",
+      "sâu, offline",
+      "nông, khối lượng lớn"
+    ]
+  }
+}

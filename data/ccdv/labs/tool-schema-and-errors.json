@@ -1,0 +1,114 @@
+{
+  "cert": "ccdv",
+  "domain": 8,
+  "task": "8.1",
+  "status": "ready",
+  "slug": "tool-schema-and-errors",
+  "domainLabel": {
+    "en": "Tools and MCPs",
+    "vi": "Tool và MCP"
+  },
+  "objective": {
+    "en": "Tool Implementation",
+    "vi": "Triển khai tool"
+  },
+  "weight": "4.4%",
+  "title": {
+    "en": "Tool schema, choice & error handling",
+    "vi": "Schema tool, tool_choice và xử lý lỗi"
+  },
+  "lead": {
+    "en": "Every custom tool Claude calls is a contract written in three places at once — a JSON Schema Claude validates against, a description Claude reads to decide when to use it, and error handling that decides what Claude does when the call goes wrong — and this task is where the exam checks you know all three.",
+    "vi": "Mỗi custom tool mà Claude gọi là một hợp đồng viết cùng lúc ở ba chỗ — một JSON Schema Claude kiểm theo, một mô tả Claude đọc để quyết định khi nào dùng, và cách xử lý lỗi quyết định Claude làm gì khi lời gọi hỏng — và task này là chỗ đề thi kiểm tra bạn có nắm cả ba hay không."
+  },
+  "guideQuote": "Tool implementation practices for Claude applications, including tool use and function calling, configuration for external system interaction, tool description writing, error handling, tool usage patterns (agentic harness dispatch, client-side vs. server-side tools, approval patterns), and tool set construction best practices.",
+  "mechanism": {
+    "en": [
+      {
+        "h": "input_schema is the contract, not the description",
+        "p": "A tool's expected arguments are declared as a JSON Schema object under input_schema — a \"type\": \"object\" root, a properties map that types each parameter, and a required array naming what must be present. That is what makes the input machine-checkable, not the prose in the description."
+      },
+      {
+        "h": "The description is what makes Claude pick the right tool",
+        "p": "Between two similar tools, Claude decides which one to call mostly from its description. Stating the exact expected input, a concrete example, and when to use this one instead of a similar tool gives the model real signal — a bare name or backend implementation detail does not."
+      },
+      {
+        "h": "tool_choice and parallel calls control how Claude invokes them",
+        "p": "tool_choice can force a specific tool (\"tool\" with a name), require some tool (\"any\"), block tools entirely (\"none\"), or leave it to the model (\"auto\", the default). By default Claude can also return several tool_use blocks in one turn for independent tools — unless disable_parallel_tool_use suppresses that."
+      },
+      {
+        "h": "Errors and destructive actions need explicit handling",
+        "p": "A failed call should come back as a tool_result with is_error set to true and a real description of what went wrong, so Claude can judge whether retrying makes sense — a bare \"Error\" string leaves it guessing. And a client-side tool that performs a destructive action, like deleting a record, needs a human approval step in your own application before the deletion code runs, regardless of what the tool_use block requested."
+      }
+    ],
+    "vi": [
+      {
+        "h": "input_schema mới là hợp đồng, không phải mô tả",
+        "p": "Tham số kỳ vọng của một tool được khai báo dưới dạng đối tượng JSON Schema trong input_schema — gốc \"type\": \"object\", một properties gán kiểu cho từng tham số, và một required nêu tên những gì bắt buộc phải có. Đó mới là thứ khiến đầu vào kiểm tra được bằng máy, không phải câu chữ trong mô tả."
+      },
+      {
+        "h": "Mô tả là thứ khiến Claude chọn đúng tool",
+        "p": "Giữa hai tool giống nhau, Claude chọn tool nào để gọi chủ yếu dựa vào mô tả của nó. Nêu rõ đầu vào tool cần, kèm một ví dụ cụ thể, và khi nào dùng tool này thay vì một tool tương tự cho model tín hiệu thật sự — một cái tên trơ trọi hay chi tiết cài đặt backend thì không."
+      },
+      {
+        "h": "tool_choice và gọi song song điều khiển cách Claude gọi tool",
+        "p": "tool_choice có thể ép một tool cụ thể (\"tool\" kèm name), bắt buộc phải gọi một tool nào đó (\"any\"), chặn hẳn việc gọi tool (\"none\"), hoặc để model tự quyết (\"auto\", mặc định). Theo mặc định Claude cũng có thể trả về nhiều khối tool_use trong cùng một lượt cho các tool độc lập — trừ khi disable_parallel_tool_use chặn hành vi đó."
+      },
+      {
+        "h": "Lỗi và hành động phá huỷ cần được xử lý rõ ràng",
+        "p": "Một lời gọi thất bại nên trả về dưới dạng tool_result với is_error là true kèm mô tả thật về việc gì đã hỏng, để Claude đánh giá được việc thử lại có hợp lý hay không — một chuỗi \"Error\" trơ trọi khiến nó chỉ còn cách đoán. Và một client-side tool thực hiện hành động phá huỷ, như xoá một bản ghi, cần một bước xác nhận của con người trong chính ứng dụng của bạn trước khi đoạn code xoá chạy, bất kể khối tool_use yêu cầu gì."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "The same tool call flows from a schema and description Claude used to decide to call it, through a human approval gate when the action is destructive, to execution and a result that tells Claude plainly whether to retry.",
+      "vi": "Cùng một lời gọi tool đi từ một schema và mô tả mà Claude đã dùng để quyết định gọi nó, qua một cổng xác nhận của con người khi hành động là phá huỷ, tới lúc thực thi và một kết quả nói rõ cho Claude biết có nên thử lại hay không."
+    },
+    "examples": [
+      {
+        "kind": "underspecified",
+        "en": "A tool named delete_record has no input_schema beyond a name, and a description reading only \"deletes a record.\" Claude sometimes omits the required record_id, and the same tool fires on a destructive delete with no approval step at all.",
+        "vi": "Một tool tên delete_record không có input_schema nào ngoài cái tên, và mô tả chỉ vỏn vẹn \"deletes a record.\" Claude thỉnh thoảng bỏ sót record_id bắt buộc, và cùng tool đó kích hoạt một lần xoá phá huỷ mà không có bước xác nhận nào."
+      },
+      {
+        "kind": "specified",
+        "en": "The same tool declares input_schema with record_id required and typed, a description stating exactly when to call it versus archive_record, and an application-side approval step before the deletion code runs — Claude's call is well-formed, and a human clears it before anything is actually deleted.",
+        "vi": "Cùng tool đó khai báo input_schema với record_id bắt buộc và có kiểu, một mô tả nêu rõ khi nào gọi nó thay vì archive_record, và một bước xác nhận phía ứng dụng trước khi đoạn code xoá chạy — lời gọi của Claude đúng định dạng, và một con người thông qua nó trước khi bất cứ gì thật sự bị xoá."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "A well-specified tool, forced choice, and an error Claude can act on",
+        "vi": "Một tool đặc tả đầy đủ, ép chọn, và một lỗi Claude có thể hành động theo"
+      },
+      "code": "tools = [{\n  \"name\": \"delete_record\",\n  \"description\": \"Permanently delete one record by id. Use archive_record instead if reversible.\",\n  \"input_schema\": {\"type\": \"object\",\n    \"properties\": {\"record_id\": {\"type\": \"string\"}}, \"required\": [\"record_id\"]}}]\n\n# Force this exact tool when the endpoint's whole job is deletion\ntool_choice = {\"type\": \"tool\", \"name\": \"delete_record\"}\n\n# On failure, tell Claude clearly so it can decide whether to retry\ntool_result = {\"tool_use_id\": call.id, \"is_error\": True,\n                \"content\": \"timeout: gateway did not respond in 5s\"}"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 880 260\" role=\"img\" aria-label=\"A tool call defined with a schema and description is selected by Claude; a destructive action routes through a human approval gate before executing, while other calls execute directly, and every result returns with is_error set so Claude can decide whether to retry.\">\n<defs>\n<marker id=\"arw-tool-schema-and-errors\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n</defs>\n<rect x=\"20\" y=\"110\" width=\"190\" height=\"55\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"115\" y=\"133\" text-anchor=\"middle\" class=\"dg-t\">Define input_schema</text>\n<text x=\"115\" y=\"149\" text-anchor=\"middle\" class=\"dg-t\">+ description</text>\n<rect x=\"250\" y=\"110\" width=\"190\" height=\"55\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"345\" y=\"133\" text-anchor=\"middle\" class=\"dg-t\">Claude selects tool</text>\n<text x=\"345\" y=\"149\" text-anchor=\"middle\" class=\"dg-t\">via tool_choice</text>\n<rect x=\"480\" y=\"30\" width=\"190\" height=\"55\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"575\" y=\"53\" text-anchor=\"middle\" class=\"dg-t\">Destructive?</text>\n<text x=\"575\" y=\"69\" text-anchor=\"middle\" class=\"dg-t\">human approval gate</text>\n<rect x=\"480\" y=\"150\" width=\"150\" height=\"55\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"555\" y=\"182\" text-anchor=\"middle\" class=\"dg-t\">Tool executes</text>\n<rect x=\"670\" y=\"150\" width=\"190\" height=\"60\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"765\" y=\"176\" text-anchor=\"middle\" class=\"dg-t\">tool_result: is_error</text>\n<text x=\"765\" y=\"192\" text-anchor=\"middle\" class=\"dg-t\">→ Claude decides retry</text>\n<path class=\"dg-arw\" d=\"M210,137 L250,137\" marker-end=\"url(#arw-tool-schema-and-errors)\"/>\n<path class=\"dg-arw\" d=\"M345,110 L345,60 L480,60\" marker-end=\"url(#arw-tool-schema-and-errors)\"/>\n<text x=\"400\" y=\"45\" text-anchor=\"middle\" class=\"dg-lbl\">destructive</text>\n<path class=\"dg-arw\" d=\"M345,165 L345,225 L555,225 L555,205\" marker-end=\"url(#arw-tool-schema-and-errors)\"/>\n<text x=\"450\" y=\"240\" text-anchor=\"middle\" class=\"dg-lbl\">safe</text>\n<path class=\"dg-arw\" d=\"M630,177 L670,180\" marker-end=\"url(#arw-tool-schema-and-errors)\"/>\n</svg>",
+  "questionIds": [
+    "ccdv-135",
+    "ccdv-136",
+    "ccdv-137",
+    "ccdv-138",
+    "ccdv-140",
+    "ccdv-141",
+    "ccdv-139"
+  ],
+  "dgvi": {
+    "aria": "Một lời gọi tool được định nghĩa bằng một schema và mô tả được Claude chọn; một hành động phá huỷ đi qua một cổng duyệt của con người trước khi thực thi, còn các lời gọi khác thực thi trực tiếp, và mọi kết quả trả về đều có is_error để Claude quyết định có retry hay không.",
+    "t": [
+      "Định nghĩa input_schema",
+      "+ description",
+      "Claude chọn tool",
+      "qua tool_choice",
+      "Có phá huỷ?",
+      "cổng duyệt của người",
+      "Tool thực thi",
+      "tool_result: is_error",
+      "→ Claude quyết định retry",
+      "phá huỷ",
+      "an toàn"
+    ]
+  }
+}

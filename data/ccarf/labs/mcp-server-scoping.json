@@ -1,0 +1,349 @@
+{
+  "cert": "ccarf",
+  "domain": 2,
+  "task": "2.4",
+  "status": "ready",
+  "slug": "mcp-server-scoping",
+  "domainLabel": {
+    "en": "Tool Design & MCP Integration",
+    "vi": "Thiết kế tool và tích hợp MCP"
+  },
+  "objective": {
+    "en": "MCP integration",
+    "vi": "Tích hợp MCP"
+  },
+  "weight": "18%",
+  "title": {
+    "en": "MCP server integration",
+    "vi": "Tích hợp MCP server"
+  },
+  "lead": {
+    "en": "Your team needs live issue data. You also have a log-tail server you are testing in several repositories. Where should each connection live, and how can Claude find the issue it needs on its first lookup?",
+    "vi": "Cả nhóm cần dữ liệu issue mới nhất. Bạn cũng đang thử nghiệm một server đọc log trong vài repository. Nên khai báo từng kết nối ở đâu, và làm sao để Claude tìm đúng issue ngay từ lần tra cứu đầu tiên?"
+  },
+  "guideQuote": "MCP server scoping: project-level (.mcp.json) for shared team tooling vs user-level (~/.claude.json) for personal/experimental servers. Environment variable expansion in .mcp.json (e.g., ${GITHUB_TOKEN}) for credential management without committing secrets. That tools from all configured MCP servers are discovered at connection time and available simultaneously to the agent. MCP resources as a mechanism for exposing content catalogs (e.g., issue summaries, documentation hierarchies, database schemas) to reduce exploratory tool calls.",
+  "examScope": {
+    "knowledge": {
+      "en": [
+        "MCP server scoping: project-level (.mcp.json) for shared team tooling vs user-level (~/.claude.json) for personal/experimental servers",
+        "Environment variable expansion in .mcp.json (e.g., ${GITHUB_TOKEN}) for credential management without committing secrets",
+        "That tools from all configured MCP servers are discovered at connection time and available simultaneously to the agent",
+        "MCP resources as a mechanism for exposing content catalogs (e.g., issue summaries, documentation hierarchies, database schemas) to reduce exploratory tool calls"
+      ],
+      "vi": [
+        "Phân phạm vi MCP server: cấp project (.mcp.json) cho công cụ dùng chung của nhóm so với cấp user (~/.claude.json) cho server cá nhân hoặc thử nghiệm",
+        "Cơ chế mở rộng biến môi trường trong .mcp.json (ví dụ: ${GITHUB_TOKEN}) để quản lý thông tin xác thực mà không commit secret lên repo",
+        "Các tool từ mọi MCP server đã cấu hình đều được phát hiện tại thời điểm kết nối và sẵn sàng đồng thời cho agent sử dụng",
+        "MCP resource như cơ chế công bố danh mục nội dung (ví dụ: tóm tắt issue, cấu trúc phân cấp tài liệu, schema cơ sở dữ liệu) nhằm giảm các lượt gọi tool thăm dò"
+      ]
+    },
+    "skills": {
+      "en": [
+        "Configuring shared MCP servers in project-scoped .mcp.json with environment variable expansion for authentication tokens",
+        "Configuring personal/experimental MCP servers in user-scoped ~/.claude.json",
+        "Enhancing MCP tool descriptions to explain capabilities and outputs in detail, preventing the agent from preferring built-in tools (like Grep) over more capable MCP tools",
+        "Choosing existing community MCP servers over custom implementations for standard integrations (e.g., Jira), reserving custom servers for team-specific workflows",
+        "Exposing content catalogs as MCP resources to give agents visibility into available data without requiring exploratory tool calls"
+      ],
+      "vi": [
+        "Cấu hình các MCP server dùng chung trong .mcp.json phạm vi project kèm mở rộng biến môi trường cho token xác thực",
+        "Cấu hình các MCP server cá nhân hoặc thử nghiệm trong ~/.claude.json phạm vi user",
+        "Cải thiện mô tả MCP tool để giải thích chi tiết khả năng và đầu ra, tránh việc agent ưu tiên tool có sẵn (như Grep) thay cho MCP tool phù hợp và mạnh hơn",
+        "Ưu tiên dùng MCP server cộng đồng có sẵn thay vì tự xây mới cho các tích hợp chuẩn (ví dụ: Jira), chỉ dành server tự xây cho quy trình đặc thù của nhóm",
+        "Công bố danh mục nội dung dưới dạng MCP resource để agent nắm được dữ liệu hiện có mà không cần gọi tool thăm dò"
+      ]
+    }
+  },
+  "mechanism": {
+    "en": [
+      {
+        "h": "Scope MCP servers: project `.mcp.json` vs user `~/.claude.json`",
+        "p": "Commit the team’s server configuration in `.mcp.json` at the project root. In a typical interactive session, Claude Code asks for approval before using a project server. For a private log-tail server you test across projects, use user scope in `~/.claude.json`. The default local scope uses the same file but stores the entry under one project’s path.",
+        "syntax": "bash",
+        "code": "# Personal test server, already listening on this machine\nclaude mcp add --scope user --transport http log-tail http://127.0.0.1:8787/mcp\nclaude mcp get log-tail"
+      },
+      {
+        "h": "Inject credentials safely via `${ENV_VAR}` expansion in `.mcp.json`",
+        "p": "In the project file, give an HTTP server its endpoint and the header its authentication scheme requires. The header fragment below assumes a GitHub integration that accepts bearer tokens. Commit the literal `${GITHUB_TOKEN}` reference. Each teammate sets that variable in the environment that launches Claude Code, so the checked-in configuration works with each person’s credentials.",
+        "syntax": "json",
+        "code": "{\n  \"headers\": {\n    \"Authorization\": \"Bearer ${GITHUB_TOKEN}\"\n  }\n}"
+      },
+      {
+        "h": "Understand MCP tool discovery at connection vs on-demand Tool Search",
+        "p": "In the exam scenario, Claude discovers tools when their servers connect and can use tools from both servers in one session. With Tool Search enabled, tool names and server instructions are available first. Claude loads a matching tool’s full definition when it needs it. The illustrative trace shows which definition a request for live issues brings into context.",
+        "syntax": "text",
+        "code": "Connected servers    github, log-tail\nTool names           search_issues, read_tail\nRequested operation  search_issues\nDefinition loaded    search_issues"
+      },
+      {
+        "h": "Enhance MCP tool descriptions and choose community vs custom servers",
+        "p": "For a standard Jira lookup, start with an existing community server that supports the required fields. Describe the input, where the data comes from and what the tool returns. That gives Claude a reason to choose it for a live ticket status. Built-in `Grep` can find ticket mentions in local files. A team-specific operation missing from existing servers can justify a custom integration.",
+        "syntax": "json",
+        "code": "{\n  \"name\": \"get_issue\",\n  \"description\": \"Look up a live Jira issue by key. Returns its summary, status and assignee. Use Grep for mentions in repository files.\"\n}"
+      },
+      {
+        "h": "Expose read-only catalogs via MCP resources before invoking tools",
+        "p": "Have the server publish a readable resource containing issue keys and summaries, or schema names and their purposes. Claude can list the advertised resources, read the selected catalog by URI, and pick the entry that matches the request. A subsequent issue-update tool call can then use the known key. The sample shows the contents of the issue catalog at `catalog://eng/issues`.",
+        "syntax": "json",
+        "code": "{\n  \"issues\": [\n    {\"key\": \"ENG-42\", \"summary\": \"Invoice timeout\"},\n    {\"key\": \"ENG-53\", \"summary\": \"Stale release notes\"}\n  ]\n}"
+      }
+    ],
+    "vi": [
+      {
+        "h": "Phân phạm vi MCP server: project `.mcp.json` vs user `~/.claude.json`",
+        "p": "Commit cấu hình server dùng chung vào `.mcp.json` ở thư mục gốc dự án. Trong phiên tương tác thông thường, Claude Code hỏi người dùng trước khi sử dụng server ở project scope. Với server đọc log mà bạn thử trên nhiều dự án, hãy chọn user scope trong `~/.claude.json`. Local scope là mặc định và lưu cấu hình trong cùng file, dưới đường dẫn của từng dự án.",
+        "syntax": "bash",
+        "code": "# Personal test server, already listening on this machine\nclaude mcp add --scope user --transport http log-tail http://127.0.0.1:8787/mcp\nclaude mcp get log-tail"
+      },
+      {
+        "h": "Nạp thông tin xác thực an toàn bằng biến môi trường `${ENV_VAR}` trong `.mcp.json`",
+        "p": "Trong file dự án, khai báo endpoint của HTTP server và header mà cơ chế xác thực yêu cầu. Đoạn header dưới đây giả định tích hợp GitHub chấp nhận bearer token. Commit nguyên tham chiếu `${GITHUB_TOKEN}`. Mỗi thành viên đặt biến này trong môi trường dùng để khởi chạy Claude Code, nhờ đó một cấu hình dùng chung vẫn sử dụng thông tin xác thực riêng của từng người.",
+        "syntax": "json",
+        "code": "{\n  \"headers\": {\n    \"Authorization\": \"Bearer ${GITHUB_TOKEN}\"\n  }\n}"
+      },
+      {
+        "h": "Phân biệt phát hiện tool khi kết nối với nạp theo nhu cầu qua Tool Search",
+        "p": "Trong tình huống đề thi, Claude phát hiện các tool khi server kết nối và có thể dùng tool của cả hai server trong cùng phiên. Khi bật Tool Search, ban đầu Claude có tên tool và hướng dẫn của server. Claude tải định nghĩa đầy đủ của tool phù hợp khi cần. Ví dụ dưới đây cho thấy yêu cầu tra cứu issue hiện tại đưa định nghĩa nào vào ngữ cảnh.",
+        "syntax": "text",
+        "code": "Connected servers    github, log-tail\nTool names           search_issues, read_tail\nRequested operation  search_issues\nDefinition loaded    search_issues"
+      },
+      {
+        "h": "Nâng chất lượng mô tả MCP tool và chọn server cộng đồng hay tự xây",
+        "p": "Để tra cứu Jira thông thường, hãy chọn server cộng đồng có sẵn hỗ trợ những trường cần lấy. Mô tả đầu vào, nguồn dữ liệu và kết quả của tool để Claude chọn đúng tool khi cần trạng thái hiện tại của ticket. Tool tích hợp sẵn `Grep` tìm được chỗ nhắc đến ticket trong file cục bộ. Nếu thao tác đặc thù của nhóm chưa có server nào hỗ trợ, hãy cân nhắc tự viết tích hợp.",
+        "syntax": "json",
+        "code": "{\n  \"name\": \"get_issue\",\n  \"description\": \"Look up a live Jira issue by key. Returns its summary, status and assignee. Use Grep for mentions in repository files.\"\n}"
+      },
+      {
+        "h": "Cung cấp danh mục chỉ đọc qua MCP resources trước khi gọi tool",
+        "p": "Cho server cung cấp một resource chứa mã và tóm tắt của các issue, hoặc tên và mục đích của từng schema. Claude có thể liệt kê các resource, đọc danh mục đã chọn theo URI rồi tìm mục khớp yêu cầu. Khi gọi tool cập nhật issue, Claude đã biết mã chính xác. Ví dụ dưới đây là nội dung danh mục issue tại `catalog://eng/issues`.",
+        "syntax": "json",
+        "code": "{\n  \"issues\": [\n    {\"key\": \"ENG-42\", \"summary\": \"Invoice timeout\"},\n    {\"key\": \"ENG-53\", \"summary\": \"Stale release notes\"}\n  ]\n}"
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "Configure a team server and a private test server. Then find the resource that identifies the issue to update. In the project configuration below, supply your approved GitHub MCP endpoint through `GITHUB_MCP_URL` and its bearer token through `GITHUB_TOKEN` before starting Claude Code.",
+      "vi": "Cấu hình server dùng chung và server thử nghiệm cá nhân, rồi chọn resource giúp xác định issue cần cập nhật. Với cấu hình dự án dưới đây, hãy đặt endpoint MCP GitHub được phép dùng vào `GITHUB_MCP_URL` và bearer token tương ứng vào `GITHUB_TOKEN` trước khi khởi chạy Claude Code."
+    },
+    "examples": [
+      {
+        "kind": "inline-secret",
+        "en": "An engineer pastes a live token into the team’s project file and registers the experimental log-tail server beside it. A checkout now distributes both the credential and a private test configuration.",
+        "vi": "Một kỹ sư dán token thật vào file dự án rồi khai báo cả server đọc log đang thử nghiệm trong đó. Mỗi bản checkout sẽ chứa cả thông tin xác thực lẫn cấu hình thử nghiệm cá nhân."
+      },
+      {
+        "kind": "env-expansion",
+        "en": "Commit the shared integration in `.mcp.json` with the token placeholder. Each engineer supplies a token locally. Register the experimental server once with user scope so its author can test it across projects.",
+        "vi": "Commit tích hợp dùng chung vào `.mcp.json` với tham chiếu tới token. Mỗi kỹ sư tự cung cấp token trong môi trường của mình. Đăng ký server thử nghiệm một lần ở user scope để tác giả có thể dùng thử trên nhiều dự án."
+      },
+      {
+        "kind": "guessed-keys",
+        "en": "A release engineer asks to update the issue about invoice timeouts. The agent guesses issue keys and runs a lookup for each one, even though the issue catalog already lists summaries and keys. Which lookup can you remove?",
+        "vi": "Một kỹ sư phụ trách phát hành muốn cập nhật issue về lỗi timeout khi xử lý hóa đơn. Agent đoán mã issue rồi tra từng mã, dù danh mục đã có cả tóm tắt và mã. Có thể bỏ lượt tra cứu nào?"
+      },
+      {
+        "kind": "catalog-resource",
+        "en": "Read the issue catalog resource and match “Invoice timeout” to `ENG-42`. Skip the calls that test guessed keys such as `ENG-40`. Send the requested update to the issue tool with `ENG-42`.",
+        "vi": "Đọc resource danh mục issue và tìm được “Invoice timeout” mang mã `ENG-42`. Bỏ các lượt tra thử mã đoán như `ENG-40`. Gọi tool cập nhật issue với mã `ENG-42` và nội dung được yêu cầu."
+      },
+      {
+        "kind": "rebuilt-tool",
+        "en": "A teammate rebuilds Jira search solely to rename it. The new description says “search stuff”, so Claude uses `Grep` on an old export to answer a question about the current assignee.",
+        "vi": "Một thành viên viết lại chức năng tìm kiếm Jira chỉ để đổi tên tool. Mô tả mới chỉ nói “tìm thông tin”, nên Claude dùng `Grep` trên bản xuất cũ để trả lời câu hỏi về người hiện phụ trách."
+      },
+      {
+        "kind": "community-vs-custom",
+        "en": "Use the existing Jira integration and identify the live assignee in its tool description. Use `Grep` to find references in repository files. Build a custom server for the team’s release-approval ledger if existing integrations cannot submit the required approval record.",
+        "vi": "Dùng tích hợp Jira có sẵn và ghi rõ tool trả về người đang phụ trách. Dùng `Grep` để tìm các chỗ nhắc đến ticket trong file của repository. Với sổ phê duyệt phát hành riêng của nhóm, hãy viết server tùy chỉnh nếu các tích hợp hiện có chưa hỗ trợ việc ghi nhận phê duyệt."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Project root · .mcp.json",
+        "vi": "Thư mục gốc dự án · .mcp.json"
+      },
+      "syntax": "json",
+      "code": "{\n  \"mcpServers\": {\n    \"github\": {\n      \"type\": \"http\",\n      \"url\": \"${GITHUB_MCP_URL}\",\n      \"headers\": {\n        \"Authorization\": \"Bearer ${GITHUB_TOKEN}\"\n      }\n    }\n  }\n}"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 740 280\" role=\"img\" aria-label=\"A shared Jira configuration and a private log-tail server connect to Claude Code. With Tool Search enabled, definitions load on demand. An issue catalog supplies the key for a targeted update.\">\n<defs>\n<marker id=\"arw-mcp-server-scoping\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n</defs>\n<rect x=\"20\" y=\"40\" width=\"220\" height=\"74\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"130\" y=\"62\" text-anchor=\"middle\" class=\"dg-t\">.mcp.json (project)</text>\n<text x=\"130\" y=\"80\" text-anchor=\"middle\" class=\"dg-lbl\">Jira MCP</text>\n<text x=\"130\" y=\"98\" text-anchor=\"middle\" class=\"dg-lbl\">Token from environment</text>\n<rect x=\"20\" y=\"170\" width=\"220\" height=\"74\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"130\" y=\"192\" text-anchor=\"middle\" class=\"dg-t\">~/.claude.json (user)</text>\n<text x=\"130\" y=\"210\" text-anchor=\"middle\" class=\"dg-lbl\">Log-tail server</text>\n<text x=\"130\" y=\"228\" text-anchor=\"middle\" class=\"dg-lbl\">Across my projects</text>\n<rect x=\"290\" y=\"95\" width=\"190\" height=\"90\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"385\" y=\"120\" text-anchor=\"middle\" class=\"dg-t\">Claude Code</text>\n<text x=\"385\" y=\"138\" text-anchor=\"middle\" class=\"dg-lbl\">Tool Search enabled</text>\n<text x=\"385\" y=\"154\" text-anchor=\"middle\" class=\"dg-lbl\">Load definitions on demand</text>\n<rect x=\"530\" y=\"30\" width=\"190\" height=\"70\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"625\" y=\"52\" text-anchor=\"middle\" class=\"dg-t\">MCP resource</text>\n<text x=\"625\" y=\"68\" text-anchor=\"middle\" class=\"dg-lbl\">Issue summaries</text>\n<text x=\"625\" y=\"84\" text-anchor=\"middle\" class=\"dg-lbl\">and keys</text>\n<rect x=\"530\" y=\"170\" width=\"190\" height=\"70\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"625\" y=\"192\" text-anchor=\"middle\" class=\"dg-t\">Issue tool</text>\n<text x=\"625\" y=\"208\" text-anchor=\"middle\" class=\"dg-lbl\">Update ENG-42</text>\n<text x=\"625\" y=\"224\" text-anchor=\"middle\" class=\"dg-lbl\">using its catalog key</text>\n<path class=\"dg-arw\" d=\"M170,40 L170,20 L340,20 L340,95\" marker-end=\"url(#arw-mcp-server-scoping)\"/>\n<text x=\"255\" y=\"35\" text-anchor=\"middle\" class=\"dg-lbl\">Shared via Git</text>\n<path class=\"dg-arw\" d=\"M170,244 L170,270 L340,270 L340,185\" marker-end=\"url(#arw-mcp-server-scoping)\"/>\n<text x=\"255\" y=\"260\" text-anchor=\"middle\" class=\"dg-lbl\">Private to one user</text>\n<path class=\"dg-arw\" d=\"M430,95 L430,10 L625,10 L625,30\" marker-end=\"url(#arw-mcp-server-scoping)\"/>\n<text x=\"527\" y=\"26\" text-anchor=\"middle\" class=\"dg-lbl\">Read catalog</text>\n<path class=\"dg-arw\" d=\"M625,100 L625,170\" marker-end=\"url(#arw-mcp-server-scoping)\"/>\n<text x=\"631\" y=\"140\" text-anchor=\"start\" class=\"dg-lbl\">Use issue key</text>\n</svg>",
+  "questionIds": [
+    "cca2-024",
+    "cca2-025",
+    "cca2-023"
+  ],
+  "dgvi": {
+    "aria": "Cấu hình Jira dùng chung và server đọc log riêng kết nối tới Claude Code. Khi bật Tool Search, Claude tải định nghĩa khi cần. Danh mục issue cung cấp mã cho thao tác cập nhật.",
+    "t": [
+      ".mcp.json (project)",
+      "Jira MCP",
+      "Token từ môi trường",
+      "~/.claude.json (user)",
+      "Server đọc log",
+      "Mọi dự án cá nhân",
+      "Claude Code",
+      "Bật Tool Search",
+      "Tải định nghĩa khi cần",
+      "MCP resource",
+      "Tóm tắt và mã",
+      "của từng issue",
+      "Tool xử lý issue",
+      "Cập nhật ENG-42",
+      "với mã từ danh mục",
+      "Chia sẻ qua Git",
+      "Riêng tư theo user",
+      "Đọc danh mục",
+      "Dùng mã issue"
+    ]
+  },
+  "coverage": [
+    {
+      "id": "K1",
+      "where": [
+        "mechanism.0",
+        "demo.examples.1"
+      ]
+    },
+    {
+      "id": "K2",
+      "where": [
+        "mechanism.1",
+        "demo.prompt"
+      ]
+    },
+    {
+      "id": "K3",
+      "where": [
+        "mechanism.2"
+      ]
+    },
+    {
+      "id": "K4",
+      "where": [
+        "mechanism.4",
+        "demo.examples.3"
+      ]
+    },
+    {
+      "id": "S1",
+      "where": [
+        "mechanism.1",
+        "demo.prompt",
+        "demo.examples.1"
+      ]
+    },
+    {
+      "id": "S2",
+      "where": [
+        "mechanism.0",
+        "demo.examples.1"
+      ]
+    },
+    {
+      "id": "S3",
+      "where": [
+        "mechanism.3",
+        "demo.examples.4",
+        "demo.examples.5"
+      ]
+    },
+    {
+      "id": "S4",
+      "where": [
+        "mechanism.3",
+        "demo.examples.4",
+        "demo.examples.5"
+      ]
+    },
+    {
+      "id": "S5",
+      "where": [
+        "mechanism.4",
+        "demo.examples.2",
+        "demo.examples.3"
+      ]
+    }
+  ],
+  "refs": [
+    {
+      "t": {
+        "en": "Shared and private MCP configurations",
+        "vi": "Cấu hình MCP dùng chung và cá nhân"
+      },
+      "u": "https://code.claude.com/docs/en/mcp",
+      "doc": "code.claude.com/docs/en/mcp.md#L508-L540"
+    },
+    {
+      "t": {
+        "en": "Configure a remote HTTP server",
+        "vi": "Cấu hình HTTP server từ xa"
+      },
+      "u": "https://code.claude.com/docs/en/mcp",
+      "doc": "code.claude.com/docs/en/mcp.md#L32-L42"
+    },
+    {
+      "t": {
+        "en": "Register a server at user scope",
+        "vi": "Đăng ký server ở user scope"
+      },
+      "u": "https://code.claude.com/docs/en/mcp",
+      "doc": "code.claude.com/docs/en/mcp.md#L69-L75"
+    },
+    {
+      "t": {
+        "en": "Expand variables in project configuration",
+        "vi": "Mở rộng biến trong cấu hình dự án"
+      },
+      "u": "https://code.claude.com/docs/en/mcp",
+      "doc": "code.claude.com/docs/en/mcp.md#L554-L563"
+    },
+    {
+      "t": {
+        "en": "Tool discovery and deferred definitions",
+        "vi": "Phát hiện tool và tải định nghĩa khi cần"
+      },
+      "u": "https://code.claude.com/docs/en/mcp",
+      "doc": "code.claude.com/docs/en/mcp.md#L1042-L1059"
+    },
+    {
+      "t": {
+        "en": "Connect to an existing server or build one",
+        "vi": "Kết nối server có sẵn hoặc tự xây dựng"
+      },
+      "u": "https://code.claude.com/docs/en/mcp",
+      "doc": "code.claude.com/docs/en/mcp.md#L7-L24"
+    },
+    {
+      "t": {
+        "en": "Tool inputs, outputs and limitations",
+        "vi": "Đầu vào, đầu ra và giới hạn của tool"
+      },
+      "u": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools",
+      "doc": "platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools.md#L31-L46"
+    },
+    {
+      "t": {
+        "en": "Grep searches file contents",
+        "vi": "Grep tìm trong nội dung file"
+      },
+      "u": "https://code.claude.com/docs/en/tools-reference",
+      "doc": "code.claude.com/docs/en/tools-reference.md#L274-L279"
+    },
+    {
+      "t": {
+        "en": "Read MCP resources in Claude Code",
+        "vi": "Đọc MCP resource trong Claude Code"
+      },
+      "u": "https://code.claude.com/docs/en/mcp",
+      "doc": "code.claude.com/docs/en/mcp.md#L935-L947"
+    },
+    {
+      "t": {
+        "en": "List resources and read one by URI",
+        "vi": "Liệt kê resource rồi đọc theo URI"
+      },
+      "u": "https://code.claude.com/docs/en/tools-reference",
+      "doc": "code.claude.com/docs/en/tools-reference.md#L27-L37"
+    }
+  ]
+}

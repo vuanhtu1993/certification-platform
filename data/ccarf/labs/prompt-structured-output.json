@@ -1,0 +1,302 @@
+{
+  "cert": "ccarf",
+  "domain": 4,
+  "status": "ready",
+  "task": "4.3",
+  "slug": "prompt-structured-output",
+  "domainLabel": {
+    "en": "Prompt Engineering & Structured Output",
+    "vi": "Prompt engineering và đầu ra có cấu trúc"
+  },
+  "objective": {
+    "en": "Enforce structured output using tool use and JSON schemas",
+    "vi": "Dùng tool schema để trích xuất dữ liệu có cấu trúc"
+  },
+  "weight": "20%",
+  "title": {
+    "en": "Enforce structured output using tool use and JSON schemas",
+    "vi": "Dùng tool schema để trích xuất dữ liệu có cấu trúc"
+  },
+  "lead": {
+    "en": "An invoice lists 40 and 60 dollars but prints a total of 105. Capture what the page says, then decide which values need a business check.",
+    "vi": "Hóa đơn liệt kê 40 và 60 đô la nhưng in tổng 105. Hãy giữ đúng dữ liệu trên trang rồi xác định giá trị nào cần kiểm tra nghiệp vụ."
+  },
+  "guideQuote": "Tool use (tool_use) with JSON schemas as the most reliable approach for guaranteed schema-compliant structured output, eliminating JSON syntax errors. The distinction between tool_choice: \"auto\" (model may return text instead of calling a tool), \"any\" (model must call a tool but can choose which), and forced tool selection (model must call a specific named tool). That strict JSON schemas via tool use eliminate syntax errors but do not prevent semantic errors (e.g., line items that don't sum to total, values in wrong fields). Schema design considerations: required vs optional fields, enum fields with \"other\" + detail string patterns for extensible categories.",
+  "examScope": {
+    "knowledge": {
+      "en": [
+        "Tool use (tool_use) with JSON schemas as the most reliable approach for guaranteed schema-compliant structured output, eliminating JSON syntax errors",
+        "The distinction between tool_choice: \"auto\" (model may return text instead of calling a tool), \"any\" (model must call a tool but can choose which), and forced tool selection (model must call a specific named tool)",
+        "That strict JSON schemas via tool use eliminate syntax errors but do not prevent semantic errors (e.g., line items that don't sum to total, values in wrong fields)",
+        "Schema design considerations: required vs optional fields, enum fields with \"other\" + detail string patterns for extensible categories"
+      ],
+      "vi": [
+        "Sử dụng tool (tool_use) kết hợp JSON Schema là phương pháp đáng tin cậy nhất để đảm bảo đầu ra có cấu trúc tuân thủ đúng schema, loại bỏ lỗi cú pháp JSON",
+        "Phân biệt giữa tool_choice: \"auto\" (model có thể trả về văn bản thay vì gọi tool), \"any\" (model bắt buộc gọi một tool nhưng được tự chọn tool nào) và ép chọn tool cụ thể (model bắt buộc gọi đúng tool được chỉ định tên)",
+        "JSON Schema nghiêm ngặt thông qua tool use loại bỏ được lỗi cú pháp nhưng không ngăn được lỗi ngữ nghĩa (ví dụ: tổng các dòng chi tiết không khớp với tổng cộng, giá trị bị đặt nhầm trường)",
+        "Các lưu ý khi thiết kế schema: trường bắt buộc (required) so với tùy chọn (optional), trường enum kết hợp pattern \"other\" + chuỗi detail cho các danh mục có thể mở rộng"
+      ]
+    },
+    "skills": {
+      "en": [
+        "Defining extraction tools with JSON schemas as input parameters and extracting structured data from the tool_use response",
+        "Setting tool_choice: \"any\" to guarantee structured output when multiple extraction schemas exist and the document type is unknown",
+        "Forcing a specific tool with tool_choice: {\"type\": \"tool\", \"name\": \"extract_metadata\"} to ensure a particular extraction runs before enrichment steps",
+        "Designing schema fields as optional (nullable) when source documents may not contain the information, preventing the model from fabricating values to satisfy required fields",
+        "Adding enum values like \"unclear\" for ambiguous cases and \"other\" + detail fields for extensible categorization",
+        "Including format normalization rules in prompts alongside strict output schemas to handle inconsistent source formatting"
+      ],
+      "vi": [
+        "Định nghĩa các tool trích xuất với JSON Schema làm tham số đầu vào và lấy dữ liệu có cấu trúc từ phản hồi tool_use",
+        "Thiết lập tool_choice: \"any\" để đảm bảo đầu ra có cấu trúc khi tồn tại nhiều schema trích xuất và chưa biết trước loại tài liệu",
+        "Ép gọi một tool cụ thể với tool_choice: {\"type\": \"tool\", \"name\": \"extract_metadata\"} để đảm bảo bước trích xuất cần thiết luôn chạy trước các bước làm giàu dữ liệu",
+        "Thiết kế các trường schema ở dạng tùy chọn (nullable) khi tài liệu nguồn có thể không chứa thông tin, ngăn model tự bịa giá trị để đáp ứng các trường bắt buộc",
+        "Thêm các giá trị enum như \"unclear\" cho các trường hợp mơ hồ và \"other\" kèm trường detail cho việc phân loại có thể mở rộng",
+        "Đưa quy tắc chuẩn hóa định dạng vào prompt song song với schema đầu ra nghiêm ngặt để xử lý định dạng nguồn thiếu nhất quán"
+      ]
+    }
+  },
+  "mechanism": {
+    "en": [
+      {
+        "h": "Enforce schema compliance with tool definitions and `strict: true` JSON Schema",
+        "p": "Register an extraction tool with a name, a description and an input schema. On a supported request, strict mode constrains the arguments of a completed call to that schema. Check the stop reason before reading the input object from the tool block. A text reply or truncated turn requires a separate outcome.",
+        "syntax": "python",
+        "code": "invoice_tool = {\n    \"name\": \"extract_metadata\", \"description\": \"Read the printed invoice total.\",\n    \"strict\": True,\n    \"input_schema\": {\"type\": \"object\", \"properties\": {\"total\": {\"type\": \"integer\"}},\n                     \"required\": [\"total\"], \"additionalProperties\": False},\n}"
+      },
+      {
+        "h": "Control extraction flow with `tool_choice` (`auto`, `any`, forced `tool`)",
+        "p": "With auto, Claude may answer in text. For a mixed queue of letters and invoices, any lets Claude select an extraction schema. If metadata must precede enrichment, force extract_metadata by name on the first request. Process that call and return its result before opening enrichment. Check that the selected model and thinking settings support forced selection.",
+        "syntax": "python",
+        "code": "choice = {\n    \"optional\": {\"type\": \"auto\"},\n    \"unknown_document\": {\"type\": \"any\", \"disable_parallel_tool_use\": True},\n    \"metadata_first\": {\"type\": \"tool\", \"name\": \"extract_metadata\"},\n    \"no_tools\": {\"type\": \"none\"},\n}"
+      },
+      {
+        "h": "Prevent hallucination with nullable fields and `unclear` / `other` + detail enums",
+        "p": "A property omitted from required can be absent. A required nullable reference always has a key and can carry null when the source has no reference. For an unfamiliar but clearly named category use other and retain the source label in detail. Use unclear when the text does not establish the category. Check the relationship in application code.",
+        "syntax": "python",
+        "code": "unknown_reference = {\"reference\": None}\nunfamiliar = {\"category\": \"other\", \"detail\": \"equipment rental\"}\nambiguous = {\"category\": \"unclear\", \"detail\": None}\nassert unfamiliar[\"category\"] != \"other\" or unfamiliar[\"detail\"]"
+      },
+      {
+        "h": "Apply context-dependent normalization rules for dates, currency and units",
+        "p": "The invoice labels its date DD/MM/YYYY. Tell the extractor to convert a labeled date into YYYY-MM-DD. Without a locale clue, the same digits could identify two different dates. Use a nullable output to preserve that uncertainty. Likewise, keep the currency code with the amount when the source explicitly identifies the currency.",
+        "syntax": "python",
+        "code": "examples = [\n    (\"Date (DD/MM/YYYY): 03/04/2025\", \"2025-04-03\"),\n    (\"Date: 03/04/2025\", None),\n    (\"Amount (USD): 1,200\", {\"amount\": 1200, \"currency\": \"USD\"}),\n]"
+      },
+      {
+        "h": "Catch semantic errors (e.g., line-item sum mismatch) that pass JSON Schema",
+        "p": "A record can match every declared type and still contain a contradiction printed on the page. Extract the stated total exactly. Separately add the line items and compare the two numbers. Reporting both values lets the reviewer see the evidence; silently replacing the printed total would make an inaccurate extraction look consistent.",
+        "syntax": "python",
+        "code": "items = [40, 60]\nstated_total = 105\ncalculated_total = sum(items)\nassert calculated_total != stated_total"
+      }
+    ],
+    "vi": [
+      {
+        "h": "Ép tuân thủ schema bằng định nghĩa tool và JSON Schema (`strict: true`)",
+        "p": "Khai báo tên, mô tả và input schema cho tool trích xuất. Trong request được hỗ trợ, strict mode ràng buộc tham số của lần gọi hoàn chỉnh theo schema. Kiểm tra stop reason trước khi đọc object input từ block tool. Phản hồi văn bản hoặc lượt bị cắt cần được xử lý riêng.",
+        "syntax": "python",
+        "code": "invoice_tool = {\n    \"name\": \"extract_metadata\", \"description\": \"Read the printed invoice total.\",\n    \"strict\": True,\n    \"input_schema\": {\"type\": \"object\", \"properties\": {\"total\": {\"type\": \"integer\"}},\n                     \"required\": [\"total\"], \"additionalProperties\": False},\n}"
+      },
+      {
+        "h": "Điều khiển luồng trích xuất bằng `tool_choice` (`auto`, `any`, ép `tool`)",
+        "p": "Với auto, Claude có thể trả lời bằng văn bản. Khi hàng đợi gồm cả thư và hóa đơn, any cho phép Claude chọn schema phù hợp. Nếu cần metadata trước khi bổ sung thông tin, ép chọn extract_metadata ở request đầu. Ứng dụng xử lý lần gọi và trả kết quả rồi mới cho phép enrichment. Kiểm tra model và cấu hình thinking có hỗ trợ ép chọn.",
+        "syntax": "python",
+        "code": "choice = {\n    \"optional\": {\"type\": \"auto\"},\n    \"unknown_document\": {\"type\": \"any\", \"disable_parallel_tool_use\": True},\n    \"metadata_first\": {\"type\": \"tool\", \"name\": \"extract_metadata\"},\n    \"no_tools\": {\"type\": \"none\"},\n}"
+      },
+      {
+        "h": "Chống bịa dữ liệu bằng trường nullable và enum `unclear` / `other` kèm trường chi tiết",
+        "p": "Field nằm ngoài required có thể vắng mặt. Mã tham chiếu bắt buộc nhưng nullable luôn có key và nhận null khi nguồn thiếu mã. Nếu nguồn nêu rõ loại ngoài danh mục, dùng other và giữ nhãn gốc trong detail. Nếu chưa đủ căn cứ phân loại, dùng unclear. Kiểm tra quan hệ giữa hai field trong ứng dụng.",
+        "syntax": "python",
+        "code": "unknown_reference = {\"reference\": None}\nunfamiliar = {\"category\": \"other\", \"detail\": \"equipment rental\"}\nambiguous = {\"category\": \"unclear\", \"detail\": None}\nassert unfamiliar[\"category\"] != \"other\" or unfamiliar[\"detail\"]"
+      },
+      {
+        "h": "Áp dụng quy tắc chuẩn hóa theo ngữ cảnh cho ngày tháng, tiền tệ và đơn vị",
+        "p": "Hóa đơn ghi rõ ngày theo DD/MM/YYYY. Yêu cầu chuyển ngày có nhãn sang YYYY-MM-DD. Thiếu thông tin định dạng, cùng một chuỗi số có thể là hai ngày khác nhau. Cho phép null để giữ sự không chắc chắn. Khi nguồn ghi rõ đơn vị tiền, lưu mã tiền cùng số tiền.",
+        "syntax": "python",
+        "code": "examples = [\n    (\"Date (DD/MM/YYYY): 03/04/2025\", \"2025-04-03\"),\n    (\"Date: 03/04/2025\", None),\n    (\"Amount (USD): 1,200\", {\"amount\": 1200, \"currency\": \"USD\"}),\n]"
+      },
+      {
+        "h": "Bắt lỗi ngữ nghĩa (như tổng dòng không khớp) dù dữ liệu đã qua JSON Schema",
+        "p": "Bản ghi có thể đúng mọi kiểu dữ liệu nhưng vẫn chứa mâu thuẫn ngay trên hóa đơn. Trích chính xác tổng in, sau đó cộng các khoản và so sánh hai số. Báo cả hai giá trị để người review thấy bằng chứng. Tự thay tổng in bằng tổng tính sẽ che giấu sai lệch trong nguồn.",
+        "syntax": "python",
+        "code": "items = [40, 60]\nstated_total = 105\ncalculated_total = sum(items)\nassert calculated_total != stated_total"
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "Trace the printed total and the missing reference into the offline tool response.",
+      "vi": "Theo dõi tổng in và mã tham chiếu bị thiếu trong phản hồi tool mô phỏng."
+    },
+    "examples": [
+      {
+        "kind": "guessed-reference",
+        "en": "A required string prompts the extractor to invent invoice ID X1 on a page without an ID.",
+        "vi": "Schema bắt buộc chuỗi làm bộ trích xuất điền mã X1 dù trang thiếu mã."
+      },
+      {
+        "kind": "nullable-reference",
+        "en": "Keep the reference key and set its value to null. Retain the printed total of 105.",
+        "vi": "Giữ key reference với giá trị null và ghi tổng in là 105."
+      },
+      {
+        "kind": "unordered-enrichment",
+        "en": "The first request supplies two tools with any. Enrichment can be selected before metadata.",
+        "vi": "Request đầu cấp hai tool và dùng any nên enrichment có thể được chọn trước metadata."
+      },
+      {
+        "kind": "metadata-first",
+        "en": "Force extract_metadata. Return its tool_result before requesting enrichment on the next turn.",
+        "vi": "Ép chọn extract_metadata. Trả tool_result rồi mới yêu cầu bổ sung thông tin ở lượt tiếp theo."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Inspect a strict extraction request and its simulated response",
+        "vi": "Kiểm tra request strict và phản hồi mô phỏng"
+      },
+      "code": "import json\n\ndef tool(name, description, fields):\n    return {\"name\": name, \"description\": description, \"strict\": True,\n            \"input_schema\": {\"type\": \"object\", \"properties\": fields,\n                             \"required\": list(fields), \"additionalProperties\": False}}\n\ntext_or_null = {\"anyOf\": [{\"type\": \"string\"}, {\"type\": \"null\"}]}\ninvoice = tool(\"extract_metadata\", \"Extract printed invoice amounts in whole dollars.\", {\n    \"lines\": {\"type\": \"array\", \"items\": {\"type\": \"integer\"}},\n    \"stated_total\": {\"type\": \"integer\"}, \"reference\": text_or_null,\n    \"issued\": text_or_null, \"category\": {\"enum\": [\"goods\", \"services\", \"other\", \"unclear\"], \"type\": \"string\"},\n    \"detail\": text_or_null})\nletter = tool(\"extract_letter\", \"Extract the named recipient from correspondence.\",\n              {\"recipient\": text_or_null})\nsource = \"Invoice. Services: 40 + 60 USD. Printed total: 105 USD. Date (DD/MM/YYYY): 03/04/2025.\"\npolicy = \"Use YYYY-MM-DD for dates with known locale; return null for ambiguous dates or missing references. Preserve printed totals.\"\ntools = [invoice, letter]\n# Supply these fields alongside model and max_tokens on a supported Messages request.\nrequest = {\"tools\": tools, \"messages\": [{\"role\": \"user\", \"content\": policy + \"\\n\" + source}],\n           \"tool_choice\": {\"type\": \"any\", \"disable_parallel_tool_use\": True}}\n\ndef read_call(reply):\n    if reply[\"stop_reason\"] != \"tool_use\":\n        raise ValueError(\"No complete tool call\")\n    calls = [b for b in reply[\"content\"] if b[\"type\"] == \"tool_use\"]\n    if len(calls) != 1 or calls[0][\"name\"] not in {t[\"name\"] for t in tools}:\n        raise ValueError(\"Expected one registered extraction tool\")\n    return calls[0]\n\n# Recorded shape of a hypothetical response. No API access needed.\nrecord = {\"lines\": [40, 60], \"stated_total\": 105, \"reference\": None,\n          \"issued\": \"2025-04-03\", \"category\": \"services\", \"detail\": None}\nreply = {\"stop_reason\": \"tool_use\", \"content\": [\n    {\"type\": \"tool_use\", \"id\": \"demo_1\", \"name\": \"extract_metadata\", \"input\": record}]}\ncall = read_call(reply)\nassert call[\"name\"] == invoice[\"name\"]\ndata = call[\"input\"]\nprint(json.dumps(data))\nprint(\"calculated\", sum(data[\"lines\"]), \"stated\", data[\"stated_total\"])\nassert sum(data[\"lines\"]) != data[\"stated_total\"]\n\n# Test the downstream business checks separately from constrained decoding.\ndef check_invoice(value):\n    fields = invoice[\"input_schema\"][\"required\"]\n    if set(value) != set(fields):\n        raise ValueError(\"Missing or unexpected invoice field\")\n    if value[\"category\"] not in invoice[\"input_schema\"][\"properties\"][\"category\"][\"enum\"]:\n        raise ValueError(\"Unknown enum value\")\n    if value[\"category\"] == \"other\" and not value[\"detail\"]:\n        raise ValueError(\"Keep the original category in detail\")\n    return sum(value[\"lines\"]) == value[\"stated_total\"]\n\nassert check_invoice(record) is False\nfor invalid in [{k: v for k, v in record.items() if k != \"reference\"},\n                {**record, \"category\": \"rental\"}, {**record, \"category\": \"other\"}]:\n    try:\n        check_invoice(invalid)\n    except ValueError as error:\n        print(error)\n    else:\n        raise AssertionError(\"Invalid record accepted\")\ntry:\n    read_call({\"stop_reason\": \"end_turn\", \"content\": [{\"type\": \"text\", \"text\": \"Done\"}]})\nexcept ValueError as error:\n    print(error)\n# Stage metadata extraction first on the same data, using the recorded reply.\nfirst = {**request, \"tool_choice\": {\"type\": \"tool\", \"name\": \"extract_metadata\",\n                                    \"disable_parallel_tool_use\": True}}\nassert read_call(reply)[\"name\"] == first[\"tool_choice\"][\"name\"]\nresult = {\"type\": \"tool_result\", \"tool_use_id\": call[\"id\"],\n          \"content\": json.dumps({\"received\": data, \"needs_review\": not check_invoice(data)})}\nenrich = tool(\"enrich_record\", \"Attach an application review label.\", {\"label\": {\"type\": \"string\"}})\nfollowup = {**first, \"tool_choice\": {\"type\": \"auto\"}, \"tools\": [*tools, enrich],\n            \"messages\": [*first[\"messages\"], {\"role\": \"assistant\", \"content\": reply[\"content\"]},\n                         {\"role\": \"user\", \"content\": [result, {\"type\": \"text\", \"text\": \"Use enrich_record to attach a review label based on the metadata.\"}]}]}\nprint(\"Next stage:\", [t[\"name\"] for t in followup[\"tools\"]])",
+      "syntax": "python"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 740 220\" role=\"img\" aria-label=\"Extract the printed invoice total and represent a missing reference as null.\">\n<defs>\n<marker id=\"arw-prompt-structured-output\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n</defs>\n<rect x=\"20\" y=\"105\" width=\"150\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"95\" y=\"127\" text-anchor=\"middle\" class=\"dg-t\">Invoice</text>\n<text x=\"95\" y=\"145\" text-anchor=\"middle\" class=\"dg-lbl\">40 + 60; total 105</text>\n<rect x=\"210\" y=\"70\" width=\"190\" height=\"120\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"305\" y=\"94\" text-anchor=\"middle\" class=\"dg-t\">Claude</text>\n<text x=\"305\" y=\"114\" text-anchor=\"middle\" class=\"dg-lbl\">strict input_schema</text>\n<text x=\"305\" y=\"130\" text-anchor=\"middle\" class=\"dg-lbl\">tool_choice: any</text>\n<text x=\"305\" y=\"146\" text-anchor=\"middle\" class=\"dg-lbl\">date policy</text>\n<rect x=\"440\" y=\"105\" width=\"140\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"510\" y=\"133\" text-anchor=\"middle\" class=\"dg-t\">tool_use input</text>\n<rect x=\"615\" y=\"40\" width=\"120\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"675\" y=\"60\" text-anchor=\"middle\" class=\"dg-t\">PRINTED</text>\n<text x=\"675\" y=\"76\" text-anchor=\"middle\" class=\"dg-lbl\">stated_total: 105</text>\n<rect x=\"615\" y=\"150\" width=\"120\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"675\" y=\"170\" text-anchor=\"middle\" class=\"dg-t\">ABSENT</text>\n<text x=\"675\" y=\"186\" text-anchor=\"middle\" class=\"dg-lbl\">reference: null</text>\n<path class=\"dg-arw\" d=\"M95,105 L95,45 L305,45 L305,70\" marker-end=\"url(#arw-prompt-structured-output)\"/>\n<text x=\"190\" y=\"39\" text-anchor=\"middle\" class=\"dg-lbl\">read</text>\n<path class=\"dg-arw\" d=\"M400,130 L440,130\" marker-end=\"url(#arw-prompt-structured-output)\"/>\n<text x=\"420\" y=\"120\" text-anchor=\"middle\" class=\"dg-lbl\">call</text>\n<path class=\"dg-arw\" d=\"M580,115 L600,115 L600,65 L615,65\" marker-end=\"url(#arw-prompt-structured-output)\"/>\n<text x=\"606\" y=\"104\" text-anchor=\"start\" class=\"dg-lbl\">preserve total</text>\n<path class=\"dg-arw\" d=\"M580,145 L600,145 L600,163 L615,163\" marker-end=\"url(#arw-prompt-structured-output)\"/>\n<text x=\"606\" y=\"132\" text-anchor=\"start\" class=\"dg-lbl\">missing ID</text>\n</svg>",
+  "questionIds": [
+    "cca2-044",
+    "cca2-045"
+  ],
+  "dgvi": {
+    "aria": "Trích tổng in trên hóa đơn và biểu diễn mã tham chiếu còn thiếu bằng null.",
+    "t": [
+      "Hóa đơn",
+      "40 + 60; tổng 105",
+      "Claude",
+      "input_schema strict",
+      "tool_choice: any",
+      "quy tắc ngày",
+      "input của tool_use",
+      "TỔNG IN",
+      "stated_total: 105",
+      "THIẾU",
+      "reference: null",
+      "đọc",
+      "gọi",
+      "giữ tổng in",
+      "thiếu mã"
+    ]
+  },
+  "refs": [
+    {
+      "doc": "platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools.md#L14-L25",
+      "u": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools",
+      "t": {
+        "en": "Declare client tools",
+        "vi": "Khai báo client tool"
+      }
+    },
+    {
+      "doc": "platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools.md#L66-L94",
+      "u": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools",
+      "t": {
+        "en": "Select a tool",
+        "vi": "Chọn tool"
+      }
+    },
+    {
+      "doc": "platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use.md#L9-L52",
+      "u": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use",
+      "t": {
+        "en": "Constrain tool inputs",
+        "vi": "Ràng buộc input"
+      }
+    },
+    {
+      "doc": "platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use.md#L31-L41",
+      "u": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use",
+      "t": {
+        "en": "Limit parallel calls",
+        "vi": "Giới hạn gọi song song"
+      }
+    },
+    {
+      "doc": "platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls.md#L13-L37",
+      "u": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls",
+      "t": {
+        "en": "Read and answer a tool call",
+        "vi": "Đọc và trả kết quả tool"
+      }
+    },
+    {
+      "doc": "platform.claude.com/docs/en/build-with-claude/structured-outputs.md#L128-L156",
+      "u": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs",
+      "t": {
+        "en": "Handle incomplete outputs",
+        "vi": "Xử lý đầu ra chưa hoàn chỉnh"
+      }
+    }
+  ],
+  "coverage": [
+    {
+      "id": "K1",
+      "where": [
+        "mechanism.0"
+      ]
+    },
+    {
+      "id": "K2",
+      "where": [
+        "mechanism.1"
+      ]
+    },
+    {
+      "id": "K3",
+      "where": [
+        "mechanism.4",
+        "demo.prompt"
+      ]
+    },
+    {
+      "id": "K4",
+      "where": [
+        "mechanism.2"
+      ]
+    },
+    {
+      "id": "S1",
+      "where": [
+        "mechanism.0",
+        "demo.prompt"
+      ]
+    },
+    {
+      "id": "S2",
+      "where": [
+        "mechanism.1",
+        "demo.prompt"
+      ]
+    },
+    {
+      "id": "S3",
+      "where": [
+        "mechanism.1"
+      ]
+    },
+    {
+      "id": "S4",
+      "where": [
+        "mechanism.2",
+        "demo.prompt"
+      ]
+    },
+    {
+      "id": "S5",
+      "where": [
+        "mechanism.2"
+      ]
+    },
+    {
+      "id": "S6",
+      "where": [
+        "mechanism.3"
+      ]
+    }
+  ]
+}

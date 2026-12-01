@@ -1,28 +1,46 @@
-# Kho Lưu Trữ Offline — Luyện Đề Chứng Chỉ & Khóa Học (`learning/`)
+# Nền tảng ôn luyện chứng chỉ
 
-Thư mục này chứa bản **Clone 100% dữ liệu và giao diện** từ `https://learning.hoangduong92.workers.dev/learning/`, đã được cấu hình để chạy độc lập hoàn toàn (Offline/Local) không phụ thuộc vào phiên đăng nhập Cloudflare Workers.
+Ứng dụng tĩnh gồm đề ôn tập và bài học cho Claude, Terraform, AWS, Databricks và PMP. Bản chạy độc lập được chuyển thể từ [trang học liệu gốc](https://learning.hoangduong92.workers.dev/learning/).
 
----
+## Xem trước trên máy
 
-## 1. Cách khởi chạy trên máy cục bộ (Localhost)
-
-Vì các trang HTML sử dụng đường dẫn tuyệt đối `/learning/...`, bạn hãy chạy HTTP Server từ **thư mục gốc của workspace** (`/Users/anhtus/Documents/FSA/fsa-training`):
+Từ thư mục gốc của repo, xuất bản sao vào một thư mục tạm mới và chạy HTTP server với Python 3.13.
 
 ```bash
-cd /Users/anhtus/Documents/FSA/fsa-training
-python3 -m http.server 8080
+preview_dir="$(mktemp -d)" &&
+python3.13 scripts/export_to_site.py --target "$preview_dir/certification-platform" \
+  --no-clean --nojekyll --pages-revision "$(git rev-parse HEAD)" &&
+python3.13 -m http.server 8080 --directory "$preview_dir"
 ```
 
-Sau đó mở trình duyệt truy cập:
-- **Trang chủ (Tất cả chứng chỉ):** `http://localhost:8080/learning/`
-- **Cụm Claude & Terraform (Labs + Đề):** `http://localhost:8080/learning/learn.html`
-- **Cụm AWS & Databricks (15 chứng chỉ):** `http://localhost:8080/learning/aws/index.html`
-- **Cụm PMP Exam Lab 2026:** `http://localhost:8080/learning/pmp/index.html`
-- **Khóa học Cloud Architecture in Practice (WA):** `http://localhost:8080/learning/public/wa/index.html`
+Mở [trang chủ trên localhost](http://localhost:8080/certification-platform/). Từ đó có thể mở bài học Claude và Terraform, đề AWS và Databricks, hoặc trang PMP. Nhấn `Ctrl+C` trong terminal để dừng server.
+
+## Xuất bản bằng GitHub Pages
+
+### Thiết lập một lần
+
+1. Mở repo [vuanhtu1993/certification-platform](https://github.com/vuanhtu1993/certification-platform) trên GitHub.
+2. Vào **Settings → Pages**. Trong **Build and deployment**, chọn **GitHub Actions** ở mục **Source**.
+3. Khi workflow đã có trên `main`, vào **Actions → Deploy GitHub Pages → Run workflow**, chọn nhánh `main` và bấm **Run workflow** để triển khai thủ công nếu cần.
+
+Sau khi job `deploy` thành công, mở [website ôn luyện chứng chỉ](https://vuanhtu1993.github.io/certification-platform/). Trang tĩnh dùng phiên học viên mẫu. Các tính năng đăng xuất và giải thích bằng AI cần backend Cloudflare.
+
+### Cập nhật website
+
+Sửa các tệp trong repo, kiểm tra thay đổi bằng `git status` và `git diff`, rồi stage các tệp cần đưa lên bằng `git add`. Commit và push khi đang ở nhánh `main`.
+
+```bash
+git commit -m "Cập nhật nội dung ôn luyện"
+git push origin main
+```
+
+Mỗi lần push lên `main`, GitHub Actions chạy kiểm thử, tạo bản xuất tĩnh và triển khai nếu các bước trước thành công. Trong tab **Actions**, chọn **Deploy GitHub Pages** và mở lần chạy có commit vừa push. Nếu lần chạy lỗi, mở job `build` hoặc `deploy` có dấu đỏ rồi mở bước bị lỗi để xem log. Sau khi sửa, commit và push lại.
+
+Hướng dẫn tích hợp vào `/certification/` trên Anhhtus Stories nằm trong [tài liệu triển khai Anhhtus Stories](docs/DEPLOY_ANHHTUS_STORIES.md).
 
 ---
 
-## 2. Kiểm kê toàn bộ dữ liệu đã tải về (54 files — ~36 MB)
+## Kiểm kê dữ liệu
 
 | Phân hệ | Đường dẫn file | Quy mô dữ liệu | Cấu trúc biến JS chứa dữ liệu (để bóc tách sau này) |
 | :--- | :--- | :--- | :--- |

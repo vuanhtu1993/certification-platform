@@ -1,0 +1,111 @@
+{
+  "cert": "ccao",
+  "domain": 5,
+  "task": "5.2",
+  "status": "ready",
+  "slug": "connectors-vs-static-uploads",
+  "domainLabel": {
+    "en": "Configuration and Knowledge Management",
+    "vi": "Cấu hình và quản lý tri thức"
+  },
+  "objective": {
+    "en": "Knowledge & connectors",
+    "vi": "Tri thức và connector"
+  },
+  "weight": "12%",
+  "title": {
+    "en": "Static upload or live connector",
+    "vi": "Tải tĩnh hay kết nối sống"
+  },
+  "lead": {
+    "en": "Two ways to give a Project a document — upload a copy, or connect to where it actually lives — and picking the wrong one either creates stale answers or needless setup.",
+    "vi": "Có hai cách đưa tài liệu vào Project — tải một bản lên, hoặc kết nối thẳng tới nơi nó đang sống — chọn sai cách sẽ khiến câu trả lời cũ hoặc mất công thiết lập vô ích."
+  },
+  "guideQuote": "Manage uploaded knowledge and connectors (e.g., Google Drive, Gmail)",
+  "mechanism": {
+    "en": [
+      {
+        "h": "A static upload is a snapshot; a connector is a live line",
+        "p": "Uploading a file gives Claude a snapshot frozen at that moment — accurate until the source changes. A connector (to Google Drive, Gmail, and similar sources) instead lets Claude read the document where it actually lives, so edits from anyone show up without a re-upload."
+      },
+      {
+        "h": "Pick the connector when the source changes often and matters",
+        "p": "A shared spreadsheet several people edit daily, or a pricing sheet updated weekly, is exactly the case a connector solves: the manual step it removes is re-exporting and re-uploading the same file over and over. A document that almost never changes doesn't need that live link — a one-time upload is simpler and does the same job."
+      },
+      {
+        "h": "Check what a connector exposes before turning it on",
+        "p": "Connecting an inbox or a drive can expose more than the task needs — the responsible step before enabling it is checking exactly what access level and which folders or accounts it will reach, and scoping it to only what the task actually requires."
+      },
+      {
+        "h": "Connectors need upkeep too, not a one-time setup",
+        "p": "A connector isn't \"set and forget\": review periodically which ones are still active, disconnect any no longer needed for current work, and never share one person's account credentials so others can skip setting up their own — that mixes individual access with shared project access and creates an accountability gap."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Tải tĩnh là một tấm ảnh chụp; connector là một đường dây sống",
+        "p": "Tải một file lên cho Claude một tấm ảnh chụp đông cứng tại thời điểm đó — đúng cho tới khi nguồn thay đổi. Một connector (tới Google Drive, Gmail, và các nguồn tương tự) thì cho Claude đọc thẳng tài liệu ở nơi nó đang sống, nên chỉnh sửa của bất kỳ ai cũng hiện ra mà không cần tải lại."
+      },
+      {
+        "h": "Chọn connector khi nguồn hay đổi và sự thay đổi đó quan trọng",
+        "p": "Một bảng tính dùng chung nhiều người sửa hàng ngày, hay một bảng giá cập nhật hàng tuần, đúng là trường hợp connector giải quyết: bước thủ công nó loại bỏ là xuất rồi tải lại đúng file đó lặp đi lặp lại. Một tài liệu gần như không bao giờ đổi thì không cần kết nối sống đó — tải lên một lần đơn giản hơn mà vẫn làm được đúng việc."
+      },
+      {
+        "h": "Kiểm tra connector để lộ những gì trước khi bật nó lên",
+        "p": "Kết nối một hộp thư hay một ổ đĩa có thể để lộ nhiều hơn mức công việc cần — bước có trách nhiệm trước khi bật là kiểm tra chính xác mức truy cập và những thư mục hay tài khoản nào nó sẽ chạm tới, rồi giới hạn đúng bằng mức công việc thật sự cần."
+      },
+      {
+        "h": "Connector cũng cần bảo trì, không phải cài một lần là xong",
+        "p": "Connector không phải kiểu \"cài rồi quên\": rà soát định kỳ xem cái nào còn cần, ngắt kết nối cái không còn dùng cho công việc hiện tại, và đừng bao giờ chia sẻ thông tin đăng nhập của một người để người khác khỏi phải tự thiết lập — điều đó lẫn lộn giữa quyền truy cập cá nhân và quyền chung của project, tạo ra lỗ hổng trách nhiệm."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "The same weekly pricing spreadsheet is handled two ways: re-exported and re-uploaded every week by hand, or connected once so every edit is already there the next time anyone asks a pricing question.",
+      "vi": "Cùng một bảng giá hàng tuần được xử lý theo hai cách: xuất rồi tải lại bằng tay mỗi tuần, hoặc kết nối một lần để mọi chỉnh sửa đã sẵn có ngay khi có ai hỏi về giá."
+    },
+    "examples": [
+      {
+        "kind": "manual",
+        "en": "Someone exports the pricing spreadsheet to a file and re-uploads it to the Project's knowledge sources every Friday — miss one week, and pricing questions get last week's numbers without anyone noticing.",
+        "vi": "Ai đó xuất bảng giá ra file rồi tải lại vào knowledge sources của Project mỗi thứ Sáu — lỡ quên một tuần, câu hỏi về giá sẽ nhận số liệu của tuần trước mà không ai để ý."
+      },
+      {
+        "kind": "connected",
+        "en": "The Google Drive folder holding that same spreadsheet is connected once. Every edit anyone makes during the week is what Claude sees the next time it's asked, with no re-upload step at all.",
+        "vi": "Thư mục Google Drive chứa đúng bảng giá đó được kết nối một lần. Mọi chỉnh sửa ai đó làm trong tuần chính là thứ Claude thấy vào lần hỏi kế tiếp, không cần bước tải lại nào cả."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Deciding: upload or connect",
+        "vi": "Quyết định: tải lên hay kết nối"
+      },
+      "code": "# Board-approved compliance policy -- barely ever changes\n-> upload as a static knowledge source (one time)\n\n# Shared pricing sheet -- edited daily by several people\n-> connect the Google Drive folder (stays current)\n\n# Before connecting a Gmail account, ask:\n- What access level does this grant?\n- Which folders/labels does it reach?\n- Does the task actually need that much?\n\n# Ongoing: review active connectors monthly,\n# disconnect anything the current work no longer needs."
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 760 330\" role=\"img\" aria-label=\"A data source is checked for whether it changes often and the change matters; if not it is uploaded once as a static knowledge source, and if so it is connected live so Claude always sees the current version.\"><defs><marker id=\"arw-connectors-vs-static-uploads\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker></defs><text x=\"380\" y=\"24\" text-anchor=\"middle\" class=\"dg-title\">STATIC UPLOAD OR LIVE CONNECTOR?</text><g class=\"dg-shift\" transform=\"translate(0,30)\"><rect x=\"285\" y=\"16\" width=\"190\" height=\"42\" rx=\"9\" class=\"dg-node\"/><text x=\"380\" y=\"42\" text-anchor=\"middle\" class=\"dg-t\">A document or data source</text><path class=\"dg-arw\" d=\"M380,58 L380,88\" marker-end=\"url(#arw-connectors-vs-static-uploads)\"/><rect x=\"230\" y=\"90\" width=\"300\" height=\"90\" rx=\"12\" class=\"dg-em\"/><text x=\"380\" y=\"128\" text-anchor=\"middle\" class=\"dg-t\">Changes often, and the</text><text x=\"380\" y=\"146\" text-anchor=\"middle\" class=\"dg-t\">change actually matters?</text><path class=\"dg-arw\" d=\"M300,180 C260,205 210,210 170,220\" marker-end=\"url(#arw-connectors-vs-static-uploads)\"/><text x=\"195\" y=\"200\" text-anchor=\"middle\" class=\"dg-lbl\">no</text><rect x=\"30\" y=\"222\" width=\"300\" height=\"62\" rx=\"10\" class=\"dg-node\"/><text x=\"180\" y=\"245\" text-anchor=\"middle\" class=\"dg-t\">No — upload once as a</text><text x=\"180\" y=\"263\" text-anchor=\"middle\" class=\"dg-t\">static knowledge source</text><path class=\"dg-arw\" d=\"M460,180 C500,205 550,210 590,220\" marker-end=\"url(#arw-connectors-vs-static-uploads)\"/><text x=\"558\" y=\"199\" text-anchor=\"middle\" class=\"dg-lbl\">yes</text><rect x=\"430\" y=\"222\" width=\"310\" height=\"62\" rx=\"10\" class=\"dg-node\"/><text x=\"585\" y=\"245\" text-anchor=\"middle\" class=\"dg-t\">Yes — connect it live</text><text x=\"585\" y=\"263\" text-anchor=\"middle\" class=\"dg-t\">(always shows the latest edits)</text></g>\n</svg>",
+  "questionIds": [
+    "ccao-101",
+    "ccao-102",
+    "ccao-103",
+    "ccao-104",
+    "ccao-105"
+  ],
+  "dgvi": {
+    "aria": "Một nguồn dữ liệu được kiểm tra xem có thay đổi thường xuyên và thay đổi đó có quan trọng hay không; nếu không thì được tải lên một lần như một knowledge source tĩnh, và nếu có thì được kết nối trực tiếp để Claude luôn thấy phiên bản hiện tại.",
+    "t": [
+      "TẢI LÊN TĨNH HAY CONNECTOR TRỰC TIẾP?",
+      "Một tài liệu hay nguồn dữ liệu",
+      "Thay đổi thường xuyên, và",
+      "thay đổi đó có quan trọng?",
+      "không",
+      "Không — tải lên một lần",
+      "làm knowledge source tĩnh",
+      "có",
+      "Có — kết nối trực tiếp",
+      "(luôn hiện bản chỉnh mới nhất)"
+    ]
+  }
+}

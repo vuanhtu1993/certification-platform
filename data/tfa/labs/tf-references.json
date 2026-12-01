@@ -1,0 +1,120 @@
+{
+  "cert": "tfa",
+  "domain": 4,
+  "task": "4.2",
+  "code": "4b",
+  "status": "ready",
+  "slug": "tf-references",
+  "domainLabel": {
+    "en": "Terraform configuration",
+    "vi": "Cấu hình Terraform"
+  },
+  "objective": {
+    "en": "Refer to resource attributes and create cross-resource references",
+    "vi": "Tham chiếu thuộc tính của resource và tạo tham chiếu chéo giữa các resource"
+  },
+  "title": {
+    "en": "Reading a value from another block",
+    "vi": "Đọc giá trị từ một block khác"
+  },
+  "lead": {
+    "en": "A reference such as `aws_vpc.main.id` reads a value straight from another block, so values stay in step, and it also tells Terraform which block to handle first.",
+    "vi": "Một tham chiếu như `aws_vpc.main.id` đọc thẳng một giá trị từ block khác, nên các giá trị luôn khớp nhau, và nó cũng báo Terraform xử lý block nào trước."
+  },
+  "guideQuote": "Refer to resource attributes and create cross-resource references",
+  "mechanism": {
+    "en": [
+      {
+        "h": "Values flow between blocks",
+        "p": "Real configurations connect objects: a subnet needs the ID of its VPC, an instance needs the ID of a subnet. Typing the ID by hand breaks as soon as the VPC is re-created, because the ID changes. A reference reads the attribute straight from the other block, so it is always current."
+      },
+      {
+        "h": "The reference forms",
+        "p": "A managed resource is `TYPE.NAME.ATTRIBUTE`, a data source is `data.TYPE.NAME.ATTRIBUTE`, an input variable is `var.NAME`, a local value is `local.NAME`, and a child module output is `module.NAME.OUTPUT`. An attribute is either an argument you set or a value the provider fills in after creation, such as `id` or `arn`. A bare reference does not go in quotes: `\"aws_vpc.main.id\"` is only text. Inside a string, use interpolation: `\"${aws_vpc.main.id}\"`."
+      },
+      {
+        "h": "Instances made by count and for_each",
+        "p": "With `count` the resource is a list of instances: `aws_s3_bucket.logs[0].id` for one, `aws_s3_bucket.logs[*].id` for all of them. With `for_each` it is a map: `aws_s3_bucket.env[\"dev\"].id`. The splat `[*]` works on lists, sets and tuples, so for a `for_each` resource wrap it first, `values(aws_s3_bucket.env)[*].id`, or use a `for` expression."
+      },
+      {
+        "h": "Easy to mix up",
+        "p": "A reference does two jobs: it supplies the value and it makes the referenced block a dependency, so Terraform handles it first (see 4f). Values that are not known yet show as known after apply in the plan. The declaring blocks are `variable` and `locals`, but you read them with the singular `var` and `local`."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Giá trị chảy giữa các block",
+        "p": "Cấu hình thật nối các object với nhau: subnet cần ID của VPC, instance cần ID của subnet. Gõ ID bằng tay sẽ hỏng ngay khi VPC bị tạo lại, vì ID đổi. Tham chiếu đọc thẳng thuộc tính từ block kia, nên luôn là giá trị hiện tại."
+      },
+      {
+        "h": "Các dạng tham chiếu",
+        "p": "Managed resource là `TYPE.NAME.ATTRIBUTE`, data source là `data.TYPE.NAME.ATTRIBUTE`, input variable là `var.NAME`, local value là `local.NAME`, và output của child module là `module.NAME.OUTPUT`. Attribute là một argument bạn đặt hoặc một giá trị provider điền sau khi tạo, như `id` hay `arn`. Tham chiếu đứng một mình thì không đặt trong nháy: `\"aws_vpc.main.id\"` chỉ là chữ. Muốn ghép vào chuỗi thì dùng nội suy: `\"${aws_vpc.main.id}\"`."
+      },
+      {
+        "h": "Các bản do count và for_each tạo",
+        "p": "Với `count`, resource là một list các bản: `aws_s3_bucket.logs[0].id` cho một bản, `aws_s3_bucket.logs[*].id` cho tất cả. Với `for_each` nó là một map: `aws_s3_bucket.env[\"dev\"].id`. Splat `[*]` dùng được trên list, set và tuple, nên với resource `for_each` hãy bọc trước, `values(aws_s3_bucket.env)[*].id`, hoặc dùng `for` expression."
+      },
+      {
+        "h": "Chỗ dễ nhầm",
+        "p": "Một tham chiếu làm hai việc: đưa giá trị và biến block được tham chiếu thành một phụ thuộc, nên Terraform xử lý nó trước (xem 4f). Giá trị chưa biết hiện là known after apply trong plan. Block khai báo là `variable` và `locals`, nhưng khi đọc bạn dùng dạng số ít `var` và `local`."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "A hand-typed ID goes stale when the VPC is re-created; a reference keeps the subnet in step and sets the order.",
+      "vi": "ID gõ tay sẽ cũ đi khi VPC bị tạo lại; tham chiếu giữ subnet khớp theo và đặt đúng thứ tự."
+    },
+    "examples": [
+      {
+        "kind": "hard-coded-id",
+        "en": "Write `vpc_id = \"vpc-0abc1234\"` in the subnet. → Terraform sees no link between the blocks, so it cannot order them, and the value breaks when the VPC is replaced.",
+        "vi": "Viết `vpc_id = \"vpc-0abc1234\"` trong subnet. → Terraform không thấy liên kết nào giữa hai block, nên không sắp được thứ tự, và giá trị hỏng khi VPC bị thay thế."
+      },
+      {
+        "kind": "reference",
+        "en": "Write `vpc_id = aws_vpc.main.id`. → The subnet always gets the current ID, and Terraform creates the VPC first.",
+        "vi": "Viết `vpc_id = aws_vpc.main.id`. → Subnet luôn nhận ID hiện tại, và Terraform tạo VPC trước."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "References to one resource, many instances and a for_each map",
+        "vi": "Tham chiếu tới một resource, nhiều bản và một map for_each"
+      },
+      "code": "resource \"aws_vpc\" \"main\" {\n  cidr_block = \"10.0.0.0/16\"\n}\n\nresource \"aws_subnet\" \"app\" {\n  vpc_id     = aws_vpc.main.id      # reference: the VPC is handled first\n  cidr_block = \"10.0.1.0/24\"\n}\n\n# count: a list of instances\nresource \"aws_s3_bucket\" \"logs\" {\n  count  = 3\n  bucket = \"demo-logs-${count.index}\"\n}\n\n# for_each: a map of instances\nresource \"aws_s3_bucket\" \"env\" {\n  for_each = toset([\"dev\", \"prod\"])\n  bucket   = \"demo-${each.key}\"\n}\n\noutput \"second_log_bucket\" { value = aws_s3_bucket.logs[1].id }\noutput \"all_log_buckets\"   { value = aws_s3_bucket.logs[*].id }\noutput \"dev_bucket\"        { value = aws_s3_bucket.env[\"dev\"].id }\noutput \"all_env_buckets\"   { value = values(aws_s3_bucket.env)[*].id }"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 860 230\" role=\"img\" aria-label=\"The block aws_vpc.main exposes the reference aws_vpc.main.id, which the block aws_subnet.app uses as its vpc_id. Other references reach count instances by index, for_each instances by key, and child module outputs by output name.\"><defs><marker id=\"arw-tf-references\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker></defs><text x=\"430\" y=\"24\" text-anchor=\"middle\" class=\"dg-title\">ONE BLOCK READS ANOTHER</text><text x=\"430\" y=\"48\" text-anchor=\"middle\" class=\"dg-lbl\">A REFERENCE GIVES THE VALUE AND THE ORDER</text><rect x=\"20\" y=\"60\" width=\"230\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"135\" y=\"83\" text-anchor=\"middle\" class=\"dg-t\">aws_vpc.main</text><text x=\"135\" y=\"100\" text-anchor=\"middle\" class=\"dg-t\">created first</text><rect x=\"315\" y=\"60\" width=\"230\" height=\"56\" rx=\"9\" class=\"dg-em\"/><text x=\"430\" y=\"83\" text-anchor=\"middle\" class=\"dg-t\">aws_vpc.main.id</text><text x=\"430\" y=\"100\" text-anchor=\"middle\" class=\"dg-t\">a reference</text><rect x=\"610\" y=\"60\" width=\"230\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"725\" y=\"83\" text-anchor=\"middle\" class=\"dg-t\">aws_subnet.app</text><text x=\"725\" y=\"100\" text-anchor=\"middle\" class=\"dg-t\">vpc_id = aws_vpc.main.id</text><path class=\"dg-arw\" d=\"M250,88 L313,88\" marker-end=\"url(#arw-tf-references)\"/><path class=\"dg-arw\" d=\"M545,88 L608,88\" marker-end=\"url(#arw-tf-references)\"/><text x=\"430\" y=\"138\" text-anchor=\"middle\" class=\"dg-lbl\">OTHER WAYS TO REACH A VALUE</text><rect x=\"20\" y=\"150\" width=\"230\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"135\" y=\"173\" text-anchor=\"middle\" class=\"dg-t\">logs[0].id</text><text x=\"135\" y=\"190\" text-anchor=\"middle\" class=\"dg-t\">count: a list of instances</text><rect x=\"315\" y=\"150\" width=\"230\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"430\" y=\"173\" text-anchor=\"middle\" class=\"dg-t\">env[\"dev\"].id</text><text x=\"430\" y=\"190\" text-anchor=\"middle\" class=\"dg-t\">for_each: a map of instances</text><rect x=\"610\" y=\"150\" width=\"230\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"725\" y=\"173\" text-anchor=\"middle\" class=\"dg-t\">module.net.vpc_id</text><text x=\"725\" y=\"190\" text-anchor=\"middle\" class=\"dg-t\">a child module output</text></svg>",
+  "dgvi": {
+    "aria": "Block aws_vpc.main đưa ra tham chiếu aws_vpc.main.id, và block aws_subnet.app dùng nó làm vpc_id. Các tham chiếu khác tới các bản của count theo chỉ số, các bản của for_each theo khóa, và output của child module theo tên output.",
+    "t": [
+      "MỘT BLOCK ĐỌC BLOCK KHÁC",
+      "THAM CHIẾU CHO GIÁ TRỊ VÀ THỨ TỰ",
+      "aws_vpc.main",
+      "được tạo trước",
+      "aws_vpc.main.id",
+      "một tham chiếu",
+      "aws_subnet.app",
+      "vpc_id = aws_vpc.main.id",
+      "CÁC CÁCH KHÁC ĐỂ LẤY GIÁ TRỊ",
+      "logs[0].id",
+      "count: list các bản",
+      "env[\"dev\"].id",
+      "for_each: map các bản",
+      "module.net.vpc_id",
+      "output của child module"
+    ]
+  },
+  "handson": "ans-01",
+  "handsonNote": {
+    "en": "In `network.tf`, the subnet's `vpc_id = aws_vpc.main.id` is the reference in the demo, and `storage.tf` has `aws_vpc_endpoint.s3.id` inside the bucket policy. In `endpoints.tf`, each interface endpoint reads `aws_subnet.private.id` and `aws_security_group.endpoints.id`. Find where the lab uses `each.key` and a `[0]` index, and notice the plan creates the VPC before anything that refers to it.",
+    "vi": "Trong `network.tf`, `vpc_id = aws_vpc.main.id` của subnet chính là tham chiếu trong ví dụ, và `storage.tf` có `aws_vpc_endpoint.s3.id` trong bucket policy. Trong `endpoints.tf`, mỗi interface endpoint đọc `aws_subnet.private.id` và `aws_security_group.endpoints.id`. Hãy tìm chỗ lab dùng `each.key` và chỉ số `[0]`, và để ý rằng plan tạo VPC trước mọi thứ tham chiếu tới nó."
+  },
+  "questionIds": [
+    "tfa-061",
+    "tfa-062",
+    "tfa-063",
+    "tfa-064"
+  ]
+}

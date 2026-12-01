@@ -1,0 +1,118 @@
+{
+  "cert": "tfa",
+  "domain": 1,
+  "task": "1.2",
+  "code": "1b",
+  "status": "ready",
+  "slug": "tf-iac-advantages",
+  "domainLabel": {
+    "en": "Infrastructure as Code (IaC) with Terraform",
+    "vi": "Hạ tầng dưới dạng code (IaC) với Terraform"
+  },
+  "objective": {
+    "en": "Describe the advantages of IaC patterns",
+    "vi": "Mô tả lợi ích của các mô hình IaC"
+  },
+  "title": {
+    "en": "Why teams manage infrastructure as code",
+    "vi": "Vì sao các nhóm quản lý hạ tầng bằng code"
+  },
+  "lead": {
+    "en": "Putting infrastructure in code gives it a history, makes environments repeatable, lets a team review a change before it happens, and lets configurations be reused.",
+    "vi": "Đưa hạ tầng vào code giúp nó có lịch sử, môi trường lặp lại được, cả nhóm review được thay đổi trước khi xảy ra, và cấu hình dùng lại được."
+  },
+  "guideQuote": "Describe the advantages of IaC patterns",
+  "mechanism": {
+    "en": [
+      {
+        "h": "The problems with hand-built environments",
+        "p": "When environments are built by hand, each one ends up slightly different, and the knowledge of how it was built stays in people's heads. A change is hard to review, hard to undo, and slow to repeat. Mistakes made by hand are also hard to notice until something breaks."
+      },
+      {
+        "h": "What IaC adds",
+        "p": "Configuration files can live in version control, so every change has an author, a date and a reason, and an earlier version can be brought back. `terraform plan` previews the creates, updates and destroys before anything real changes, so a change can be reviewed. The same configuration can be applied again for another environment, and resources can be packaged into modules that other teams reuse."
+      },
+      {
+        "h": "The advantages the exam lists",
+        "p": "Know these by name: a history and traceability of changes, consistency and repeatability, safer changes through the plan preview, collaboration through review and sharing, reuse, speed, and less human error. Terraform also lets you build parallel environments for development, test, QA and production, and remove them when they are no longer needed, which is cheaper than keeping each one running."
+      },
+      {
+        "h": "Easy to mix up",
+        "p": "The advantages do not remove other pieces: the state is still needed to link code to real objects, and a commit to Git applies nothing until Terraform runs. A plan is a preview, not a guarantee that the apply will succeed. And one configuration for several environments still needs a separate state for each one, otherwise applying the second environment would try to change the first."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Vấn đề của môi trường dựng bằng tay",
+        "p": "Khi môi trường dựng bằng tay, mỗi cái cuối cùng lại hơi khác nhau, và hiểu biết về cách dựng nằm trong đầu mọi người. Một thay đổi khó review, khó hoàn tác và chậm lặp lại. Lỗi do làm tay cũng khó nhận ra cho đến khi có gì đó hỏng."
+      },
+      {
+        "h": "IaC bổ sung điều gì",
+        "p": "File cấu hình có thể nằm trong version control, nên mỗi thay đổi có người làm, ngày làm và lý do, và có thể đưa về phiên bản trước. `terraform plan` xem trước các thao tác tạo, cập nhật, xóa trước khi có gì thật thay đổi, nên thay đổi có thể được review. Cùng một cấu hình có thể apply lại cho môi trường khác, và resource có thể đóng gói thành module để đội khác dùng lại."
+      },
+      {
+        "h": "Các lợi ích mà đề liệt kê",
+        "p": "Hãy nhớ theo tên: lịch sử và khả năng truy vết thay đổi, tính nhất quán và lặp lại được, thay đổi an toàn hơn nhờ xem trước bằng plan, cộng tác qua review và chia sẻ, tái sử dụng, tốc độ, và ít lỗi do con người. Terraform còn cho dựng các môi trường song song cho phát triển, kiểm thử, QA và production rồi gỡ đi khi không cần, rẻ hơn việc giữ mỗi môi trường chạy mãi."
+      },
+      {
+        "h": "Chỗ dễ nhầm",
+        "p": "Các lợi ích không loại bỏ những mảnh khác: state vẫn cần để nối code với object thật, và commit vào Git không apply gì cho đến khi Terraform chạy. Plan là bản xem trước, không phải bảo đảm apply sẽ thành công. Và một cấu hình cho nhiều môi trường vẫn cần một state riêng cho từng môi trường, nếu không apply môi trường thứ hai sẽ cố sửa môi trường thứ nhất."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "Copying settings by hand makes environments drift apart; applying one configuration with different inputs keeps the structure identical and reviewable.",
+      "vi": "Chép thiết lập bằng tay làm các môi trường lệch dần; apply một cấu hình với đầu vào khác nhau giữ cấu trúc giống nhau và review được."
+    },
+    "examples": [
+      {
+        "kind": "by-hand",
+        "en": "Build development by hand, then recreate production from memory a month later. → The two differ in small ways nobody wrote down, and a difference is found only when something fails.",
+        "vi": "Dựng môi trường phát triển bằng tay, một tháng sau dựng lại production theo trí nhớ. → Hai môi trường khác nhau ở những chỗ nhỏ không ai ghi lại, và chỉ biết khi có gì đó lỗi."
+      },
+      {
+        "kind": "one-config",
+        "en": "Keep one configuration in Git, review the plan in a pull request, and apply it per environment with different input values. → The structure is identical everywhere, and each change has an author and a plan to read.",
+        "vi": "Giữ một cấu hình trong Git, review plan trong pull request, rồi apply cho từng môi trường với các giá trị đầu vào khác nhau. → Cấu trúc giống hệt ở mọi nơi, và mỗi thay đổi có người làm và một plan để đọc."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "One configuration, different inputs per environment",
+        "vi": "Một cấu hình, đầu vào khác nhau cho từng môi trường"
+      },
+      "code": "# main.tf: shared by every environment\nvariable \"env\" {\n  type = string\n}\n\nresource \"aws_s3_bucket\" \"logs\" {\n  bucket = \"demo-logs-${var.env}\"\n}\n\n# dev.tfvars:   env = \"dev\"\n# prod.tfvars:  env = \"prod\"\n\n# Preview first, then apply. Keep one state per environment\n# (for example one working directory or one workspace each).\nterraform plan  -var-file=dev.tfvars\nterraform apply -var-file=dev.tfvars"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 860 230\" role=\"img\" aria-label=\"Infrastructure as code, in the centre, brings four advantages: a version history of who changed what, repeatable environments from the same code, a plan preview before applying, and reuse and sharing across teams.\"><defs><marker id=\"arw-tf-iac-advantages\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker></defs><text x=\"430\" y=\"24\" text-anchor=\"middle\" class=\"dg-title\">ADVANTAGES OF IAC</text><rect x=\"330\" y=\"95\" width=\"200\" height=\"56\" rx=\"9\" class=\"dg-em\"/><text x=\"430\" y=\"118\" text-anchor=\"middle\" class=\"dg-t\">Infrastructure</text><text x=\"430\" y=\"135\" text-anchor=\"middle\" class=\"dg-t\">as code</text><rect x=\"20\" y=\"50\" width=\"210\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"125\" y=\"73\" text-anchor=\"middle\" class=\"dg-t\">Version history</text><text x=\"125\" y=\"90\" text-anchor=\"middle\" class=\"dg-t\">who changed what</text><rect x=\"20\" y=\"140\" width=\"210\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"125\" y=\"163\" text-anchor=\"middle\" class=\"dg-t\">Repeatable</text><text x=\"125\" y=\"180\" text-anchor=\"middle\" class=\"dg-t\">same code, same result</text><rect x=\"630\" y=\"50\" width=\"210\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"735\" y=\"73\" text-anchor=\"middle\" class=\"dg-t\">Preview</text><text x=\"735\" y=\"90\" text-anchor=\"middle\" class=\"dg-t\">plan before apply</text><rect x=\"630\" y=\"140\" width=\"210\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"735\" y=\"163\" text-anchor=\"middle\" class=\"dg-t\">Reuse and share</text><text x=\"735\" y=\"180\" text-anchor=\"middle\" class=\"dg-t\">modules, teams</text><path class=\"dg-arw\" d=\"M330,115 L232,78\" marker-end=\"url(#arw-tf-iac-advantages)\"/><path class=\"dg-arw\" d=\"M330,131 L232,168\" marker-end=\"url(#arw-tf-iac-advantages)\"/><path class=\"dg-arw\" d=\"M530,115 L628,78\" marker-end=\"url(#arw-tf-iac-advantages)\"/><path class=\"dg-arw\" d=\"M530,131 L628,168\" marker-end=\"url(#arw-tf-iac-advantages)\"/></svg>",
+  "dgvi": {
+    "aria": "Hạ tầng dưới dạng code, ở giữa, đem lại bốn lợi ích: lịch sử phiên bản cho biết ai đổi gì, môi trường lặp lại được từ cùng một code, bản xem trước plan trước khi apply, và tái sử dụng, chia sẻ giữa các đội.",
+    "t": [
+      "LỢI ÍCH CỦA IAC",
+      "Hạ tầng",
+      "dưới dạng code",
+      "Lịch sử phiên bản",
+      "ai đổi gì",
+      "Lặp lại được",
+      "cùng code, cùng kết quả",
+      "Xem trước",
+      "plan trước khi apply",
+      "Dùng lại và chia sẻ",
+      "module, các nhóm"
+    ]
+  },
+  "handsonNone": {
+    "kind": "read",
+    "reason": {
+      "en": "This objective is a concept: the advantages of managing infrastructure as code. Reading the lesson and answering the questions is enough, and no cloud resources are needed.",
+      "vi": "Mục tiêu này là khái niệm: lợi ích của việc quản lý hạ tầng bằng code. Đọc bài và làm câu hỏi là đủ, không cần tạo resource trên cloud."
+    }
+  },
+  "questionIds": [
+    "tfa-005",
+    "tfa-006",
+    "tfa-007",
+    "tfa-008"
+  ]
+}

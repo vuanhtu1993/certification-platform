@@ -1,0 +1,272 @@
+{
+  "cert": "ccarf",
+  "domain": 4,
+  "status": "ready",
+  "task": "4.5",
+  "slug": "batch-processing-strategy",
+  "domainLabel": {
+    "en": "Prompt Engineering & Structured Output",
+    "vi": "Prompt engineering và đầu ra có cấu trúc"
+  },
+  "objective": {
+    "en": "Batch Processing",
+    "vi": "Xử lý theo batch"
+  },
+  "weight": "20%",
+  "title": {
+    "en": "Design efficient batch processing strategies",
+    "vi": "Chọn chiến lược xử lý theo lô"
+  },
+  "lead": {
+    "en": "A developer needs a merge decision now. An analyst can wait for a report. Route their requests, calculate how long an arriving document may wait, and recover a failed subset without paying to process completed work again.",
+    "vi": "Developer đang chờ quyết định merge; chuyên viên phân tích có thể chờ báo cáo. Hãy chọn API cho từng bên, tính thời gian chờ của tài liệu mới đến và xử lý lại đúng phần bị lỗi."
+  },
+  "guideQuote": "The Message Batches API: 50% cost savings, up to 24-hour processing window, no guaranteed latency SLA. Batch processing is appropriate for non-blocking, latency-tolerant workloads (overnight reports, weekly audits, nightly test generation) and inappropriate for blocking workflows (pre-merge checks). The batch API does not support multi-turn tool calling within a single request (cannot execute tools mid-request and return results). custom_id fields for correlating batch request/response pairs.",
+  "examScope": {
+    "knowledge": {
+      "en": [
+        "The Message Batches API: 50% cost savings, up to 24-hour processing window, no guaranteed latency SLA",
+        "Batch processing is appropriate for non-blocking, latency-tolerant workloads (overnight reports, weekly audits, nightly test generation) and inappropriate for blocking workflows (pre-merge checks)",
+        "The batch API does not support multi-turn tool calling within a single request (cannot execute tools mid-request and return results)",
+        "custom_id fields for correlating batch request/response pairs"
+      ],
+      "vi": [
+        "Message Batches API: tiết kiệm 50% chi phí, cửa sổ xử lý tối đa 24-hour, không có SLA độ trễ đảm bảo",
+        "Xử lý batch phù hợp với tác vụ không chặn luồng và chấp nhận độ trễ (báo cáo qua đêm, kiểm toán hằng tuần, sinh test ban đêm) và không phù hợp với luồng chặn (kiểm tra trước khi merge)",
+        "Batch API không hỗ trợ multi-turn tool calling trong một request đơn lẻ (không thể thực thi tool giữa chừng trong request rồi trả kết quả lại)",
+        "Trường custom_id dùng để đối chiếu cặp request/response trong batch"
+      ]
+    },
+    "skills": {
+      "en": [
+        "Matching API approach to workflow latency requirements: synchronous API for blocking pre-merge checks, batch API for overnight/weekly analysis",
+        "Calculating batch submission frequency based on SLA constraints (e.g., 4-hour windows to guarantee 30-hour SLA with 24-hour batch processing)",
+        "Handling batch failures: resubmitting only failed documents (identified by custom_id) with appropriate modifications (e.g., chunking documents that exceeded context limits)",
+        "Using prompt refinement on a sample set before batch-processing large volumes to maximize first-pass success rates and reduce iterative resubmission costs"
+      ],
+      "vi": [
+        "Lựa chọn cách tiếp cận API phù hợp với yêu cầu độ trễ của luồng công việc: API đồng bộ cho kiểm tra chặn trước khi merge, batch API cho phân tích qua đêm hoặc hằng tuần",
+        "Tính toán tần suất gửi batch dựa trên ràng buộc SLA (ví dụ: cửa sổ 4-hour để đảm bảo 30-hour SLA với thời gian xử lý batch 24-hour)",
+        "Xử lý lỗi trong batch: chỉ gửi lại những tài liệu bị lỗi (xác định qua custom_id) kèm điều chỉnh phù hợp (ví dụ: chia nhỏ các tài liệu vượt quá giới hạn context)",
+        "Tinh chỉnh prompt trên một tập mẫu trước khi xử lý batch khối lượng lớn để tối đa hóa tỷ lệ thành công ngay lần đầu và giảm chi phí gửi lại nhiều vòng"
+      ]
+    }
+  },
+  "mechanism": {
+    "en": [
+      {
+        "h": "Choose synchronous Messages API vs Message Batches API (50% cost savings, ≤ 24h)",
+        "p": "Keep the blocking pre-merge check on the synchronous Messages API. For a weekly report that tolerates delay, collect independent requests in a Message Batch and retrieve the results after processing ends. Usage costs 50% of standard API prices. Ask whether the consumer can actually wait through the batch window before choosing the cheaper route.",
+        "code": "routes = {\n    \"pre_merge_gate\": \"synchronous Messages API\",\n    \"weekly_audit\": \"Message Batches API\",\n}\nprint(routes[\"pre_merge_gate\"])",
+        "syntax": "python"
+      },
+      {
+        "h": "Calculate batch submission frequency against end-to-end SLA windows",
+        "p": "A document arriving just after a submission waits almost four hours for the next batch. Add the 24-hour processing window and the planning bound is 28 hours, leaving two hours in a 30-hour budget. An individual request can expire. Scheduling within the budget does not guarantee a successful result or leave time for another full batch.",
+        "code": "arrival_to_report = 30\ncollection_window = 4\nprocessing_window = 24\nprint(arrival_to_report - collection_window - processing_window)  # 2 hours",
+        "syntax": "python"
+      },
+      {
+        "h": "Account for batch limitation: no multi-turn tool calling inside a single request",
+        "p": "A batch can contain conversation history and tool definitions. Each request runs independently. If Claude requests a client tool, the application receives that request in the completed result, executes the tool and sends a new request with its result. A later request in the same submitted batch cannot wait for that new input.",
+        "code": "1. Submit document A and the client tool definition.\n2. Retrieve A's result and inspect the requested tool call.\n3. Run the client tool and submit its result in a new request.",
+        "syntax": "text"
+      },
+      {
+        "h": "Correlate out-of-order results by `custom_id` and selectively resubmit failures",
+        "p": "Read each result’s custom_id and look up its source record. Results may arrive in a different order from the requests. Preserve successes, inspect the error on each errored item, and check whether an expired item is still needed. In the demo the oversized source splits at section boundaries. Each new chunk ID identifies its parent document.",
+        "code": "source_by_id = {\"a\": \"contract\", \"b\": \"report\"}\nreturned = [{\"custom_id\": \"b\"}, {\"custom_id\": \"a\"}]\nfor row in returned:\n    print(source_by_id[row[\"custom_id\"]])",
+        "syntax": "python"
+      },
+      {
+        "h": "Refine prompts on a labeled pilot sample before scaling to large batches",
+        "p": "Before submitting the archive, select examples from its common and difficult formats. Compare the extraction with human labels and inspect the mismatches. In this pilot the old prompt omits the total written in prose. Add a labeled example, test again on held-out documents of both formats, and check the agreed acceptance criterion before submitting the archive.",
+        "code": "# Held-out examples with human-labeled totals.\nlabels = [80, 120, 55]\nold = [80, None, 55]\nrevised = [80, 120, 55]  # illustrative pilot responses\nfor version, predictions in [(\"old\", old), (\"revised\", revised)]:\n    print(version, sum(a == b for a, b in zip(labels, predictions)), \"/\", len(labels))",
+        "syntax": "python"
+      }
+    ],
+    "vi": [
+      {
+        "h": "Chọn Messages API đồng bộ vs Message Batches API (giảm 50% chi phí, tối đa 24 giờ)",
+        "p": "Giữ kiểm tra chặn merge ở Messages API đồng bộ. Với báo cáo hằng tuần có thể chờ, gom các request độc lập vào một Message Batch rồi lấy kết quả khi xử lý kết thúc. Chi phí sử dụng bằng 50% mức giá API chuẩn. Khi chọn API, hãy xét thời điểm người dùng thực sự cần kết quả.",
+        "code": "routes = {\n    \"pre_merge_gate\": \"synchronous Messages API\",\n    \"weekly_audit\": \"Message Batches API\",\n}\nprint(routes[\"pre_merge_gate\"])",
+        "syntax": "python"
+      },
+      {
+        "h": "Tính tần suất gửi batch theo tổng cửa sổ SLA từ lúc tài liệu đến",
+        "p": "Tài liệu đến ngay sau lần gửi phải chờ gần bốn giờ để vào lô tiếp theo. Cộng cửa sổ xử lý 24 giờ, thời gian dự trù là 28 giờ, còn hai giờ trong ngân sách 30 giờ. Một request có thể hết hạn; hai giờ còn lại chưa đủ để dự trù thêm một cửa sổ xử lý trọn vẹn.",
+        "code": "arrival_to_report = 30\ncollection_window = 4\nprocessing_window = 24\nprint(arrival_to_report - collection_window - processing_window)  # 2 hours",
+        "syntax": "python"
+      },
+      {
+        "h": "Nắm giới hạn batch: không hỗ trợ multi-turn tool calling trong một request",
+        "p": "Một request trong batch có thể chứa lịch sử hội thoại và định nghĩa tool. Mỗi request chạy độc lập. Nếu Claude yêu cầu client tool, ứng dụng lấy yêu cầu từ kết quả, chạy tool rồi gửi request mới kèm kết quả. Một request khác trong cùng lô đã gửi không thể đợi để nhận dữ liệu vừa sinh.",
+        "code": "1. Submit document A and the client tool definition.\n2. Retrieve A's result and inspect the requested tool call.\n3. Run the client tool and submit its result in a new request.",
+        "syntax": "text"
+      },
+      {
+        "h": "Đối soát kết quả lệch thứ tự theo `custom_id` và chỉ gửi lại các mục lỗi",
+        "p": "Tra bản ghi đầu vào theo custom_id của từng kết quả vì thứ tự trả về có thể thay đổi. Lưu kết quả thành công, xét nguyên nhân từng lỗi và kiểm tra nhu cầu hiện tại trước khi gửi lại mục hết hạn. Demo tách tài liệu quá dài theo các phần và gắn ID để lần về tài liệu gốc.",
+        "code": "source_by_id = {\"a\": \"contract\", \"b\": \"report\"}\nreturned = [{\"custom_id\": \"b\"}, {\"custom_id\": \"a\"}]\nfor row in returned:\n    print(source_by_id[row[\"custom_id\"]])",
+        "syntax": "python"
+      },
+      {
+        "h": "Tinh chỉnh prompt trên mẫu thử có nhãn trước khi chạy batch quy mô lớn",
+        "p": "Trước khi gửi cả kho tài liệu, chọn mẫu có cả bố cục phổ biến lẫn bố cục khó. Đối chiếu với nhãn do người đọc xác nhận. Trong ví dụ, prompt cũ bỏ sót tổng tiền viết thành câu. Thêm ví dụ có nhãn rồi kiểm lại trên tài liệu riêng của cả hai bố cục theo tiêu chí đã thống nhất.",
+        "code": "# Held-out examples with human-labeled totals.\nlabels = [80, 120, 55]\nold = [80, None, 55]\nrevised = [80, 120, 55]  # illustrative pilot responses\nfor version, predictions in [(\"old\", old), (\"revised\", revised)]:\n    print(version, sum(a == b for a, b in zip(labels, predictions)), \"/\", len(labels))",
+        "syntax": "python"
+      }
+    ]
+  },
+  "demo": {
+    "examples": [
+      {
+        "kind": "blocked merge",
+        "en": "The merge queue polls for a batch result because each check is cheaper. A developer waits for completion before they can merge.",
+        "vi": "Hàng đợi merge phải poll kết quả batch để tiết kiệm chi phí. Developer bị chặn trong suốt thời gian chờ."
+      },
+      {
+        "kind": "latency-aware route",
+        "en": "Use a synchronous check for the queue. Batch the independent weekly audit records after confirming that a delayed report is acceptable.",
+        "vi": "Chạy kiểm tra đồng bộ cho hàng đợi merge. Gom các bản ghi kiểm toán tuần vào batch sau khi xác nhận báo cáo có thể đến muộn."
+      },
+      {
+        "kind": "arrival ignored",
+        "en": "A report submitted daily has a 30-hour budget. A document arriving just after cutoff may wait 24 hours for submission and another 24 for processing.",
+        "vi": "Báo cáo gửi mỗi ngày có ngân sách 30 giờ. Tài liệu vừa lỡ lượt có thể chờ 24 giờ mới được gửi, rồi thêm 24 giờ xử lý."
+      },
+      {
+        "kind": "four-hour collection",
+        "en": "Submit every four hours. The budget now covers 28 hours and leaves two hours for delivery; monitor expiry and agree on a fallback for missed items.",
+        "vi": "Gửi mỗi bốn giờ. Mốc dự trù còn 28 giờ, dư hai giờ cho bước giao kết quả; cần theo dõi mục hết hạn và thống nhất phương án dự phòng."
+      }
+    ],
+    "caption": {
+      "en": "Run the offline reconciliation. Predict which source is kept, which generates two new chunk IDs, and which expired request has gone stale. The fixture uses a local diagnosis for the oversized document.",
+      "vi": "Chạy đối soát offline. Dự đoán tài liệu nào đã xong, tài liệu nào cần hai ID mới, mục hết hạn nào đã quá thời điểm sử dụng. Nguyên nhân quá dài do ứng dụng phân loại trong fixture."
+    },
+    "prompt": {
+      "title": {
+        "en": "Plan the retry queue from shuffled results",
+        "vi": "Lập hàng đợi gửi lại từ kết quả đảo thứ tự"
+      },
+      "syntax": "python",
+      "code": "sources = {\n    \"a\": {\"sections\": [\"summary\"]},\n    \"b\": {\"sections\": [\"chapter one\", \"chapter two\"]},\n    \"c\": {\"sections\": [\"outdated\"]},\n    \"d\": {\"sections\": [\"withdrawn\"]},\n}\n# Normalized offline rows. The diagnosis is an application field.\nrows = [(\"c\", \"expired\", \"\"), (\"a\", \"succeeded\", \"\"),\n        (\"d\", \"canceled\", \"\"), (\"b\", \"errored\", \"over_context\")]\nretry = {}\nkept = []\nfor source_id, status, diagnosis in rows:\n    source = sources[source_id]\n    if status == \"succeeded\":\n        kept.append(source_id)\n    elif status == \"errored\" and diagnosis == \"over_context\":\n        for i, section in enumerate(source[\"sections\"], 1):\n            retry[f\"{source_id}-part-{i}\"] = (source_id, section)\n    else:\n        # This report is stale or withdrawn. Inspect before scheduling new work.\n        print(\"hold\", source_id, status)\nassert kept == [\"a\"] and set(retry) == {\"b-part-1\", \"b-part-2\"}\nprint(\"keep\", kept, \"submit\", retry)"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 760 430\" role=\"img\" aria-label=\"Route blocking checks to synchronous calls, budget four hours for collection plus 24 hours for processing, and inspect failed IDs before resubmitting.\">\n<defs>\n<marker id=\"arw-batch-processing-strategy\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n<marker id=\"arwA-batch-processing-strategy\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" class=\"dg-hl-fill\"/></marker>\n</defs>\n<rect x=\"280\" y=\"10\" width=\"200\" height=\"40\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"380\" y=\"35\" text-anchor=\"middle\" class=\"dg-t\">Claude-powered workflow</text>\n<rect x=\"280\" y=\"80\" width=\"200\" height=\"60\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"380\" y=\"104\" text-anchor=\"middle\" class=\"dg-t\">anyone waiting on</text>\n<text x=\"380\" y=\"120\" text-anchor=\"middle\" class=\"dg-t\">the result?</text>\n<rect x=\"40\" y=\"200\" width=\"220\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"150\" y=\"221\" text-anchor=\"middle\" class=\"dg-t\">Synchronous call</text>\n<text x=\"150\" y=\"237\" text-anchor=\"middle\" class=\"dg-lbl\">blocks until done</text>\n<rect x=\"500\" y=\"200\" width=\"220\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"610\" y=\"221\" text-anchor=\"middle\" class=\"dg-t\">Batch submit</text>\n<text x=\"610\" y=\"237\" text-anchor=\"middle\" class=\"dg-lbl\">50% off, up to 24h, no SLA</text>\n<rect x=\"500\" y=\"280\" width=\"220\" height=\"60\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"610\" y=\"304\" text-anchor=\"middle\" class=\"dg-t\">30h planning budget</text>\n<text x=\"610\" y=\"320\" text-anchor=\"middle\" class=\"dg-lbl\">4h + 24h = 28h</text>\n<rect x=\"500\" y=\"370\" width=\"220\" height=\"50\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"610\" y=\"391\" text-anchor=\"middle\" class=\"dg-t\">Resubmit failed only,</text>\n<text x=\"610\" y=\"407\" text-anchor=\"middle\" class=\"dg-t\">by custom_id</text>\n<path class=\"dg-arw\" d=\"M380,50 L380,80\" marker-end=\"url(#arw-batch-processing-strategy)\"/>\n<path class=\"dg-arw\" d=\"M310,133 C 260,160 210,180 155,200\" marker-end=\"url(#arw-batch-processing-strategy)\"/>\n<text x=\"225\" y=\"146\" text-anchor=\"middle\" class=\"dg-lbl\">yes: blocking</text>\n<path class=\"dg-arw\" d=\"M450,133 C 500,160 560,180 605,200\" marker-end=\"url(#arw-batch-processing-strategy)\"/>\n<text x=\"550\" y=\"138\" text-anchor=\"middle\" class=\"dg-lbl\">no: tolerant</text>\n<path class=\"dg-arw\" d=\"M610,250 L610,280\" marker-end=\"url(#arw-batch-processing-strategy)\"/>\n<path class=\"dg-hl\" d=\"M610,340 L610,370\" marker-end=\"url(#arwA-batch-processing-strategy)\"/>\n</svg>",
+  "questionIds": [
+    "cca1-047",
+    "cca2-048",
+    "cca2-049"
+  ],
+  "dgvi": {
+    "aria": "Dùng lời gọi đồng bộ cho kiểm tra chặn merge. Dự trù bốn giờ gom tài liệu và 24 giờ xử lý theo lô, rồi kiểm tra nguyên nhân từng ID lỗi trước khi gửi lại.",
+    "t": [
+      "Workflow chạy bằng Claude",
+      "có ai đang chờ",
+      "kết quả không?",
+      "Lời gọi đồng bộ",
+      "chặn tới khi xong",
+      "Gửi theo batch",
+      "giảm 50%, tới 24h, không SLA",
+      "ngân sách 30 giờ",
+      "4 giờ + 24 giờ = 28 giờ",
+      "Chỉ gửi lại phần lỗi,",
+      "theo custom_id",
+      "có: chặn",
+      "không: chờ được"
+    ]
+  },
+  "coverage": [
+    {
+      "id": "K1",
+      "where": [
+        "mechanism.0",
+        "mechanism.1"
+      ]
+    },
+    {
+      "id": "K2",
+      "where": [
+        "mechanism.0",
+        "demo.examples.1"
+      ]
+    },
+    {
+      "id": "K3",
+      "where": [
+        "mechanism.2"
+      ]
+    },
+    {
+      "id": "K4",
+      "where": [
+        "mechanism.3",
+        "demo.prompt"
+      ]
+    },
+    {
+      "id": "S1",
+      "where": [
+        "mechanism.0",
+        "demo.examples.0",
+        "demo.examples.1"
+      ]
+    },
+    {
+      "id": "S2",
+      "where": [
+        "mechanism.1",
+        "demo.examples.3"
+      ]
+    },
+    {
+      "id": "S3",
+      "where": [
+        "mechanism.3",
+        "demo.prompt"
+      ]
+    },
+    {
+      "id": "S4",
+      "where": [
+        "mechanism.4"
+      ]
+    }
+  ],
+  "refs": [
+    {
+      "t": {
+        "en": "Batch lifecycle, features and pricing",
+        "vi": "Vòng đời, tính năng và giá của batch"
+      },
+      "u": "https://platform.claude.com/docs/en/build-with-claude/batch-processing",
+      "doc": "platform.claude.com/docs/en/build-with-claude/batch-processing.md#L18-L78"
+    },
+    {
+      "t": {
+        "en": "Result types",
+        "vi": "Các loại kết quả"
+      },
+      "u": "https://platform.claude.com/docs/en/build-with-claude/batch-processing",
+      "doc": "platform.claude.com/docs/en/build-with-claude/batch-processing.md#L495-L505"
+    },
+    {
+      "t": {
+        "en": "Match results to requests",
+        "vi": "Đối soát kết quả với request"
+      },
+      "u": "https://platform.claude.com/docs/en/build-with-claude/batch-processing",
+      "doc": "platform.claude.com/docs/en/build-with-claude/batch-processing.md#L596-L605"
+    },
+    {
+      "t": {
+        "en": "Build and grade evaluations",
+        "vi": "Tạo và chấm bộ đánh giá"
+      },
+      "u": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests",
+      "doc": "platform.claude.com/docs/en/test-and-evaluate/develop-tests.md#L39-L51"
+    }
+  ]
+}

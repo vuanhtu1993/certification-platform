@@ -1,0 +1,122 @@
+{
+  "cert": "tfa",
+  "domain": 4,
+  "task": "4.4",
+  "code": "4d",
+  "status": "ready",
+  "slug": "tf-complex-types",
+  "domainLabel": {
+    "en": "Terraform configuration",
+    "vi": "Cấu hình Terraform"
+  },
+  "objective": {
+    "en": "Understand and use complex types",
+    "vi": "Hiểu và dùng các kiểu phức tạp"
+  },
+  "title": {
+    "en": "Lists, sets, maps, objects and tuples",
+    "vi": "List, set, map, object và tuple"
+  },
+  "lead": {
+    "en": "A type constraint states the shape of the value a variable accepts, so a wrong shape is caught at the start of the run instead of deep inside a resource.",
+    "vi": "Type constraint nêu hình dạng của giá trị mà một biến chấp nhận, để hình dạng sai bị bắt từ đầu lần chạy chứ không phải sâu bên trong một resource."
+  },
+  "guideQuote": "Understand and use complex types",
+  "mechanism": {
+    "en": [
+      {
+        "h": "Why types matter",
+        "p": "A variable that accepts anything lets mistakes travel deep into a configuration. A type constraint states the shape you expect. Terraform checks it at the start of the run, converts values when it safely can, and fails early with a clear message when it cannot."
+      },
+      {
+        "h": "Primitive and collection types",
+        "p": "The primitive types are `string`, `number` and `bool`. A collection holds many values of one type. `list(T)` is ordered and indexed from 0, `set(T)` holds unique values with no order and no index, and `map(T)` identifies values by string keys. Terraform converts between types when a value has a valid form in the target type: the string \"80\" becomes the number 80."
+      },
+      {
+        "h": "Structural types",
+        "p": "A structural type mixes types. `object({ name = string, port = number })` names its attributes and gives each its own type, and a value must supply all of them unless the attribute is declared `optional(type)` or `optional(type, default)`. `tuple([string, number])` fixes both the length and the type at each position. `any` accepts anything and is rarely the right choice."
+      },
+      {
+        "h": "Easy to mix up",
+        "p": "Lists and tuples look alike, and so do maps and objects, but the difference decides what is accepted: list and map have one element type, tuple and object do not. A set has no order, so you cannot pick an element by position, and you should not rely on any order when you convert it to a list. For `for_each` pass a map or a set of strings, and use `toset()` on a list first."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Vì sao kiểu quan trọng",
+        "p": "Một biến nhận mọi thứ khiến lỗi đi sâu vào trong cấu hình. Type constraint nêu hình dạng bạn mong đợi. Terraform kiểm tra nó ngay đầu lần chạy, đổi kiểu giá trị khi đổi được an toàn, và báo lỗi sớm với thông báo rõ khi không đổi được."
+      },
+      {
+        "h": "Kiểu nguyên thủy và kiểu collection",
+        "p": "Các kiểu nguyên thủy là `string`, `number` và `bool`. Một collection chứa nhiều giá trị cùng một kiểu. `list(T)` có thứ tự và đánh chỉ số từ 0, `set(T)` chứa giá trị không trùng, không thứ tự, không chỉ số, và `map(T)` nhận ra giá trị bằng khóa chuỗi. Terraform tự đổi giữa các kiểu khi giá trị có dạng hợp lệ ở kiểu đích: chuỗi \"80\" thành số 80."
+      },
+      {
+        "h": "Kiểu structural",
+        "p": "Kiểu structural trộn nhiều kiểu. `object({ name = string, port = number })` đặt tên cho các attribute và cho mỗi cái một kiểu riêng, và giá trị phải có đủ tất cả trừ khi attribute được khai báo `optional(type)` hoặc `optional(type, default)`. `tuple([string, number])` cố định cả độ dài lẫn kiểu ở từng vị trí. `any` nhận mọi thứ và hiếm khi là lựa chọn đúng."
+      },
+      {
+        "h": "Chỗ dễ nhầm",
+        "p": "List và tuple trông giống nhau, map và object cũng vậy, nhưng khác biệt quyết định cái gì được nhận: list và map có một kiểu phần tử, tuple và object thì không. Set không có thứ tự, nên bạn không chọn phần tử theo vị trí được, và đừng dựa vào thứ tự nào khi đổi nó sang list. Với `for_each` hãy đưa map hoặc set chuỗi, và dùng `toset()` cho list trước."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "With no type, a caller can pass the wrong shape and fail somewhere deep; with an object type, the missing attribute is reported at once.",
+      "vi": "Không có type thì người gọi truyền sai hình dạng và lỗi nằm sâu bên trong; có kiểu object thì attribute thiếu được báo ngay."
+    },
+    "examples": [
+      {
+        "kind": "no-type",
+        "en": "Declare `variable \"server\" {}` with no `type` and pass `{ name = \"web\" }`. → It is accepted, and the failure appears later where `var.server.port` is used.",
+        "vi": "Khai báo `variable \"server\" {}` không có `type` và truyền `{ name = \"web\" }`. → Nó được nhận, và lỗi hiện ra muộn hơn ở chỗ dùng `var.server.port`."
+      },
+      {
+        "kind": "object-type",
+        "en": "Declare `type = object({ name = string, port = optional(number, 8080) })`. → `{ name = \"web\" }` gets port 8080, and a value with no `name` is rejected at once.",
+        "vi": "Khai báo `type = object({ name = string, port = optional(number, 8080) })`. → `{ name = \"web\" }` nhận port 8080, còn giá trị thiếu `name` bị từ chối ngay."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "The five complex types as variable types",
+        "vi": "Năm kiểu phức tạp dùng làm kiểu của biến"
+      },
+      "code": "variable \"ports\" {\n  type    = list(number)          # ordered, index from 0\n  default = [80, 443]\n}\n\nvariable \"azs\" {\n  type    = set(string)           # unique, no order\n  default = [\"us-east-1a\", \"us-east-1b\"]\n}\n\nvariable \"tags\" {\n  type = map(string)              # string keys\n  default = {\n    Team = \"demo\"\n    Env  = \"dev\"\n  }\n}\n\nvariable \"server\" {\n  type = object({                 # named attributes, each with its own type\n    name = string\n    port = optional(number, 8080)\n  })\n}\n\nvariable \"pair\" {\n  type = tuple([string, number])  # fixed length, a type per position\n}"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 860 285\" role=\"img\" aria-label=\"A type constraint is either a collection type, with one element type, or a structural type, with mixed types. Collections are list, set and map. Structural types are tuple and object.\"><defs><marker id=\"arw-tf-complex-types\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker></defs><text x=\"430\" y=\"24\" text-anchor=\"middle\" class=\"dg-title\">TYPE CONSTRAINTS</text><rect x=\"330\" y=\"40\" width=\"200\" height=\"50\" rx=\"9\" class=\"dg-em\"/><text x=\"430\" y=\"61\" text-anchor=\"middle\" class=\"dg-t\">Type constraint</text><text x=\"430\" y=\"78\" text-anchor=\"middle\" class=\"dg-t\">type = ... in variable</text><rect x=\"20\" y=\"125\" width=\"400\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"220\" y=\"148\" text-anchor=\"middle\" class=\"dg-t\">Collections</text><text x=\"220\" y=\"165\" text-anchor=\"middle\" class=\"dg-t\">one element type for all elements</text><rect x=\"440\" y=\"125\" width=\"400\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"640\" y=\"148\" text-anchor=\"middle\" class=\"dg-t\">Structures</text><text x=\"640\" y=\"165\" text-anchor=\"middle\" class=\"dg-t\">elements can have different types</text><path class=\"dg-arw\" d=\"M380,90 L300,123\" marker-end=\"url(#arw-tf-complex-types)\"/><path class=\"dg-arw\" d=\"M480,90 L640,123\" marker-end=\"url(#arw-tf-complex-types)\"/><rect x=\"20\" y=\"205\" width=\"120\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"80\" y=\"228\" text-anchor=\"middle\" class=\"dg-t\">list(string)</text><text x=\"80\" y=\"245\" text-anchor=\"middle\" class=\"dg-t\">ordered</text><rect x=\"150\" y=\"205\" width=\"120\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"210\" y=\"228\" text-anchor=\"middle\" class=\"dg-t\">set(string)</text><text x=\"210\" y=\"245\" text-anchor=\"middle\" class=\"dg-t\">unique</text><rect x=\"280\" y=\"205\" width=\"120\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"340\" y=\"228\" text-anchor=\"middle\" class=\"dg-t\">map(string)</text><text x=\"340\" y=\"245\" text-anchor=\"middle\" class=\"dg-t\">string keys</text><rect x=\"440\" y=\"205\" width=\"190\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"535\" y=\"228\" text-anchor=\"middle\" class=\"dg-t\">tuple([...])</text><text x=\"535\" y=\"245\" text-anchor=\"middle\" class=\"dg-t\">fixed length</text><rect x=\"650\" y=\"205\" width=\"190\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"745\" y=\"228\" text-anchor=\"middle\" class=\"dg-t\">object({...})</text><text x=\"745\" y=\"245\" text-anchor=\"middle\" class=\"dg-t\">named attributes</text><path class=\"dg-arw\" d=\"M80,181 L80,203\" marker-end=\"url(#arw-tf-complex-types)\"/><path class=\"dg-arw\" d=\"M210,181 L210,203\" marker-end=\"url(#arw-tf-complex-types)\"/><path class=\"dg-arw\" d=\"M340,181 L340,203\" marker-end=\"url(#arw-tf-complex-types)\"/><path class=\"dg-arw\" d=\"M535,181 L535,203\" marker-end=\"url(#arw-tf-complex-types)\"/><path class=\"dg-arw\" d=\"M745,181 L745,203\" marker-end=\"url(#arw-tf-complex-types)\"/></svg>",
+  "dgvi": {
+    "aria": "Một type constraint là kiểu collection, có một kiểu phần tử, hoặc kiểu structural, trộn nhiều kiểu. Collection gồm list, set và map. Kiểu structural gồm tuple và object.",
+    "t": [
+      "KIỂU DỮ LIỆU",
+      "Type constraint",
+      "type = ... trong biến",
+      "Collection",
+      "mọi phần tử cùng một kiểu",
+      "Structural",
+      "phần tử có thể khác kiểu",
+      "list(string)",
+      "có thứ tự",
+      "set(string)",
+      "duy nhất",
+      "map(string)",
+      "khóa chuỗi",
+      "tuple([...])",
+      "độ dài cố định",
+      "object({...})",
+      "attribute có tên"
+    ]
+  },
+  "handson": "ans-02",
+  "handsonNote": {
+    "en": "In `variables.tf`, the variable `spokes` has the type `map(object({ cidr = string, has_ssm = bool }))`: each key is a VPC and each value is an object. Its default holds two entries, `app` and `db`, and `network.tf` uses `for_each = var.spokes` to build a module copy for each one. After the apply, the outputs `test_instance_ids` and `test_private_ips` are maps keyed by the same names.",
+    "vi": "Trong `variables.tf`, biến `spokes` có kiểu `map(object({ cidr = string, has_ssm = bool }))`: mỗi khóa là một VPC và mỗi giá trị là một object. Default của nó có hai mục, `app` và `db`, và `network.tf` dùng `for_each = var.spokes` để tạo một bản module cho mỗi mục. Sau khi apply, các output `test_instance_ids` và `test_private_ips` là map với cùng các khóa đó."
+  },
+  "questionIds": [
+    "tfa-070",
+    "tfa-071",
+    "tfa-072",
+    "tfa-073"
+  ]
+}

@@ -1,0 +1,111 @@
+{
+  "cert": "ccao",
+  "domain": 4,
+  "task": "4.5",
+  "status": "ready",
+  "slug": "communicate-value-and-limits",
+  "domainLabel": {
+    "en": "Workflow Integration and Solution Design",
+    "vi": "Tích hợp quy trình và thiết kế giải pháp"
+  },
+  "objective": {
+    "en": "Stakeholder communication",
+    "vi": "Trao đổi với stakeholder"
+  },
+  "weight": "16%",
+  "title": {
+    "en": "Tell stakeholders the truth about Claude",
+    "vi": "Nói thật với các bên liên quan về Claude"
+  },
+  "lead": {
+    "en": "\"Will Claude replace my team?\" deserves neither a sales pitch nor a shrug — it deserves the one real benefit and the one real limitation, named together.",
+    "vi": "\"Claude có thay thế đội của tôi không?\" không đáng nhận một câu quảng cáo, cũng không đáng nhận một cái nhún vai — nó đáng nhận đúng một lợi ích thật và đúng một giới hạn thật, nêu ra cùng nhau."
+  },
+  "guideQuote": "Communicate Claude's value and limitations to stakeholders",
+  "mechanism": {
+    "en": [
+      {
+        "h": "Name the benefit and the limit in the same breath",
+        "p": "A stakeholder answer that states only the upside (\"it writes just as well as a human\") or only the downside (\"it isn't worth trying\") leaves them with a false picture either way. The accurate version pairs a concrete benefit — faster first-pass drafts — with a concrete limit — a person still checks tone, accuracy, and final quality before anything ships."
+      },
+      {
+        "h": "Base the claim on what actually happened, not a feeling",
+        "p": "When a pilot produced a specific result — Claude reliably drafts first-pass summaries but misses one rare clause type — that specific finding is what gets reported, not a vague impression of \"it's pretty good\" or an untested worry about what might go wrong."
+      },
+      {
+        "h": "Match the response to the size of the gap",
+        "p": "A narrow, evidenced miss (one rare clause type, a handful of older contracts) earns a narrow, proportional response — keep a human check on that one thing — not \"Claude can't be trusted with this workflow at all,\" which throws away a demonstrated benefit over a bounded issue."
+      },
+      {
+        "h": "Take a real concern seriously with a concrete safeguard",
+        "p": "When someone raises a fair worry — \"I'm afraid Claude will make something up in a client report\" — acknowledging the concern and naming the actual check in place (a person verifies key facts before delivery) respects the concern and gives a workable answer, instead of a flat \"that won't happen\" or an overreaction to avoid the tool entirely."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Nêu lợi ích và giới hạn trong cùng một câu",
+        "p": "Một câu trả lời cho stakeholder chỉ nói mặt tốt (\"nó viết hay y như con người\") hoặc chỉ nói mặt xấu (\"chẳng đáng thử\") đều để lại một bức tranh sai lệch. Phiên bản chính xác ghép một lợi ích cụ thể — bản nháp đầu nhanh hơn — với một giới hạn cụ thể — vẫn cần một người kiểm tra giọng điệu, độ chính xác, chất lượng cuối trước khi bất cứ thứ gì được gửi đi."
+      },
+      {
+        "h": "Dựa khẳng định trên chuyện đã thật sự xảy ra, không phải cảm giác",
+        "p": "Khi một thử nghiệm cho ra một kết quả cụ thể — Claude soạn tóm tắt sơ bộ rất tốt nhưng bỏ sót một loại điều khoản hiếm — chính phát hiện cụ thể đó mới được báo cáo, không phải một ấn tượng mơ hồ kiểu \"khá ổn\" hay một mối lo chưa kiểm chứng về việc gì đó có thể sai."
+      },
+      {
+        "h": "Cân phản ứng theo đúng độ lớn của lỗ hổng",
+        "p": "Một lỗi hẹp, có bằng chứng (một loại điều khoản hiếm, một số ít hợp đồng cũ) xứng đáng một phản ứng hẹp, tương xứng — giữ một bước người kiểm tra đúng thứ đó — không phải \"không thể tin Claude cho quy trình này chút nào\", vốn vứt bỏ một lợi ích đã chứng minh chỉ vì một vấn đề có giới hạn."
+      },
+      {
+        "h": "Coi trọng một mối lo có thật bằng một biện pháp cụ thể",
+        "p": "Khi ai đó nêu một mối lo chính đáng — \"tôi sợ Claude sẽ bịa ra thứ gì đó trong báo cáo gửi khách\" — thừa nhận mối lo và nêu đúng bước kiểm tra đang có (một người xác minh các sự kiện quan trọng trước khi gửi) vừa tôn trọng mối lo, vừa đưa ra một câu trả lời khả thi, thay vì một câu \"chuyện đó sẽ không xảy ra đâu\" trấn an suông hoặc phản ứng thái quá là né tránh công cụ hoàn toàn."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "The same question — \"is Claude going to replace us?\" — gets either an overclaim, a dismissal, or a paired answer naming the real benefit and the real limit.",
+      "vi": "Cùng một câu hỏi — \"Claude có thay thế tụi mình không?\" — có thể nhận một câu thổi phồng, một câu phủ nhận, hoặc một câu trả lời nêu cùng lúc lợi ích thật và giới hạn thật."
+    },
+    "examples": [
+      {
+        "kind": "overclaim",
+        "en": "\"Yes, Claude can fully replace the editing team since it writes just as well as a human.\" — overstates reliability and drops the review step that catches real errors.",
+        "vi": "\"Có, Claude thay thế được hoàn toàn đội biên tập vì nó viết hay y như con người.\" — thổi phồng độ tin cậy và bỏ mất bước xem lại vốn bắt được lỗi thật."
+      },
+      {
+        "kind": "paired",
+        "en": "\"No — Claude can speed up drafting and first-pass editing, but the team's judgment on tone, accuracy, and final quality is still needed before anything is published.\" — a concrete yes and a concrete no, together.",
+        "vi": "\"Không — Claude tăng tốc được việc soạn thảo và bước biên tập đầu, nhưng phán đoán của đội về giọng điệu, độ chính xác, chất lượng cuối vẫn cần trước khi đăng bất cứ gì.\" — một cái được và một cái chưa được, cụ thể, đi cùng nhau."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "A paired value-and-limit answer for a stakeholder",
+        "vi": "Một câu trả lời stakeholder nêu cả lợi ích và giới hạn"
+      },
+      "code": "Context: Legal counsel asks whether Claude can be trusted for\nfirst-pass contract review. Our 2-week pilot: Claude drafted\naccurate summaries for 47 of 50 contracts; it missed a rare\nindemnification-clause variant in 3 older contracts.\n\nTask: Write a 3-sentence answer for the briefing: name the\nconcrete benefit the pilot showed, name the specific, evidenced\nlimitation, and name the one safeguard we'll keep because of it.\nDon't overstate reliability or recommend dropping the pilot."
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 740 230\" role=\"img\" aria-label=\"A stakeholder question splits into an overclaim with no limit named, a dismissal with no benefit named, and a paired answer that names both the real benefit and the real limitation together.\"><defs><marker id=\"arw-communicate-value-and-limits\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker></defs><text x=\"370\" y=\"22\" text-anchor=\"middle\" class=\"dg-title\">NAME BOTH, TOGETHER</text><rect x=\"290\" y=\"40\" width=\"160\" height=\"44\" rx=\"9\" class=\"dg-node\"/><text x=\"370\" y=\"66\" text-anchor=\"middle\" class=\"dg-t\">Stakeholder asks</text><rect x=\"30\" y=\"120\" width=\"190\" height=\"60\" rx=\"9\" class=\"dg-node\"/><text x=\"125\" y=\"144\" text-anchor=\"middle\" class=\"dg-t\">Overclaim</text><text x=\"125\" y=\"160\" text-anchor=\"middle\" class=\"dg-lbl\">no limit named</text><rect x=\"275\" y=\"120\" width=\"190\" height=\"60\" rx=\"10\" class=\"dg-em\"/><text x=\"370\" y=\"144\" text-anchor=\"middle\" class=\"dg-t\">Benefit + limit</text><text x=\"370\" y=\"160\" text-anchor=\"middle\" class=\"dg-t\">named together</text><rect x=\"520\" y=\"120\" width=\"190\" height=\"60\" rx=\"9\" class=\"dg-node\"/><text x=\"615\" y=\"144\" text-anchor=\"middle\" class=\"dg-t\">Dismissal</text><text x=\"615\" y=\"160\" text-anchor=\"middle\" class=\"dg-lbl\">no benefit named</text><path class=\"dg-arw\" d=\"M320,84 L150,118\" marker-end=\"url(#arw-communicate-value-and-limits)\"/><path class=\"dg-arw\" d=\"M370,84 L370,118\" marker-end=\"url(#arw-communicate-value-and-limits)\"/><path class=\"dg-arw\" d=\"M420,84 L590,118\" marker-end=\"url(#arw-communicate-value-and-limits)\"/></svg>",
+  "questionIds": [
+    "ccao-083",
+    "ccao-090",
+    "ccao-091",
+    "ccao-092",
+    "ccao-093",
+    "ccao-094",
+    "ccao-095"
+  ],
+  "dgvi": {
+    "aria": "Một câu hỏi từ stakeholder tách thành một câu thổi phồng không nêu giới hạn, một câu phủ nhận không nêu lợi ích, và một câu trả lời ghép nêu cùng lúc lợi ích thật và giới hạn thật.",
+    "t": [
+      "NÊU CẢ HAI, CÙNG LÚC",
+      "Stakeholder hỏi",
+      "Thổi phồng",
+      "không nêu giới hạn",
+      "Lợi ích + giới hạn",
+      "nêu cùng lúc",
+      "Phủ nhận",
+      "không nêu lợi ích"
+    ]
+  }
+}

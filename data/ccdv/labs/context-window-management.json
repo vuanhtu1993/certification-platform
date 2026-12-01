@@ -1,0 +1,113 @@
+{
+  "cert": "ccdv",
+  "domain": 6,
+  "task": "6.1",
+  "status": "ready",
+  "slug": "context-window-management",
+  "domainLabel": {
+    "en": "Prompt and Context Engineering",
+    "vi": "Prompt và context engineering"
+  },
+  "objective": {
+    "en": "Context Engineering",
+    "vi": "Context engineering"
+  },
+  "weight": "3.8%",
+  "title": {
+    "en": "Context window management",
+    "vi": "Quản lý context window"
+  },
+  "lead": {
+    "en": "A long-running agent's context window fills with exactly the same three culprits every time — full tool output, stale history, and unrelated side-work — and the exam tests whether you reach for compaction, pruning, or subagent isolation depending on which one is actually happening.",
+    "vi": "Context window của một agent chạy dài luôn bị lấp đầy bởi đúng ba thủ phạm quen thuộc — tool output đầy đủ, lịch sử đã cũ, và việc phụ không liên quan — và đề thi kiểm tra xem bạn có chọn đúng compaction, pruning, hay cô lập bằng subagent tuỳ theo đúng thủ phạm nào đang xảy ra."
+  },
+  "guideQuote": "Context and memory management techniques for Claude applications, including context window management, prevention of context drift and bloat (tool output pruning, compaction), and context isolation through subagents or multi-step agentic workflows.",
+  "mechanism": {
+    "en": [
+      {
+        "h": "Compaction replaces old turns with a summary, not a wipe",
+        "p": "When a long conversation nears its context limit but the task isn't finished, compaction replaces older turns with a concise summary that names the decisions already made and the work remaining, while keeping recent turns in full — so the agent keeps working without re-discovering everything from scratch."
+      },
+      {
+        "h": "Pruning removes what a tool output already gave you, once you've used it",
+        "p": "A tool like read_file returns full raw content, but once the relevant snippet has been extracted, the rest of that raw text no longer earns its place in context. Pruning drops it after use, instead of letting a dozen full files pile up and push the original task instructions far back."
+      },
+      {
+        "h": "Isolation keeps an unrelated side-task from touching the main context",
+        "p": "When a side-task needs a large amount of content the main conversation doesn't — a 200-page document that only affects one appendix — delegating it to a subagent with its own isolated context window, and returning only the condensed finding, keeps the main context from doubling in size for no benefit to the rest of the work."
+      },
+      {
+        "h": "Drift is a repetition problem, not a one-time instruction problem",
+        "p": "Instructions and constraints set once at the very start of a long conversation lose salience as the conversation grows, even though they were never removed. Periodically restating core constraints, alongside compacting the growing history, keeps them close enough to still be followed many turns later."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Compaction thay các lượt cũ bằng một bản tóm tắt, không phải xoá trắng",
+        "p": "Khi một hội thoại dài gần chạm giới hạn context nhưng nhiệm vụ chưa xong, compaction thay các lượt cũ bằng một bản tóm tắt ngắn gọn nêu rõ các quyết định đã chốt và phần việc còn lại, đồng thời giữ nguyên văn các lượt gần nhất — để agent tiếp tục làm việc mà không phải khám phá lại mọi thứ từ đầu."
+      },
+      {
+        "h": "Pruning bỏ đi thứ một tool output đã cho bạn, sau khi đã dùng xong",
+        "p": "Một tool như read_file trả về nguyên văn nội dung đầy đủ, nhưng một khi đoạn liên quan đã được rút ra, phần còn lại của văn bản thô đó không còn xứng đáng chiếm chỗ trong context nữa. Pruning bỏ nó đi sau khi dùng, thay vì để cả chục file đầy đủ chồng chất và đẩy chỉ dẫn nhiệm vụ ban đầu lùi rất xa."
+      },
+      {
+        "h": "Isolation giữ một việc phụ không liên quan không chạm vào context chính",
+        "p": "Khi một việc phụ cần một lượng nội dung lớn mà hội thoại chính không cần — một tài liệu 200 trang chỉ ảnh hưởng tới một phụ lục — giao nó cho một subagent có context window riêng, và chỉ nhận lại phát hiện đã cô đọng, giữ cho context chính không bị nhân đôi kích thước mà chẳng ích gì cho phần việc còn lại."
+      },
+      {
+        "h": "Drift là vấn đề lặp lại, không phải vấn đề chỉ dẫn một lần",
+        "p": "Chỉ dẫn và ràng buộc đặt ra đúng một lần ở đầu một hội thoại dài mất dần độ nổi bật khi hội thoại lớn lên, dù chúng chưa từng bị xoá. Thỉnh thoảng nhắc lại các ràng buộc cốt lõi, cùng với việc compact phần lịch sử đang lớn dần, giữ chúng đủ gần để vẫn được tuân theo sau rất nhiều lượt."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "The same long-running conversation faces three different kinds of pressure — approaching the limit, accumulating raw tool output, an unrelated side-task — and each gets its own fix: compaction, pruning, or handing the side-task to an isolated subagent.",
+      "vi": "Cùng một hội thoại chạy dài đối mặt ba kiểu áp lực khác nhau — gần chạm giới hạn, tool output thô cộng dồn, một việc phụ không liên quan — và mỗi kiểu có cách sửa riêng: compaction, pruning, hoặc giao việc phụ cho một subagent cô lập."
+    },
+    "examples": [
+      {
+        "kind": "bloated",
+        "en": "After a dozen read_file calls investigating a bug, the conversation is dominated by full file contents no longer relevant to the current step, and the original bug report has scrolled far out of easy reach.",
+        "vi": "Sau chục lần gọi read_file để điều tra một lỗi, hội thoại bị nội dung file đầy đủ không còn liên quan ở bước hiện tại chiếm phần lớn, và báo cáo lỗi ban đầu đã trôi rất xa, khó thấy lại."
+      },
+      {
+        "kind": "pruned",
+        "en": "Keeping only the extracted snippet or summary from each file after it's been used, and dropping the rest of the raw text, stops that same bloat from forming in the first place — without losing the information the investigation actually needs.",
+        "vi": "Chỉ giữ lại đoạn trích hoặc bản tóm tắt rút ra từ mỗi file sau khi đã dùng xong, và bỏ phần còn lại của văn bản thô, ngăn đúng tình trạng phình to đó hình thành ngay từ đầu — mà không mất thông tin cuộc điều tra thực sự cần."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Three fixes, three different symptoms",
+        "vi": "Ba cách sửa, ba triệu chứng khác nhau"
+      },
+      "code": "# Symptom: nearing the context limit, task unfinished\nhistory = compact(history, keep_recent=6)  # summary + last N turns\n\n# Symptom: tool output piling up, unused after extraction\nturn.content = extract_relevant(tool_result)  # drop the raw rest\n\n# Symptom: unrelated side-task needs a lot of content\nfinding = Task(subagent_type=\"analysis\",\n               prompt=f\"Summarize {big_doc} for appendix B only\")"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 780 280\" role=\"img\" aria-label=\"Three context symptoms each route to their own fix: nearing the context limit routes to compaction, raw tool output piling up routes to pruning, and an unrelated side-task needing a large document routes to an isolated subagent.\">\n<defs>\n<marker id=\"arw-context-window-management\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n</defs>\n<rect x=\"40\" y=\"20\" width=\"250\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"165\" y=\"41\" text-anchor=\"middle\" class=\"dg-t\">Nearing context limit</text>\n<text x=\"165\" y=\"57\" text-anchor=\"middle\" class=\"dg-lbl\">task unfinished</text>\n<rect x=\"380\" y=\"20\" width=\"340\" height=\"50\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"550\" y=\"41\" text-anchor=\"middle\" class=\"dg-t\">Compact: summary</text>\n<text x=\"550\" y=\"57\" text-anchor=\"middle\" class=\"dg-t\">+ recent turns kept in full</text>\n<rect x=\"40\" y=\"110\" width=\"250\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"165\" y=\"131\" text-anchor=\"middle\" class=\"dg-t\">Raw tool output</text>\n<text x=\"165\" y=\"147\" text-anchor=\"middle\" class=\"dg-lbl\">piling up, unused</text>\n<rect x=\"380\" y=\"110\" width=\"340\" height=\"50\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"550\" y=\"131\" text-anchor=\"middle\" class=\"dg-t\">Prune: keep extracted</text>\n<text x=\"550\" y=\"147\" text-anchor=\"middle\" class=\"dg-t\">snippet, drop the rest</text>\n<rect x=\"40\" y=\"200\" width=\"250\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"165\" y=\"221\" text-anchor=\"middle\" class=\"dg-t\">Unrelated side-task</text>\n<text x=\"165\" y=\"237\" text-anchor=\"middle\" class=\"dg-lbl\">needs a large document</text>\n<rect x=\"380\" y=\"200\" width=\"340\" height=\"50\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"550\" y=\"221\" text-anchor=\"middle\" class=\"dg-t\">Isolate: subagent returns</text>\n<text x=\"550\" y=\"237\" text-anchor=\"middle\" class=\"dg-t\">only the condensed finding</text>\n<path class=\"dg-arw\" d=\"M290,45 L380,45\" marker-end=\"url(#arw-context-window-management)\"/>\n<path class=\"dg-arw\" d=\"M290,135 L380,135\" marker-end=\"url(#arw-context-window-management)\"/>\n<path class=\"dg-arw\" d=\"M290,225 L380,225\" marker-end=\"url(#arw-context-window-management)\"/>\n</svg>",
+  "questionIds": [
+    "ccdv-107",
+    "ccdv-108",
+    "ccdv-109",
+    "ccdv-110",
+    "ccdv-111"
+  ],
+  "dgvi": {
+    "aria": "Ba dấu hiệu về context được xử lý theo ba cách riêng: gần chạm giới hạn context thì dùng compaction, tool output thô cộng dồn thì dùng pruning, và một việc phụ không liên quan cần một tài liệu lớn thì giao cho một subagent cô lập.",
+    "t": [
+      "Gần chạm giới hạn context",
+      "việc chưa xong",
+      "Compact: tóm tắt",
+      "+ giữ nguyên các turn gần nhất",
+      "Tool output thô",
+      "cộng dồn, không dùng",
+      "Prune: giữ lại phần",
+      "trích xuất, bỏ phần còn lại",
+      "Việc phụ không",
+      "liên quan, cần tài liệu lớn",
+      "Isolate: subagent trả về",
+      "chỉ phát hiện đã cô đọng"
+    ]
+  }
+}

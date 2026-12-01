@@ -1,0 +1,118 @@
+{
+  "cert": "tfa",
+  "domain": 8,
+  "task": "8.2",
+  "code": "8b",
+  "status": "ready",
+  "slug": "tf-hcp-collab-governance",
+  "domainLabel": {
+    "en": "HCP Terraform",
+    "vi": "HCP Terraform"
+  },
+  "objective": {
+    "en": "Describe HCP Terraform collaboration and governance features",
+    "vi": "Mô tả các tính năng cộng tác và quản trị (governance) của HCP Terraform"
+  },
+  "title": {
+    "en": "Who may do what, and which changes are allowed",
+    "vi": "Ai được làm gì, và thay đổi nào được phép"
+  },
+  "lead": {
+    "en": "HCP Terraform lets a team share infrastructure safely: teams get permission levels on workspaces, policies check each plan before it can be applied, and run triggers and a private registry connect the work of different people.",
+    "vi": "HCP Terraform giúp một nhóm dùng chung hạ tầng an toàn: team có các mức quyền trên workspace, policy kiểm tra từng plan trước khi được apply, còn run trigger và private registry nối công việc của nhiều người."
+  },
+  "guideQuote": "Describe HCP Terraform collaboration and governance features",
+  "mechanism": {
+    "en": [
+      {
+        "h": "Sharing needs rules",
+        "p": "When many people change the same infrastructure, two questions come up. Who is allowed to plan, to approve and to change settings? And which changes should never be applied, such as a storage bucket without an owner tag? HCP Terraform answers the first with teams and permissions, and the second with policies that run automatically."
+      },
+      {
+        "h": "Teams, permissions and policies",
+        "p": "Users belong to teams, and a team is given permissions at the organization, project or workspace scope. The fixed workspace levels are Read, Plan, Write and Admin, each adding to the one before. A policy set holds policies written in one framework: Sentinel or OPA. HCP Terraform checks each plan against them after the plan and before the apply, and the enforcement level of a policy decides what a failure does."
+      },
+      {
+        "h": "What the exam asks",
+        "p": "Plan can queue plans; Write is needed to approve and apply runs, edit variables and lock the workspace; Admin is needed to change settings and delete the workspace. A Sentinel policy is advisory (a failure is only shown), soft mandatory (the run stops, but a user with the right permission can override) or hard mandatory (the run stays stopped until the failure is fixed, unless the policy set is configured to allow overrides). Run triggers queue a run in a connected workspace after a source workspace applies successfully. The private registry shares versioned modules and providers inside the organization, with module sources like `app.terraform.io/ORG/NAME/PROVIDER`."
+      },
+      {
+        "h": "Easy to mix up",
+        "p": "Permissions add up across scopes, and an organization permission never lowers a workspace permission. Advisory never stops a run, while only the mandatory levels do. A run trigger fires only after a successful apply in a workspace of the same organization, and the triggered run does not auto-apply unless the separate setting for run triggers is enabled. Tags only label workspaces and do not grant access. Health assessments, with drift detection and continuous validation, can also report when real infrastructure no longer matches the configuration, and they are available on some editions only."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Dùng chung cần có luật",
+        "p": "Khi nhiều người cùng đổi một hạ tầng, có hai câu hỏi. Ai được plan, được duyệt và được đổi thiết lập? Và những thay đổi nào không bao giờ được apply, ví dụ một bucket lưu trữ không có tag chủ sở hữu? HCP Terraform trả lời câu đầu bằng team và quyền, và câu sau bằng các policy chạy tự động."
+      },
+      {
+        "h": "Team, quyền và policy",
+        "p": "Người dùng thuộc các team, và một team được cấp quyền ở phạm vi organization, project hoặc workspace. Các mức quyền cố định của workspace là Read, Plan, Write và Admin, mức sau gồm cả mức trước. Mỗi policy set chứa các policy viết bằng một framework: Sentinel hoặc OPA. HCP Terraform kiểm tra từng plan theo chúng sau bước plan và trước bước apply, và enforcement level của policy quyết định khi lỗi thì chuyện gì xảy ra."
+      },
+      {
+        "h": "Đề hay hỏi gì",
+        "p": "Plan xếp được plan; cần Write để duyệt và apply run, sửa biến, khóa workspace; cần Admin để đổi thiết lập và xóa workspace. Policy Sentinel có mức advisory (lỗi chỉ được hiển thị), soft mandatory (run dừng, nhưng người có quyền thích hợp override được) hoặc hard mandatory (run vẫn dừng cho đến khi lỗi được sửa, trừ khi policy set được cấu hình cho phép override). Run trigger xếp một run vào workspace được nối sau khi source workspace apply thành công. Private registry chia sẻ module và provider có phiên bản trong organization, với nguồn module dạng `app.terraform.io/ORG/NAME/PROVIDER`."
+      },
+      {
+        "h": "Chỗ dễ nhầm",
+        "p": "Quyền cộng dồn qua các phạm vi, và quyền ở cấp organization không bao giờ hạ quyền ở cấp workspace. Advisory không bao giờ dừng run, chỉ các mức mandatory mới dừng. Run trigger chỉ chạy sau một apply thành công ở workspace trong cùng organization, và run được kích hoạt không tự apply trừ khi bật thiết lập riêng cho run trigger. Tag chỉ gắn nhãn cho workspace và không cấp quyền truy cập. Health assessment, gồm drift detection và continuous validation, còn báo khi hạ tầng thật không còn khớp cấu hình, và chỉ có trên một số edition."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "Without governance every change reaches the infrastructure; with roles and a policy, the same change waits for the right person and is checked first.",
+      "vi": "Không có quản trị thì mọi thay đổi đều chạm tới hạ tầng; có vai trò và policy, cùng thay đổi đó chờ đúng người và được kiểm tra trước."
+    },
+    "examples": [
+      {
+        "kind": "everyone-can-apply",
+        "en": "Give every developer Write access to the production workspace and have no policy. → Anyone can confirm an apply, including a plan that creates a bucket without an owner tag.",
+        "vi": "Cho mọi lập trình viên quyền Write trên workspace production và không đặt policy nào. → Ai cũng xác nhận được apply, kể cả plan tạo ra bucket không có tag chủ sở hữu."
+      },
+      {
+        "kind": "roles-and-policy",
+        "en": "Give developers Plan, give the release team Write, and attach a soft mandatory policy that requires the tag. → Developers can only preview, the policy checks every plan, and a failure stops the run until an authorized user overrides it.",
+        "vi": "Cho lập trình viên quyền Plan, cho team phát hành quyền Write, và gắn policy soft mandatory yêu cầu tag. → Lập trình viên chỉ xem trước được, policy kiểm tra mọi plan, và khi lỗi thì run dừng cho đến khi người có thẩm quyền override."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Team access with the tfe provider, and a policy set entry",
+        "vi": "Quyền của team bằng provider tfe, và một mục trong policy set"
+      },
+      "code": "terraform {\n  required_providers {\n    tfe = {\n      source = \"hashicorp/tfe\"\n    }\n  }\n}\n\nresource \"tfe_team\" \"dev\" {\n  name         = \"demo-dev\"\n  organization = \"demo-org\"\n}\n\nresource \"tfe_workspace\" \"app\" {\n  name         = \"demo-app\"\n  organization = \"demo-org\"\n}\n\n# access is one of: read, plan, write, admin\nresource \"tfe_team_access\" \"dev_plan\" {\n  access       = \"plan\"\n  team_id      = tfe_team.dev.id\n  workspace_id = tfe_workspace.app.id\n}\n\n# sentinel.hcl in a policy set: the enforcement level lives here\n#   policy \"require-owner-tag\" {\n#     source            = \"./require-owner-tag.sentinel\"\n#     enforcement_level = \"soft-mandatory\"\n#   }"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 860 240\" role=\"img\" aria-label=\"A run goes from plan, which needs Plan access or higher, through a policy check with Sentinel or OPA, to a confirmation that needs Write access or higher, and then the apply. The enforcement level of a policy decides the effect of a failure: advisory only warns, mandatory stops the run.\"><defs><marker id=\"arw-tf-hcp-collab-governance\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker></defs><text x=\"430\" y=\"24\" text-anchor=\"middle\" class=\"dg-title\">PERMISSIONS AND POLICIES ON ONE RUN</text><rect x=\"20\" y=\"70\" width=\"180\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"110\" y=\"93\" text-anchor=\"middle\" class=\"dg-t\">Plan</text><text x=\"110\" y=\"110\" text-anchor=\"middle\" class=\"dg-t\">Plan access or higher</text><rect x=\"230\" y=\"70\" width=\"180\" height=\"56\" rx=\"9\" class=\"dg-em\"/><text x=\"320\" y=\"93\" text-anchor=\"middle\" class=\"dg-t\">Policy check</text><text x=\"320\" y=\"110\" text-anchor=\"middle\" class=\"dg-t\">Sentinel or OPA</text><rect x=\"440\" y=\"70\" width=\"180\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"530\" y=\"93\" text-anchor=\"middle\" class=\"dg-t\">Confirm</text><text x=\"530\" y=\"110\" text-anchor=\"middle\" class=\"dg-t\">Write access or higher</text><rect x=\"650\" y=\"70\" width=\"190\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"745\" y=\"93\" text-anchor=\"middle\" class=\"dg-t\">Apply</text><text x=\"745\" y=\"110\" text-anchor=\"middle\" class=\"dg-t\">infrastructure changes</text><path class=\"dg-arw\" d=\"M200,98 L228,98\" marker-end=\"url(#arw-tf-hcp-collab-governance)\"/><path class=\"dg-arw\" d=\"M410,98 L438,98\" marker-end=\"url(#arw-tf-hcp-collab-governance)\"/><path class=\"dg-arw\" d=\"M620,98 L648,98\" marker-end=\"url(#arw-tf-hcp-collab-governance)\"/><rect x=\"150\" y=\"170\" width=\"340\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"320\" y=\"193\" text-anchor=\"middle\" class=\"dg-t\">Enforcement level</text><text x=\"320\" y=\"210\" text-anchor=\"middle\" class=\"dg-t\">advisory warns, mandatory stops</text><path class=\"dg-arw\" d=\"M320,168 L320,128\" marker-end=\"url(#arw-tf-hcp-collab-governance)\"/></svg>",
+  "dgvi": {
+    "aria": "Một run đi từ plan, cần quyền Plan trở lên, qua bước kiểm tra policy bằng Sentinel hoặc OPA, tới bước xác nhận cần quyền Write trở lên, rồi apply. Enforcement level của policy quyết định hậu quả khi lỗi: advisory chỉ cảnh báo, mandatory dừng run.",
+    "t": [
+      "QUYỀN VÀ POLICY TRÊN MỘT RUN",
+      "Plan",
+      "quyền Plan trở lên",
+      "Kiểm tra policy",
+      "Sentinel hoặc OPA",
+      "Xác nhận",
+      "quyền Write trở lên",
+      "Apply",
+      "thay đổi hạ tầng",
+      "Enforcement level",
+      "advisory: cảnh báo, mandatory: dừng"
+    ]
+  },
+  "handsonNone": {
+    "kind": "read",
+    "reason": {
+      "en": "Teams, policies and run triggers need an HCP Terraform organization, which the labs in this course do not set up. Learn them by reading; the questions check the behavior described here.",
+      "vi": "Team, policy và run trigger cần một organization HCP Terraform, mà các lab của khóa này không dựng. Hãy học bằng cách đọc; các câu hỏi kiểm tra đúng hành vi được mô tả ở đây."
+    }
+  },
+  "questionIds": [
+    "tfa-139",
+    "tfa-140",
+    "tfa-141",
+    "tfa-142"
+  ]
+}

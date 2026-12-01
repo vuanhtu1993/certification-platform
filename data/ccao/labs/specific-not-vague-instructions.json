@@ -1,0 +1,109 @@
+{
+  "cert": "ccao",
+  "domain": 5,
+  "task": "5.3",
+  "status": "ready",
+  "slug": "specific-not-vague-instructions",
+  "domainLabel": {
+    "en": "Configuration and Knowledge Management",
+    "vi": "Cấu hình và quản lý tri thức"
+  },
+  "objective": {
+    "en": "System instructions",
+    "vi": "Chỉ dẫn hệ thống"
+  },
+  "weight": "12%",
+  "title": {
+    "en": "Specific beats vague",
+    "vi": "Cụ thể thắng chung chung"
+  },
+  "lead": {
+    "en": "The same standing instruction can be either a rule Claude reliably applies or a suggestion it has to guess at — the difference is whether it names something checkable.",
+    "vi": "Cùng một chỉ dẫn nền có thể là một quy tắc Claude áp dụng chắc chắn, hoặc một gợi ý mà nó phải đoán — khác biệt nằm ở việc chỉ dẫn đó có nêu ra điều gì kiểm tra được hay không."
+  },
+  "guideQuote": "Create effective system-level instructions",
+  "mechanism": {
+    "en": [
+      {
+        "h": "A system-level instruction sets the default for every chat",
+        "p": "A Project's standing instructions (also called system-level or project-level instructions) apply by default to every chat inside it, so they should describe durable expectations — brand voice, required disclaimers, the tone for customer replies — rather than something specific to only this week's work."
+      },
+      {
+        "h": "Vague words let Claude decide what they mean",
+        "p": "An instruction like \"be thorough\" or \"make the numbers look good\" hands Claude the job of deciding what \"thorough\" or \"good\" actually means, and that decision can come out differently each time. Replacing it with a specific, checkable rule — report figures exactly as they appear in the source, disclose any assumptions, never omit unfavorable numbers — removes that guesswork."
+      },
+      {
+        "h": "Keep campaign-specific details out of standing instructions",
+        "p": "A detail that's only true for the current case — this month's discount code, this week's product name — doesn't belong in standing instructions, because it will keep resurfacing in unrelated future chats long after it stops being accurate. It belongs in the individual chat instead, alongside whatever durable formatting rule the standing instructions already set."
+      },
+      {
+        "h": "A one-off request can shape one reply without rewriting the standing rule",
+        "p": "Asking for bullet points \"just for this message\" doesn't overwrite a Project's standing rule to always write in paragraphs — Claude can follow the specific, in-the-moment request for that one reply, while the standing instruction keeps applying to every other chat and future message. Standing instructions set a default, not an absolute lock on every single message."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Chỉ dẫn cấp hệ thống đặt mặc định cho mọi chat",
+        "p": "Standing instructions của một Project (còn gọi là chỉ dẫn cấp hệ thống hay cấp project) mặc định áp dụng cho mọi chat bên trong, nên nó nên mô tả những kỳ vọng ổn định — giọng thương hiệu, các điều khoản bắt buộc, giọng điệu trả lời khách hàng — thay vì thứ chỉ đúng cho đúng tuần này."
+      },
+      {
+        "h": "Từ ngữ mơ hồ để Claude tự quyết chúng nghĩa là gì",
+        "p": "Một chỉ dẫn như \"hãy kỹ lưỡng\" hay \"làm số liệu trông đẹp\" giao cho Claude việc tự quyết \"kỹ lưỡng\" hay \"đẹp\" nghĩa là gì, và quyết định đó có thể ra khác nhau mỗi lần. Thay bằng một quy tắc cụ thể, kiểm tra được — ghi đúng số liệu như trong nguồn, nêu rõ mọi giả định, không bao giờ bỏ sót số bất lợi — loại bỏ hẳn chỗ phải đoán đó."
+      },
+      {
+        "h": "Giữ chi tiết chỉ đúng cho một dịp riêng ra khỏi standing instructions",
+        "p": "Một chi tiết chỉ đúng cho trường hợp hiện tại — mã giảm giá tháng này, tên sản phẩm tuần này — không nên nằm trong standing instructions, vì nó sẽ cứ hiện lại ở các chat không liên quan sau này, rất lâu sau khi không còn đúng nữa. Nó nên nằm trong từng chat riêng, bên cạnh quy tắc định dạng ổn định mà standing instructions đã đặt sẵn."
+      },
+      {
+        "h": "Một yêu cầu chỉ-một-lần có thể định hình một câu trả lời mà không ghi đè quy tắc nền",
+        "p": "Yêu cầu trả lời bằng gạch đầu dòng \"chỉ riêng tin nhắn này\" không ghi đè quy tắc nền của Project là luôn viết đoạn văn — Claude có thể làm theo yêu cầu cụ thể, ngay tại thời điểm đó, cho đúng một câu trả lời, trong khi chỉ dẫn nền vẫn áp dụng cho mọi chat và tin nhắn khác. Standing instructions đặt ra một mặc định, không phải một khoá tuyệt đối cho từng tin nhắn."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "The same finance-report instruction is rewritten from a vague goal into checkable rules — and a one-off in-chat request for bullet points shows that following it for one message doesn't undo the standing rule for every other one.",
+      "vi": "Cùng một chỉ dẫn cho báo cáo tài chính được viết lại từ một mục tiêu mơ hồ thành các quy tắc kiểm tra được — và một yêu cầu chỉ áp dụng một lần trong chat cho thấy làm theo nó ở một tin nhắn không xoá bỏ quy tắc nền cho mọi tin nhắn khác."
+    },
+    "examples": [
+      {
+        "kind": "vague",
+        "en": "\"Be thorough and make the numbers look good in reports.\" — Claude has to guess what \"thorough\" and \"good\" mean, and reports come out inconsistent, sometimes misleading.",
+        "vi": "\"Hãy kỹ lưỡng và làm cho số liệu trông đẹp trong báo cáo.\" — Claude phải tự đoán \"kỹ lưỡng\" và \"đẹp\" là gì, và các báo cáo ra thiếu nhất quán, đôi khi gây hiểu lầm."
+      },
+      {
+        "kind": "specific",
+        "en": "\"Report figures exactly as they appear in the source data. Disclose any estimate or assumption used. Never omit an unfavorable figure.\" — nothing left for Claude to decide on its own.",
+        "vi": "\"Ghi đúng số liệu như trong dữ liệu gốc. Nêu rõ mọi ước tính hay giả định đã dùng. Không bao giờ bỏ sót số liệu bất lợi.\" — không còn gì để Claude tự quyết."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Rewriting a vague instruction",
+        "vi": "Viết lại một chỉ dẫn mơ hồ"
+      },
+      "code": "# Before -- vague, lets Claude guess\n\"Be thorough and try to make the numbers look good\n in reports.\"\n\n# After -- specific, checkable\n\"Report every figure exactly as it appears in the\n source data. State any estimate or assumption you\n used, in parentheses. Never omit an unfavorable\n number just because it looks bad.\"\n\n# One-off exception, doesn't rewrite the standing rule:\n\"For this message only, reply in bullet points.\""
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 760 240\" role=\"img\" aria-label=\"A vague instruction produces different drafts each time it is used, while a specific, checkable instruction produces the same consistent result every time.\"><defs><marker id=\"arw-specific-not-vague-instructions\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker></defs><text x=\"380\" y=\"24\" text-anchor=\"middle\" class=\"dg-title\">VAGUE VS. SPECIFIC INSTRUCTIONS</text><rect x=\"30\" y=\"50\" width=\"190\" height=\"46\" rx=\"9\" class=\"dg-node\"/><text x=\"125\" y=\"78\" text-anchor=\"middle\" class=\"dg-t\">Vague: \"be thorough\"</text><rect x=\"20\" y=\"150\" width=\"95\" height=\"50\" rx=\"9\" class=\"dg-node\"/><text x=\"67\" y=\"180\" text-anchor=\"middle\" class=\"dg-t\">Draft A</text><rect x=\"140\" y=\"150\" width=\"95\" height=\"50\" rx=\"9\" class=\"dg-node\"/><text x=\"187\" y=\"180\" text-anchor=\"middle\" class=\"dg-t\">Draft B</text><path class=\"dg-arw\" d=\"M100,96 C 85,115 75,130 67,150\" marker-end=\"url(#arw-specific-not-vague-instructions)\"/><path class=\"dg-arw\" d=\"M155,96 C 175,115 182,130 187,150\" marker-end=\"url(#arw-specific-not-vague-instructions)\"/><text x=\"125\" y=\"216\" text-anchor=\"middle\" class=\"dg-lbl\">different each time</text><rect x=\"540\" y=\"50\" width=\"190\" height=\"46\" rx=\"9\" class=\"dg-em\"/><text x=\"635\" y=\"78\" text-anchor=\"middle\" class=\"dg-t\">Specific: checkable rules</text><rect x=\"540\" y=\"150\" width=\"190\" height=\"50\" rx=\"9\" class=\"dg-node\"/><text x=\"635\" y=\"180\" text-anchor=\"middle\" class=\"dg-t\">Same result, every time</text><path class=\"dg-arw\" d=\"M635,96 L635,150\" marker-end=\"url(#arw-specific-not-vague-instructions)\"/><text x=\"635\" y=\"216\" text-anchor=\"middle\" class=\"dg-lbl\">consistent</text></svg>",
+  "questionIds": [
+    "ccao-100",
+    "ccao-106",
+    "ccao-107",
+    "ccao-108",
+    "ccao-109"
+  ],
+  "dgvi": {
+    "aria": "Một chỉ dẫn mơ hồ tạo ra bản nháp khác nhau mỗi lần được dùng, trong khi một chỉ dẫn cụ thể, kiểm tra được tạo ra cùng một kết quả nhất quán mỗi lần.",
+    "t": [
+      "CHỈ DẪN MƠ HỒ VS. CỤ THỂ",
+      "Mơ hồ: \"be thorough\"",
+      "Nháp A",
+      "Nháp B",
+      "khác nhau mỗi lần",
+      "Cụ thể: quy tắc kiểm tra được",
+      "Cùng kết quả, mỗi lần",
+      "nhất quán"
+    ]
+  }
+}

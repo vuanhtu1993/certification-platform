@@ -1,0 +1,111 @@
+{
+  "cert": "ccao",
+  "domain": 7,
+  "task": "7.1",
+  "status": "ready",
+  "slug": "diagnosing-poor-output",
+  "domainLabel": {
+    "en": "Troubleshooting and Optimization",
+    "vi": "Xử lý sự cố và tối ưu"
+  },
+  "objective": {
+    "en": "Diagnosing poor output",
+    "vi": "Chẩn đoán output kém"
+  },
+  "weight": "10%",
+  "title": {
+    "en": "Finding why an output went wrong",
+    "vi": "Tìm ra vì sao đầu ra bị sai"
+  },
+  "lead": {
+    "en": "Re-asking the same way and hoping for a better answer skips the one step that actually fixes it: finding the real cause.",
+    "vi": "Hỏi lại y nguyên và hy vọng ra câu trả lời tốt hơn bỏ qua đúng bước sửa được vấn đề: tìm ra nguyên nhân thật."
+  },
+  "guideQuote": "Identify, diagnose, and resolve issues with underperforming prompts or poor outputs",
+  "mechanism": {
+    "en": [
+      {
+        "h": "Check what Claude actually had, first",
+        "p": "Many \"wrong\" outputs are really missing-input problems: if you asked Claude to compare a policy to its \"previous version\" but only pasted the current one, Claude has to guess at what it never saw. Before concluding the model got something wrong, check what was actually in the prompt — this alone explains a large share of confident, incorrect answers."
+      },
+      {
+        "h": "Check the instruction for ambiguity",
+        "p": "A vague or multi-part request leaves room for Claude to pick an interpretation you didn't intend. Re-read your own prompt for what else it could mean besides what you meant — the fix is usually spelling out the one detail that made your intended reading obvious to you but not to Claude."
+      },
+      {
+        "h": "Check whether the task was too big for one response",
+        "p": "A long, detailed deliverable requested in a single turn — a full multi-page document, for instance — can get cut off mid-way through. When output stops abruptly with no closing, that's a sizing problem: breaking the request into smaller, explicitly requested sections is the diagnostic fix, not just a workaround."
+      },
+      {
+        "h": "Check for instruction drift in a long conversation",
+        "p": "An earlier standing instruction (\"always answer in a table\") can get silently overridden when a later message meant to apply to just one reply — \"just give me a quick answer on this one\" — ends up changing behavior for everything after it. If formatting or behavior changes without you asking for that, look back for where a later message unintentionally reset an earlier one."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Kiểm tra trước xem Claude thực sự có gì trong tay",
+        "p": "Nhiều đầu ra \"sai\" thực ra là vấn đề thiếu dữ liệu đầu vào: nếu bạn nhờ Claude so sánh một chính sách với \"phiên bản trước\" nhưng chỉ dán vào bản hiện tại, Claude buộc phải đoán về thứ nó chưa từng thấy. Trước khi kết luận model sai điều gì đó, hãy kiểm lại thực sự có gì trong prompt — riêng điều này đã giải thích được phần lớn các câu trả lời sai nhưng lại rất tự tin."
+      },
+      {
+        "h": "Kiểm tra chỉ dẫn có mơ hồ không",
+        "p": "Một yêu cầu mơ hồ hoặc nhiều phần để lại chỗ cho Claude tự chọn một cách hiểu bạn không định. Đọc lại chính prompt của mình để tìm nghĩa nào khác ngoài nghĩa bạn định nói — cách sửa thường là nêu rõ đúng chi tiết khiến cách hiểu bạn muốn là hiển nhiên với bạn nhưng không hiển nhiên với Claude."
+      },
+      {
+        "h": "Kiểm tra tác vụ có quá lớn cho một câu trả lời không",
+        "p": "Một sản phẩm dài, chi tiết được yêu cầu trong một lượt duy nhất — ví dụ một tài liệu nhiều trang đầy đủ — có thể bị cắt ngang giữa chừng. Khi đầu ra dừng đột ngột không có phần kết, đó là vấn đề về kích thước: chia yêu cầu thành các phần nhỏ hơn, yêu cầu rõ ràng từng phần, mới là cách sửa đúng gốc, không chỉ là giải pháp tạm."
+      },
+      {
+        "h": "Kiểm tra hiện tượng trôi chỉ dẫn trong hội thoại dài",
+        "p": "Một chỉ dẫn cố định nêu từ đầu (\"luôn trả lời bằng bảng\") có thể âm thầm bị ghi đè khi một tin nhắn sau đó chỉ định cho một câu trả lời — \"riêng câu này cho tôi trả lời nhanh thôi\" — lại vô tình đổi hành vi cho mọi câu sau đó. Nếu định dạng hay hành vi đổi mà bạn không yêu cầu, hãy tìm lại xem tin nhắn nào sau đó đã vô tình ghi đè lên chỉ dẫn trước."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "A confidently wrong answer about an \"old policy\" Claude was never actually given looks like a reasoning failure, but the real cause is upstream: the input was incomplete. Diagnosing the input fixes it; blaming the model's judgment doesn't.",
+      "vi": "Một câu trả lời sai nhưng rất tự tin về \"chính sách cũ\" mà Claude chưa từng được đưa trông giống lỗi suy luận, nhưng nguyên nhân thật nằm ở phía trước: dữ liệu đầu vào thiếu. Chẩn đoán đúng đầu vào thì sửa được; đổ lỗi cho khả năng suy luận của model thì không."
+    },
+    "examples": [
+      {
+        "kind": "blame the model",
+        "en": "Claude confidently states two details about a company's \"old\" refund policy that turn out to be wrong — the conclusion drawn is that Claude isn't reliable for this kind of comparison.",
+        "vi": "Claude tự tin nêu hai chi tiết về chính sách hoàn tiền \"cũ\" của công ty mà hoá ra đều sai — kết luận rút ra là Claude không đáng tin cho kiểu so sánh này."
+      },
+      {
+        "kind": "diagnose the input",
+        "en": "Checking the prompt shows only the current policy document was ever pasted in — the previous version was never given to Claude at all. Adding it and re-asking resolves the actual cause.",
+        "vi": "Kiểm lại prompt cho thấy chỉ có tài liệu chính sách hiện tại từng được dán vào — bản trước đó chưa bao giờ được đưa cho Claude. Thêm vào và hỏi lại mới giải quyết đúng nguyên nhân."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Supplying both documents instead of one",
+        "vi": "Đưa đủ cả hai tài liệu thay vì chỉ một"
+      },
+      "code": "Context: [current refund policy, pasted in full]\nContext: [previous refund policy, pasted in full]\n\nTask: Compare these two policies and list what changed. Base every\nstatement only on the two documents above — if a detail about\neither policy isn't in the text I gave you, write \"not stated\"\ninstead of filling it in from general knowledge."
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 780 350\" role=\"img\" aria-label=\"An output that missed the mark is diagnosed into one of three causes — missing input, an ambiguous instruction, or an oversized or drifted task — and each cause converges on fixing the cause before re-asking.\"><defs><marker id=\"arw-diagnosing-poor-output\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker></defs><text x=\"390\" y=\"24\" text-anchor=\"middle\" class=\"dg-title\">FIND WHAT ACTUALLY WENT WRONG</text><g class=\"dg-shift\" transform=\"translate(0,30)\"><rect x=\"300\" y=\"16\" width=\"180\" height=\"42\" rx=\"9\" class=\"dg-node\"/><text x=\"390\" y=\"42\" text-anchor=\"middle\" class=\"dg-t\">Output missed the mark</text><path class=\"dg-arw\" d=\"M390,58 L390,88\" marker-end=\"url(#arw-diagnosing-poor-output)\"/><rect x=\"280\" y=\"90\" width=\"220\" height=\"50\" rx=\"12\" class=\"dg-em\"/><text x=\"390\" y=\"120\" text-anchor=\"middle\" class=\"dg-t\">What's the real cause?</text><rect x=\"20\" y=\"160\" width=\"230\" height=\"70\" rx=\"10\" class=\"dg-node\"/><text x=\"135\" y=\"188\" text-anchor=\"middle\" class=\"dg-t\">Missing input Claude</text><text x=\"135\" y=\"206\" text-anchor=\"middle\" class=\"dg-t\">never had</text><rect x=\"275\" y=\"160\" width=\"230\" height=\"70\" rx=\"10\" class=\"dg-node\"/><text x=\"390\" y=\"188\" text-anchor=\"middle\" class=\"dg-t\">Ambiguous</text><text x=\"390\" y=\"206\" text-anchor=\"middle\" class=\"dg-t\">instruction</text><rect x=\"530\" y=\"160\" width=\"230\" height=\"70\" rx=\"10\" class=\"dg-node\"/><text x=\"645\" y=\"188\" text-anchor=\"middle\" class=\"dg-t\">Task too big, or drift</text><text x=\"645\" y=\"206\" text-anchor=\"middle\" class=\"dg-t\">over a long chat</text><path class=\"dg-arw\" d=\"M390,140 C390,150 135,150 135,158\" marker-end=\"url(#arw-diagnosing-poor-output)\"/><path class=\"dg-arw\" d=\"M390,140 L390,158\" marker-end=\"url(#arw-diagnosing-poor-output)\"/><path class=\"dg-arw\" d=\"M390,140 C390,150 645,150 645,158\" marker-end=\"url(#arw-diagnosing-poor-output)\"/><rect x=\"280\" y=\"250\" width=\"220\" height=\"50\" rx=\"10\" class=\"dg-node\"/><text x=\"390\" y=\"280\" text-anchor=\"middle\" class=\"dg-t\">Fix the cause, then re-ask</text><path class=\"dg-arw\" d=\"M135,230 C135,245 390,245 390,248\" marker-end=\"url(#arw-diagnosing-poor-output)\"/><path class=\"dg-arw\" d=\"M390,230 L390,248\" marker-end=\"url(#arw-diagnosing-poor-output)\"/><path class=\"dg-arw\" d=\"M645,230 C645,245 390,245 390,248\" marker-end=\"url(#arw-diagnosing-poor-output)\"/></g>\n</svg>",
+  "questionIds": [
+    "ccao-136",
+    "ccao-137",
+    "ccao-138",
+    "ccao-139",
+    "ccao-140"
+  ],
+  "dgvi": {
+    "aria": "Một output trật mục tiêu được chẩn đoán về một trong ba nguyên nhân — thiếu đầu vào, một chỉ dẫn mơ hồ, hoặc một tác vụ quá lớn hay bị trôi — và mỗi nguyên nhân đều dẫn tới việc sửa đúng nguyên nhân rồi hỏi lại.",
+    "t": [
+      "TÌM ĐÚNG NGUYÊN NHÂN THẬT SỰ",
+      "Output trật mục tiêu",
+      "Nguyên nhân thật là gì?",
+      "Đầu vào Claude chưa",
+      "từng có",
+      "Chỉ dẫn",
+      "mơ hồ",
+      "Việc quá lớn, hoặc trôi",
+      "qua một chat dài",
+      "Sửa nguyên nhân, rồi hỏi lại"
+    ]
+  }
+}

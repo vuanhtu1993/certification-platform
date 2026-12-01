@@ -1,0 +1,109 @@
+{
+  "cert": "ccarp",
+  "domain": 3,
+  "task": "3.2",
+  "status": "ready",
+  "slug": "auth-authz-gaps",
+  "domainLabel": {
+    "en": "Integration",
+    "vi": "Tích hợp"
+  },
+  "objective": {
+    "en": "Auth gaps",
+    "vi": "Lỗ hổng phân quyền"
+  },
+  "weight": "19%",
+  "title": {
+    "en": "Finding authentication and authorization gaps",
+    "vi": "Tìm lỗ hổng authentication và authorization"
+  },
+  "lead": {
+    "en": "A system can authenticate perfectly — proving the caller really is the agent — and still leak data, if nothing downstream checks what that specific caller is allowed to see.",
+    "vi": "Một hệ thống có thể xác thực (authentication) hoàn hảo — chứng minh đúng người gọi là agent thật — mà vẫn để lộ dữ liệu, nếu không có gì ở phía sau kiểm tra xem đúng người gọi đó được phép thấy những gì."
+  },
+  "guideQuote": "Analyze authentication and authorization requirements to identify security gaps",
+  "mechanism": {
+    "en": [
+      {
+        "h": "Separate authentication from authorization",
+        "p": "Authentication proves the identity of the caller — the agent process, the platform. Authorization decides what that identity may access. Confusing the two is the most common gap: a shared service-account key authenticates fine but does not distinguish which end user is actually behind it."
+      },
+      {
+        "h": "Trace the identity that actually reaches the resource",
+        "p": "For each tool call, trace back to whose permission is really being checked at the resource — a database role, an MCP server, a downstream API. If it's a shared service account rather than the requesting user or session, authorization has silently dropped out of the picture."
+      },
+      {
+        "h": "Scope tokens and credentials narrowly",
+        "p": "OAuth 2.1 flows should issue per-user, audience-restricted, short-lived, task-scoped tokens (resource indicators, RFC 8707) — not a single long-lived key that is valid wherever the issuer is trusted."
+      },
+      {
+        "h": "Push isolation into the data layer, not the prompt",
+        "p": "A system-prompt instruction such as 'always filter by tenant_id' is not an authorization control — a crafted prompt can defeat it. Real isolation belongs in the data-access layer: per-tenant credentials, row-level security, scoped database roles."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Tách bạch authentication khỏi authorization",
+        "p": "Authentication chứng minh danh tính của người gọi — tiến trình agent, nền tảng. Authorization quyết định danh tính đó được phép truy cập gì. Nhầm lẫn hai khái niệm này là lỗ hổng phổ biến nhất: một API key của service account dùng chung xác thực được nhưng không phân biệt được nhân viên nào thực sự đứng sau nó."
+      },
+      {
+        "h": "Lần theo đúng danh tính chạm tới tài nguyên",
+        "p": "Với mỗi lời gọi tool, hãy lần ngược xem quyền của ai thực sự đang được kiểm tra tại tài nguyên — role database, MCP server, API phía sau. Nếu đó là một service account dùng chung thay vì đúng người dùng/phiên đang gọi, thì authorization đã âm thầm biến mất khỏi bức tranh."
+      },
+      {
+        "h": "Giới hạn token và credential đúng phạm vi",
+        "p": "Các luồng OAuth 2.1 nên cấp token theo từng người dùng, giới hạn audience, ngắn hạn, đúng phạm vi tác vụ (resource indicator theo RFC 8707) — không phải một key dài hạn duy nhất có giá trị ở bất cứ đâu issuer được tin tưởng."
+      },
+      {
+        "h": "Đưa việc cô lập vào tầng dữ liệu, không phải vào prompt",
+        "p": "Một chỉ dẫn trong system prompt như 'luôn lọc theo tenant_id' không phải là một biện pháp phân quyền — một prompt được soạn cố ý có thể đánh bại nó. Việc cô lập thật sự phải nằm ở tầng truy cập dữ liệu: credential riêng theo tenant, row-level security, role database được giới hạn phạm vi."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "An MCP server authenticates every employee's session with one long-lived 'AI Platform' service-account key — every chat inherits whatever that account can reach. Switching to OAuth 2.1 with per-employee scoped tokens closes exactly this gap.",
+      "vi": "Một MCP server xác thực mọi phiên của nhân viên bằng một API key service account 'AI Platform' dài hạn duy nhất — mọi cuộc chat đều thừa hưởng bất cứ thứ gì account đó truy cập được. Chuyển sang OAuth 2.1 cấp token riêng theo từng nhân viên đóng đúng lỗ hổng này."
+    },
+    "examples": [
+      {
+        "kind": "shared-key",
+        "en": "An MCP server authenticates every employee's session with one long-lived 'AI Platform' service-account key — every chat inherits whatever that account can reach, regardless of who is actually asking.",
+        "vi": "Một MCP server xác thực mọi phiên của nhân viên bằng một API key service account 'AI Platform' dài hạn duy nhất — mọi cuộc chat đều thừa hưởng bất cứ thứ gì account đó truy cập được, bất kể ai đang thực sự hỏi."
+      },
+      {
+        "kind": "scoped-token",
+        "en": "Switching to an OAuth 2.1 authorization code flow issues each employee their own audience-restricted token, so a tool call is authorized against that employee's real permissions, not the platform's blanket access.",
+        "vi": "Chuyển sang luồng OAuth 2.1 authorization code cấp cho mỗi nhân viên một token riêng, giới hạn audience, để một lời gọi tool được phân quyền theo đúng quyền thật của nhân viên đó, không phải theo quyền chung của cả nền tảng."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Authorizing per user, not per process",
+        "vi": "Phân quyền theo từng người dùng, không theo tiến trình"
+      },
+      "code": "# Authorization check per tool call, not per process\ndef call_tool(tool, args, session):\n    token = session.user_token          # per-user, not a shared key\n    if token.audience != tool.resource_id:\n        raise Forbidden(\"token not scoped to this resource\")\n    if not token.scopes.covers(tool.required_scope):\n        raise Forbidden(\"user lacks permission\")\n    return tool.invoke(args, as_user=token.subject)"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 760 180\" role=\"img\" aria-label=\"Authentication proves who is calling; authorization decides what that caller may do. A shared service-account key often authenticates correctly but skips straight to full access, bypassing the authorization check that should scope access to the caller's own identity.\">\n<defs>\n<marker id=\"arw-auth-authz-gaps\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n<marker id=\"arwA-auth-authz-gaps\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" class=\"dg-hl-fill\"/></marker>\n</defs>\n<text x=\"380\" y=\"22\" text-anchor=\"middle\" class=\"dg-title\">FROM IDENTITY TO PERMISSION</text>\n<rect x=\"20\" y=\"90\" width=\"140\" height=\"44\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"90\" y=\"117\" text-anchor=\"middle\" class=\"dg-t\">Caller connects</text>\n<path class=\"dg-arw\" d=\"M160,112 L196,112\" marker-end=\"url(#arw-auth-authz-gaps)\"/>\n<rect x=\"200\" y=\"90\" width=\"140\" height=\"44\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"270\" y=\"117\" text-anchor=\"middle\" class=\"dg-t\">Authenticate</text>\n<text x=\"270\" y=\"156\" text-anchor=\"middle\" class=\"dg-lbl\">proves WHO is calling</text>\n<path class=\"dg-arw\" d=\"M340,112 L376,112\" marker-end=\"url(#arw-auth-authz-gaps)\"/>\n<rect x=\"380\" y=\"90\" width=\"140\" height=\"44\" rx=\"9\" class=\"dg-em\"/>\n<text x=\"450\" y=\"117\" text-anchor=\"middle\" class=\"dg-t\">Authorize</text>\n<text x=\"450\" y=\"156\" text-anchor=\"middle\" class=\"dg-lbl\">checks WHAT they may do</text>\n<path class=\"dg-arw\" d=\"M520,112 L536,112\" marker-end=\"url(#arw-auth-authz-gaps)\"/>\n<rect x=\"540\" y=\"90\" width=\"200\" height=\"44\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"640\" y=\"117\" text-anchor=\"middle\" class=\"dg-t\">Scoped access</text>\n<text x=\"640\" y=\"156\" text-anchor=\"middle\" class=\"dg-lbl\">limited to this identity</text>\n<path class=\"dg-hl\" d=\"M270,90 C270,55 640,55 640,90\" marker-end=\"url(#arwA-auth-authz-gaps)\"/>\n<text x=\"450\" y=\"46\" text-anchor=\"middle\" class=\"dg-lbl hl\">gap: shared key skips straight to full access</text>\n</svg>",
+  "questionIds": [
+    "ccarp-047",
+    "ccarp-050",
+    "ccarp-053",
+    "ccarp-055"
+  ],
+  "dgvi": {
+    "aria": "Authentication chứng minh ai đang gọi; authorization quyết định người gọi đó được làm gì. Một service-account key dùng chung thường xác thực đúng nhưng nhảy thẳng tới quyền truy cập đầy đủ, bỏ qua bước kiểm tra authorization lẽ ra phải giới hạn quyền theo đúng danh tính người gọi.",
+    "t": [
+      "TỪ DANH TÍNH TỚI QUYỀN",
+      "Người gọi kết nối",
+      "Authenticate",
+      "chứng minh AI đang gọi",
+      "Authorize",
+      "kiểm tra họ ĐƯỢC LÀM GÌ",
+      "Truy cập giới hạn",
+      "giới hạn theo danh tính này",
+      "lỗ hổng: key dùng chung nhảy thẳng tới quyền đầy đủ"
+    ]
+  }
+}

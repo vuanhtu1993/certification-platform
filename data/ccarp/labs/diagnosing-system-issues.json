@@ -1,0 +1,116 @@
+{
+  "cert": "ccarp",
+  "domain": 4,
+  "task": "4.4",
+  "status": "ready",
+  "slug": "diagnosing-system-issues",
+  "domainLabel": {
+    "en": "Evaluation, Testing & Optimization",
+    "vi": "Đánh giá, kiểm thử và tối ưu"
+  },
+  "objective": {
+    "en": "Diagnosing failures",
+    "vi": "Chẩn đoán lỗi hệ thống"
+  },
+  "weight": "16%",
+  "title": {
+    "en": "Diagnosing system issues",
+    "vi": "Chẩn đoán lỗi hệ thống"
+  },
+  "lead": {
+    "en": "A wrong answer has more than one possible culprit — the retrieved context, the prompt, the model itself, or two changes that shipped together — and guessing which one costs more than checking.",
+    "vi": "Một câu trả lời sai có nhiều nghi phạm khác nhau — ngữ cảnh truy hồi, prompt, chính model, hay hai thay đổi cùng lên một lúc — và đoán bừa tốn kém hơn là kiểm tra."
+  },
+  "guideQuote": "Diagnose system issues (prompt failure, hallucinations, model mismatch)",
+  "mechanism": {
+    "en": [
+      {
+        "h": "Check what the model actually saw before blaming the model",
+        "p": "A confident but wrong citation often means the model was never given the right grounding in the first place: if the retrieved chunks don't contain the cited content, the model is filling a gap, not misremembering. Checking the actual retrieved context on the failing turns settles whether this is a retrieval problem or a model behavior problem before either gets \"fixed\"."
+      },
+      {
+        "h": "When several changes ship together, test every combination",
+        "p": "A prompt change and a model version pinned on the same day leave one accuracy drop with two suspects. Re-running the same regression set across all four combinations of old/new prompt and old/new model isolates which change caused it — including the case where neither alone reproduces the failure but the combination does."
+      },
+      {
+        "h": "Separate an unclear tool schema from a genuine model limit",
+        "p": "The same swapped-argument error could mean the tool's parameter names don't make the correct order inferable, or that the current model tier genuinely struggles with this reasoning step. Reviewing the schema's clarity independent of any model, and separately re-running the same failing cases on a larger tier with the schema unchanged, tests each explanation directly instead of assuming one."
+      },
+      {
+        "h": "A pattern tied to one condition points at a system cause, not chance",
+        "p": "A hallucination that specifically recurs whenever a clause sits under an unexpected section heading is not random noise a lower temperature would fix — it is retrieval consistently matching the wrong section for that query shape. Naming the exact condition a failure repeats under is usually enough to say which layer of the system needs the fix."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Kiểm tra model thực sự đã thấy gì trước khi đổ lỗi cho model",
+        "p": "Một trích dẫn sai nhưng rất tự tin thường nghĩa là model chưa từng được cấp căn cứ đúng ngay từ đầu: nếu các chunk truy hồi được không chứa nội dung được trích, model đang lấp khoảng trống chứ không phải nhớ nhầm. Kiểm tra đúng ngữ cảnh truy hồi được ở các lượt lỗi đó xác định đây là vấn đề truy hồi hay vấn đề hành vi model trước khi \"sửa\" bất cứ cái nào."
+      },
+      {
+        "h": "Khi nhiều thay đổi cùng lên, phải test mọi tổ hợp",
+        "p": "Một thay đổi prompt và một model version được pin trong cùng một ngày để lại một sự tụt độ chính xác với hai nghi phạm. Chạy lại đúng bộ regression trên cả bốn tổ hợp prompt cũ/mới với model cũ/mới tách bạch được thay đổi nào gây ra lỗi — kể cả trường hợp không thay đổi riêng lẻ nào tái hiện được lỗi nhưng tổ hợp của cả hai thì có."
+      },
+      {
+        "h": "Tách một tool schema chưa rõ ràng khỏi một giới hạn năng lực model thật sự",
+        "p": "Cùng một lỗi đảo tham số có thể do tên tham số của tool không cho suy ra được thứ tự đúng, hoặc do model tier hiện tại thực sự gặp khó với bước suy luận này. Xem lại độ rõ ràng của schema độc lập với bất kỳ model nào, và riêng biệt chạy lại đúng những case lỗi đó trên một tier lớn hơn với schema giữ nguyên, kiểm định trực tiếp từng khả năng thay vì mặc định một trong hai."
+      },
+      {
+        "h": "Một khuôn mẫu gắn với một điều kiện cụ thể chỉ ra nguyên nhân hệ thống, không phải ngẫu nhiên",
+        "p": "Một hallucination cứ lặp lại đúng mỗi khi một điều khoản nằm dưới một tiêu đề mục bất thường không phải nhiễu ngẫu nhiên mà hạ temperature sẽ sửa được — đó là truy hồi liên tục khớp sai mục cho đúng dạng truy vấn đó. Gọi tên chính xác điều kiện mà lỗi lặp lại thường đã đủ để biết tầng nào của hệ thống cần sửa."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "The same \"confidently wrong\" symptom gets diagnosed two different ways depending on what the evidence actually shows: missing grounding in the retrieved context points at retrieval, while a swapped tool argument that survives a schema rewrite but not a larger model points at model capacity.",
+      "vi": "Cùng một triệu chứng \"tự tin nhưng sai\" được chẩn đoán theo hai hướng khác nhau tuỳ vào bằng chứng thực tế: thiếu căn cứ trong ngữ cảnh truy hồi chỉ về retrieval, còn một tham số tool bị đảo vẫn còn sau khi viết lại schema nhưng hết sau khi đổi model lớn hơn thì chỉ về năng lực model."
+    },
+    "examples": [
+      {
+        "kind": "grounding",
+        "en": "A legal assistant cites a clause number that isn't in the retrieved contract chunks in 12% of sessions. Checking those chunks directly shows the text was simply never retrieved — a grounding gap, not a reason to fine-tune or upgrade the model.",
+        "vi": "Một trợ lý pháp lý trích dẫn một số điều khoản không có trong các chunk hợp đồng truy hồi được ở 12% phiên. Kiểm tra trực tiếp các chunk đó cho thấy văn bản đơn giản là chưa từng được truy hồi — một khoảng trống căn cứ, không phải lý do để fine-tune hay nâng cấp model."
+      },
+      {
+        "kind": "capacity",
+        "en": "A reconciliation agent swaps two tool arguments in 15% of runs. Holding the schema and prompt fixed and swapping in a larger model drops the error rate sharply, while reviewing the schema alone finds nothing ambiguous — pointing at a model capacity limit, not an unclear tool.",
+        "vi": "Một agent đối soát đảo hai tham số tool ở 15% lượt chạy. Giữ nguyên schema và prompt rồi đổi sang model lớn hơn làm tỷ lệ lỗi giảm mạnh, trong khi xem lại riêng schema không thấy gì mập mờ — chỉ ra một giới hạn năng lực model, không phải một tool chưa rõ ràng."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "A diagnostic checklist before picking a fix",
+        "vi": "Một checklist chẩn đoán trước khi chọn cách sửa"
+      },
+      "code": "# 1. What did the model actually see?\nif cited_fact not in retrieved_chunks(failing_turn):\n    return \"grounding gap -- fix retrieval, not the model\"\n\n# 2. Did more than one thing change?\nif prompt_changed and model_pin_changed:\n    run_matrix(old_prompt, new_prompt, old_model, new_model)\n    return \"isolate which combination caused the drop\"\n\n# 3. Schema issue, or model capacity issue?\nschema_ok = review_schema_without_running_any_model()\nrate_on_bigger_model = rerun(failing_cases, model=\"larger\", schema=unchanged)"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 760 280\" role=\"img\" aria-label=\"Four checks run in order on a system failure: whether the retrieved context actually grounds the claim, whether more than one change shipped the same day, whether the cause is an unclear tool schema or a model capacity limit, and whether the failure repeats under one identifiable condition -- ending in a targeted fix instead of a guess.\">\n<defs>\n<marker id=\"arw-diagnosing-system-issues\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n</defs>\n<text x=\"380\" y=\"22\" text-anchor=\"middle\" class=\"dg-title\">DIAGNOSING SYSTEM ISSUES: FOUR CHECKS IN ORDER</text>\n<rect x=\"30\" y=\"45\" width=\"190\" height=\"44\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"125\" y=\"72\" text-anchor=\"middle\" class=\"dg-t\">Retrieved context</text>\n<text x=\"125\" y=\"111\" text-anchor=\"middle\" class=\"dg-lbl\">cited fact in context?</text>\n<text x=\"125\" y=\"125\" text-anchor=\"middle\" class=\"dg-lbl\">no -&gt; fix retrieval</text>\n<path class=\"dg-arw\" d=\"M220,67 L250,67\" marker-end=\"url(#arw-diagnosing-system-issues)\"/>\n<rect x=\"250\" y=\"45\" width=\"170\" height=\"44\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"335\" y=\"72\" text-anchor=\"middle\" class=\"dg-t\">Confounds?</text>\n<text x=\"335\" y=\"111\" text-anchor=\"middle\" class=\"dg-lbl\">prompt + model, 1 day?</text>\n<text x=\"335\" y=\"125\" text-anchor=\"middle\" class=\"dg-lbl\">test all 4 combos</text>\n<path class=\"dg-arw\" d=\"M420,67 L460,67\" marker-end=\"url(#arw-diagnosing-system-issues)\"/>\n<rect x=\"460\" y=\"45\" width=\"170\" height=\"44\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"545\" y=\"72\" text-anchor=\"middle\" class=\"dg-t\">Schema vs capacity</text>\n<text x=\"545\" y=\"111\" text-anchor=\"middle\" class=\"dg-lbl\">swap model, hold schema</text>\n<text x=\"545\" y=\"125\" text-anchor=\"middle\" class=\"dg-lbl\">isolate the cause</text>\n<path class=\"dg-arw\" d=\"M630,67 L660,67 L660,155 L400,155 L400,175\" marker-end=\"url(#arw-diagnosing-system-issues)\"/>\n<rect x=\"300\" y=\"175\" width=\"200\" height=\"44\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"400\" y=\"202\" text-anchor=\"middle\" class=\"dg-t\">Repeating pattern?</text>\n<text x=\"400\" y=\"241\" text-anchor=\"middle\" class=\"dg-lbl\">same condition each time?</text>\n<text x=\"400\" y=\"255\" text-anchor=\"middle\" class=\"dg-lbl\">names the real layer</text>\n<path class=\"dg-arw\" d=\"M500,197 L540,197\" marker-end=\"url(#arw-diagnosing-system-issues)\"/>\n<rect x=\"540\" y=\"175\" width=\"170\" height=\"44\" rx=\"9\" class=\"dg-em\"/>\n<text x=\"625\" y=\"202\" text-anchor=\"middle\" class=\"dg-t\">Targeted fix</text>\n<text x=\"625\" y=\"241\" text-anchor=\"middle\" class=\"dg-lbl\">grounded in evidence</text>\n<text x=\"625\" y=\"255\" text-anchor=\"middle\" class=\"dg-lbl\">not a guess</text>\n</svg>",
+  "questionIds": [
+    "ccarp-086",
+    "ccarp-089",
+    "ccarp-092",
+    "ccarp-095"
+  ],
+  "dgvi": {
+    "aria": "Bốn bước kiểm tra chạy theo thứ tự trên một lỗi hệ thống: ngữ cảnh truy hồi có thực sự làm căn cứ cho nhận định hay không, có nhiều hơn một thay đổi được triển khai cùng ngày hay không, nguyên nhân là schema tool không rõ ràng hay giới hạn năng lực model, và lỗi có lặp lại dưới một điều kiện xác định hay không -- kết thúc bằng một cách sửa đúng chỗ thay vì đoán mò.",
+    "t": [
+      "CHẨN ĐOÁN LỖI HỆ THỐNG: BỐN BƯỚC KIỂM TRA THEO THỨ TỰ",
+      "Ngữ cảnh truy hồi",
+      "fact trích trong context?",
+      "không -&gt; sửa retrieval",
+      "Nhiễu biến?",
+      "prompt + model, 1 ngày?",
+      "test cả 4 tổ hợp",
+      "Schema vs năng lực",
+      "đổi model, giữ schema",
+      "khoanh vùng nguyên do",
+      "Lặp lại theo mẫu?",
+      "cùng điều kiện mỗi lần?",
+      "gọi đúng tên layer",
+      "Cách sửa đúng",
+      "có căn cứ bằng chứng",
+      "không đoán mò"
+    ]
+  }
+}

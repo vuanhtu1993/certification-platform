@@ -1,0 +1,116 @@
+{
+  "cert": "ccarp",
+  "domain": 3,
+  "task": "3.5",
+  "status": "ready",
+  "slug": "rag-retrieval",
+  "domainLabel": {
+    "en": "Integration",
+    "vi": "Tích hợp"
+  },
+  "objective": {
+    "en": "Retrieval design",
+    "vi": "Thiết kế retrieval"
+  },
+  "weight": "19%",
+  "title": {
+    "en": "RAG / retrieval design",
+    "vi": "Thiết kế RAG / retrieval"
+  },
+  "lead": {
+    "en": "Claude never has your whole knowledge base memorized — retrieval is the step that decides what small slice of it Claude actually gets to see.",
+    "vi": "Claude không bao giờ ghi nhớ cả kho tri thức của bạn — retrieval chính là bước quyết định Claude thực sự được thấy phần nhỏ nào trong đó."
+  },
+  "guideQuote": "Design a RAG pipeline with appropriate chunking and indexing strategies",
+  "mechanism": {
+    "en": [
+      {
+        "h": "Chunk the source documents",
+        "p": "Before anything can be retrieved, the corpus is split into chunks small enough to be individually relevant and retrievable, but large enough to keep the surrounding context a reader would need. Chunk size and overlap are chosen to match the data's shape — a support-ticket transcript is chunked differently from a legal contract."
+      },
+      {
+        "h": "Index the chunks for retrieval",
+        "p": "Each chunk is embedded into a vector (or indexed by keyword, or both) and stored in a retrieval index. This is the piece the RAG pipeline depends on for speed and relevance: an index built for one shape of query performs poorly on a different one, which is why retrieval strategy has to match data shape and query pattern."
+      },
+      {
+        "h": "Retrieve, then augment the prompt",
+        "p": "At query time, the user's question searches the index, and the top-matching chunks are pulled back and inserted into Claude's context alongside the question — this is the 'augmented' step: Claude never has the whole corpus memorized, it only sees what was just retrieved for this one request."
+      },
+      {
+        "h": "Generate a grounded answer",
+        "p": "Claude answers using only the question plus the retrieved chunks now sitting in context. The answer's accuracy is bounded by what retrieval handed over: if the index missed the right chunk, no amount of prompting fixes the answer, which is why retrieval quality, not just generation quality, has to be evaluated on its own."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Chia nhỏ tài liệu nguồn (chunk)",
+        "p": "Trước khi truy hồi được bất cứ gì, kho tài liệu phải được cắt thành các đoạn (chunk) đủ nhỏ để từng đoạn thực sự liên quan và truy hồi được, nhưng đủ lớn để giữ ngữ cảnh xung quanh mà người đọc cần. Kích thước chunk và độ chồng lấp (overlap) được chọn theo hình dạng dữ liệu — một bản ghi hội thoại hỗ trợ được chia khác với một hợp đồng pháp lý."
+      },
+      {
+        "h": "Đánh chỉ mục (index) các chunk",
+        "p": "Mỗi chunk được embedding thành vector (hoặc đánh chỉ mục theo từ khoá, hoặc cả hai) rồi lưu vào một index truy hồi. Đây là phần pipeline RAG phụ thuộc vào để có tốc độ và độ liên quan: một index dựng cho một dạng truy vấn sẽ hoạt động kém với dạng truy vấn khác — đó là lý do chiến lược truy hồi phải khớp với hình dạng dữ liệu và kiểu truy vấn."
+      },
+      {
+        "h": "Truy hồi rồi bổ sung vào prompt (augment)",
+        "p": "Tại thời điểm truy vấn, câu hỏi của người dùng được dùng để tìm trong index, và các chunk khớp nhất được lấy về rồi chèn vào ngữ cảnh của Claude cùng với câu hỏi — đây chính là bước 'augment': Claude không bao giờ ghi nhớ cả kho tài liệu, nó chỉ thấy những gì vừa được truy hồi cho riêng yêu cầu này."
+      },
+      {
+        "h": "Sinh câu trả lời có căn cứ (generate)",
+        "p": "Claude trả lời chỉ dựa trên câu hỏi cộng với các chunk đã truy hồi đang nằm trong ngữ cảnh. Độ chính xác của câu trả lời bị giới hạn bởi những gì truy hồi đã đưa sang: nếu index bỏ sót đúng chunk cần thiết, không lời prompt nào sửa được câu trả lời — đó là lý do chất lượng truy hồi, chứ không chỉ chất lượng sinh văn bản, phải được đánh giá riêng."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "A support-ticket assistant: chunks of past resolved tickets are indexed once, offline. At query time the new ticket's text retrieves the closest matches, those chunks are pasted into Claude's context, and only then does Claude write a grounded reply.",
+      "vi": "Trợ lý ticket hỗ trợ: các chunk từ ticket cũ đã giải quyết được đánh chỉ mục một lần, ngoại tuyến. Khi có truy vấn, nội dung ticket mới truy hồi những chunk khớp nhất, các chunk đó được dán vào ngữ cảnh của Claude, và chỉ khi đó Claude mới viết câu trả lời có căn cứ."
+    },
+    "examples": [
+      {
+        "kind": "retrieval",
+        "en": "Index 50,000 resolved tickets by embedding a 200-token summary of each. A new ticket about 'refund not processed' retrieves the 5 most similar past resolutions by vector similarity, not by keyword match alone.",
+        "vi": "Đánh chỉ mục 50.000 ticket đã giải quyết bằng cách embedding một bản tóm tắt 200 token của mỗi ticket. Một ticket mới về 'hoàn tiền chưa xử lý' truy hồi 5 kết quả giải quyết cũ giống nhất theo độ tương đồng vector, không chỉ khớp từ khoá."
+      },
+      {
+        "kind": "generation",
+        "en": "Claude receives the new ticket plus the 5 retrieved resolutions and drafts a reply that references only what those 5 contain — if none of them covers this case, Claude should say so rather than invent a resolution.",
+        "vi": "Claude nhận ticket mới cùng 5 kết quả đã truy hồi và soạn thư trả lời chỉ dựa trên nội dung của 5 kết quả đó — nếu không kết quả nào khớp trường hợp này, Claude nên nói vậy thay vì bịa ra một cách giải quyết."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "A grounded-answer prompt template",
+        "vi": "Mẫu prompt trả lời có căn cứ"
+      },
+      "code": "System: Answer only using the passages below. If the passages\ndon't contain the answer, say so — do not use outside knowledge.\n\n<passages>\n[1] {retrieved_chunk_1}\n[2] {retrieved_chunk_2}\n[3] {retrieved_chunk_3}\n</passages>\n\nQuestion: {user_question}\n\nAnswer, and cite passage numbers for every claim you make."
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 740 205\" role=\"img\" aria-label=\"Retrieval-augmented generation: documents are chunked and indexed ahead of time; a user query retrieves the closest chunks from that index; those chunks are inserted into Claude's context alongside the question; Claude then generates an answer grounded only in what was retrieved.\">\n<defs>\n<marker id=\"arw-rag-retrieval\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n<marker id=\"arwA-rag-retrieval\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" class=\"dg-hl-fill\"/></marker>\n</defs>\n<text x=\"370\" y=\"22\" text-anchor=\"middle\" class=\"dg-title\">RAG: RETRIEVE, AUGMENT, GENERATE</text>\n<rect x=\"20\" y=\"30\" width=\"160\" height=\"36\" rx=\"8\" class=\"dg-node\"/>\n<text x=\"100\" y=\"53\" text-anchor=\"middle\" class=\"dg-t\">Documents</text>\n<path class=\"dg-arw\" d=\"M100,66 L100,106\" marker-end=\"url(#arw-rag-retrieval)\"/>\n<rect x=\"210\" y=\"30\" width=\"140\" height=\"36\" rx=\"8\" class=\"dg-node\"/>\n<text x=\"280\" y=\"53\" text-anchor=\"middle\" class=\"dg-t\">User query</text>\n<path class=\"dg-arw\" d=\"M280,66 L280,106\" marker-end=\"url(#arw-rag-retrieval)\"/>\n<rect x=\"20\" y=\"110\" width=\"160\" height=\"44\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"100\" y=\"137\" text-anchor=\"middle\" class=\"dg-t\">Chunk &amp; index</text>\n<text x=\"100\" y=\"176\" text-anchor=\"middle\" class=\"dg-lbl\">split into chunks,</text>\n<text x=\"100\" y=\"190\" text-anchor=\"middle\" class=\"dg-lbl\">embed &amp; store</text>\n<path class=\"dg-arw\" d=\"M180,132 L206,132\" marker-end=\"url(#arw-rag-retrieval)\"/>\n<rect x=\"210\" y=\"110\" width=\"140\" height=\"44\" rx=\"9\" class=\"dg-em\"/>\n<text x=\"280\" y=\"137\" text-anchor=\"middle\" class=\"dg-t\">Retrieve</text>\n<text x=\"280\" y=\"176\" text-anchor=\"middle\" class=\"dg-lbl\">search index for</text>\n<text x=\"280\" y=\"190\" text-anchor=\"middle\" class=\"dg-lbl\">closest chunks</text>\n<path class=\"dg-hl\" d=\"M350,132 L376,132\" marker-end=\"url(#arwA-rag-retrieval)\"/>\n<text x=\"363\" y=\"100\" text-anchor=\"middle\" class=\"dg-lbl hl\">top-k chunks</text>\n<rect x=\"380\" y=\"110\" width=\"160\" height=\"44\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"460\" y=\"137\" text-anchor=\"middle\" class=\"dg-t\">Augment prompt</text>\n<text x=\"460\" y=\"176\" text-anchor=\"middle\" class=\"dg-lbl\">insert chunks +</text>\n<text x=\"460\" y=\"190\" text-anchor=\"middle\" class=\"dg-lbl\">question into context</text>\n<path class=\"dg-arw\" d=\"M540,132 L556,132\" marker-end=\"url(#arw-rag-retrieval)\"/>\n<rect x=\"560\" y=\"110\" width=\"170\" height=\"44\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"645\" y=\"137\" text-anchor=\"middle\" class=\"dg-t\">Generate answer</text>\n<text x=\"645\" y=\"176\" text-anchor=\"middle\" class=\"dg-lbl\">answer bounded by</text>\n<text x=\"645\" y=\"190\" text-anchor=\"middle\" class=\"dg-lbl\">what was retrieved</text>\n</svg>",
+  "questionIds": [
+    "ccarp-056",
+    "ccarp-060",
+    "ccarp-057",
+    "ccarp-063"
+  ],
+  "dgvi": {
+    "aria": "Retrieval-augmented generation: tài liệu được chia chunk và đánh chỉ mục từ trước; một truy vấn của người dùng truy hồi những chunk gần nhất từ chỉ mục đó; những chunk đó được chèn vào context của Claude cùng với câu hỏi; Claude sau đó tạo câu trả lời chỉ dựa trên những gì đã truy hồi được.",
+    "t": [
+      "RAG: RETRIEVE, AUGMENT, GENERATE",
+      "Tài liệu",
+      "Câu truy vấn",
+      "Chunk &amp; index",
+      "chia thành chunk,",
+      "embed &amp; lưu",
+      "Retrieve",
+      "tìm trong index",
+      "các chunk gần nhất",
+      "top-k chunk",
+      "Augment prompt",
+      "chèn chunk +",
+      "câu hỏi vào context",
+      "Generate answer",
+      "câu trả lời giới hạn",
+      "bởi những gì đã truy hồi"
+    ]
+  }
+}

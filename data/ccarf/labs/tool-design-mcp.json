@@ -1,0 +1,236 @@
+{
+  "cert": "ccarf",
+  "domain": 2,
+  "status": "ready",
+  "task": "2.1",
+  "slug": "tool-design-mcp",
+  "domainLabel": {
+    "en": "Tool Design & MCP Integration",
+    "vi": "Thiết kế tool và tích hợp MCP"
+  },
+  "objective": {
+    "en": "Tool design",
+    "vi": "Thiết kế tool"
+  },
+  "weight": "18%",
+  "title": {
+    "en": "Tool design & MCP",
+    "vi": "Thiết kế tool và MCP"
+  },
+  "lead": {
+    "en": "A reader asks for “results.” One request includes search-page HTML and another includes an uploaded report. Use the source and the requested output to write tool descriptions, then test whether the system prompt still sends either request to the wrong tool.",
+    "vi": "Người đọc hỏi về “kết quả”. Một yêu cầu đi kèm HTML của trang tìm kiếm, yêu cầu kia đi kèm báo cáo tải lên. Hãy viết mô tả tool dựa trên nguồn và đầu ra mong muốn, rồi kiểm tra xem system prompt có khiến một trong hai yêu cầu đi nhầm tool hay không."
+  },
+  "guideQuote": "Tool descriptions as the primary mechanism LLMs use for tool selection; minimal descriptions lead to unreliable selection among similar tools. The importance of including input formats, example queries, edge cases, and boundary explanations in tool descriptions. How ambiguous or overlapping tool descriptions cause misrouting (e.g., analyze_content vs analyze_document with near-identical descriptions). The impact of system prompt wording on tool selection: keyword-sensitive instructions can create unintended tool associations.",
+  "examScope": {
+    "knowledge": {
+      "en": [
+        "Tool descriptions as the primary mechanism LLMs use for tool selection; minimal descriptions lead to unreliable selection among similar tools",
+        "The importance of including input formats, example queries, edge cases, and boundary explanations in tool descriptions",
+        "How ambiguous or overlapping tool descriptions cause misrouting (e.g., analyze_content vs analyze_document with near-identical descriptions)",
+        "The impact of system prompt wording on tool selection: keyword-sensitive instructions can create unintended tool associations"
+      ],
+      "vi": [
+        "Mô tả tool là cơ chế chính để LLM lựa chọn tool; mô tả quá sơ sài khiến việc chọn giữa các tool tương tự thiếu ổn định",
+        "Tầm quan trọng của việc đưa định dạng đầu vào, ví dụ truy vấn mẫu, edge case và giải thích ranh giới sử dụng vào mô tả tool",
+        "Cách mô tả tool mơ hồ hoặc chồng chéo gây chọn nhầm tool (ví dụ: analyze_content và analyze_document có mô tả gần như giống hệt nhau)",
+        "Tác động của cách diễn đạt system prompt lên việc chọn tool: các chỉ dẫn nhạy theo từ khóa có thể tạo liên kết chọn tool ngoài ý muốn"
+      ]
+    },
+    "skills": {
+      "en": [
+        "Writing tool descriptions that clearly differentiate each tool's purpose, expected inputs, outputs, and when to use it versus similar alternatives",
+        "Renaming tools and updating descriptions to eliminate functional overlap (e.g., renaming analyze_content to extract_web_results with a web-specific description)",
+        "Splitting generic tools into purpose-specific tools with defined input/output contracts (e.g., splitting a generic analyze_document into extract_data_points, summarize_content, and verify_claim_against_source)",
+        "Reviewing system prompts for keyword-sensitive instructions that might override well-written tool descriptions"
+      ],
+      "vi": [
+        "Viết mô tả tool phân biệt rõ mục đích, đầu vào kỳ vọng, đầu ra và khi nào nên dùng tool đó thay cho các lựa chọn tương tự",
+        "Đổi tên tool và cập nhật mô tả để xóa bỏ chồng chéo chức năng (ví dụ: đổi analyze_content thành extract_web_results kèm mô tả chuyên biệt cho web)",
+        "Tách các tool đa năng thành những tool chuyên biệt có hợp đồng đầu vào/đầu ra rõ ràng (ví dụ: tách analyze_document đa năng thành extract_data_points, summarize_content và verify_claim_against_source)",
+        "Rà soát system prompt để phát hiện các chỉ dẫn nhạy theo từ khóa có thể lấn át những mô tả tool đã viết rõ ràng"
+      ]
+    }
+  },
+  "mechanism": {
+    "en": [
+      {
+        "h": "Diagnose overlapping tool descriptions that cause misrouting",
+        "p": "A tool description gives Claude its main cue for choosing a tool. In these two definitions, the same input type and near-identical descriptions make both calls look plausible. If the request contains HTML from a search page, which definition tells Claude that the tool can read result links? Neither one identifies the source it accepts or the result it produces.",
+        "syntax": "json",
+        "code": "[\n  {\"name\": \"analyze_content\", \"description\": \"Analyzes content and returns key information.\",\n   \"input_schema\": {\"type\": \"object\", \"properties\": {\"source\": {\"type\": \"string\"}}, \"required\": [\"source\"]}},\n  {\"name\": \"analyze_document\", \"description\": \"Analyzes a document and returns key information.\",\n   \"input_schema\": {\"type\": \"object\", \"properties\": {\"source\": {\"type\": \"string\"}}, \"required\": [\"source\"]}}\n]"
+      },
+      {
+        "h": "Specify formats, boundaries and edge cases (`analyze_content` → `extract_web_results`)",
+        "p": "Rename the HTML parser to `extract_web_results`. Its description tells Claude when to supply raw HTML, which fields come back, what an empty page produces and where to send a request about figures in an uploaded report. The `html` field makes the expected format visible, and `input_examples` shows one valid call. Include a realistic user request in the description as well.",
+        "syntax": "json",
+        "code": "{\n  \"name\": \"extract_web_results\",\n  \"description\": \"Read raw search-results HTML supplied in html and return one title and URL per result link. Use this for requests such as “List the links from these web results.” A page with no result links yields an empty list. For figures in an uploaded report, use extract_data_points.\",\n  \"input_schema\": {\"type\": \"object\", \"properties\": {\"html\": {\"type\": \"string\"}}, \"required\": [\"html\"]},\n  \"input_examples\": [{\"html\": \"<a href=\\\"https://example.org/q1\\\">Q1 results</a>\"}]\n}"
+      },
+      {
+        "h": "Split generic tools into focused roles (`analyze_document` → three tools)",
+        "p": "Anthropic recommends grouping related operations when one contract covers them. In this exam scenario, split `analyze_document` because the same upload supports three distinct questions. A metric lookup returns values and units, a summary returns prose, and verification takes a claim and returns a verdict with evidence. The extra input identifies which question the reader is asking.",
+        "syntax": "json",
+        "code": "[\n  {\"name\": \"extract_data_points\", \"input\": {\"document_id\": \"report-42\", \"metric\": \"revenue\"}},\n  {\"name\": \"summarize_content\", \"input\": {\"document_id\": \"report-42\"}},\n  {\"name\": \"verify_claim_against_source\", \"input\": {\"document_id\": \"report-42\", \"claim\": \"Revenue doubled in Q1.\"}}\n]"
+      },
+      {
+        "h": "Audit system prompt keywords that override tool descriptions",
+        "p": "The exam asks you to diagnose a routing error that persists after the descriptions are clear. Compare two requests containing “results” and inspect the system prompt for a sentence that sends both to the HTML parser. Replace that sentence with a decision based on the supplied source and the requested output. Then repeat both requests and check the selected names.",
+        "syntax": "text",
+        "code": "Original system prompt\nIf the user says “results”, call extract_web_results.\nRevised system prompt\nIdentify the source the user supplied and the output they want.\nChoose a tool whose description covers both."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Chẩn đoán mô tả tool trùng lặp gây chọn nhầm tool",
+        "p": "Mô tả tool là căn cứ chính để Claude chọn tool. Trong hai định nghĩa dưới đây, cùng một kiểu đầu vào và hai mô tả gần như giống hệt nhau khiến cả hai lựa chọn đều có vẻ hợp lý. Nếu người dùng gửi HTML từ trang tìm kiếm, mô tả nào cho thấy tool đọc được các liên kết kết quả? Cả hai đều thiếu thông tin về loại nguồn và đầu ra.",
+        "syntax": "json",
+        "code": "[\n  {\"name\": \"analyze_content\", \"description\": \"Analyzes content and returns key information.\",\n   \"input_schema\": {\"type\": \"object\", \"properties\": {\"source\": {\"type\": \"string\"}}, \"required\": [\"source\"]}},\n  {\"name\": \"analyze_document\", \"description\": \"Analyzes a document and returns key information.\",\n   \"input_schema\": {\"type\": \"object\", \"properties\": {\"source\": {\"type\": \"string\"}}, \"required\": [\"source\"]}}\n]"
+      },
+      {
+        "h": "Ghi rõ định dạng, ranh giới và ngoại lệ (`analyze_content` → `extract_web_results`)",
+        "p": "Đổi tên tool phân tích HTML thành `extract_web_results`. Mô tả cho biết khi nào cần truyền HTML thô, kết quả gồm những trường nào, trang rỗng trả về gì và tool nào xử lý số liệu trong báo cáo tải lên. Trường `html` nêu định dạng cần truyền, còn `input_examples` minh họa một bộ đầu vào hợp lệ. Hãy thêm cả ví dụ về yêu cầu thực tế vào mô tả.",
+        "syntax": "json",
+        "code": "{\n  \"name\": \"extract_web_results\",\n  \"description\": \"Read raw search-results HTML supplied in html and return one title and URL per result link. Use this for requests such as “List the links from these web results.” A page with no result links yields an empty list. For figures in an uploaded report, use extract_data_points.\",\n  \"input_schema\": {\"type\": \"object\", \"properties\": {\"html\": {\"type\": \"string\"}}, \"required\": [\"html\"]},\n  \"input_examples\": [{\"html\": \"<a href=\\\"https://example.org/q1\\\">Q1 results</a>\"}]\n}"
+      },
+      {
+        "h": "Tách tool đa năng thành các tool chuyên biệt (`analyze_document` → 3 tool)",
+        "p": "Anthropic khuyến nghị gộp các thao tác liên quan khi có thể mô tả chúng bằng cùng một hợp đồng. Trong tình huống đề thi này, hãy tách `analyze_document` vì cùng một tài liệu có thể dùng để trả lời ba câu hỏi khác nhau. Tra chỉ số trả về giá trị và đơn vị, tóm tắt trả về đoạn văn, còn kiểm chứng nhận một nhận định và trả về kết luận kèm bằng chứng. Tham số bổ sung giúp nhận ra người đọc đang hỏi điều gì.",
+        "syntax": "json",
+        "code": "[\n  {\"name\": \"extract_data_points\", \"input\": {\"document_id\": \"report-42\", \"metric\": \"revenue\"}},\n  {\"name\": \"summarize_content\", \"input\": {\"document_id\": \"report-42\"}},\n  {\"name\": \"verify_claim_against_source\", \"input\": {\"document_id\": \"report-42\", \"claim\": \"Revenue doubled in Q1.\"}}\n]"
+      },
+      {
+        "h": "Rà soát từ khóa trong system prompt lấn át mô tả tool",
+        "p": "Đề thi yêu cầu chẩn đoán lỗi chọn tool khi phần mô tả đã rõ. So sánh hai yêu cầu chứa từ “results” rồi tìm câu trong system prompt khiến cả hai cùng được chuyển tới tool phân tích HTML. Thay câu đó bằng hướng dẫn xét nguồn được cung cấp và đầu ra người dùng cần. Thử lại cả hai yêu cầu và kiểm tra tên tool được chọn.",
+        "syntax": "text",
+        "code": "Original system prompt\nIf the user says “results”, call extract_web_results.\nRevised system prompt\nIdentify the source the user supplied and the output they want.\nChoose a tool whose description covers both."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "Both requests say “results.” Follow the HTML to a list of links and the uploaded report to a prose summary. A keyword alone cannot distinguish those outputs.",
+      "vi": "Cả hai yêu cầu đều chứa từ “kết quả”. Theo sơ đồ, HTML dẫn tới danh sách liên kết, còn báo cáo tải lên dẫn tới đoạn tóm tắt. Chỉ riêng từ khóa chưa đủ để phân biệt hai đầu ra này."
+    },
+    "examples": [
+      {
+        "kind": "overlapping-descriptions",
+        "en": "A search subagent supplies HTML and asks for the links. Both original descriptions promise “key information,” so a call to `analyze_document` looks plausible even though its parser expects an uploaded file.",
+        "vi": "Subagent tìm kiếm gửi HTML và yêu cầu lấy các liên kết. Cả hai mô tả ban đầu đều hứa trả về “thông tin chính”, nên việc gọi `analyze_document` nghe có vẻ hợp lý, dù tool đó được viết để đọc tài liệu tải lên."
+      },
+      {
+        "kind": "explicit-boundary",
+        "en": "The renamed `extract_web_results` accepts raw HTML and returns titles and URLs. An uploaded PDF plus a request for revenue values instead matches `extract_data_points`, whose input names the document and the metric.",
+        "vi": "Sau khi đổi tên, `extract_web_results` nhận HTML thô và trả về tiêu đề cùng URL. Khi người dùng tải PDF lên và hỏi số liệu doanh thu, `extract_data_points` phù hợp vì đầu vào xác định cả tài liệu và chỉ số cần tìm."
+      },
+      {
+        "kind": "keyword-trigger",
+        "en": "Try both requests with the original system prompt. A reader asks “List the results from this HTML search page.” Another asks “Summarize the results in uploaded report-42.” Which tool fits each request, and which sentence would send the second request to the wrong tool?",
+        "vi": "Hãy thử system prompt ban đầu với hai yêu cầu cùng chứa từ “results”. “List the results from this HTML search page” yêu cầu liệt kê kết quả trên trang HTML. “Summarize the results in uploaded report-42” yêu cầu tóm tắt kết quả trong báo cáo tải lên. Mỗi yêu cầu cần tool nào và câu nào trong system prompt khiến yêu cầu thứ hai đi nhầm tool?"
+      },
+      {
+        "kind": "source-and-output",
+        "en": "Use `extract_web_results` for the HTML links and `summarize_content` for the report overview. The conflicting sentence is “If the user says ‘results’, call extract_web_results.” Replace it with the source-and-output instruction above, then check that the report follows the second route.",
+        "vi": "Dùng `extract_web_results` để lấy liên kết trong HTML và `summarize_content` để tóm tắt báo cáo. Câu gây lỗi là “If the user says ‘results’, call extract_web_results” (gặp từ “kết quả” thì gọi tool này). Hãy thay câu đó bằng hướng dẫn xét nguồn và đầu ra ở trên, sau đó kiểm tra xem báo cáo có đi đúng nhánh thứ hai hay không."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Revised definitions for the Messages API tools array",
+        "vi": "Bộ định nghĩa mới cho mảng tools của Messages API"
+      },
+      "syntax": "json",
+      "code": "[\n  {\n    \"name\": \"extract_web_results\",\n    \"description\": \"Read raw search-results HTML supplied in html and return one title and URL per result link. Use this for requests such as “List the links from these web results.” A page with no result links yields an empty list. For figures in an uploaded report, use extract_data_points.\",\n    \"input_schema\": {\"type\": \"object\", \"properties\": {\"html\": {\"type\": \"string\"}}, \"required\": [\"html\"]},\n    \"input_examples\": [{\"html\": \"<a href=\\\"https://example.org/q1\\\">Q1 results</a>\"}]\n  },\n  {\n    \"name\": \"extract_data_points\",\n    \"description\": \"Read the uploaded PDF or DOCX identified by document_id and return each reported value for metric with its unit and source section. Use this for “Which revenue figures appear in the report?” An absent metric yields an empty list. For the overall argument, use summarize_content.\",\n    \"input_schema\": {\"type\": \"object\", \"properties\": {\"document_id\": {\"type\": \"string\"}, \"metric\": {\"type\": \"string\"}}, \"required\": [\"document_id\", \"metric\"]},\n    \"input_examples\": [{\"document_id\": \"report-42\", \"metric\": \"revenue\"}]\n  },\n  {\n    \"name\": \"summarize_content\",\n    \"description\": \"Read the uploaded PDF or DOCX identified by document_id and return a short prose overview of its main findings. Use this for “What are the main results of the report?” If the upload contains no readable text, report that limitation. For exact figures and their units, use extract_data_points.\",\n    \"input_schema\": {\"type\": \"object\", \"properties\": {\"document_id\": {\"type\": \"string\"}}, \"required\": [\"document_id\"]},\n    \"input_examples\": [{\"document_id\": \"report-42\"}]\n  },\n  {\n    \"name\": \"verify_claim_against_source\",\n    \"description\": \"Compare the statement in claim with the uploaded PDF or DOCX identified by document_id. Use this for “Does the report say revenue doubled?” Return a verdict and cite the relevant section when available. If the source is silent, return insufficient evidence. For a general overview without a claim, use summarize_content.\",\n    \"input_schema\": {\"type\": \"object\", \"properties\": {\"document_id\": {\"type\": \"string\"}, \"claim\": {\"type\": \"string\"}}, \"required\": [\"document_id\", \"claim\"]},\n    \"input_examples\": [{\"document_id\": \"report-42\", \"claim\": \"Revenue doubled in Q1.\"}]\n  }\n]"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 760 162\" role=\"img\" aria-label=\"Two requests mention results. HTML search results lead to extract_web_results and a link list. An uploaded report leads to summarize_content and a prose overview.\">\n<defs><marker id=\"arw-tool-design-mcp\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker></defs>\n<rect x=\"14\" y=\"16\" width=\"200\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"114\" y=\"38\" text-anchor=\"middle\" class=\"dg-t\">List the results</text>\n<text x=\"114\" y=\"54\" text-anchor=\"middle\" class=\"dg-lbl\">search page HTML</text>\n<rect x=\"14\" y=\"96\" width=\"200\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"114\" y=\"118\" text-anchor=\"middle\" class=\"dg-t\">Summarize the results</text>\n<text x=\"114\" y=\"134\" text-anchor=\"middle\" class=\"dg-lbl\">uploaded report</text>\n<rect x=\"270\" y=\"16\" width=\"214\" height=\"50\" rx=\"9\" class=\"dg-em\"/>\n<text x=\"377\" y=\"45\" text-anchor=\"middle\" class=\"dg-t\">extract_web_results</text>\n<rect x=\"270\" y=\"96\" width=\"214\" height=\"50\" rx=\"9\" class=\"dg-em\"/>\n<text x=\"377\" y=\"125\" text-anchor=\"middle\" class=\"dg-t\">summarize_content</text>\n<rect x=\"540\" y=\"16\" width=\"200\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"640\" y=\"45\" text-anchor=\"middle\" class=\"dg-t\">Titles and URLs</text>\n<rect x=\"540\" y=\"96\" width=\"200\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"640\" y=\"125\" text-anchor=\"middle\" class=\"dg-t\">Prose summary</text>\n<path class=\"dg-arw\" d=\"M214,41 L270,41\" marker-end=\"url(#arw-tool-design-mcp)\"/>\n<path class=\"dg-arw\" d=\"M484,41 L540,41\" marker-end=\"url(#arw-tool-design-mcp)\"/>\n<path class=\"dg-arw\" d=\"M214,121 L270,121\" marker-end=\"url(#arw-tool-design-mcp)\"/>\n<path class=\"dg-arw\" d=\"M484,121 L540,121\" marker-end=\"url(#arw-tool-design-mcp)\"/>\n</svg>",
+  "questionIds": [
+    "cca2-017",
+    "cca2-018",
+    "cca1-002"
+  ],
+  "dgvi": {
+    "aria": "Cả hai yêu cầu đều nhắc đến kết quả. HTML từ trang tìm kiếm đi tới extract_web_results để lấy liên kết. Báo cáo tải lên đi tới summarize_content để lấy đoạn tóm tắt.",
+    "t": [
+      "Liệt kê kết quả",
+      "HTML của trang tìm kiếm",
+      "Tóm tắt kết quả",
+      "báo cáo tải lên",
+      "extract_web_results",
+      "summarize_content",
+      "Tiêu đề và URL",
+      "Đoạn tóm tắt"
+    ]
+  },
+  "coverage": [
+    {
+      "id": "K1",
+      "where": [
+        "mechanism.0",
+        "demo.examples.0",
+        "demo.examples.1"
+      ]
+    },
+    {
+      "id": "K2",
+      "where": [
+        "mechanism.1",
+        "demo.prompt"
+      ]
+    },
+    {
+      "id": "K3",
+      "where": [
+        "mechanism.0",
+        "demo.examples.0",
+        "demo.examples.1"
+      ]
+    },
+    {
+      "id": "K4",
+      "where": [
+        "mechanism.3",
+        "demo.examples.2",
+        "demo.examples.3"
+      ]
+    },
+    {
+      "id": "S1",
+      "where": [
+        "mechanism.1",
+        "demo.prompt"
+      ]
+    },
+    {
+      "id": "S2",
+      "where": [
+        "mechanism.1",
+        "demo.prompt"
+      ]
+    },
+    {
+      "id": "S3",
+      "where": [
+        "mechanism.2",
+        "demo.prompt"
+      ]
+    },
+    {
+      "id": "S4",
+      "where": [
+        "mechanism.3",
+        "demo.examples.2",
+        "demo.examples.3"
+      ]
+    }
+  ],
+  "refs": [
+    {
+      "t": {
+        "en": "Define tools — schemas, descriptions, and input examples",
+        "vi": "Define tools — schema, mô tả và ví dụ đầu vào"
+      },
+      "u": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools",
+      "doc": "platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools.md#L14-L63"
+    }
+  ]
+}

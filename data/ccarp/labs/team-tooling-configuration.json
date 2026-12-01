@@ -1,0 +1,114 @@
+{
+  "cert": "ccarp",
+  "domain": 7,
+  "task": "7.1",
+  "status": "ready",
+  "slug": "team-tooling-configuration",
+  "domainLabel": {
+    "en": "Developer Productivity & Operational Enablement",
+    "vi": "Năng suất lập trình viên và vận hành"
+  },
+  "objective": {
+    "en": "Team configuration",
+    "vi": "Cấu hình cho đội"
+  },
+  "weight": "7%",
+  "title": {
+    "en": "Configuring Claude tools for a team",
+    "vi": "Cấu hình công cụ Claude cho cả đội"
+  },
+  "lead": {
+    "en": "Sixty engineers, dozens of repositories, one question: does the right behavior travel with the codebase and the team's configuration, or does it live in someone's memory and quietly stop working the day they're out sick.",
+    "vi": "Sáu mươi kỹ sư, hàng chục repository, một câu hỏi: hành vi đúng có đi theo codebase và cấu hình của cả đội hay không, hay nó nằm trong trí nhớ của một người và âm thầm ngừng hoạt động đúng ngày người đó nghỉ ốm."
+  },
+  "guideQuote": "Configure Claude tools and environments for teams (e.g., Claude Code)",
+  "mechanism": {
+    "en": [
+      {
+        "h": "Repo knowledge goes on a path the tool reads automatically",
+        "p": "A CLAUDE.md committed at the root of each repository captures that repo's build, lint, test, and PR-checklist conventions on a path Claude Code reads for anyone working there. The knowledge travels with the codebase itself instead of living on a wiki page nobody opens mid-task or in a personal note that drifts out of date."
+      },
+      {
+        "h": "Guarantees that must hold for everyone belong in org-managed settings",
+        "p": "A deny-list of destructive command patterns in an organization-managed settings.json applies the same way to every engineer and every repository, and individual sessions cannot override it. A line in a shared CLAUDE.md is still just an instruction the model can fail to follow under a misleading prompt — this is the same programmatic-vs-prompt distinction that runs through the whole exam."
+      },
+      {
+        "h": "Shared subagents need a committed, versioned home",
+        "p": "Checking a subagent's definition into a shared directory like .claude/agents means every engineer who clones the repository gets the same version automatically, and versioning it alongside the code it operates on means a change to its instructions goes through the same review and rollback path as any other code change. A short README next to it turns a bare file name into something engineers can actually find and use correctly."
+      },
+      {
+        "h": "Hooks enforce a step without depending on memory",
+        "p": "A PostToolUse hook configured in settings.json fires automatically the moment a file-editing tool call completes — running the test suite after every edit, for instance — the same way on every edit in every repository, independent of whether the model remembers to do it or an engineer skips a manual step under deadline pressure."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Kiến thức của repo nằm trên một đường dẫn tool tự đọc",
+        "p": "Một file CLAUDE.md commit ở gốc mỗi repository ghi lại quy ước build, lint, test và PR-checklist của repo đó trên một đường dẫn Claude Code tự đọc cho bất kỳ ai làm việc ở đó. Kiến thức đi theo chính codebase thay vì nằm trên một trang wiki không ai mở giữa lúc làm việc hay một ghi chú cá nhân lệch dần theo thời gian."
+      },
+      {
+        "h": "Đảm bảo phải đúng cho mọi người thuộc về settings do tổ chức quản lý",
+        "p": "Một deny-list các mẫu lệnh phá huỷ trong một settings.json do tổ chức quản lý áp dụng như nhau cho mọi kỹ sư và mọi repository, và các phiên cá nhân không thể ghi đè nó. Một dòng trong CLAUDE.md dùng chung vẫn chỉ là một chỉ dẫn mà model có thể không tuân theo dưới một prompt gây hiểu lầm — đây chính là sự phân biệt programmatic-vs-prompt xuyên suốt cả đề thi."
+      },
+      {
+        "h": "Subagent dùng chung cần một nơi ở được commit, có version",
+        "p": "Đưa định nghĩa một subagent vào một thư mục dùng chung như .claude/agents nghĩa là mọi kỹ sư clone repo tự động có cùng phiên bản, và đặt version cho nó cùng chỗ với mã nó vận hành trên đó nghĩa là mọi thay đổi trong chỉ dẫn đi qua cùng đường review và rollback như bất kỳ thay đổi mã nào khác. Một README ngắn đi kèm biến một cái tên file trần trụi thành thứ kỹ sư thực sự tìm ra và dùng đúng."
+      },
+      {
+        "h": "Hook thực thi một bước mà không phụ thuộc trí nhớ",
+        "p": "Một PostToolUse hook cấu hình trong settings.json tự kích hoạt ngay khi một lượt gọi tool có sửa file hoàn tất — chẳng hạn chạy test suite sau mỗi lần sửa — theo cùng một cách ở mọi lần sửa, ở mọi repository, không phụ thuộc việc model có nhớ làm hay kỹ sư có bỏ qua một bước thủ công vì áp lực deadline."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "Four pieces stack to make team behavior consistent across 60 engineers and dozens of repos: a CLAUDE.md for conventions, org-managed settings for permissions, versioned shared subagents, and hooks for enforcement — none of it depending on any one person remembering anything.",
+      "vi": "Bốn mảnh ghép chồng lên nhau để hành vi của cả đội nhất quán trên 60 kỹ sư và hàng chục repo: CLAUDE.md cho quy ước, settings do tổ chức quản lý cho quyền hạn, subagent dùng chung có version, và hook để thực thi — không mảnh nào phụ thuộc vào việc một người nào đó phải nhớ."
+    },
+    "examples": [
+      {
+        "kind": "claude-md",
+        "en": "Engineers used to re-explain each repo's build, lint, test, and PR-checklist conventions inside their own session prompt nearly every time. A CLAUDE.md committed at each repository's root is read automatically for anyone working there, no retyping needed.",
+        "vi": "Trước đây kỹ sư phải giải thích lại quy ước build, lint, test, PR-checklist của mỗi repo trong prompt phiên làm việc của mình gần như mỗi lần. Một CLAUDE.md commit ở gốc mỗi repository được tự đọc cho bất kỳ ai làm việc ở đó, không cần gõ lại."
+      },
+      {
+        "kind": "org-settings",
+        "en": "A deny-list of destructive command patterns — commands that tear down infrastructure or drop a database table — lives in an organization-managed settings.json that every session inherits and no individual engineer can override.",
+        "vi": "Một deny-list các mẫu lệnh phá huỷ — lệnh dỡ bỏ hạ tầng hay xoá một bảng cơ sở dữ liệu — nằm trong một settings.json do tổ chức quản lý mà mọi phiên đều thừa hưởng và không kỹ sư nào ghi đè được."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Repo conventions, org permissions, hooks, shared subagents",
+        "vi": "Quy ước repo, quyền hạn tổ chức, hook, subagent dùng chung"
+      },
+      "code": "# repo-root/CLAUDE.md -- build/lint/test/PR conventions, auto-read\n# .claude/settings.json (org-managed, not overridable per engineer)\n{\n  \"permissions\": { \"deny\": [\"rm -rf /*\", \"terraform destroy\", \"DROP TABLE\"] },\n  \"hooks\": { \"PostToolUse\": [{ \"matcher\": \"Edit|Write\",\n                                \"command\": \"npm test\" }] }\n}\n# .claude/agents/security-review.md -- versioned, with a README"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 740 235\" role=\"img\" aria-label=\"Team-wide Claude Code configuration layers four pieces: a CLAUDE.md committed at the repo root for conventions, an organization-managed settings.json for permissions no session can override, versioned shared subagents with a README, and hooks that enforce a step automatically -- so every engineer's session in every repository behaves the same way without depending on memory.\">\n<defs>\n<marker id=\"arw-team-tooling-configuration\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n<marker id=\"arwA-team-tooling-configuration\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" class=\"dg-hl-fill\"/></marker>\n</defs>\n<text x=\"370\" y=\"22\" text-anchor=\"middle\" class=\"dg-title\">TEAM-WIDE CLAUDE CODE CONFIGURATION</text>\n<rect x=\"20\" y=\"140\" width=\"140\" height=\"44\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"90\" y=\"167\" text-anchor=\"middle\" class=\"dg-t\">CLAUDE.md</text>\n<text x=\"90\" y=\"206\" text-anchor=\"middle\" class=\"dg-lbl\">committed at</text>\n<text x=\"90\" y=\"220\" text-anchor=\"middle\" class=\"dg-lbl\">repo root</text>\n<path class=\"dg-arw\" d=\"M160,162 L196,162\" marker-end=\"url(#arw-team-tooling-configuration)\"/>\n<rect x=\"200\" y=\"140\" width=\"140\" height=\"44\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"270\" y=\"167\" text-anchor=\"middle\" class=\"dg-t\">settings.json</text>\n<text x=\"270\" y=\"206\" text-anchor=\"middle\" class=\"dg-lbl\">org-managed,</text>\n<text x=\"270\" y=\"220\" text-anchor=\"middle\" class=\"dg-lbl\">deny-list</text>\n<path class=\"dg-arw\" d=\"M340,162 L376,162\" marker-end=\"url(#arw-team-tooling-configuration)\"/>\n<rect x=\"380\" y=\"140\" width=\"140\" height=\"44\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"450\" y=\"167\" text-anchor=\"middle\" class=\"dg-t\">.claude/agents</text>\n<text x=\"450\" y=\"206\" text-anchor=\"middle\" class=\"dg-lbl\">+ README,</text>\n<text x=\"450\" y=\"220\" text-anchor=\"middle\" class=\"dg-lbl\">versioned</text>\n<path class=\"dg-arw\" d=\"M520,162 L556,162\" marker-end=\"url(#arw-team-tooling-configuration)\"/>\n<rect x=\"560\" y=\"140\" width=\"150\" height=\"44\" rx=\"9\" class=\"dg-em\"/>\n<text x=\"635\" y=\"167\" text-anchor=\"middle\" class=\"dg-t\">Hooks</text>\n<text x=\"635\" y=\"206\" text-anchor=\"middle\" class=\"dg-lbl\">e.g. PostToolUse,</text>\n<text x=\"635\" y=\"220\" text-anchor=\"middle\" class=\"dg-lbl\">auto-run</text>\n<path class=\"dg-hl\" d=\"M650,140 C650,86 270,86 270,140\" marker-end=\"url(#arwA-team-tooling-configuration)\"/>\n<text x=\"460\" y=\"74\" text-anchor=\"middle\" class=\"dg-lbl hl\">every session, every repo, same setup</text>\n</svg>",
+  "questionIds": [
+    "ccarp-140",
+    "ccarp-141",
+    "ccarp-142",
+    "ccarp-143"
+  ],
+  "dgvi": {
+    "aria": "Cấu hình Claude Code cho cả đội chồng bốn lớp: một CLAUDE.md commit ở gốc repo cho các quy ước, một settings.json do tổ chức quản lý cho quyền hạn mà không session nào ghi đè được, các subagent dùng chung có version kèm README, và các hook thực thi một bước tự động — để mọi session của mọi kỹ sư trên mọi repo hành xử giống nhau mà không phụ thuộc vào việc ai đó phải nhớ.",
+    "t": [
+      "CẤU HÌNH CLAUDE CODE CHO CẢ ĐỘI",
+      "CLAUDE.md",
+      "commit tại",
+      "gốc repo",
+      "settings.json",
+      "org quản lý,",
+      "deny-list",
+      ".claude/agents",
+      "+ README,",
+      "có version",
+      "Hooks",
+      "vd: PostToolUse,",
+      "tự chạy",
+      "mọi session, mọi repo, cùng cấu hình"
+    ]
+  }
+}

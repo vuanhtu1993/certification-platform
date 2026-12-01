@@ -1,0 +1,118 @@
+{
+  "cert": "tfa",
+  "domain": 3,
+  "task": "3.6",
+  "code": "3f",
+  "status": "ready",
+  "slug": "tf-destroy",
+  "domainLabel": {
+    "en": "Core Terraform workflow",
+    "vi": "Quy trình làm việc cốt lõi"
+  },
+  "objective": {
+    "en": "Destroy Terraform-managed infrastructure",
+    "vi": "Hủy (destroy) hạ tầng do Terraform quản lý"
+  },
+  "title": {
+    "en": "Taking down what Terraform built",
+    "vi": "Gỡ bỏ những gì Terraform đã dựng"
+  },
+  "lead": {
+    "en": "`terraform destroy` removes every object that the configuration manages. It is plan and apply in destroy mode, so you can preview it first and you still have to approve it.",
+    "vi": "`terraform destroy` gỡ mọi object mà cấu hình quản lý. Nó là plan và apply ở chế độ hủy, nên bạn xem trước được và vẫn phải duyệt."
+  },
+  "guideQuote": "Destroy Terraform-managed infrastructure",
+  "mechanism": {
+    "en": [
+      {
+        "h": "Temporary infrastructure needs a clean end",
+        "p": "Test environments, labs and short-lived stacks cost money while they exist. Deleting their pieces by hand misses things. `terraform destroy` deprovisions all the objects that a configuration manages, and the documentation positions it mainly for temporary development infrastructure rather than routine use on long-lived production."
+      },
+      {
+        "h": "How destroy runs",
+        "p": "`terraform destroy` is shorthand for `terraform apply -destroy`. It plans the destruction of all managed objects, shows the plan with `-` lines, asks for approval and carries it out. It accepts most `apply` options but takes no plan file, since it always uses destroy planning mode. `terraform plan -destroy` shows the same proposed changes without executing them, and `-target` limits the destroy to a specific resource."
+      },
+      {
+        "h": "Protection with prevent_destroy",
+        "p": "Setting `prevent_destroy = true` in a resource's `lifecycle` block makes Terraform reject any plan that would destroy that object, and that includes `terraform destroy`. The protection has a gap: the rule is not recorded in the state, so if you delete the whole `resource` block from the configuration, Terraform no longer knows the rule and destroys the real object."
+      },
+      {
+        "h": "Easy to mix up",
+        "p": "Destroy only touches what this configuration and state manage; objects made elsewhere stay. It deletes cloud objects, not your `.tf` files. It is not a rollback either: if it fails halfway, the state records what is already gone, and you run it again. To stop managing an object without deleting it, use `terraform state rm`, not destroy."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Hạ tầng tạm cần một kết thúc gọn",
+        "p": "Môi trường test, lab và các stack ngắn hạn tốn tiền khi còn tồn tại. Xóa từng phần bằng tay thì dễ sót. `terraform destroy` gỡ mọi object mà một cấu hình quản lý, và tài liệu đặt nó chủ yếu cho hạ tầng phát triển tạm thời, không phải dùng thường xuyên trên production sống lâu."
+      },
+      {
+        "h": "Destroy chạy thế nào",
+        "p": "`terraform destroy` là lối tắt của `terraform apply -destroy`. Nó lập plan hủy mọi object đang quản lý, hiển thị plan với các dòng `-`, hỏi duyệt rồi thực hiện. Nó nhận hầu hết tùy chọn của `apply` nhưng không nhận file plan, vì luôn dùng chế độ lập plan hủy. `terraform plan -destroy` cho thấy cùng các thay đổi đề xuất mà không thực hiện, và `-target` giới hạn việc hủy ở một resource cụ thể."
+      },
+      {
+        "h": "Bảo vệ bằng prevent_destroy",
+        "p": "Đặt `prevent_destroy = true` trong khối `lifecycle` của một resource khiến Terraform từ chối mọi plan sẽ xóa object đó, kể cả `terraform destroy`. Sự bảo vệ có một kẽ hở: quy tắc không được ghi trong state, nên nếu bạn xóa cả `resource` block khỏi cấu hình, Terraform không còn biết quy tắc và sẽ xóa object thật."
+      },
+      {
+        "h": "Chỗ dễ nhầm",
+        "p": "Destroy chỉ đụng tới những gì cấu hình và state này quản lý; object tạo ở nơi khác vẫn còn. Nó xóa object trên cloud, không xóa file `.tf` của bạn. Nó cũng không phải rollback: nếu lỗi giữa chừng, state ghi những gì đã mất, và bạn chạy lại. Muốn ngừng quản lý một object mà không xóa nó, hãy dùng `terraform state rm`, không phải destroy."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "A protected resource survives a destroy, but deleting its block removes the protection with it; previewing a destroy first shows exactly what will go.",
+      "vi": "Resource được bảo vệ thì sống sót qua destroy, nhưng xóa block của nó cũng xóa luôn sự bảo vệ; xem trước destroy cho thấy chính xác thứ gì sẽ mất."
+    },
+    "examples": [
+      {
+        "kind": "delete-block",
+        "en": "Remove a resource that has `prevent_destroy = true` from the configuration, then run `terraform apply`. → The rule is gone with the block, so Terraform plans to destroy the real object.",
+        "vi": "Xóa khỏi cấu hình một resource có `prevent_destroy = true`, rồi chạy `terraform apply`. → Quy tắc mất cùng block, nên Terraform lên kế hoạch xóa object thật."
+      },
+      {
+        "kind": "preview-first",
+        "en": "Run `terraform plan -destroy` and read the `-` lines, then `terraform destroy` and type yes. → You know exactly which objects go before you approve.",
+        "vi": "Chạy `terraform plan -destroy` và đọc các dòng `-`, rồi `terraform destroy` và gõ yes. → Bạn biết chính xác object nào sẽ mất trước khi duyệt."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Destroy commands and the lifecycle guard",
+        "vi": "Các lệnh destroy và lớp bảo vệ lifecycle"
+      },
+      "code": "terraform plan -destroy                       # preview, nothing is deleted\nterraform destroy                             # same as: terraform apply -destroy\nterraform destroy -target aws_instance.test   # only that resource\n\n# HCL: a guard against plans that would destroy this bucket\nresource \"aws_s3_bucket\" \"logs\" {\n  bucket = \"demo-logs-bucket\"\n\n  lifecycle {\n    prevent_destroy = true\n  }\n}"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 860 230\" role=\"img\" aria-label=\"terraform plan -destroy only shows the destroy plan and deletes nothing. terraform destroy is the same as apply -destroy: it shows the destroy plan, asks for approval, and deletes all managed objects. prevent_destroy blocks plans that would destroy an object.\"><defs><marker id=\"arw-tf-destroy\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker></defs><text x=\"430\" y=\"24\" text-anchor=\"middle\" class=\"dg-title\">PREVIEW, THEN DESTROY</text><rect x=\"20\" y=\"44\" width=\"250\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"145\" y=\"67\" text-anchor=\"middle\" class=\"dg-t\">terraform plan -destroy</text><text x=\"145\" y=\"84\" text-anchor=\"middle\" class=\"dg-t\">preview only</text><rect x=\"320\" y=\"44\" width=\"250\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"445\" y=\"67\" text-anchor=\"middle\" class=\"dg-t\">Destroy plan shown</text><text x=\"445\" y=\"84\" text-anchor=\"middle\" class=\"dg-t\">nothing is deleted</text><rect x=\"620\" y=\"44\" width=\"220\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"730\" y=\"67\" text-anchor=\"middle\" class=\"dg-t\">prevent_destroy = true</text><text x=\"730\" y=\"84\" text-anchor=\"middle\" class=\"dg-t\">blocks plans that destroy</text><rect x=\"20\" y=\"150\" width=\"250\" height=\"56\" rx=\"9\" class=\"dg-em\"/><text x=\"145\" y=\"173\" text-anchor=\"middle\" class=\"dg-t\">terraform destroy</text><text x=\"145\" y=\"190\" text-anchor=\"middle\" class=\"dg-t\">same as apply -destroy</text><rect x=\"320\" y=\"150\" width=\"250\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"445\" y=\"173\" text-anchor=\"middle\" class=\"dg-t\">Destroy plan and prompt</text><text x=\"445\" y=\"190\" text-anchor=\"middle\" class=\"dg-t\">you approve with yes</text><rect x=\"620\" y=\"150\" width=\"220\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"730\" y=\"173\" text-anchor=\"middle\" class=\"dg-t\">All managed objects</text><text x=\"730\" y=\"190\" text-anchor=\"middle\" class=\"dg-t\">deleted, state updated</text><path class=\"dg-arw\" d=\"M270,72 L318,72\" marker-end=\"url(#arw-tf-destroy)\"/><path class=\"dg-arw\" d=\"M270,178 L318,178\" marker-end=\"url(#arw-tf-destroy)\"/><path class=\"dg-arw\" d=\"M570,178 L618,178\" marker-end=\"url(#arw-tf-destroy)\"/><path class=\"dg-arw\" d=\"M730,100 L730,148\" marker-end=\"url(#arw-tf-destroy)\"/></svg>",
+  "dgvi": {
+    "aria": "terraform plan -destroy chỉ hiện plan hủy và không xóa gì. terraform destroy giống apply -destroy: hiện plan hủy, hỏi duyệt rồi xóa mọi object được quản lý. prevent_destroy chặn các plan sẽ xóa một object.",
+    "t": [
+      "XEM TRƯỚC, RỒI MỚI HỦY",
+      "terraform plan -destroy",
+      "chỉ xem trước",
+      "Hiện plan hủy",
+      "chưa xóa gì",
+      "prevent_destroy = true",
+      "chặn plan có xóa",
+      "terraform destroy",
+      "như apply -destroy",
+      "Plan hủy và hỏi duyệt",
+      "bạn gõ yes để đồng ý",
+      "Mọi object được quản lý",
+      "bị xóa, state cập nhật"
+    ]
+  },
+  "handson": "ans-01",
+  "handsonNote": {
+    "en": "The lab's Teardown runs `terraform destroy` and should end with `Destroy complete! Resources: 18 destroyed`. The bucket in `storage.tf` has `force_destroy = true`, which lets destroy delete it even when it still holds objects. Use only this command, then run the leftover check script from the README. Do not delete resources by hand, because the account is shared.",
+    "vi": "Phần Teardown của lab chạy `terraform destroy` và phải kết thúc bằng `Destroy complete! Resources: 18 destroyed`. Bucket trong `storage.tf` có `force_destroy = true`, cho phép destroy xóa nó dù bên trong còn object. Chỉ dùng lệnh này, rồi chạy script kiểm tra tài nguyên còn sót trong README. Đừng xóa tài nguyên bằng tay, vì tài khoản dùng chung."
+  },
+  "questionIds": [
+    "tfa-049",
+    "tfa-050",
+    "tfa-051",
+    "tfa-052"
+  ]
+}

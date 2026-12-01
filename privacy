@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quyền riêng tư · Luyện đề chứng chỉ</title>
+<meta name="theme-color" content="#EAE6E1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0C0A09" media="(prefers-color-scheme: dark)">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/learning/public/icon-192.png">
+<link rel="stylesheet" href="/learning/public/fonts.css">
+<script>try{var t=localStorage.getItem("site-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+<style>
+:root{--page:#EAE6E1;--surface:#FFFFFF;--ink:#1E1916;--ink-2:#4B423C;--ink-3:#766B63;--line:#E3DCD4;--line-2:#CDC3B9;
+--acc:#974324;--acc-ink:#FFFFFF;--acc-text:#8A3A1D;--flag-soft:#F8EBD3;
+--head:"Newsreader",Georgia,"Times New Roman",serif;--body:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",sans-serif;--r-lg:12px;--r-md:8px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--page:#0C0A09;--surface:#1D1917;--ink:#F2ECE6;--ink-2:#C5B9AF;--ink-3:#978B81;
+--line:#322B27;--line-2:#463D37;--acc:#E38B63;--acc-ink:#1C0E07;--acc-text:#F0A585;--flag-soft:#352813;color-scheme:dark}}
+:root[data-theme="dark"]{--page:#0C0A09;--surface:#1D1917;--ink:#F2ECE6;--ink-2:#C5B9AF;--ink-3:#978B81;
+--line:#322B27;--line-2:#463D37;--acc:#E38B63;--acc-ink:#1C0E07;--acc-text:#F0A585;--flag-soft:#352813;color-scheme:dark}
+*{box-sizing:border-box}
+html{font-synthesis:none}
+
+body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px 16px;background:var(--page);color:var(--ink);
+font-family:var(--body);font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
+main{width:100%;max-width:440px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:32px 28px}
+.where{margin:0 0 20px;font-size:13px;color:var(--ink-3)}
+h1{font-family:var(--head);font-weight:600;font-size:30px;line-height:1.15;margin:0 0 10px;text-wrap:balance}
+p{margin:0 0 14px;color:var(--ink-2)}
+.lead{font-size:16px;color:var(--ink-2);margin-bottom:24px}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:44px;padding:10px 16px;border-radius:999px;
+background:#FFFFFF;color:#1F1F1F;border:1px solid #747775;font:500 15px/1.2 var(--body);text-decoration:none}
+.gbtn:hover{background:#F7F8F8}
+.gbtn:focus-visible,.btn:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .gbtn{background:#131314;color:#E3E3E3;border-color:#8E918F}}
+:root[data-theme="dark"] .gbtn{background:#131314;color:#E3E3E3;border-color:#8E918F}
+.note{margin:20px 0 0;padding-top:16px;border-top:1px solid var(--line);font-size:13px;color:var(--ink-3)}
+.note p{margin:0 0 6px;color:inherit}
+.note a{color:var(--acc-text)}
+.err{background:var(--flag-soft);border-radius:var(--r-md);padding:10px 12px;color:var(--ink);font-size:14px;margin:0 0 18px}
+.email{font-weight:600;color:var(--ink);word-break:break-all}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:10px 18px;border-radius:var(--r-md);font:600 15px/1.2 var(--body);text-decoration:none}
+.btn.main{background:var(--acc);color:var(--acc-ink)}
+.btn.alt{border:1px solid var(--line-2);color:var(--ink)}
+.or{display:flex;align-items:center;gap:12px;margin:24px 0 16px;font-size:13px;color:var(--ink-3)}
+.or::before,.or::after{content:"";flex:1;border-top:1px solid var(--line)}
+form.f{margin:0}
+.f label{display:block;font-size:14px;font-weight:600;color:var(--ink);margin:0 0 6px}
+.f .field{margin:0 0 14px}
+.f input[type=email],.f input[type=password],.f input[type=text]{width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--line-2);border-radius:var(--r-md);
+background:var(--surface);color:var(--ink);font:400 16px/1.3 var(--body)}
+.f input[readonly]{background:var(--page);color:var(--ink-2)}
+.f input:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+.pw{display:flex;gap:8px}
+.pw input{flex:1;min-width:0}
+.pw button{min-height:44px;padding:0 12px;border:1px solid var(--line-2);border-radius:var(--r-md);background:transparent;color:var(--ink);font:500 14px/1 var(--body);cursor:pointer}
+.hint{font-size:13px;color:var(--ink-3);margin:6px 0 0}
+.f .btn{width:100%;justify-content:center;border:0;cursor:pointer}
+.f .btn.alt{background:transparent;border:1px solid var(--line-2)}
+.f .btn[disabled]{opacity:.6;cursor:default}
+.links{margin:14px 0 0;font-size:14px;color:var(--ink-2)}
+.links a,.back a{color:var(--acc-text)}
+.back{margin:18px 0 0;font-size:14px}
+.ok{background:var(--surface);border:1px solid var(--line-2);border-left:4px solid #2F7D4F;border-radius:var(--r-md);padding:10px 12px;color:var(--ink);font-size:14px;margin:0 0 18px}
+</style></head>
+<body><main>
+<p class="where">Quyền riêng tư</p>
+<h1>Site lưu gì về bạn</h1>
+<p>Đăng nhập bằng Google: tên và email Google của bạn, để biết bạn là ai. Site không nhận mật khẩu Google, danh bạ hay thông tin nào khác.</p>
+<p>Đăng nhập bằng email: email của bạn, và mật khẩu bạn đặt cho site này ở dạng băm (một chuỗi không đọc ngược ra mật khẩu được). Site gửi đường link đăng ký hoặc đặt lại mật khẩu tới email đó; link dùng một lần và hết hạn sau 24 giờ. Để chặn dò mật khẩu, site đếm số lần thử theo email và theo địa chỉ mạng, cả hai lưu ở dạng băm.</p>
+<p>Phiên đăng nhập giữ 7 ngày kể từ lần dùng gần nhất, tối đa 30 ngày.</p>
+<p>Trang bạn mở (kể cả màn hình trong trang, ví dụ một bài học), lúc mở, thời gian trang hiện trên màn hình và loại máy (điện thoại, máy tính bảng hay máy tính). Không ghi bạn gõ gì hay bấm vào đâu. Phần này giữ 12 tháng rồi tự xóa.</p>
+<p>Chỉ chủ site xem được. Tiến độ học và nút xóa dữ liệu sẽ có ở bản sau; khi đó trang này ghi rõ thêm.</p>
+<p>Muốn xóa ngay: nhắn chủ site kèm email của bạn.</p>
+<div class="actions"><a class="btn main" href="/learning/">Về trang chủ</a></div></main></body></html>

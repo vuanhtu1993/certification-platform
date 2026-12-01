@@ -1,0 +1,118 @@
+{
+  "cert": "tfa",
+  "domain": 6,
+  "task": "6.3",
+  "code": "6c",
+  "status": "ready",
+  "slug": "tf-backend-block",
+  "domainLabel": {
+    "en": "Terraform state management",
+    "vi": "Quản lý state"
+  },
+  "objective": {
+    "en": "Configure remote state using the backend block",
+    "vi": "Cấu hình remote state bằng backend block"
+  },
+  "title": {
+    "en": "Putting state in a shared place with the backend block",
+    "vi": "Đặt state vào nơi dùng chung bằng backend block"
+  },
+  "lead": {
+    "en": "A `backend` block inside the `terraform` block tells Terraform to keep state in a remote place such as an S3 bucket, so a whole team and its pipelines share one state with locking and encryption.",
+    "vi": "Một `backend` block bên trong `terraform` block bảo Terraform cất state ở nơi từ xa như bucket S3, để cả đội và các pipeline dùng chung một state, có khóa và mã hóa."
+  },
+  "guideQuote": "Configure remote state using the backend block",
+  "mechanism": {
+    "en": [
+      {
+        "h": "A team needs one shared state",
+        "p": "Local state lives on one machine, so a team cannot work from it safely. Remote state moves the file to a shared service, where everyone and every pipeline reads and writes the same copy, with locking and encryption provided by the service. You switch by adding a backend block to the configuration."
+      },
+      {
+        "h": "Where the block goes and what it does",
+        "p": "The `backend` block is nested inside the top-level `terraform` block, and its label is the backend type, for example `backend \"s3\"`. A configuration has only one backend block. After you add or change it, run `terraform init`: Terraform notices the change and offers to migrate your existing state to the new backend. Back up the state file before you accept."
+      },
+      {
+        "h": "S3 arguments and partial configuration",
+        "p": "In the S3 backend, `bucket` is the bucket name, `key` is the path of the state object inside it, and `encrypt` turns on server-side encryption of the state and lock files. A backend block cannot use variables, locals or data sources. To vary a value per environment, leave it out of the block (partial configuration) and supply it at init with `-backend-config`, either a file such as `prod.s3.tfbackend` or `KEY=VALUE` pairs."
+      },
+      {
+        "h": "Easy to mix up",
+        "p": "Never hard-code credentials in the block. Values passed with `-backend-config`, or typed into the block, are written in plain text to `.terraform/terraform.tfstate` and to plan files, so do not commit `.terraform` and keep secrets out of command lines, which stay in shell history. `key` is a path, not an encryption key; that is `kms_key_id`. A configuration that uses a `cloud` block for HCP Terraform must not also have a backend block."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Một đội cần một state dùng chung",
+        "p": "State local nằm trên một máy, nên một đội không làm việc an toàn với nó được. Remote state dời file sang một dịch vụ dùng chung, nơi mọi người và mọi pipeline đọc, ghi cùng một bản, còn khóa và mã hóa do dịch vụ cung cấp. Bạn chuyển bằng cách thêm backend block vào cấu hình."
+      },
+      {
+        "h": "Block đặt ở đâu và làm gì",
+        "p": "`backend` block lồng bên trong `terraform` block ở cấp cao nhất, và nhãn của nó là loại backend, ví dụ `backend \"s3\"`. Một cấu hình chỉ có một backend block. Sau khi thêm hoặc sửa nó, hãy chạy `terraform init`: Terraform nhận ra thay đổi và đề nghị chuyển state hiện có sang backend mới. Hãy sao lưu file state trước khi đồng ý."
+      },
+      {
+        "h": "Đối số của S3 và cấu hình từng phần",
+        "p": "Trong S3 backend, `bucket` là tên bucket, `key` là đường dẫn của object state bên trong, và `encrypt` bật mã hóa phía máy chủ cho state và file khóa. Backend block không dùng được biến, local hay data source. Muốn đổi một giá trị theo môi trường, hãy bỏ nó khỏi block (partial configuration) và đưa vào lúc init bằng `-backend-config`, dưới dạng file như `prod.s3.tfbackend` hoặc các cặp `KEY=VALUE`."
+      },
+      {
+        "h": "Chỗ dễ nhầm",
+        "p": "Đừng bao giờ ghi cứng thông tin xác thực trong block. Giá trị truyền bằng `-backend-config`, hoặc gõ vào block, được ghi dạng văn bản thường vào `.terraform/terraform.tfstate` và các file plan, nên đừng commit `.terraform` và đừng để bí mật trên dòng lệnh, nơi shell lưu lịch sử. `key` là đường dẫn, không phải khóa mã hóa; khóa mã hóa là `kms_key_id`. Cấu hình dùng `cloud` block cho HCP Terraform thì không được có thêm backend block."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "A variable inside the backend block is rejected because the backend is needed before variables exist; partial configuration passes the value in at init instead.",
+      "vi": "Biến trong backend block bị từ chối vì Terraform cần backend trước khi biến tồn tại; cấu hình từng phần thì đưa giá trị vào lúc init."
+    },
+    "examples": [
+      {
+        "kind": "variable-in-backend",
+        "en": "Write `bucket = var.state_bucket` inside the backend block and run `terraform init`. → It fails: a backend block cannot reference variables, locals or data sources.",
+        "vi": "Viết `bucket = var.state_bucket` trong backend block rồi chạy `terraform init`. → Lỗi: backend block không tham chiếu được biến, local hay data source."
+      },
+      {
+        "kind": "partial-configuration",
+        "en": "Leave `bucket` and `region` out of the block and run `terraform init -backend-config=prod.s3.tfbackend`. → The same code works for each environment, and init offers to migrate any existing state.",
+        "vi": "Bỏ `bucket` và `region` khỏi block rồi chạy `terraform init -backend-config=prod.s3.tfbackend`. → Cùng một đoạn code dùng được cho mỗi môi trường, và init đề nghị chuyển state hiện có."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "An S3 backend block with partial configuration",
+        "vi": "Một S3 backend block với cấu hình từng phần"
+      },
+      "code": "terraform {\n  backend \"s3\" {\n    key          = \"app/terraform.tfstate\"   # path of the state object in the bucket\n    encrypt      = true\n    use_lockfile = true\n    # bucket and region are supplied at init, see below\n  }\n}\n\n# prod.s3.tfbackend\n#   bucket = \"demo-prod-state\"\n#   region = \"us-east-1\"\n\n# terraform init -backend-config=prod.s3.tfbackend\n# Terraform offers to migrate the existing local state: back it up first.\n\n# NOT allowed in a backend block: bucket = var.state_bucket"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 860 240\" role=\"img\" aria-label=\"A backend block inside the terraform block is read by terraform init, which connects to the remote state, an S3 bucket where the key is the path of the state object. A backend-config file supplies values that were left out of the block. Teammates and pipelines share the one remote state.\"><defs><marker id=\"arw-tf-backend-block\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker></defs><text x=\"430\" y=\"24\" text-anchor=\"middle\" class=\"dg-title\">FROM A BACKEND BLOCK TO SHARED STATE</text><rect x=\"20\" y=\"70\" width=\"210\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"125\" y=\"93\" text-anchor=\"middle\" class=\"dg-t\">backend block</text><text x=\"125\" y=\"110\" text-anchor=\"middle\" class=\"dg-t\">inside terraform { }</text><rect x=\"325\" y=\"70\" width=\"210\" height=\"56\" rx=\"9\" class=\"dg-em\"/><text x=\"430\" y=\"93\" text-anchor=\"middle\" class=\"dg-t\">terraform init</text><text x=\"430\" y=\"110\" text-anchor=\"middle\" class=\"dg-t\">connects, offers to migrate</text><rect x=\"630\" y=\"70\" width=\"210\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"735\" y=\"93\" text-anchor=\"middle\" class=\"dg-t\">Remote state</text><text x=\"735\" y=\"110\" text-anchor=\"middle\" class=\"dg-t\">S3 bucket, key = path</text><rect x=\"20\" y=\"170\" width=\"210\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"125\" y=\"193\" text-anchor=\"middle\" class=\"dg-t\">-backend-config</text><text x=\"125\" y=\"210\" text-anchor=\"middle\" class=\"dg-t\">file fills left-out values</text><rect x=\"630\" y=\"170\" width=\"210\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"735\" y=\"193\" text-anchor=\"middle\" class=\"dg-t\">Teammates, pipelines</text><text x=\"735\" y=\"210\" text-anchor=\"middle\" class=\"dg-t\">share the one state</text><path class=\"dg-arw\" d=\"M230,98 L323,98\" marker-end=\"url(#arw-tf-backend-block)\"/><path class=\"dg-arw\" d=\"M535,98 L628,98\" marker-end=\"url(#arw-tf-backend-block)\"/><path class=\"dg-arw\" d=\"M125,170 L125,128\" marker-end=\"url(#arw-tf-backend-block)\"/><path class=\"dg-arw\" d=\"M735,170 L735,128\" marker-end=\"url(#arw-tf-backend-block)\"/></svg>",
+  "dgvi": {
+    "aria": "Một backend block bên trong terraform block được terraform init đọc, rồi kết nối tới remote state, một bucket S3 nơi key là đường dẫn của object state. File backend-config đưa vào các giá trị đã bỏ khỏi block. Đồng đội và pipeline dùng chung một remote state đó.",
+    "t": [
+      "TỪ BACKEND BLOCK ĐẾN STATE DÙNG CHUNG",
+      "backend block",
+      "trong terraform { }",
+      "terraform init",
+      "kết nối, hỏi chuyển state",
+      "Remote state",
+      "bucket S3, key = đường dẫn",
+      "-backend-config",
+      "bổ sung giá trị bỏ trống",
+      "Đồng đội, pipeline",
+      "dùng chung một state"
+    ]
+  },
+  "handsonNone": {
+    "kind": "planned",
+    "reason": {
+      "en": "A lab is planned that adds an S3 backend block with partial configuration to a small configuration, runs init to migrate the local state, and checks the state object in the bucket. No date is set.",
+      "vi": "Sẽ có một lab thêm S3 backend block với cấu hình từng phần vào một cấu hình nhỏ, chạy init để chuyển state local, và kiểm tra object state trong bucket. Chưa có ngày."
+    }
+  },
+  "questionIds": [
+    "tfa-115",
+    "tfa-116",
+    "tfa-117",
+    "tfa-118"
+  ]
+}

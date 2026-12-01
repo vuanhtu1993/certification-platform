@@ -1,0 +1,112 @@
+{
+  "cert": "ccao",
+  "domain": 6,
+  "task": "6.3",
+  "status": "ready",
+  "slug": "following-ai-governance",
+  "domainLabel": {
+    "en": "Governance, Risk, and Responsible Use",
+    "vi": "Quản trị, rủi ro và sử dụng có trách nhiệm"
+  },
+  "objective": {
+    "en": "AI governance",
+    "vi": "Quản trị AI"
+  },
+  "weight": "15%",
+  "title": {
+    "en": "Route it through policy",
+    "vi": "Đưa qua đúng kênh chính sách"
+  },
+  "lead": {
+    "en": "When a use case isn't clearly covered, or a rule is inconvenient under deadline, the organization's AI policy — not a personal guess — is what decides what happens next.",
+    "vi": "Khi một cách dùng chưa được nêu rõ, hay một quy định gây bất tiện dưới áp lực deadline, chính chính sách AI của tổ chức — không phải một phán đoán cá nhân — mới là thứ quyết định bước tiếp theo."
+  },
+  "guideQuote": "Follow organizational AI policies and governance standards",
+  "mechanism": {
+    "en": [
+      {
+        "h": "New situation: check the policy before acting, not your own instinct",
+        "p": "For a use case that hasn't come up before, the organization's AI usage policy — not one person's sense that it's \"probably fine\" — is what actually defines what's approved, restricted, or needs escalation. Checking it first, and following whatever escalation path it defines, is what following governance means in practice."
+      },
+      {
+        "h": "A stated control still applies under deadline pressure",
+        "p": "When a policy requires a specific step — human review before anything goes external, for instance — nothing in that rule carves out an exception for when the deadline is tight. Completing the required step regardless of pressure is what compliance looks like; skipping it \"just this once\" is still a skipped control."
+      },
+      {
+        "h": "Use the approved channel, not a personal workaround",
+        "p": "Waiting for a new connector or integration to be reviewed and approved by IT or security, rather than setting one up personally, and going through the defined exception-request process instead of deciding alone that a rule \"probably doesn't apply,\" both route the decision through the channel the organization actually authorized."
+      },
+      {
+        "h": "Notice a violation, route it, don't spread or ignore it",
+        "p": "Seeing a coworker paste client data into a personal, non-corporate account, or noticing custom instructions get changed without the required review, calls for raising it through the designated channel — IT, compliance, a manager — not staying silent, and not copying the same shortcut because it looked convenient."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Tình huống mới: kiểm tra chính sách trước, đừng theo bản năng",
+        "p": "Với một tình huống dùng chưa từng gặp, chính sách dùng AI của tổ chức — không phải cảm nhận của một người rằng \"chắc là ổn\" — mới thật sự định nghĩa cái gì được phép, bị hạn chế, hay cần lên cấp. Kiểm tra chính sách trước, rồi đi theo đúng lối lên cấp nó quy định, chính là ý nghĩa thực tế của việc tuân theo quản trị."
+      },
+      {
+        "h": "Một biện pháp kiểm soát đã nêu vẫn áp dụng dưới áp lực deadline",
+        "p": "Khi một chính sách yêu cầu một bước cụ thể — ví dụ người rà soát trước khi bất cứ gì ra bên ngoài — không có chỗ nào trong quy định đó chừa ngoại lệ cho lúc deadline gấp. Hoàn thành đúng bước yêu cầu bất kể áp lực mới là tuân thủ; bỏ qua \"chỉ lần này thôi\" vẫn là bỏ qua một biện pháp kiểm soát."
+      },
+      {
+        "h": "Dùng đúng kênh đã duyệt, đừng tự nghĩ ra cách lách",
+        "p": "Chờ một connector hay tích hợp mới được IT hay bảo mật rà soát và duyệt, thay vì tự mình thiết lập, và đi theo đúng quy trình xin ngoại lệ chính thức thay vì tự quyết rằng một quy định \"chắc là không áp dụng\", cả hai đều đưa quyết định qua đúng kênh mà tổ chức đã cho phép."
+      },
+      {
+        "h": "Phát hiện vi phạm thì báo lên, đừng lan truyền hay lờ đi",
+        "p": "Thấy đồng nghiệp dán dữ liệu khách hàng vào một tài khoản cá nhân không thuộc công ty, hay thấy custom instructions bị đổi mà không qua bước rà soát bắt buộc, cần được báo qua đúng kênh chỉ định — IT, tuân thủ, quản lý — không im lặng, và cũng không bắt chước cùng một cách đi tắt chỉ vì thấy tiện."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "The same tight deadline produces two different choices: publishing a Claude-drafted press release straight away because it \"reads well,\" or completing the human review the policy requires before anything goes external.",
+      "vi": "Cùng một áp lực deadline dẫn tới hai lựa chọn khác nhau: công bố ngay thông cáo do Claude soạn vì thấy \"đọc cũng ổn\", hoặc hoàn thành bước rà soát của con người mà chính sách yêu cầu trước khi bất cứ gì ra bên ngoài."
+    },
+    "examples": [
+      {
+        "kind": "skipped",
+        "en": "\"It reads well, and we're out of time — just publish it.\" The policy's human-review-before-publication step never happens; the deadline is treated as an exception the policy never actually granted.",
+        "vi": "\"Đọc cũng ổn rồi, mà hết giờ rồi — công bố luôn đi.\" Bước người rà soát trước khi công bố mà chính sách yêu cầu không bao giờ diễn ra; deadline bị coi như một ngoại lệ mà chính sách chưa từng cấp."
+      },
+      {
+        "kind": "routed",
+        "en": "The draft goes to the designated reviewer first, deadline or not. If there's truly no time, the release waits — the control doesn't bend because the calendar is tight.",
+        "vi": "Bản nháp được gửi cho người rà soát chỉ định trước, dù có deadline hay không. Nếu thật sự không kịp, thông cáo phải chờ — biện pháp kiểm soát không du di chỉ vì lịch gấp."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Escalating instead of guessing",
+        "vi": "Lên cấp thay vì tự đoán"
+      },
+      "code": "# New use case, not clearly covered by policy?\n-> Check the AI usage policy first.\n-> If still unclear, use the defined escalation\n   path (compliance / IT / a manager) -- don't\n   decide alone that it's \"probably fine.\"\n\n# Policy says: human review before external publish.\n-> Deadline pressure is not an exception.\n-> Complete the review, THEN publish.\n\n# See a coworker bypass an approved channel?\n-> Raise it through the designated channel.\n-> Don't copy the workaround, don't stay silent."
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 760 330\" role=\"img\" aria-label=\"A new or borderline AI use case is checked against whether it is clearly covered by policy; if so it proceeds exactly as the policy states, and if not it is escalated through the designated channel before proceeding.\"><defs><marker id=\"arw-following-ai-governance\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker></defs><text x=\"380\" y=\"24\" text-anchor=\"middle\" class=\"dg-title\">CHECK POLICY BEFORE YOU ACT</text><g class=\"dg-shift\" transform=\"translate(0,30)\"><rect x=\"280\" y=\"16\" width=\"200\" height=\"42\" rx=\"9\" class=\"dg-node\"/><text x=\"380\" y=\"42\" text-anchor=\"middle\" class=\"dg-t\">A new or borderline use case</text><path class=\"dg-arw\" d=\"M380,58 L380,88\" marker-end=\"url(#arw-following-ai-governance)\"/><rect x=\"210\" y=\"90\" width=\"340\" height=\"90\" rx=\"12\" class=\"dg-em\"/><text x=\"380\" y=\"128\" text-anchor=\"middle\" class=\"dg-t\">Clearly covered by the</text><text x=\"380\" y=\"146\" text-anchor=\"middle\" class=\"dg-t\">AI usage policy?</text><path class=\"dg-arw\" d=\"M280,180 C240,205 190,210 150,220\" marker-end=\"url(#arw-following-ai-governance)\"/><text x=\"175\" y=\"200\" text-anchor=\"middle\" class=\"dg-lbl\">no</text><rect x=\"30\" y=\"222\" width=\"300\" height=\"62\" rx=\"10\" class=\"dg-node\"/><text x=\"180\" y=\"245\" text-anchor=\"middle\" class=\"dg-t\">Escalate: compliance / IT /</text><text x=\"180\" y=\"263\" text-anchor=\"middle\" class=\"dg-t\">manager — wait before proceeding</text><path class=\"dg-arw\" d=\"M480,180 C520,205 560,210 600,220\" marker-end=\"url(#arw-following-ai-governance)\"/><text x=\"570\" y=\"199\" text-anchor=\"middle\" class=\"dg-lbl\">yes</text><rect x=\"430\" y=\"222\" width=\"310\" height=\"62\" rx=\"10\" class=\"dg-node\"/><text x=\"585\" y=\"245\" text-anchor=\"middle\" class=\"dg-t\">Proceed exactly as</text><text x=\"585\" y=\"263\" text-anchor=\"middle\" class=\"dg-t\">the policy states</text></g>\n</svg>",
+  "questionIds": [
+    "ccao-125",
+    "ccao-126",
+    "ccao-127",
+    "ccao-128",
+    "ccao-129",
+    "ccao-130"
+  ],
+  "dgvi": {
+    "aria": "Một use case mới hoặc chưa rõ được kiểm tra xem đã được chính sách nêu rõ hay chưa; nếu có thì tiến hành đúng như chính sách quy định, và nếu chưa thì phải escalate qua đúng kênh được chỉ định trước khi tiến hành.",
+    "t": [
+      "KIỂM CHÍNH SÁCH TRƯỚC KHI HÀNH ĐỘNG",
+      "Một use case mới hoặc mơ hồ",
+      "Được chính sách sử dụng",
+      "AI nêu rõ chưa?",
+      "không",
+      "Escalate: compliance / IT /",
+      "manager — chờ trước khi làm tiếp",
+      "có",
+      "Làm đúng theo",
+      "chính sách nói"
+    ]
+  }
+}

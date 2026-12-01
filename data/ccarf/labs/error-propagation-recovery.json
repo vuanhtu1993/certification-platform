@@ -1,0 +1,269 @@
+{
+  "cert": "ccarf",
+  "domain": 5,
+  "status": "ready",
+  "task": "5.3",
+  "slug": "error-propagation-recovery",
+  "domainLabel": {
+    "en": "Context Management & Reliability",
+    "vi": "Quản lý ngữ cảnh và độ tin cậy"
+  },
+  "objective": {
+    "en": "Error Recovery",
+    "vi": "Phục hồi lỗi"
+  },
+  "weight": "15%",
+  "title": {
+    "en": "Implement error propagation strategies across multi-agent systems",
+    "vi": "Truyền lỗi và phục hồi trong hệ thống đa agent"
+  },
+  "lead": {
+    "en": "A literature review searches papers, industry reports and patents. If page two of the patent search times out, which records can the coordinator still cite? Design the handoff so that a reader can see exactly how far each search got.",
+    "vi": "Một bài tổng quan tra ba nguồn: bài nghiên cứu, báo cáo ngành và bằng sáng chế. Nếu trang thứ hai của nguồn bằng sáng chế bị timeout, coordinator còn có thể trích dẫn những bản ghi nào? Hãy thiết kế kết quả bàn giao sao cho người đọc biết phạm vi đã tra cứu."
+  },
+  "guideQuote": "Structured error context (failure type, attempted query, partial results, alternative approaches) as enabling intelligent coordinator recovery decisions. The distinction between access failures (timeouts needing retry decisions) and valid empty results (successful queries with no matches). Why generic error statuses (\"search unavailable\") hide valuable context from the coordinator. Why silently suppressing errors (returning empty results as success) or terminating entire workflows on single failures are both anti-patterns.",
+  "examScope": {
+    "knowledge": {
+      "en": [
+        "Structured error context (failure type, attempted query, partial results, alternative approaches) as enabling intelligent coordinator recovery decisions",
+        "The distinction between access failures (timeouts needing retry decisions) and valid empty results (successful queries with no matches)",
+        "Why generic error statuses (\"search unavailable\") hide valuable context from the coordinator",
+        "Why silently suppressing errors (returning empty results as success) or terminating entire workflows on single failures are both anti-patterns"
+      ],
+      "vi": [
+        "Ngữ cảnh lỗi có cấu trúc (loại lỗi, truy vấn đã thử, kết quả một phần, hướng tiếp cận thay thế) giúp coordinator đưa ra quyết định phục hồi thông minh",
+        "Sự khác biệt giữa access failure (lỗi timeout cần quyết định thử lại) và valid empty result (truy vấn thành công nhưng không có kết quả khớp)",
+        "Vì sao các trạng thái lỗi chung chung (\"search unavailable\") che mất ngữ cảnh giá trị khỏi coordinator",
+        "Vì sao âm thầm che giấu lỗi (trả về kết quả rỗng như thể thành công) hoặc chấm dứt toàn bộ quy trình chỉ vì một lỗi đơn lẻ đều là các anti-pattern"
+      ]
+    },
+    "skills": {
+      "en": [
+        "Returning structured error context including failure type, what was attempted, partial results, and potential alternatives to enable coordinator recovery",
+        "Distinguishing access failures from valid empty results in error reporting so the coordinator can make appropriate decisions",
+        "Having subagents implement local recovery for transient failures and only propagate errors they cannot resolve, including what was attempted and partial results",
+        "Structuring synthesis output with coverage annotations indicating which findings are well-supported versus which topic areas have gaps due to unavailable sources"
+      ],
+      "vi": [
+        "Trả về ngữ cảnh lỗi có cấu trúc gồm loại lỗi, thao tác đã thử, kết quả một phần và các phương án thay thế khả dĩ để coordinator phục hồi",
+        "Phân biệt rõ access failure với valid empty result trong báo cáo lỗi để coordinator đưa ra quyết định phù hợp",
+        "Để subagent tự phục hồi cục bộ với các lỗi tạm thời và chỉ truyền lên những lỗi không thể tự xử lý, kèm thông tin đã thử và kết quả một phần",
+        "Tổ chức đầu ra tổng hợp kèm ghi chú phạm vi dữ liệu nhằm chỉ rõ phát hiện nào có cơ sở vững chắc và mảng chủ đề nào bị thiếu hụt do nguồn không khả dụng"
+      ]
+    }
+  },
+  "mechanism": {
+    "en": [
+      {
+        "h": "Distinguish access failures from valid empty results (and API `stop_reason`)",
+        "p": "The industry search completed with zero matches. Retrying it just because the list is empty wastes a call. The patent search lost access to page two, so it cannot establish how many matches that page contains. A Messages API stop reason describes the assistant turn. The application records the outcome of each source query separately.",
+        "syntax": "python",
+        "code": "industry = {\"status\": \"complete\", \"records\": []}\npatents = {\"status\": \"incomplete\", \"records\": [\"T1\"]}\nassert industry[\"status\"] != patents[\"status\"]"
+      },
+      {
+        "h": "Propagate structured error context (failure type, queries, partials, alternatives) to coordinator",
+        "p": "A generic “search unavailable” message leaves the coordinator guessing which source, page and query to repeat. The exam handoff carries the failure type, attempted query, records already collected and possible alternatives. These are application fields. A tool handler can compose its error result for Claude; the worker decides which facts to include in its report.",
+        "syntax": "python",
+        "code": "failure = {\n    \"failure_type\": \"timeout\", \"attempted_query\": \"patents: heat pumps, page 2\",\n    \"records\": [\"T1\"], \"status\": \"incomplete\",\n    \"alternatives\": [\"consult the archive\", \"publish with a coverage gap\"],\n}"
+      },
+      {
+        "h": "Apply bounded local retry in subagents before escalating unrecoverable failures",
+        "p": "Give a read-only page lookup one local retry in this exercise. Retain page one and retry only the page that timed out. When page two succeeds on the second attempt, the coordinator receives a completed result. Once both attempts fail, the worker returns the partial records together with its attempt history so another worker can try a different source.",
+        "syntax": "text",
+        "code": "page 1 → T1\npage 2 → timeout → T2       completed: T1, T2\npage 2 → timeout → timeout  incomplete: T1, page 2 unresolved"
+      },
+      {
+        "h": "Annotate coverage gaps in synthesis instead of silently suppressing or aborting",
+        "p": "For each topic, name the source and the records that support the finding. The completed industry query establishes only that this query had no matches. Mark patent coverage as partial and identify the missing page. This prevents a failed source from becoming a claim that no patents exist, while the paper and first patent record remain available for the report.",
+        "syntax": "text",
+        "code": "papers: P1 supports the paper finding\nindustry: query complete; zero matches\npatents: T1 verified; page 2 unavailable after two attempts"
+      }
+    ],
+    "vi": [
+      {
+        "h": "Phân biệt lỗi truy cập với kết quả rỗng hợp lệ (và `stop_reason` của API)",
+        "p": "Truy vấn báo cáo ngành hoàn tất và không có kết quả phù hợp. Thử lại chỉ vì danh sách rỗng sẽ tốn một lượt gọi. Nguồn bằng sáng chế mất kết nối ở trang hai nên số kết quả trang đó vẫn chưa biết. Stop reason của Messages API mô tả lượt phản hồi của assistant. Ứng dụng ghi riêng trạng thái tra cứu từng nguồn.",
+        "syntax": "python",
+        "code": "industry = {\"status\": \"complete\", \"records\": []}\npatents = {\"status\": \"incomplete\", \"records\": [\"T1\"]}\nassert industry[\"status\"] != patents[\"status\"]"
+      },
+      {
+        "h": "Truyền ngữ cảnh lỗi có cấu trúc (loại lỗi, truy vấn, kết quả một phần, hướng thay thế) về coordinator",
+        "p": "Thông báo “search unavailable” khiến coordinator phải đoán nguồn, trang và truy vấn cần chạy lại. Gói bàn giao theo đề gồm loại lỗi, truy vấn đã thử, bản ghi đã thu được và các phương án thay thế. Đây là các trường do ứng dụng định nghĩa. Handler của tool có thể soạn nội dung lỗi cho Claude; worker chọn dữ kiện để đưa vào báo cáo.",
+        "syntax": "python",
+        "code": "failure = {\n    \"failure_type\": \"timeout\", \"attempted_query\": \"patents: heat pumps, page 2\",\n    \"records\": [\"T1\"], \"status\": \"incomplete\",\n    \"alternatives\": [\"consult the archive\", \"publish with a coverage gap\"],\n}"
+      },
+      {
+        "h": "Thử phục hồi cục bộ có giới hạn tại subagent trước khi đẩy lỗi lên coordinator",
+        "p": "Trong bài tập, worker có thể thử lại một lần khi đọc một trang. Giữ trang một và chỉ đọc lại trang bị timeout. Nếu lần thứ hai đọc được trang hai, coordinator nhận kết quả hoàn tất. Khi cả hai lần đều lỗi, worker chuyển bản ghi đã có cùng lịch sử thử để coordinator có thể giao nguồn thay thế cho worker khác.",
+        "syntax": "text",
+        "code": "page 1 → T1\npage 2 → timeout → T2       completed: T1, T2\npage 2 → timeout → timeout  incomplete: T1, page 2 unresolved"
+      },
+      {
+        "h": "Ghi chú phần thiếu dữ liệu trong bản tổng hợp thay vì che lỗi hoặc hủy toàn bộ",
+        "p": "Với mỗi chủ đề, nêu nguồn và bản ghi làm bằng chứng. Truy vấn báo cáo ngành chỉ chứng minh rằng chính truy vấn ấy không tìm được kết quả. Đánh dấu phạm vi bằng sáng chế là một phần và ghi trang còn thiếu. Người đọc vẫn dùng được bài nghiên cứu và bản ghi bằng sáng chế đầu tiên, đồng thời biết vì sao chưa thể kết luận về toàn bộ nguồn.",
+        "syntax": "text",
+        "code": "papers: P1 supports the paper finding\nindustry: query complete; zero matches\npatents: T1 verified; page 2 unavailable after two attempts"
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "Run the local page fixtures. Compare the third source when page two times out twice with the same source when its second attempt succeeds.",
+      "vi": "Chạy fixture trang dữ liệu cục bộ. So sánh nguồn thứ ba khi trang hai timeout cả hai lần với khi trang đó trả kết quả ở lần thứ hai."
+    },
+    "examples": [
+      {
+        "kind": "hidden-timeout",
+        "en": "The patent worker returns success with an empty list on timeout. The coordinator publishes “no patents matched” despite never receiving page two.",
+        "vi": "Worker trả thành công với danh sách rỗng khi timeout. Coordinator công bố “không có bằng sáng chế phù hợp” dù chưa từng nhận được trang hai."
+      },
+      {
+        "kind": "partial-coverage",
+        "en": "Report T1 and the timed-out page separately. The coordinator can cite T1 and mark the remaining search as incomplete.",
+        "vi": "Báo riêng T1 và trang bị timeout. Coordinator có thể dẫn T1 và ghi rõ phần tra cứu còn thiếu."
+      },
+      {
+        "kind": "abort-all",
+        "en": "The coordinator discards P1 and T1 when the patent worker exhausts its retries. A reader loses two records that were already verified.",
+        "vi": "Coordinator loại cả P1 và T1 khi worker hết lượt thử. Người đọc mất hai bản ghi đã xác minh."
+      },
+      {
+        "kind": "source-specific",
+        "en": "Keep both records with their sources. Report the industry query as completed with zero matches and offer the archive as an alternative for the missing patent page.",
+        "vi": "Giữ cả hai bản ghi kèm nguồn. Ghi truy vấn báo cáo ngành đã hoàn tất với 0 kết quả và đề xuất tra kho lưu trữ cho trang bằng sáng chế còn thiếu."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Observe a valid empty search, a partial result and a recovered search",
+        "vi": "Quan sát truy vấn rỗng hợp lệ, kết quả một phần và truy vấn phục hồi"
+      },
+      "syntax": "python",
+      "code": "# Each page is a deterministic source response. None models a timeout.\ndef search(source, pages):\n    records, attempts = [], []\n    for page_no, replies in enumerate(pages, start=1):\n        query = f\"{source}: heat pumps, page {page_no}\"\n        for reply in replies[:2]:\n            attempts.append(query)\n            if reply is not None:\n                records.extend(reply)\n                break\n        else:\n            return dict(source=source, status=\"incomplete\", records=records,\n                        failure_type=\"timeout\", attempted_query=query, attempts=attempts,\n                        alternatives=[\"consult the archive\", \"publish with a coverage gap\"])\n    return dict(source=source, status=\"complete\", records=records, attempts=attempts)\n\npapers = search(\"papers\", [[[\"P1\"]]])\nindustry = search(\"industry\", [[[]]])\npatents = search(\"patents\", [[[\"T1\"]], [None, None]])\nrecovered = search(\"patents\", [[[\"T1\"]], [None, [\"T2\"]]])\nassert industry[\"status\"] == \"complete\" and not industry[\"records\"]\nassert len(industry[\"attempts\"]) == 1\nassert recovered[\"status\"] == \"complete\" and recovered[\"records\"] == [\"T1\", \"T2\"]\nassert len(patents[\"attempts\"]) == 3 and patents[\"records\"] == [\"T1\"]\n\nfor result in (papers, industry, patents):\n    print(result[\"source\"], \"verified IDs:\", result[\"records\"])\n    if result[\"status\"] == \"incomplete\":\n        print(\"Coverage gap:\", result[\"attempted_query\"], result[\"failure_type\"])\n        print(\"Coordinator options:\", result[\"alternatives\"])\n    elif not result[\"records\"]:\n        print(\"Coverage: completed query; no matching records.\")\nprint(\"After local recovery:\", recovered[\"records\"])"
+    },
+    "docFigures": [
+      {
+        "src": "https://res.cloudinary.com/dv3vzmogk/image/upload/v1796012428/aha-mind/docs-crawler/code.claude.com/agent-loop-diagram_q1yvfm.svg",
+        "alt": "Diagram of the agent loop: your prompt enters the agentic loop, where Claude evaluates and either requests tool calls, whose results feed back into another evaluation, or returns the final answer",
+        "caption": {
+          "en": "Follow the tool-result arrow back to Claude. The application can pass the worker’s coverage report along this path.",
+          "vi": "Theo mũi tên kết quả tool quay về Claude. Ứng dụng có thể chuyển báo cáo phạm vi của worker qua bước này."
+        },
+        "doc": "code.claude.com/docs/en/agent-sdk/agent-loop.md#L13"
+      }
+    ]
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 740 400\" role=\"img\" aria-label=\"An empty or failed query is checked first for a valid empty result, then for a locally resolvable transient failure; whatever remains escalates as structured error context -- failure type, what was attempted, partial results, alternatives -- to a coordinator that makes the recovery decision.\">\n<defs>\n<marker id=\"arw-error-propagation-recovery\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n<marker id=\"arwA-error-propagation-recovery\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" class=\"dg-hl-fill\"/></marker>\n</defs>\n<rect x=\"290\" y=\"10\" width=\"160\" height=\"40\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"370\" y=\"34\" text-anchor=\"middle\" class=\"dg-t\">Empty or failed query</text>\n<rect x=\"270\" y=\"80\" width=\"200\" height=\"54\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"370\" y=\"102\" text-anchor=\"middle\" class=\"dg-t\">Valid empty result?</text>\n<text x=\"370\" y=\"118\" text-anchor=\"middle\" class=\"dg-lbl\">query ok, nothing found</text>\n<rect x=\"560\" y=\"80\" width=\"150\" height=\"54\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"635\" y=\"102\" text-anchor=\"middle\" class=\"dg-t\">Report as finding</text>\n<text x=\"635\" y=\"118\" text-anchor=\"middle\" class=\"dg-lbl\">not an error</text>\n<rect x=\"270\" y=\"164\" width=\"200\" height=\"54\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"370\" y=\"186\" text-anchor=\"middle\" class=\"dg-t\">Resolvable locally?</text>\n<text x=\"370\" y=\"202\" text-anchor=\"middle\" class=\"dg-lbl\">transient failure</text>\n<rect x=\"560\" y=\"164\" width=\"150\" height=\"54\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"635\" y=\"186\" text-anchor=\"middle\" class=\"dg-t\">Retry internally,</text>\n<text x=\"635\" y=\"202\" text-anchor=\"middle\" class=\"dg-t\">continue</text>\n<rect x=\"240\" y=\"248\" width=\"260\" height=\"60\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"370\" y=\"268\" text-anchor=\"middle\" class=\"dg-t\">Escalate: structured context</text>\n<text x=\"370\" y=\"284\" text-anchor=\"middle\" class=\"dg-lbl\">type + attempted + partial + alts</text>\n<rect x=\"270\" y=\"334\" width=\"200\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"370\" y=\"354\" text-anchor=\"middle\" class=\"dg-t\">Coordinator:</text>\n<text x=\"370\" y=\"370\" text-anchor=\"middle\" class=\"dg-t\">recovery decision</text>\n<path class=\"dg-arw\" d=\"M370,50 L370,80\" marker-end=\"url(#arw-error-propagation-recovery)\"/>\n<path class=\"dg-arw\" d=\"M470,107 L560,107\" marker-end=\"url(#arw-error-propagation-recovery)\"/>\n<text x=\"515\" y=\"99\" text-anchor=\"middle\" class=\"dg-lbl\">yes</text>\n<path class=\"dg-arw\" d=\"M370,134 L370,164\" marker-end=\"url(#arw-error-propagation-recovery)\"/>\n<text x=\"392\" y=\"152\" text-anchor=\"middle\" class=\"dg-lbl\">no</text>\n<path class=\"dg-arw\" d=\"M470,191 L560,191\" marker-end=\"url(#arw-error-propagation-recovery)\"/>\n<text x=\"515\" y=\"183\" text-anchor=\"middle\" class=\"dg-lbl\">yes</text>\n<path class=\"dg-arw\" d=\"M370,218 L370,248\" marker-end=\"url(#arw-error-propagation-recovery)\"/>\n<text x=\"392\" y=\"236\" text-anchor=\"middle\" class=\"dg-lbl\">no</text>\n<path class=\"dg-hl\" d=\"M370,308 L370,334\" marker-end=\"url(#arwA-error-propagation-recovery)\"/>\n</svg>",
+  "questionIds": [
+    "cca1-017",
+    "cca2-057"
+  ],
+  "dgvi": {
+    "aria": "Một truy vấn rỗng hoặc lỗi được kiểm tra trước xem có phải một kết quả rỗng hợp lệ hay không, rồi tới việc lỗi tạm thời đó có thể tự giải quyết cục bộ hay không; phần còn lại được escalate dưới dạng ngữ cảnh lỗi có cấu trúc -- loại lỗi, đã thử gì, kết quả một phần, các phương án khác -- tới một coordinator ra quyết định khắc phục.",
+    "t": [
+      "Truy vấn rỗng hoặc lỗi",
+      "Kết quả rỗng hợp lệ?",
+      "query ok, không có kết quả",
+      "Báo cáo như phát hiện",
+      "không phải lỗi",
+      "Tự giải quyết được?",
+      "lỗi tạm thời",
+      "Retry nội bộ,",
+      "tiếp tục",
+      "Escalate: ngữ cảnh có cấu trúc",
+      "loại + đã thử + 1 phần + phương án",
+      "Coordinator:",
+      "quyết định khắc phục",
+      "có",
+      "không",
+      "có",
+      "không"
+    ]
+  },
+  "coverage": [
+    {
+      "id": "K1",
+      "where": [
+        "mechanism.1",
+        "demo.prompt"
+      ]
+    },
+    {
+      "id": "K3",
+      "where": [
+        "mechanism.1",
+        "demo.prompt"
+      ]
+    },
+    {
+      "id": "S1",
+      "where": [
+        "mechanism.1",
+        "demo.prompt"
+      ]
+    },
+    {
+      "id": "K2",
+      "where": [
+        "mechanism.0",
+        "demo.prompt"
+      ]
+    },
+    {
+      "id": "S2",
+      "where": [
+        "mechanism.0",
+        "demo.prompt"
+      ]
+    },
+    {
+      "id": "S3",
+      "where": [
+        "mechanism.2",
+        "demo.prompt"
+      ]
+    },
+    {
+      "id": "K4",
+      "where": [
+        "mechanism.3",
+        "demo.examples.2",
+        "demo.examples.3"
+      ]
+    },
+    {
+      "id": "S4",
+      "where": [
+        "mechanism.3",
+        "demo.examples.2",
+        "demo.examples.3"
+      ]
+    }
+  ],
+  "refs": [
+    {
+      "t": {
+        "en": "Handler errors in the Agent SDK",
+        "vi": "Lỗi handler trong Agent SDK"
+      },
+      "u": "https://code.claude.com/docs/en/agent-sdk/custom-tools",
+      "doc": "code.claude.com/docs/en/agent-sdk/custom-tools.md#L132-L141"
+    },
+    {
+      "t": {
+        "en": "Stop reasons and request errors",
+        "vi": "Stop reason và lỗi request"
+      },
+      "u": "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons",
+      "doc": "platform.claude.com/docs/en/build-with-claude/handling-stop-reasons.md#L131-L145"
+    },
+    {
+      "t": {
+        "en": "Tool results in the agent loop",
+        "vi": "Kết quả tool trong vòng lặp agent"
+      },
+      "u": "https://code.claude.com/docs/en/agent-sdk/agent-loop",
+      "doc": "code.claude.com/docs/en/agent-sdk/agent-loop.md#L9-L15"
+    }
+  ]
+}

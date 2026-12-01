@@ -1,0 +1,120 @@
+{
+  "cert": "tfa",
+  "domain": 5,
+  "task": "5.2",
+  "code": "5b",
+  "status": "ready",
+  "slug": "tf-module-scope",
+  "domainLabel": {
+    "en": "Terraform modules",
+    "vi": "Module Terraform"
+  },
+  "objective": {
+    "en": "Describe variable scope within modules",
+    "vi": "Mô tả phạm vi của biến trong module (variable scope)"
+  },
+  "title": {
+    "en": "What a module can see, and what it hands back",
+    "vi": "Module thấy được gì và trả lại gì"
+  },
+  "lead": {
+    "en": "Every module has its own scope: values go in only through input variables that the caller sets as arguments, and results come out only through outputs.",
+    "vi": "Mỗi module có phạm vi riêng: giá trị chỉ đi vào qua các biến đầu vào mà bên gọi gán bằng đối số, và kết quả chỉ đi ra qua output."
+  },
+  "guideQuote": "Describe variable scope within modules",
+  "mechanism": {
+    "en": [
+      {
+        "h": "A reusable module cannot depend on hidden names",
+        "p": "If a module quietly read variables from whoever called it, you could not reuse it: it would break the moment the names changed. So each module is its own scope. The variables, local values and resources declared inside it are visible only inside it, and the root module is a module like any other."
+      },
+      {
+        "h": "Values go in through variables and out through outputs",
+        "p": "A `variable` block inside the child module declares an input, and the caller sets it as an argument in the `module` block. A variable without a `default` is required. Results leave through `output` blocks, and the caller reads them with `module.<LABEL>.<OUTPUT>`. Outputs are the only supported way for a caller to get information about what the module built, and they are read-only."
+      },
+      {
+        "h": "What the exam asks",
+        "p": "A child module cannot read the root module's variables, even when the names match. To use a root value inside a child, declare a variable in the child and pass it, for example `name = var.name`. Values set with `TF_VAR_`, `-var` or variable files apply to the root module's variables only; a child gets its inputs as arguments. A local value can be used only in the module that defines it."
+      },
+      {
+        "h": "Easy to mix up",
+        "p": "A root variable `name` and a child variable `name` are two different variables that happen to share a label. The parent cannot reach `aws_vpc.main` inside the child: it reads an output such as `module.spoke.vpc_id`. If the module block uses `for_each`, the output is read from an instance, `module.spoke[\"app\"].vpc_id`. An output marked `sensitive` is hidden in the CLI but still stored in the state."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Module dùng lại được thì không thể phụ thuộc vào tên ẩn",
+        "p": "Nếu một module âm thầm đọc biến của bất kỳ ai gọi nó, bạn sẽ không dùng lại được: nó vỡ ngay khi tên thay đổi. Vì vậy mỗi module là một phạm vi riêng. Biến, local value và resource khai báo bên trong chỉ thấy được ở bên trong, và module gốc cũng chỉ là một module như mọi module khác."
+      },
+      {
+        "h": "Giá trị đi vào qua biến, đi ra qua output",
+        "p": "Một `variable` block trong module con khai báo một đầu vào, và bên gọi gán nó bằng đối số trong `module` block. Biến không có `default` là bắt buộc. Kết quả đi ra qua các `output` block, và bên gọi đọc bằng `module.<LABEL>.<OUTPUT>`. Output là cách duy nhất được hỗ trợ để bên gọi biết module đã tạo ra gì, và chúng chỉ đọc."
+      },
+      {
+        "h": "Đề hay hỏi gì",
+        "p": "Module con không đọc được biến của module gốc, kể cả khi trùng tên. Muốn dùng một giá trị của module gốc trong module con, hãy khai báo biến trong module con và truyền xuống, ví dụ `name = var.name`. Giá trị đặt bằng `TF_VAR_`, `-var` hay file biến chỉ áp dụng cho biến của module gốc; module con nhận đầu vào bằng đối số. Local value chỉ dùng được trong module định nghĩa nó."
+      },
+      {
+        "h": "Chỗ dễ nhầm",
+        "p": "Biến `name` ở module gốc và biến `name` ở module con là hai biến khác nhau chỉ tình cờ trùng nhãn. Module cha không chạm tới `aws_vpc.main` bên trong module con: nó đọc một output như `module.spoke.vpc_id`. Nếu module block dùng `for_each`, output được đọc từ một bản, `module.spoke[\"app\"].vpc_id`. Output đánh dấu `sensitive` bị ẩn trên CLI nhưng vẫn được lưu trong state."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "A child module that reaches for the root's variable fails; passing the value as an argument gives it its own copy.",
+      "vi": "Module con tự với tay lấy biến của module gốc thì bị lỗi; truyền giá trị xuống bằng đối số thì nó có bản riêng."
+    },
+    "examples": [
+      {
+        "kind": "reach-across",
+        "en": "Use `var.name` inside the child module while only the root module declares `variable \"name\"`, then run `terraform validate`. → An error: the child module has no variable with that name.",
+        "vi": "Dùng `var.name` trong module con trong khi chỉ module gốc khai báo `variable \"name\"`, rồi chạy `terraform validate`. → Báo lỗi: module con không có biến nào tên đó."
+      },
+      {
+        "kind": "pass-in",
+        "en": "Declare `variable \"name\"` in the child module and set `name = var.name` in the `module` block. → The child receives the value as its own variable, and the root reads results through outputs.",
+        "vi": "Khai báo `variable \"name\"` trong module con và gán `name = var.name` trong `module` block. → Module con nhận giá trị thành biến riêng của nó, và module gốc đọc kết quả qua output."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Inputs as arguments, results as outputs",
+        "vi": "Đầu vào là đối số, kết quả là output"
+      },
+      "code": "# root module\nvariable \"name\" {\n  type = string\n}\n\nmodule \"spoke\" {\n  source = \"./modules/spoke_vpc\"\n\n  name = var.name              # the child cannot see var.name by itself\n  cidr = \"10.202.0.0/16\"\n}\n\noutput \"app_vpc_id\" {\n  value = module.spoke.vpc_id  # not aws_vpc.main.id\n}\n\n# modules/spoke_vpc/main.tf\nvariable \"name\" {              # a different variable with the same label\n  type = string\n}\n\nvariable \"cidr\" {\n  type = string\n}\n\nresource \"aws_vpc\" \"main\" {\n  cidr_block = var.cidr\n  tags       = { Name = var.name }\n}\n\noutput \"vpc_id\" {\n  value = aws_vpc.main.id\n}"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 860 290\" role=\"img\" aria-label=\"The root module passes a value to a child module as an argument in the module block. Inside the child module, the variable, the resource and the local values are in its own scope and are hidden from the root. The only way out is an output, which the root module reads as module dot label dot output. The root's own variables and locals are not visible in the child.\"><defs><marker id=\"arw-tf-module-scope\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker></defs><text x=\"430\" y=\"24\" text-anchor=\"middle\" class=\"dg-title\">EACH MODULE HAS ITS OWN SCOPE</text><text x=\"430\" y=\"78\" text-anchor=\"middle\" class=\"dg-lbl\">INPUT AS AN ARGUMENT</text><text x=\"430\" y=\"238\" text-anchor=\"middle\" class=\"dg-lbl\">OUTPUT BACK</text><rect x=\"20\" y=\"60\" width=\"240\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"140\" y=\"83\" text-anchor=\"middle\" class=\"dg-t\">module block (root)</text><text x=\"140\" y=\"100\" text-anchor=\"middle\" class=\"dg-t\">name = var.name</text><rect x=\"600\" y=\"60\" width=\"240\" height=\"56\" rx=\"9\" class=\"dg-em\"/><text x=\"720\" y=\"83\" text-anchor=\"middle\" class=\"dg-t\">variable in the child</text><text x=\"720\" y=\"100\" text-anchor=\"middle\" class=\"dg-t\">its own var.name</text><rect x=\"600\" y=\"140\" width=\"240\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"720\" y=\"163\" text-anchor=\"middle\" class=\"dg-t\">resource aws_vpc.main</text><text x=\"720\" y=\"180\" text-anchor=\"middle\" class=\"dg-t\">hidden from the root</text><rect x=\"600\" y=\"220\" width=\"240\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"720\" y=\"243\" text-anchor=\"middle\" class=\"dg-t\">output vpc_id</text><text x=\"720\" y=\"260\" text-anchor=\"middle\" class=\"dg-t\">the only way out</text><rect x=\"20\" y=\"220\" width=\"240\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"140\" y=\"243\" text-anchor=\"middle\" class=\"dg-t\">root module reads</text><text x=\"140\" y=\"260\" text-anchor=\"middle\" class=\"dg-t\">module.spoke.vpc_id</text><rect x=\"20\" y=\"140\" width=\"240\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"140\" y=\"163\" text-anchor=\"middle\" class=\"dg-t\">root variables, locals</text><text x=\"140\" y=\"180\" text-anchor=\"middle\" class=\"dg-t\">not visible in the child</text><path class=\"dg-arw\" marker-end=\"url(#arw-tf-module-scope)\" d=\"M260,88 L598,88\"/><path class=\"dg-arw\" marker-end=\"url(#arw-tf-module-scope)\" d=\"M720,116 L720,138\"/><path class=\"dg-arw\" marker-end=\"url(#arw-tf-module-scope)\" d=\"M720,196 L720,218\"/><path class=\"dg-arw\" marker-end=\"url(#arw-tf-module-scope)\" d=\"M600,248 L262,248\"/></svg>",
+  "dgvi": {
+    "aria": "Module gốc truyền một giá trị cho module con bằng đối số trong module block. Bên trong module con, biến, resource và local value thuộc phạm vi riêng của nó và bị ẩn với module gốc. Lối ra duy nhất là output, mà module gốc đọc bằng module.nhãn.output. Biến và local của module gốc không hiện ra trong module con.",
+    "t": [
+      "MỖI MODULE CÓ PHẠM VI RIÊNG",
+      "ĐẦU VÀO LÀ ĐỐI SỐ",
+      "KẾT QUẢ TRẢ VỀ",
+      "module block (gốc)",
+      "name = var.name",
+      "biến trong module con",
+      "var.name riêng của nó",
+      "resource aws_vpc.main",
+      "module gốc không thấy",
+      "output vpc_id",
+      "lối ra duy nhất",
+      "module gốc đọc bằng",
+      "module.spoke.vpc_id",
+      "biến, local của gốc",
+      "module con không thấy"
+    ]
+  },
+  "handson": "ans-02",
+  "handsonNote": {
+    "en": "Open `modules/spoke_vpc/main.tf` in the lab: it declares its own variables (`name`, `cidr`, `azs`, `has_ssm`, `region`) and exposes `vpc_id`, `subnet_ids` and `route_table_id` as outputs. The `module \"spoke\"` block in `network.tf` passes every one of them as an argument, including `region = var.region`, because the root's `var.region` is not visible inside the module. `tgw.tf` and `outputs.tf` read the results with `module.spoke[each.key].vpc_id` and `module.spoke[\"app\"].subnet_ids`.",
+    "vi": "Mở `modules/spoke_vpc/main.tf` trong lab: nó khai báo biến riêng (`name`, `cidr`, `azs`, `has_ssm`, `region`) và công khai `vpc_id`, `subnet_ids`, `route_table_id` thành output. Khối `module \"spoke\"` trong `network.tf` truyền từng biến bằng đối số, kể cả `region = var.region`, vì `var.region` của module gốc không hiện ra trong module. `tgw.tf` và `outputs.tf` đọc kết quả bằng `module.spoke[each.key].vpc_id` và `module.spoke[\"app\"].subnet_ids`."
+  },
+  "questionIds": [
+    "tfa-095",
+    "tfa-096",
+    "tfa-097",
+    "tfa-098"
+  ]
+}

@@ -1,0 +1,108 @@
+{
+  "cert": "ccarp",
+  "domain": 1,
+  "task": "1.6",
+  "status": "ready",
+  "slug": "business-value-pillars",
+  "domainLabel": {
+    "en": "Solution Design & Architecture",
+    "vi": "Thiết kế giải pháp và kiến trúc"
+  },
+  "objective": {
+    "en": "Business value pillars",
+    "vi": "Trụ cột giá trị kinh doanh"
+  },
+  "weight": "17%",
+  "title": {
+    "en": "Aligning a design decision to a business value pillar",
+    "vi": "Gắn một quyết định thiết kế đúng trụ cột giá trị kinh doanh"
+  },
+  "lead": {
+    "en": "Every architecture decision this domain tests eventually has to answer a stakeholder's next question: which of the five pillars does this actually move, and by how much, measured how?",
+    "vi": "Mọi quyết định kiến trúc domain này kiểm tra rốt cuộc đều phải trả lời câu hỏi tiếp theo của bên liên quan: quyết định này thực sự dịch chuyển trụ cột nào trong năm trụ cột, dịch chuyển bao nhiêu, đo bằng gì?"
+  },
+  "guideQuote": "Align solutions to business value pillars (efficiency, transformation, productivity, cost, performance SLAs)",
+  "mechanism": {
+    "en": [
+      {
+        "h": "Name the one pillar a change is actually meant to move",
+        "p": "Efficiency, transformation, productivity, cost, and performance SLAs are five different promises, and a design decision usually serves one of them clearly. \"It will help\" without naming which pillar it moves is not a business case — it is a feeling, the same problem Task 1.1 solves for the original request."
+      },
+      {
+        "h": "Back the claim with a concrete before/after number on that exact pillar",
+        "p": "Six minutes of manual triage cut to under thirty seconds is a productivity claim with a real number attached to it. A general impression that something \"feels faster\" is not a performance-SLA claim, because an SLA is defined on a measured metric — typically p95 latency — not on an impression nobody could hold the system accountable to."
+      },
+      {
+        "h": "Match the architecture lever to the pillar under pressure",
+        "p": "A cost target on a live, SLA-bound system is met by caching a repeated static prefix and routing simple requests to a cheaper model — both cut cost without touching response time. Moving that same live traffic to an asynchronous batch API would cut cost too, but it breaks the SLA outright, since batch processing makes no promise about when any single response comes back."
+      },
+      {
+        "h": "Match the workload's real shape to its pillar, too",
+        "p": "A one-time backfill with no one waiting on any single result is a cost problem, and the cheaper asynchronous path is the right lever precisely because nothing there depends on low latency. Live traffic with a committed response-time SLA is a different shape entirely — the fix there has to preserve latency, not trade it away for a cost saving the workload's shape never asked for."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Nêu tên đúng một trụ cột mà thay đổi thực sự nhắm tới",
+        "p": "Hiệu quả, chuyển đổi, năng suất, chi phí, và SLA hiệu năng là năm lời hứa khác nhau, và một quyết định thiết kế thường phục vụ rõ ràng một trong số đó. \"Nó sẽ giúp ích\" mà không nêu tên trụ cột nào bị dịch chuyển không phải một luận điểm kinh doanh — đó là một cảm giác, đúng vấn đề mà Task 1.1 giải quyết cho yêu cầu gốc."
+      },
+      {
+        "h": "Chống lưng luận điểm bằng một con số trước/sau cụ thể trên đúng trụ cột đó",
+        "p": "Sáu phút phân loại thủ công cắt xuống dưới ba mươi giây là một luận điểm năng suất kèm một con số thật. Một ấn tượng chung chung rằng cái gì đó \"cảm giác nhanh hơn\" không phải một luận điểm SLA hiệu năng, vì SLA được định nghĩa trên một chỉ số đo được — thường là p95 latency — không phải trên một ấn tượng mà không ai có thể quy trách nhiệm cho hệ thống được."
+      },
+      {
+        "h": "Khớp đòn bẩy kiến trúc với trụ cột đang chịu áp lực",
+        "p": "Một mục tiêu chi phí trên một hệ thống trực tiếp, ràng buộc SLA được đáp ứng bằng cách cache phần mở đầu tĩnh lặp lại và định tuyến các request đơn giản sang model rẻ hơn — cả hai đều cắt chi phí mà không đụng tới thời gian phản hồi. Chuyển cùng lưu lượng trực tiếp đó sang một API xử lý theo lô bất đồng bộ cũng cắt được chi phí, nhưng nó phá vỡ SLA ngay lập tức, vì xử lý theo lô không hứa hẹn gì về thời điểm một phản hồi đơn lẻ quay về."
+      },
+      {
+        "h": "Khớp cả hình dạng thật của khối lượng công việc với trụ cột của nó",
+        "p": "Một đợt backfill một lần mà không ai chờ bất kỳ kết quả đơn lẻ nào là một bài toán chi phí, và đường xử lý bất đồng bộ rẻ hơn là đòn bẩy đúng chính vì không có gì ở đó phụ thuộc vào độ trễ thấp. Lưu lượng trực tiếp với SLA thời gian phản hồi đã cam kết là một hình dạng hoàn toàn khác — cách sửa ở đó phải giữ nguyên độ trễ, không đánh đổi nó lấy một khoản tiết kiệm chi phí mà hình dạng khối lượng công việc đó chưa từng yêu cầu."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "The same proposed change gets checked against the pillar it actually claims, then backed with the one metric that pillar is measured on — a cost claim needs a cost-per-item number, a performance-SLA claim needs a p95-latency number, and neither substitutes for the other.",
+      "vi": "Cùng một thay đổi được đề xuất được kiểm tra đối chiếu với đúng trụ cột nó tuyên bố, rồi chống lưng bằng đúng chỉ số trụ cột đó được đo — luận điểm chi phí cần một con số chi phí trên mỗi mục, luận điểm SLA hiệu năng cần một con số p95 latency, và không cái nào thay thế được cái kia."
+    },
+    "examples": [
+      {
+        "kind": "vague",
+        "en": "\"Moving this workload to batch processing will save money and the new system will probably feel faster too.\" Two pillars are invoked, cost and performance, but neither has a measured before/after attached, and batch processing actually works against the performance claim by giving up any response-time guarantee.",
+        "vi": "\"Chuyển khối lượng công việc này sang xử lý theo lô sẽ tiết kiệm tiền, và hệ thống mới có lẽ cũng cảm giác nhanh hơn.\" Hai trụ cột được viện dẫn, chi phí và hiệu năng, nhưng không cái nào có một số đo trước/sau đi kèm, và xử lý theo lô thực ra còn đi ngược lại luận điểm hiệu năng vì từ bỏ mọi cam kết thời gian phản hồi."
+      },
+      {
+        "kind": "pillar-backed",
+        "en": "\"This is a cost claim: enabling prompt caching on the 8,000-token static preamble and routing simple requests to a smaller model cuts cost per request by roughly 40%, measured against last month's billing, while p95 latency stays inside the 1.5-second SLA.\" One pillar, one lever, one measured number.",
+        "vi": "\"Đây là một luận điểm chi phí: bật prompt caching cho đoạn mở đầu tĩnh 8.000 token và định tuyến các request đơn giản sang model nhỏ hơn cắt chi phí mỗi request khoảng 40%, đo theo hoá đơn tháng trước, trong khi p95 latency vẫn nằm trong SLA 1,5 giây.\" Một trụ cột, một đòn bẩy, một con số đo được."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "One pillar, one lever, one measured metric",
+        "vi": "Một trụ cột, một đòn bẩy, một chỉ số đo được"
+      },
+      "code": "pillar, lever, metric = pick_pillar(change)   # name ONE pillar explicitly\n# cost         -> caching + model routing      -> cost per item, before/after\n# performance  -> fast path for simple cases   -> p95 latency, before/after\n# productivity -> automate a manual step       -> minutes per case, before/after\n\nbefore = measure(metric, baseline_system)\nafter  = measure(metric, proposed_system)\nbusiness_case = {\"pillar\": pillar, \"before\": before, \"after\": after}"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 780 260\" role=\"img\" aria-label=\"A proposed change is checked against which business value pillar it targets; a cost-pillar branch and a performance-SLA-pillar branch each lead to the requirement that the claim be backed by a measured before/after number on that exact pillar.\">\n<defs>\n<marker id=\"arw-business-value-pillars\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n</defs>\n<text x=\"390\" y=\"20\" text-anchor=\"middle\" class=\"dg-title\">ALIGNING A CHANGE TO ITS PILLAR</text>\n<rect x=\"20\" y=\"120\" width=\"150\" height=\"44\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"95\" y=\"147\" text-anchor=\"middle\" class=\"dg-t\">Proposed change</text>\n<path class=\"dg-arw\" d=\"M170,142 L200,142\" marker-end=\"url(#arw-business-value-pillars)\"/>\n<rect x=\"200\" y=\"110\" width=\"150\" height=\"64\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"275\" y=\"136\" text-anchor=\"middle\" class=\"dg-t\">Which pillar</text>\n<text x=\"275\" y=\"154\" text-anchor=\"middle\" class=\"dg-t\">does this move?</text>\n<path class=\"dg-arw\" d=\"M350,120 L420,62\" marker-end=\"url(#arw-business-value-pillars)\"/>\n<rect x=\"420\" y=\"40\" width=\"180\" height=\"44\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"510\" y=\"67\" text-anchor=\"middle\" class=\"dg-t\">Cost: cheaper per item</text>\n<path class=\"dg-arw\" d=\"M350,164 L380,222\" marker-end=\"url(#arw-business-value-pillars)\"/>\n<rect x=\"380\" y=\"200\" width=\"220\" height=\"44\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"490\" y=\"227\" text-anchor=\"middle\" class=\"dg-t\">Performance SLA: keep latency</text>\n<path class=\"dg-arw\" d=\"M600,70 L650,120\" marker-end=\"url(#arw-business-value-pillars)\"/>\n<path class=\"dg-arw\" d=\"M600,214 L650,164\" marker-end=\"url(#arw-business-value-pillars)\"/>\n<rect x=\"610\" y=\"110\" width=\"150\" height=\"64\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"685\" y=\"136\" text-anchor=\"middle\" class=\"dg-t\">Before/after metric</text>\n<text x=\"685\" y=\"154\" text-anchor=\"middle\" class=\"dg-t\">on that exact pillar</text>\n</svg>",
+  "questionIds": [
+    "ccarp-016",
+    "ccarp-019",
+    "ccarp-022",
+    "ccarp-025"
+  ],
+  "dgvi": {
+    "aria": "Một thay đổi được đề xuất được kiểm tra đối chiếu với trụ cột giá trị kinh doanh nào nó nhắm tới; một nhánh trụ cột chi phí và một nhánh trụ cột SLA hiệu năng đều dẫn tới yêu cầu luận điểm phải được chống lưng bằng một con số trước/sau đo được trên đúng trụ cột đó.",
+    "t": [
+      "GẮN THAY ĐỔI VỚI ĐÚNG TRỤ CỘT",
+      "Thay đổi đề xuất",
+      "Trụ cột nào",
+      "bị tác động?",
+      "Chi phí: rẻ hơn mỗi mục",
+      "SLA hiệu năng: giữ latency",
+      "Chỉ số trước/sau",
+      "trên đúng trụ cột đó"
+    ]
+  }
+}

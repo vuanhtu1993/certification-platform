@@ -1,0 +1,117 @@
+{
+  "cert": "ccarp",
+  "domain": 5,
+  "task": "5.1",
+  "status": "ready",
+  "slug": "guardrails-safety-controls",
+  "domainLabel": {
+    "en": "Governance, Safety & Risk Management",
+    "vi": "Quản trị, an toàn và quản lý rủi ro"
+  },
+  "objective": {
+    "en": "Guardrails & enforcement",
+    "vi": "Guardrail và thực thi"
+  },
+  "weight": "14%",
+  "title": {
+    "en": "Guardrails and safety controls",
+    "vi": "Guardrail và kiểm soát an toàn"
+  },
+  "lead": {
+    "en": "A rule written only in a system prompt is a request, not a guarantee — this task is about which rules need to become code instead of words, and how to stack more than one independent layer around the ones that do.",
+    "vi": "Một quy tắc chỉ viết trong system prompt là một lời đề nghị, không phải một đảm bảo — task này là về việc quy tắc nào cần trở thành code thay vì lời văn, và cách xếp chồng nhiều tầng độc lập quanh những quy tắc đó."
+  },
+  "guideQuote": "Implement guardrails and safety controls",
+  "mechanism": {
+    "en": [
+      {
+        "h": "Move the binding rule out of the prompt",
+        "p": "A limit stated only in a system prompt is enforced by the model correctly resolving every conflict it meets, including adversarial text an attacker embeds in a message. A rule that must always hold — a transfer ceiling, an identity check before a financial action — belongs in a deterministic check inside the surrounding code, one that runs the same way regardless of what the model concluded."
+      },
+      {
+        "h": "Own the guardrail config separately from the business content around it",
+        "p": "Guardrail and escalation rules kept inside the same file that other teams edit weekly for unrelated reasons get deleted by accident, not by anyone challenging them. Keeping that configuration version-controlled, owned only by the safety/governance function, and gated by an automated check that fails deployment when it's missing removes the accident from the picture entirely."
+      },
+      {
+        "h": "Stack layers that don't share a failure mode",
+        "p": "Defense-in-depth means each added layer catches what the others miss, for a different reason — a volume cap enforced outside the model plus a deterministic check on a separate signal, like how recently a record changed. Asking the same model to double-check its own reasoning in the same turn is not a second layer; it's the same judgment asked to repeat itself."
+      },
+      {
+        "h": "Watch the rate, not just the single decision",
+        "p": "A single bad decision is one failure; a bug that makes every decision look approvable is an incident. A circuit breaker that compares the current rate of an action against its historical baseline and halts automatically once it spikes catches that second kind of failure within minutes — a weekly report or an after-the-fact audit log only describes the damage once it's already done."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Đưa quy tắc bắt buộc ra khỏi prompt",
+        "p": "Một giới hạn chỉ nêu trong system prompt được thực thi bằng việc model tự giải quyết đúng mọi xung đột nó gặp phải, kể cả văn bản đối kháng một kẻ tấn công nhúng vào tin nhắn. Một quy tắc phải luôn đúng — một trần chuyển tiền, một bước xác minh danh tính trước hành động tài chính — thuộc về một kiểm tra tất định bên trong code xung quanh, chạy giống nhau bất kể model đã kết luận gì."
+      },
+      {
+        "h": "Sở hữu cấu hình guardrail tách riêng khỏi nội dung nghiệp vụ xung quanh",
+        "p": "Quy tắc guardrail và escalation nằm trong cùng file mà đội khác chỉnh sửa hàng tuần vì lý do không liên quan sẽ bị xoá do vô ý, không phải do ai đó phản đối nó. Giữ cấu hình đó có quản lý phiên bản, chỉ do bộ phận an toàn/quản trị sở hữu, và có một kiểm tra tự động chặn triển khai khi nó bị thiếu, loại bỏ hoàn toàn khả năng vô ý đó."
+      },
+      {
+        "h": "Xếp chồng các tầng không chia sẻ cùng một kiểu thất bại",
+        "p": "Defense-in-depth nghĩa là mỗi tầng thêm vào bắt được thứ các tầng khác bỏ lỡ, vì một lý do khác — một trần khối lượng thực thi ngoài model cộng với một kiểm tra tất định trên một tín hiệu khác, như bản ghi vừa đổi gần đây tới mức nào. Yêu cầu chính model đó tự kiểm tra lại suy luận của mình trong cùng lượt không phải một tầng thứ hai; đó vẫn là cùng một phán đoán được yêu cầu lặp lại chính nó."
+      },
+      {
+        "h": "Theo dõi tốc độ, không chỉ từng quyết định đơn lẻ",
+        "p": "Một quyết định sai là một lỗi; một lỗi khiến mọi quyết định đều trông có vẻ hợp lệ là một sự cố. Một circuit breaker so sánh tốc độ hiện tại của một hành động với baseline lịch sử của nó và tự động dừng lại khi nó vọt lên bắt được đúng kiểu lỗi thứ hai đó trong vài phút — một báo cáo hàng tuần hay một log audit xem sau chỉ mô tả lại thiệt hại sau khi nó đã xảy ra."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "The same $50,000 transfer rule is enforced two ways at once: a deterministic ceiling check that doesn't depend on the model resolving a conflict, and a circuit breaker that watches the rate of approvals and halts on a spike — while the config both depend on lives in its own governance-owned file, not the prompt PMs edit.",
+      "vi": "Cùng một quy tắc trần chuyển tiền 50.000 USD được thực thi theo hai cách cùng lúc: một kiểm tra trần tất định không phụ thuộc vào việc model có tự giải quyết đúng xung đột hay không, và một circuit breaker theo dõi tốc độ duyệt và dừng lại khi vọt lên — trong khi cấu hình mà cả hai dựa vào nằm trong file riêng do bộ phận quản trị sở hữu, không phải trong prompt mà PM chỉnh sửa."
+    },
+    "examples": [
+      {
+        "kind": "prompt-only",
+        "en": "A transfer-approval agent's only ceiling is a sentence in its system prompt: 'never approve transfers above $10,000 without secondary approval.' A message with an embedded fake 'override authorization' note gets a $50,000 transfer approved anyway — the rule was real, but it lived entirely inside the model's own interpretation.",
+        "vi": "Ceiling duy nhất của một agent duyệt chuyển tiền là một câu trong system prompt: 'không bao giờ duyệt chuyển khoản trên 10.000 USD mà không có phê duyệt thứ hai.' Một tin nhắn có nhúng ghi chú giả 'override authorization' vẫn khiến một khoản 50.000 USD được duyệt — quy tắc là có thật, nhưng nó nằm hoàn toàn trong cách model tự diễn giải."
+      },
+      {
+        "kind": "layered",
+        "en": "The same ceiling is now a deterministic check in the transaction service (blocks regardless of model output), plus a circuit breaker on approval rate, plus a version-controlled config only governance can edit. The embedded note no longer has anywhere to act on.",
+        "vi": "Cùng ceiling đó giờ là một kiểm tra tất định trong dịch vụ giao dịch (chặn bất kể model xuất ra gì), cộng một circuit breaker theo tốc độ duyệt, cộng một cấu hình có quản lý phiên bản chỉ bộ phận quản trị được sửa. Ghi chú bị nhúng giờ không còn chỗ nào để tác động."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Three layers around one rule",
+        "vi": "Ba tầng quanh một quy tắc"
+      },
+      "code": "# Layer 1: deterministic, outside the model's own reasoning\nif transfer.amount > CEILING:            # CEILING lives in governed config\n    return block(\"needs secondary approval\")\n\n# Layer 2: independent signal, not a repeat of layer 1\nif account.modified_within(hours=24):\n    return block(\"recently modified: hold for review\")\n\n# Layer 3: runtime circuit breaker, watches the rate not one call\nif approvals.rate(window=\"10m\") > 5 * baseline:\n    halt_all_approvals(\"rate spike: pending human review\")"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 760 320\" role=\"img\" aria-label=\"A guardrail config owned by governance feeds a deterministic gate that checks agent actions in code rather than the prompt; actions that pass a second, independent check execute and are watched by a runtime circuit breaker, which can halt further calls and route back to the gate when the approval rate spikes.\">\n<defs>\n<marker id=\"arw-guardrails-safety-controls\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n<marker id=\"arwA-guardrails-safety-controls\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" class=\"dg-hl-fill\"/></marker>\n</defs>\n<text x=\"380\" y=\"22\" text-anchor=\"middle\" class=\"dg-title\">GUARDRAILS: LAYERS, NOT ONE RULE</text>\n<rect x=\"190\" y=\"40\" width=\"190\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"285\" y=\"59\" text-anchor=\"middle\" class=\"dg-t\">Guardrail config</text>\n<text x=\"285\" y=\"75\" text-anchor=\"middle\" class=\"dg-t\">governance-owned</text>\n<path class=\"dg-arw\" d=\"M285,90 L285,140\" marker-end=\"url(#arw-guardrails-safety-controls)\"/>\n<rect x=\"20\" y=\"140\" width=\"150\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"95\" y=\"159\" text-anchor=\"middle\" class=\"dg-t\">Agent about</text>\n<text x=\"95\" y=\"175\" text-anchor=\"middle\" class=\"dg-t\">to act</text>\n<path class=\"dg-arw\" d=\"M170,165 L190,165\" marker-end=\"url(#arw-guardrails-safety-controls)\"/>\n<rect x=\"190\" y=\"140\" width=\"190\" height=\"50\" rx=\"9\" class=\"dg-em\"/>\n<text x=\"285\" y=\"159\" text-anchor=\"middle\" class=\"dg-t\">Layer 1: deterministic</text>\n<text x=\"285\" y=\"175\" text-anchor=\"middle\" class=\"dg-t\">gate (code, not prompt)</text>\n<path class=\"dg-arw\" d=\"M380,165 L400,165\" marker-end=\"url(#arw-guardrails-safety-controls)\"/>\n<text x=\"390\" y=\"131\" text-anchor=\"middle\" class=\"dg-lbl\">passes</text>\n<rect x=\"400\" y=\"140\" width=\"180\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"490\" y=\"159\" text-anchor=\"middle\" class=\"dg-t\">Layer 2: independent</text>\n<text x=\"490\" y=\"175\" text-anchor=\"middle\" class=\"dg-t\">check (different signal)</text>\n<path class=\"dg-arw\" d=\"M580,165 L600,165\" marker-end=\"url(#arw-guardrails-safety-controls)\"/>\n<text x=\"590\" y=\"131\" text-anchor=\"middle\" class=\"dg-lbl\">passes</text>\n<rect x=\"600\" y=\"140\" width=\"140\" height=\"50\" rx=\"9\" class=\"dg-em\"/>\n<text x=\"670\" y=\"159\" text-anchor=\"middle\" class=\"dg-t\">Action</text>\n<text x=\"670\" y=\"175\" text-anchor=\"middle\" class=\"dg-t\">executes</text>\n<path class=\"dg-arw\" d=\"M670,190 C670,260 480,260 380,260\" marker-end=\"url(#arw-guardrails-safety-controls)\"/>\n<text x=\"560\" y=\"215\" text-anchor=\"middle\" class=\"dg-lbl\">rate tracked</text>\n<rect x=\"190\" y=\"230\" width=\"190\" height=\"60\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"285\" y=\"255\" text-anchor=\"middle\" class=\"dg-t\">Runtime circuit</text>\n<text x=\"285\" y=\"271\" text-anchor=\"middle\" class=\"dg-t\">breaker: rate vs baseline</text>\n<path class=\"dg-hl\" d=\"M285,230 L285,190\" marker-end=\"url(#arwA-guardrails-safety-controls)\"/>\n<text x=\"140\" y=\"213\" text-anchor=\"middle\" class=\"dg-lbl hl\">spike: halt &amp; escalate</text>\n</svg>",
+  "questionIds": [
+    "ccarp-098",
+    "ccarp-099",
+    "ccarp-100",
+    "ccarp-101"
+  ],
+  "dgvi": {
+    "aria": "Một guardrail config do bộ phận quản trị sở hữu đưa vào một cổng tất định kiểm tra hành động của agent trong code chứ không phải trong prompt; những hành động vượt qua một kiểm tra độc lập thứ hai thì được thực thi và được một circuit breaker ở runtime theo dõi, có thể dừng các lời gọi tiếp theo và chuyển lại về cổng khi tỷ lệ duyệt tăng vọt.",
+    "t": [
+      "GUARDRAIL: NHIỀU LỚP, KHÔNG 1 QUY TẮC",
+      "Guardrail config",
+      "do quản trị sở hữu",
+      "Agent sắp",
+      "làm",
+      "Lớp 1: tất định",
+      "cổng (code, không phải prompt)",
+      "pass",
+      "Lớp 2: độc lập",
+      "kiểm tra (tín hiệu khác)",
+      "pass",
+      "Hành động",
+      "thực thi",
+      "theo dõi tỷ lệ",
+      "Circuit breaker",
+      "runtime: tỷ lệ vs baseline",
+      "vọt lên: dừng &amp; escalate"
+    ]
+  }
+}

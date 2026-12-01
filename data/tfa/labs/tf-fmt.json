@@ -1,0 +1,118 @@
+{
+  "cert": "tfa",
+  "domain": 3,
+  "task": "3.7",
+  "code": "3g",
+  "status": "ready",
+  "slug": "tf-fmt",
+  "domainLabel": {
+    "en": "Core Terraform workflow",
+    "vi": "Quy trình làm việc cốt lõi"
+  },
+  "objective": {
+    "en": "Apply formatting and style adjustments to a configuration",
+    "vi": "Áp dụng định dạng và phong cách (formatting) cho cấu hình"
+  },
+  "title": {
+    "en": "One canonical style with terraform fmt",
+    "vi": "Một phong cách chuẩn với terraform fmt"
+  },
+  "lead": {
+    "en": "`terraform fmt` rewrites configuration files into the canonical format, so everyone's code looks the same and diffs show only real changes. With `-check` it becomes a CI gate that changes nothing.",
+    "vi": "`terraform fmt` viết lại các file cấu hình theo định dạng chuẩn, nên code của mọi người trông giống nhau và diff chỉ hiện thay đổi thật. Với `-check`, nó thành một cổng kiểm tra CI mà không sửa gì."
+  },
+  "guideQuote": "Apply formatting and style adjustments to a configuration",
+  "mechanism": {
+    "en": [
+      {
+        "h": "Style arguments waste review time",
+        "p": "When each author indents and aligns differently, diffs fill up with whitespace changes and reviewers lose the real change. A single shared format ends the argument. `terraform fmt` rewrites Terraform configuration files into that canonical format and style."
+      },
+      {
+        "h": "What it changes",
+        "p": "It applies a subset of the language style conventions plus small readability adjustments: two spaces per nesting level, and aligned equals signs for related single-line arguments at the same level. It is deliberately opinionated and has no options for customizing the style, and the canonical format may change in minor ways between Terraform versions."
+      },
+      {
+        "h": "Scope and flags",
+        "p": "By default it scans only the current directory; `-recursive` includes subdirectories. The target can be a directory, a file, or `-` for standard input. By default it overwrites files that need changes. `-check` changes nothing and exits with 0 if everything is formatted, otherwise non-zero with the list of files. `-diff` shows the formatting changes as diffs, `-write=false` stops it overwriting, and `-list=false` stops it listing files."
+      },
+      {
+        "h": "Easy to mix up",
+        "p": "fmt is about layout only. It does not check that the configuration is valid (that is `validate`) and does not compare it with real objects (that is `plan`); it contacts no remote service. The style guide also asks for conventions such as putting arguments before nested blocks and meta-arguments first; fmt enforces only a subset of these, so you still follow the rest. Run `fmt` and `validate` before each commit."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Tranh cãi về phong cách làm mất thời gian review",
+        "p": "Khi mỗi tác giả thụt lề và căn chỉnh một kiểu, diff đầy thay đổi về khoảng trắng và người review mất dấu thay đổi thật. Một định dạng chung chấm dứt cuộc tranh cãi. `terraform fmt` viết lại các file cấu hình Terraform theo định dạng và phong cách chuẩn đó."
+      },
+      {
+        "h": "Nó thay đổi gì",
+        "p": "Nó áp dụng một phần các quy ước phong cách của ngôn ngữ cùng vài chỉnh sửa nhỏ cho dễ đọc: hai dấu cách cho mỗi cấp lồng nhau, và căn thẳng hàng các dấu bằng của những đối số một dòng liên quan ở cùng cấp. Nó cố ý áp đặt một kiểu và không có tùy chọn để tùy biến phong cách, và định dạng chuẩn có thể đổi chút ít giữa các phiên bản Terraform."
+      },
+      {
+        "h": "Phạm vi và các cờ",
+        "p": "Mặc định nó chỉ quét thư mục hiện tại; `-recursive` gồm cả thư mục con. Đích có thể là một thư mục, một file, hoặc `-` cho standard input. Mặc định nó ghi đè các file cần thay đổi. `-check` không sửa gì và thoát với 0 nếu mọi thứ đã đúng định dạng, ngược lại thoát khác 0 kèm danh sách file. `-diff` hiển thị thay đổi định dạng dạng diff, `-write=false` ngăn việc ghi đè, và `-list=false` ngừng việc liệt kê file."
+      },
+      {
+        "h": "Chỗ dễ nhầm",
+        "p": "fmt chỉ lo về cách trình bày. Nó không kiểm tra cấu hình có hợp lệ không (đó là `validate`) và không so sánh với object thật (đó là `plan`); nó không liên hệ dịch vụ từ xa nào. Hướng dẫn phong cách còn đề nghị các quy ước như đặt đối số trước các block lồng và đặt meta-argument lên đầu; fmt chỉ áp dụng một phần, nên phần còn lại bạn vẫn tự theo. Hãy chạy `fmt` và `validate` trước mỗi lần commit."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "Uneven spacing makes every diff noisy; one run of fmt puts all files in the same shape.",
+      "vi": "Khoảng trắng lệch làm mọi diff nhiễu; một lần chạy fmt đưa mọi file về cùng một dạng."
+    },
+    "examples": [
+      {
+        "kind": "hand-formatted",
+        "en": "Each author indents and aligns in their own way. → Pull requests mix whitespace noise with the real change, and reviewers argue about style.",
+        "vi": "Mỗi tác giả tự thụt lề và căn chỉnh theo kiểu riêng. → Pull request lẫn nhiễu khoảng trắng với thay đổi thật, và người review tranh cãi về phong cách."
+      },
+      {
+        "kind": "fmt-and-check",
+        "en": "Run `terraform fmt` before committing and `terraform fmt -check` in CI. → Files share one style, and CI fails with a list of files if someone forgot.",
+        "vi": "Chạy `terraform fmt` trước khi commit và `terraform fmt -check` trong CI. → Các file cùng một phong cách, và CI lỗi kèm danh sách file nếu ai đó quên."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "fmt commands and what they do to a block",
+        "vi": "Các lệnh fmt và tác động lên một block"
+      },
+      "code": "terraform fmt                 # rewrite files in this folder\nterraform fmt -recursive      # also the subfolders\nterraform fmt -check          # change nothing, list unformatted files, exit non-zero if any\nterraform fmt -diff           # show the formatting changes as diffs\n\n# before\nresource \"aws_vpc\" \"main\" {\ncidr_block = \"10.201.0.0/16\"\n    enable_dns_support = true\n  enable_dns_hostnames   = true\n}\n\n# after terraform fmt\nresource \"aws_vpc\" \"main\" {\n  cidr_block           = \"10.201.0.0/16\"\n  enable_dns_support   = true\n  enable_dns_hostnames = true\n}"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 860 230\" role=\"img\" aria-label=\"terraform fmt takes a file with uneven spacing and rewrites it in place into the canonical style with two spaces and aligned equals signs. terraform fmt -check only reports and sets the exit status to 0 when formatted and non-zero otherwise. Both commands cover the current folder, and the recursive flag adds subfolders.\"><defs><marker id=\"arw-tf-fmt\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker></defs><text x=\"430\" y=\"24\" text-anchor=\"middle\" class=\"dg-title\">WHAT FMT CHANGES</text><rect x=\"20\" y=\"44\" width=\"250\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"145\" y=\"67\" text-anchor=\"middle\" class=\"dg-t\">Unformatted file</text><text x=\"145\" y=\"84\" text-anchor=\"middle\" class=\"dg-t\">uneven spacing and indents</text><rect x=\"305\" y=\"44\" width=\"250\" height=\"56\" rx=\"9\" class=\"dg-em\"/><text x=\"430\" y=\"67\" text-anchor=\"middle\" class=\"dg-t\">terraform fmt</text><text x=\"430\" y=\"84\" text-anchor=\"middle\" class=\"dg-t\">rewrites files in place</text><rect x=\"590\" y=\"44\" width=\"250\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"715\" y=\"67\" text-anchor=\"middle\" class=\"dg-t\">Canonical style</text><text x=\"715\" y=\"84\" text-anchor=\"middle\" class=\"dg-t\">two spaces, aligned = signs</text><rect x=\"20\" y=\"150\" width=\"250\" height=\"56\" rx=\"9\" class=\"dg-em\"/><text x=\"145\" y=\"173\" text-anchor=\"middle\" class=\"dg-t\">terraform fmt -check</text><text x=\"145\" y=\"190\" text-anchor=\"middle\" class=\"dg-t\">reports, never rewrites</text><rect x=\"305\" y=\"150\" width=\"250\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"430\" y=\"173\" text-anchor=\"middle\" class=\"dg-t\">Exit status</text><text x=\"430\" y=\"190\" text-anchor=\"middle\" class=\"dg-t\">0 if formatted, else not 0</text><rect x=\"590\" y=\"150\" width=\"250\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"715\" y=\"173\" text-anchor=\"middle\" class=\"dg-t\">Scope of both</text><text x=\"715\" y=\"190\" text-anchor=\"middle\" class=\"dg-t\">current folder; -recursive: all</text><path class=\"dg-arw\" d=\"M270,72 L303,72\" marker-end=\"url(#arw-tf-fmt)\"/><path class=\"dg-arw\" d=\"M555,72 L588,72\" marker-end=\"url(#arw-tf-fmt)\"/><path class=\"dg-arw\" d=\"M270,178 L303,178\" marker-end=\"url(#arw-tf-fmt)\"/></svg>",
+  "dgvi": {
+    "aria": "terraform fmt nhận một file có khoảng trắng lệch và ghi đè nó thành phong cách chuẩn với hai dấu cách và dấu bằng thẳng hàng. terraform fmt -check chỉ báo cáo và đặt mã thoát là 0 khi đã đúng định dạng, khác 0 nếu chưa. Cả hai lệnh bao phủ thư mục hiện tại, và cờ recursive thêm các thư mục con.",
+    "t": [
+      "FMT THAY ĐỔI GÌ",
+      "File chưa định dạng",
+      "khoảng trắng, thụt lề lệch",
+      "terraform fmt",
+      "ghi đè lại file",
+      "Phong cách chuẩn",
+      "hai dấu cách, dấu = thẳng hàng",
+      "terraform fmt -check",
+      "chỉ báo, không ghi đè",
+      "Mã thoát",
+      "0 nếu đúng, ngược lại khác 0",
+      "Phạm vi của cả hai",
+      "thư mục này; -recursive: tất cả"
+    ]
+  },
+  "handson": "ans-01",
+  "handsonNote": {
+    "en": "Step 2 of the lab runs `terraform fmt -check`. It prints nothing and exits normally when every file is already formatted; otherwise it lists the files that are not. Open `network.tf` and look at `enable_dns_support   = true` above `enable_dns_hostnames = true`: the aligned equals signs are what fmt produces. Run only `-check` in this lab, because plain `terraform fmt` would rewrite the lab files.",
+    "vi": "Bước 2 của lab chạy `terraform fmt -check`. Nó không in gì và thoát bình thường khi mọi file đã đúng định dạng; nếu không, nó liệt kê các file chưa đúng. Mở `network.tf` và nhìn `enable_dns_support   = true` nằm trên `enable_dns_hostnames = true`: các dấu bằng thẳng hàng chính là thứ fmt tạo ra. Trong lab này chỉ chạy `-check`, vì `terraform fmt` thường sẽ ghi đè các file của lab."
+  },
+  "questionIds": [
+    "tfa-053",
+    "tfa-054",
+    "tfa-055",
+    "tfa-056"
+  ]
+}

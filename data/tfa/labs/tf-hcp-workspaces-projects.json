@@ -1,0 +1,116 @@
+{
+  "cert": "tfa",
+  "domain": 8,
+  "task": "8.3",
+  "code": "8c",
+  "status": "ready",
+  "slug": "tf-hcp-workspaces-projects",
+  "domainLabel": {
+    "en": "HCP Terraform",
+    "vi": "HCP Terraform"
+  },
+  "objective": {
+    "en": "Describe how to organize and use HCP Terraform workspaces and projects",
+    "vi": "Mô tả cách tổ chức và dùng workspace và project của HCP Terraform"
+  },
+  "title": {
+    "en": "Workspaces hold the work, projects group the workspaces",
+    "vi": "Workspace chứa công việc, project gom các workspace lại"
+  },
+  "lead": {
+    "en": "An HCP Terraform workspace is one complete unit of infrastructure with its own configuration, variables, state and run history, and a project is a folder that groups workspaces so access and shared settings are handled together.",
+    "vi": "Workspace của HCP Terraform là một đơn vị hạ tầng trọn vẹn với cấu hình, biến, state và lịch sử run riêng, còn project là thư mục gom các workspace để xử lý quyền và thiết lập dùng chung cùng nhau."
+  },
+  "guideQuote": "Describe how to organize and use HCP Terraform workspaces and projects",
+  "mechanism": {
+    "en": [
+      {
+        "h": "One folder per environment does not scale",
+        "p": "A team may manage a network, several apps and a few environments of each. If they all share one state, one set of variables and one set of permissions, every change risks everything else. You want separate units that can be planned, locked and approved on their own."
+      },
+      {
+        "h": "Workspaces, projects and variable sets",
+        "p": "A workspace holds everything Terraform needs for one collection of infrastructure: the configuration, the variable values, the state with its earlier versions, the credentials as sensitive variables, and the run history. A project is a folder that holds one or more workspaces, and you set team access once on the project. A variable set is a group of variables that you attach where it is needed."
+      },
+      {
+        "h": "What the exam asks",
+        "p": "An HCP Terraform workspace differs from a Terraform CLI workspace: the CLI one is optional and only separates several state files inside one working directory, while the HCP Terraform one is required and is the unit for state, variables, permissions and runs. A variable set can be global, which covers all current and future workspaces, or scoped to chosen projects or workspaces. A workspace can be locked, which blocks applies and many plans until it is unlocked."
+      },
+      {
+        "h": "Easy to mix up",
+        "p": "The word workspace means two things, so check whether the question is about the CLI command or the HCP Terraform unit. Tags label workspaces and projects but do not grant access; team access is what grants it. A permission at the organization scope does not override a workspace permission, and permissions add up. Only the user who locked a workspace can unlock it, although admins can force an unlock. Moving a workspace to another project needs the right permissions on both projects."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Một thư mục cho mỗi môi trường thì không mở rộng được",
+        "p": "Một nhóm có thể quản lý mạng, vài ứng dụng và vài môi trường cho mỗi ứng dụng. Nếu tất cả dùng chung một state, một bộ biến và một bộ quyền, thì mỗi thay đổi đều đặt mọi thứ khác vào rủi ro. Bạn cần các đơn vị tách biệt, có thể plan, khóa và duyệt riêng."
+      },
+      {
+        "h": "Workspace, project và variable set",
+        "p": "Workspace chứa mọi thứ Terraform cần cho một tập hạ tầng: cấu hình, giá trị biến, state cùng các phiên bản cũ, credential dưới dạng biến sensitive, và lịch sử run. Project là thư mục chứa một hoặc nhiều workspace, và bạn cấp quyền cho team một lần ở project. Variable set là nhóm biến mà bạn gắn vào nơi cần dùng."
+      },
+      {
+        "h": "Đề hay hỏi gì",
+        "p": "Workspace của HCP Terraform khác workspace của Terraform CLI: workspace CLI là tùy chọn và chỉ tách nhiều file state trong cùng một thư mục làm việc, còn workspace HCP Terraform là bắt buộc và là đơn vị cho state, biến, quyền và run. Variable set có thể là global, bao phủ mọi workspace hiện có và sau này, hoặc gắn cho các project hay workspace được chọn. Workspace có thể bị khóa, việc này chặn apply và nhiều loại plan cho đến khi mở khóa."
+      },
+      {
+        "h": "Chỗ dễ nhầm",
+        "p": "Chữ workspace mang hai nghĩa, nên hãy xem câu hỏi nói về lệnh CLI hay về đơn vị của HCP Terraform. Tag gắn nhãn cho workspace và project nhưng không cấp quyền; team access mới cấp quyền. Quyền ở phạm vi organization không ghi đè quyền ở workspace, và các quyền cộng dồn. Chỉ người đã khóa mới mở khóa được workspace, dù admin có thể ép mở khóa. Chuyển workspace sang project khác cần đủ quyền ở cả hai project."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "One workspace for everything couples dev and prod; one workspace per unit, grouped in a project, keeps state and permissions separate while shared credentials come from one variable set.",
+      "vi": "Một workspace cho tất cả khiến dev và prod dính vào nhau; mỗi đơn vị một workspace, gom trong project, giữ state và quyền tách biệt trong khi credential dùng chung đến từ một variable set."
+    },
+    "examples": [
+      {
+        "kind": "one-workspace-for-all",
+        "en": "Keep dev and prod in a single workspace with one state and one set of variables. → Every plan covers both, one lock blocks both, and a mistake in dev can reach prod.",
+        "vi": "Để dev và prod trong một workspace với một state và một bộ biến. → Mỗi plan bao cả hai, một lần khóa chặn cả hai, và lỗi ở dev có thể lan tới prod."
+      },
+      {
+        "kind": "workspace-per-unit",
+        "en": "Create one workspace per environment inside a project and attach a variable set for the shared credentials. → Each workspace has its own state, lock and run history, and the team gets access once at the project.",
+        "vi": "Tạo một workspace cho mỗi môi trường trong một project và gắn một variable set cho credential dùng chung. → Mỗi workspace có state, khóa và lịch sử run riêng, và team được cấp quyền một lần ở project."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "A project, a workspace in it, and a global variable set, plus the CLI workspace for contrast",
+        "vi": "Một project, một workspace trong đó và một variable set global, kèm workspace CLI để so sánh"
+      },
+      "code": "resource \"tfe_project\" \"platform\" {\n  name         = \"demo-platform\"\n  organization = \"demo-org\"\n}\n\nresource \"tfe_workspace\" \"network\" {\n  name         = \"demo-network\"\n  organization = \"demo-org\"\n  project_id   = tfe_project.platform.id\n}\n\n# global = true applies the set to all current and future workspaces\nresource \"tfe_variable_set\" \"credentials\" {\n  name         = \"demo-cloud-credentials\"\n  organization = \"demo-org\"\n  global       = true\n}\n\n# Not the same thing: a Terraform CLI workspace only separates state files\n# inside one working directory.\n#   terraform workspace new dev"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 860 310\" role=\"img\" aria-label=\"A project named demo-platform is a folder that holds two workspaces, demo-network and demo-app. Each workspace has its own configuration, variables and state. A variable set supplies shared credentials to both workspaces.\"><defs><marker id=\"arw-tf-hcp-workspaces-projects\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker></defs><text x=\"430\" y=\"24\" text-anchor=\"middle\" class=\"dg-title\">A PROJECT GROUPS WORKSPACES</text><rect x=\"330\" y=\"50\" width=\"200\" height=\"56\" rx=\"9\" class=\"dg-em\"/><text x=\"430\" y=\"73\" text-anchor=\"middle\" class=\"dg-t\">Project</text><text x=\"430\" y=\"90\" text-anchor=\"middle\" class=\"dg-t\">demo-platform</text><rect x=\"150\" y=\"150\" width=\"220\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"260\" y=\"173\" text-anchor=\"middle\" class=\"dg-t\">Workspace demo-network</text><text x=\"260\" y=\"190\" text-anchor=\"middle\" class=\"dg-t\">config, variables, state</text><rect x=\"490\" y=\"150\" width=\"220\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"600\" y=\"173\" text-anchor=\"middle\" class=\"dg-t\">Workspace demo-app</text><text x=\"600\" y=\"190\" text-anchor=\"middle\" class=\"dg-t\">config, variables, state</text><rect x=\"330\" y=\"236\" width=\"200\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"430\" y=\"259\" text-anchor=\"middle\" class=\"dg-t\">Variable set</text><text x=\"430\" y=\"276\" text-anchor=\"middle\" class=\"dg-t\">shared credentials</text><path class=\"dg-arw\" d=\"M400,106 L300,148\" marker-end=\"url(#arw-tf-hcp-workspaces-projects)\"/><path class=\"dg-arw\" d=\"M460,106 L560,148\" marker-end=\"url(#arw-tf-hcp-workspaces-projects)\"/><path class=\"dg-arw\" d=\"M380,236 L300,208\" marker-end=\"url(#arw-tf-hcp-workspaces-projects)\"/><path class=\"dg-arw\" d=\"M480,236 L560,208\" marker-end=\"url(#arw-tf-hcp-workspaces-projects)\"/></svg>",
+  "dgvi": {
+    "aria": "Project demo-platform là một thư mục chứa hai workspace, demo-network và demo-app. Mỗi workspace có cấu hình, biến và state riêng. Một variable set cấp credential dùng chung cho cả hai workspace.",
+    "t": [
+      "PROJECT GOM CÁC WORKSPACE",
+      "Project",
+      "demo-platform",
+      "Workspace demo-network",
+      "cấu hình, biến, state",
+      "Workspace demo-app",
+      "cấu hình, biến, state",
+      "Variable set",
+      "credential dùng chung"
+    ]
+  },
+  "handsonNone": {
+    "kind": "read",
+    "reason": {
+      "en": "Projects, workspaces and variable sets in HCP Terraform need an organization, which the labs in this course do not set up. Learn them by reading; the questions check the behavior described here.",
+      "vi": "Project, workspace và variable set trong HCP Terraform cần một organization, mà các lab của khóa này không dựng. Hãy học bằng cách đọc; các câu hỏi kiểm tra đúng hành vi được mô tả ở đây."
+    }
+  },
+  "questionIds": [
+    "tfa-143",
+    "tfa-144",
+    "tfa-145",
+    "tfa-146"
+  ]
+}

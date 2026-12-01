@@ -1,0 +1,116 @@
+{
+  "cert": "tfa",
+  "domain": 2,
+  "task": "2.1",
+  "code": "2a",
+  "status": "ready",
+  "slug": "tf-provider-versions",
+  "domainLabel": {
+    "en": "Terraform fundamentals",
+    "vi": "Nền tảng Terraform"
+  },
+  "objective": {
+    "en": "Install and version Terraform providers",
+    "vi": "Cài đặt và đặt phiên bản cho provider Terraform"
+  },
+  "title": {
+    "en": "Choosing which provider to install, and which versions are allowed",
+    "vi": "Chọn provider nào để cài và cho phép những phiên bản nào"
+  },
+  "lead": {
+    "en": "Providers are plugins that come separately from Terraform. You declare each one with a source and a version constraint, `terraform init` installs it, and the lock file remembers the exact version that was chosen.",
+    "vi": "Provider là plugin đi riêng khỏi Terraform. Bạn khai báo từng provider với nguồn và ràng buộc phiên bản, `terraform init` cài nó, và lock file nhớ đúng phiên bản đã được chọn."
+  },
+  "guideQuote": "Install and version Terraform providers",
+  "mechanism": {
+    "en": [
+      {
+        "h": "Terraform ships without any provider",
+        "p": "Terraform itself knows the language and the workflow, but nothing about AWS or any other platform. Providers are separate plugins, with their own version numbers and release schedule, and `terraform init` downloads the ones your configuration needs. So the configuration has to say which providers it needs and which versions are acceptable."
+      },
+      {
+        "h": "Declare the source and the version",
+        "p": "The `required_providers` block, inside `terraform`, has one entry per provider: a local name, a `source` and a `version` constraint. A source address is `[HOSTNAME/]NAMESPACE/TYPE`, for example `hashicorp/aws`; without a hostname, Terraform uses the public registry at `registry.terraform.io`. If you omit `source`, Terraform assumes the `hashicorp` namespace, but writing it out is the recommended habit."
+      },
+      {
+        "h": "Constraints and the lock file",
+        "p": "A constraint combines operators: `~> 6.0` allows 6.x but not 7.0, `>= 1.12.0, < 2.0.0` needs both conditions, and a plain version number pins exactly. The first `terraform init` picks the newest version that fits and writes it, with package hashes, to `.terraform.lock.hcl`. Later runs of `init` reuse the recorded version, and `terraform init -upgrade` ignores it and picks the newest allowed one again. Commit the lock file."
+      },
+      {
+        "h": "Easy to mix up",
+        "p": "`required_version` limits the Terraform CLI, not providers; providers are limited in `required_providers`. The lock file tracks providers only, never modules, and you should not edit it by hand. Upgrading the CLI does not upgrade providers. A pre-release version is chosen only by an exact match, never by `>=` or `~>`."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Terraform không đi kèm provider nào",
+        "p": "Bản thân Terraform biết ngôn ngữ và quy trình, nhưng không biết gì về AWS hay nền tảng nào khác. Provider là các plugin riêng, có số phiên bản và lịch phát hành riêng, và `terraform init` tải những provider mà cấu hình cần. Vì vậy cấu hình phải nói rõ cần provider nào và chấp nhận những phiên bản nào."
+      },
+      {
+        "h": "Khai báo nguồn và phiên bản",
+        "p": "Khối `required_providers`, nằm trong `terraform`, có một mục cho mỗi provider: tên cục bộ, `source` và ràng buộc `version`. Địa chỉ nguồn có dạng `[HOSTNAME/]NAMESPACE/TYPE`, ví dụ `hashicorp/aws`; không có hostname thì Terraform dùng registry công khai `registry.terraform.io`. Nếu bỏ `source`, Terraform tự coi là namespace `hashicorp`, nhưng viết rõ ra vẫn là thói quen được khuyên."
+      },
+      {
+        "h": "Ràng buộc và lock file",
+        "p": "Ràng buộc kết hợp các toán tử: `~> 6.0` cho phép 6.x nhưng không cho 7.0, `>= 1.12.0, < 2.0.0` cần cả hai điều kiện, và một số phiên bản trơn là ghim chính xác. Lần `terraform init` đầu tiên chọn phiên bản mới nhất phù hợp và ghi nó cùng mã băm của gói vào `.terraform.lock.hcl`. Các lần `init` sau dùng lại phiên bản đã ghi, còn `terraform init -upgrade` bỏ qua nó và chọn lại bản mới nhất được phép. Hãy commit lock file."
+      },
+      {
+        "h": "Chỗ dễ nhầm",
+        "p": "`required_version` giới hạn Terraform CLI chứ không giới hạn provider; provider được giới hạn trong `required_providers`. Lock file chỉ theo dõi provider, không bao giờ theo dõi module, và bạn không nên sửa nó bằng tay. Nâng cấp CLI không nâng cấp provider. Phiên bản tiền phát hành (pre-release) chỉ được chọn khi khớp chính xác, không bao giờ qua `>=` hay `~>`."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "With no version constraint, any new major release of a provider can arrive on the next init; a constraint keeps upgrades inside a range you have tested, and the lock file keeps every run on the same version.",
+      "vi": "Không có ràng buộc phiên bản, bản major mới của provider có thể đến ngay ở lần init sau; có ràng buộc thì việc nâng cấp nằm trong khoảng bạn đã thử, và lock file giữ mọi lần chạy ở cùng một phiên bản."
+    },
+    "examples": [
+      {
+        "kind": "no-constraint",
+        "en": "Declare `source = \"hashicorp/aws\"` with no `version`, and run `terraform init` on a new machine months later. → Terraform installs the newest release, which may be a new major version that your code was never tested with.",
+        "vi": "Khai báo `source = \"hashicorp/aws\"` mà không có `version`, rồi chạy `terraform init` trên một máy mới vài tháng sau. → Terraform cài bản mới nhất, có thể là bản major mới mà code của bạn chưa từng được thử."
+      },
+      {
+        "kind": "constraint-and-lock",
+        "en": "Add `version = \"~> 6.0\"`, run `terraform init` and commit `.terraform.lock.hcl`. → Everyone gets a 6.x release, the same one the lock file recorded, until someone runs `init -upgrade` on purpose.",
+        "vi": "Thêm `version = \"~> 6.0\"`, chạy `terraform init` và commit `.terraform.lock.hcl`. → Mọi người nhận một bản 6.x, đúng bản mà lock file đã ghi, cho đến khi có người chủ động chạy `init -upgrade`."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Version settings for the CLI and for a provider",
+        "vi": "Thiết lập phiên bản cho CLI và cho một provider"
+      },
+      "code": "terraform {\n  # limits the Terraform CLI, not providers\n  required_version = \">= 1.12.0, < 2.0.0\"\n\n  required_providers {\n    aws = {\n      source  = \"hashicorp/aws\"   # registry.terraform.io/hashicorp/aws\n      version = \"~> 6.0\"          # 6.x allowed, 7.0 is not\n    }\n  }\n}\n\n# terraform init              picks the newest 6.x, writes .terraform.lock.hcl\n# terraform init              later runs reinstall the version in the lock file\n# terraform init -upgrade     ignores the lock file, picks the newest allowed 6.x"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 860 240\" role=\"img\" aria-label=\"The required_providers block gives a source and a version constraint. terraform init looks the provider up in the registry, downloads and installs the plugin, and records the chosen version and hashes in the lock file.\"><defs><marker id=\"arw-tf-provider-versions\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker></defs><text x=\"430\" y=\"24\" text-anchor=\"middle\" class=\"dg-title\">FROM CONSTRAINT TO INSTALLED PLUGIN</text><rect x=\"20\" y=\"70\" width=\"180\" height=\"56\" rx=\"9\" class=\"dg-em\"/><text x=\"110\" y=\"93\" text-anchor=\"middle\" class=\"dg-t\">required_providers</text><text x=\"110\" y=\"110\" text-anchor=\"middle\" class=\"dg-t\">source + version</text><rect x=\"230\" y=\"70\" width=\"180\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"320\" y=\"93\" text-anchor=\"middle\" class=\"dg-t\">terraform init</text><text x=\"320\" y=\"110\" text-anchor=\"middle\" class=\"dg-t\">picks a version</text><rect x=\"440\" y=\"70\" width=\"180\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"530\" y=\"93\" text-anchor=\"middle\" class=\"dg-t\">Registry</text><text x=\"530\" y=\"110\" text-anchor=\"middle\" class=\"dg-t\">registry.terraform.io</text><rect x=\"650\" y=\"70\" width=\"190\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"745\" y=\"93\" text-anchor=\"middle\" class=\"dg-t\">Provider plugin</text><text x=\"745\" y=\"110\" text-anchor=\"middle\" class=\"dg-t\">downloaded, installed</text><path class=\"dg-arw\" marker-end=\"url(#arw-tf-provider-versions)\" d=\"M200,98 L228,98\"/><path class=\"dg-arw\" marker-end=\"url(#arw-tf-provider-versions)\" d=\"M410,98 L438,98\"/><path class=\"dg-arw\" marker-end=\"url(#arw-tf-provider-versions)\" d=\"M620,98 L648,98\"/><rect x=\"230\" y=\"170\" width=\"400\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"430\" y=\"193\" text-anchor=\"middle\" class=\"dg-t\">.terraform.lock.hcl</text><text x=\"430\" y=\"210\" text-anchor=\"middle\" class=\"dg-t\">records the chosen version and hashes</text><path class=\"dg-arw\" marker-end=\"url(#arw-tf-provider-versions)\" d=\"M320,126 L320,168\"/></svg>",
+  "dgvi": {
+    "aria": "Khối required_providers đưa ra nguồn và ràng buộc phiên bản. terraform init tra provider trên registry, tải và cài plugin, rồi ghi phiên bản đã chọn cùng mã băm vào lock file.",
+    "t": [
+      "TỪ RÀNG BUỘC ĐẾN PLUGIN ĐÃ CÀI",
+      "required_providers",
+      "nguồn + phiên bản",
+      "terraform init",
+      "chọn một phiên bản",
+      "Registry",
+      "registry.terraform.io",
+      "Provider plugin",
+      "được tải và cài",
+      ".terraform.lock.hcl",
+      "ghi phiên bản đã chọn và mã băm"
+    ]
+  },
+  "handson": "ans-01",
+  "handsonNote": {
+    "en": "Open `terraform.tf` in the lab: it pins the CLI with `required_version = \">= 1.12.0, < 2.0.0\"` and the AWS provider with `source = \"hashicorp/aws\"` and `version = \"~> 6.0\"`. The first lab step, `terraform init`, picks a 6.x release and creates `.terraform.lock.hcl` in the lab folder; open it and compare the recorded version with the constraint. The second lab, `ans-02-tgw-vpn`, repeats the same `terraform.tf`.",
+    "vi": "Mở `terraform.tf` trong lab: file ghim CLI bằng `required_version = \">= 1.12.0, < 2.0.0\"` và provider AWS bằng `source = \"hashicorp/aws\"` cùng `version = \"~> 6.0\"`. Bước đầu của lab, `terraform init`, chọn một bản 6.x và tạo `.terraform.lock.hcl` trong thư mục lab; hãy mở file đó và so phiên bản đã ghi với ràng buộc. Lab thứ hai, `ans-02-tgw-vpn`, lặp lại đúng `terraform.tf` này."
+  },
+  "questionIds": [
+    "tfa-013",
+    "tfa-014",
+    "tfa-015",
+    "tfa-016"
+  ]
+}

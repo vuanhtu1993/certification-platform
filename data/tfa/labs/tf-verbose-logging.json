@@ -1,0 +1,116 @@
+{
+  "cert": "tfa",
+  "domain": 7,
+  "task": "7.3",
+  "code": "7c",
+  "status": "ready",
+  "slug": "tf-verbose-logging",
+  "domainLabel": {
+    "en": "Maintain infrastructure with Terraform",
+    "vi": "Duy trì hạ tầng bằng Terraform"
+  },
+  "objective": {
+    "en": "Describe when and how to use verbose logging",
+    "vi": "Mô tả khi nào và cách dùng log chi tiết (verbose logging)"
+  },
+  "title": {
+    "en": "Turning on the detailed log when output is not enough",
+    "vi": "Bật log chi tiết khi đầu ra thường chưa đủ"
+  },
+  "lead": {
+    "en": "When an error message does not explain itself, set `TF_LOG` to a level, rerun the command, and read what Terraform and the provider did step by step.",
+    "vi": "Khi thông báo lỗi không tự giải thích được, hãy đặt `TF_LOG` ở một mức, chạy lại lệnh và đọc xem Terraform và provider đã làm gì từng bước."
+  },
+  "guideQuote": "Describe when and how to use verbose logging",
+  "mechanism": {
+    "en": [
+      {
+        "h": "Normal output hides the detail",
+        "p": "`plan` and `apply` print a short summary and the error text, and that is usually enough. Sometimes it is not: a provider error says nothing about the cause, or you suspect a bug in Terraform itself. Then you need to see what is happening inside, including how the provider talks to the cloud API."
+      },
+      {
+        "h": "Set TF_LOG, then rerun",
+        "p": "Setting the environment variable `TF_LOG` turns on detailed logs, written to stderr. The levels, from most to least verbose, are TRACE, DEBUG, INFO, WARN and ERROR; TRACE is the most detailed. `TF_LOG=JSON` gives TRACE-level logs in JSON, a format that may change without notice. To switch logging off, unset the variable or set it to `off`."
+      },
+      {
+        "h": "Core, provider and file",
+        "p": "`TF_LOG_CORE` and `TF_LOG_PROVIDER` take the same levels but turn on only one part: Terraform core, or the provider plugins. `TF_LOG_PATH` sends the logs to a file and appends to it, which keeps a record you can search. The log you attach to a bug report is usually TRACE level."
+      },
+      {
+        "h": "Easy to mix up",
+        "p": "`TF_LOG_PATH` on its own enables nothing: `TF_LOG` must also be set for any logging to happen. The variables stay in your shell until you unset them, so a forgotten `TF_LOG=TRACE` makes every later command noisy and the file keeps growing. Logs record what Terraform and the provider did, so check a log file before you share it."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Đầu ra thường giấu bớt chi tiết",
+        "p": "`plan` và `apply` in một bản tóm tắt ngắn và nội dung lỗi, và thường như vậy là đủ. Đôi khi không đủ: lỗi từ provider không nói gì về nguyên nhân, hoặc bạn nghi có bug trong chính Terraform. Lúc đó bạn cần thấy bên trong đang diễn ra gì, kể cả cách provider nói chuyện với API của cloud."
+      },
+      {
+        "h": "Đặt TF_LOG rồi chạy lại",
+        "p": "Đặt biến môi trường `TF_LOG` sẽ bật log chi tiết, ghi ra stderr. Các mức, từ nhiều chi tiết nhất đến ít nhất, là TRACE, DEBUG, INFO, WARN và ERROR; TRACE chi tiết nhất. `TF_LOG=JSON` cho log mức TRACE ở dạng JSON, một định dạng có thể đổi mà không báo trước. Muốn tắt log, bỏ đặt biến hoặc đặt nó là `off`."
+      },
+      {
+        "h": "Core, provider và file",
+        "p": "`TF_LOG_CORE` và `TF_LOG_PROVIDER` nhận cùng các mức nhưng chỉ bật một phần: Terraform core, hoặc các provider plugin. `TF_LOG_PATH` đưa log vào một file và ghi nối tiếp, giữ lại một bản ghi để bạn tìm kiếm. Log đính kèm khi báo lỗi thường là mức TRACE."
+      },
+      {
+        "h": "Chỗ dễ nhầm",
+        "p": "Chỉ đặt `TF_LOG_PATH` thì không bật gì cả: phải đặt thêm `TF_LOG` thì mới có log. Các biến còn trong shell cho đến khi bạn bỏ đặt, nên quên `TF_LOG=TRACE` làm mọi lệnh sau đó ồn ào và file cứ lớn dần. Log ghi lại những gì Terraform và provider đã làm, nên hãy kiểm tra file log trước khi chia sẻ."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "Running the same failing command again only repeats the same short message; with a level set, the same run explains itself, and a path keeps the log to search.",
+      "vi": "Chạy lại đúng lệnh lỗi chỉ lặp lại thông báo ngắn đó; đặt một mức log thì cùng lần chạy ấy tự giải thích, và một đường dẫn giữ log lại để tìm kiếm."
+    },
+    "examples": [
+      {
+        "kind": "rerun-blind",
+        "en": "`terraform plan` fails with a short provider error, so you run it again and again. → The same message every time, and nothing new about the cause.",
+        "vi": "`terraform plan` lỗi với một thông báo ngắn từ provider, nên bạn chạy đi chạy lại. → Lần nào cũng cùng một thông báo, không thêm gì về nguyên nhân."
+      },
+      {
+        "kind": "log-and-read",
+        "en": "Set `TF_LOG=TRACE` and `TF_LOG_PATH=./terraform.log`, run `terraform plan` once, then search the file from the final error upward. → You see which step failed and what the provider did just before it.",
+        "vi": "Đặt `TF_LOG=TRACE` và `TF_LOG_PATH=./terraform.log`, chạy `terraform plan` một lần, rồi tìm trong file từ lỗi cuối ngược lên. → Bạn thấy bước nào lỗi và provider đã làm gì ngay trước đó."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Turn the log on, read it, turn it off",
+        "vi": "Bật log, đọc log, rồi tắt"
+      },
+      "code": "# bash or zsh\nexport TF_LOG=TRACE\nexport TF_LOG_PATH=./terraform.log\nterraform plan\n\n# PowerShell\n$env:TF_LOG = \"TRACE\"\n$env:TF_LOG_PATH = \".\\terraform.log\"\nterraform plan\n\n# only the provider plugins, on the screen\nexport TF_LOG_PROVIDER=DEBUG\n\n# turn it off again\nunset TF_LOG TF_LOG_PATH TF_LOG_PROVIDER\nRemove-Item Env:TF_LOG, Env:TF_LOG_PATH   # PowerShell"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 860 280\" role=\"img\" aria-label=\"Setting a level with TF_LOG turns on logs from Terraform core, controlled by TF_LOG_CORE, and from provider plugins, controlled by TF_LOG_PROVIDER. Both write log lines to stderr or to the file named by TF_LOG_PATH. TF_LOG_PATH alone logs nothing.\"><defs><marker id=\"arw-tf-verbose-logging\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker></defs><text x=\"430\" y=\"24\" text-anchor=\"middle\" class=\"dg-title\">SET A LEVEL, READ THE LOG</text><rect x=\"20\" y=\"80\" width=\"180\" height=\"56\" rx=\"9\" class=\"dg-em\"/><text x=\"110\" y=\"103\" text-anchor=\"middle\" class=\"dg-t\">Set a level</text><text x=\"110\" y=\"120\" text-anchor=\"middle\" class=\"dg-t\">TF_LOG=TRACE</text><rect x=\"330\" y=\"50\" width=\"200\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"430\" y=\"73\" text-anchor=\"middle\" class=\"dg-t\">Terraform core</text><text x=\"430\" y=\"90\" text-anchor=\"middle\" class=\"dg-t\">TF_LOG_CORE</text><rect x=\"330\" y=\"140\" width=\"200\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"430\" y=\"163\" text-anchor=\"middle\" class=\"dg-t\">Provider plugins</text><text x=\"430\" y=\"180\" text-anchor=\"middle\" class=\"dg-t\">TF_LOG_PROVIDER</text><rect x=\"660\" y=\"95\" width=\"180\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"750\" y=\"118\" text-anchor=\"middle\" class=\"dg-t\">Log lines</text><text x=\"750\" y=\"135\" text-anchor=\"middle\" class=\"dg-t\">stderr or log file</text><path class=\"dg-arw\" d=\"M200,98 L328,78\" marker-end=\"url(#arw-tf-verbose-logging)\"/><path class=\"dg-arw\" d=\"M200,118 L328,168\" marker-end=\"url(#arw-tf-verbose-logging)\"/><path class=\"dg-arw\" d=\"M530,78 L658,115\" marker-end=\"url(#arw-tf-verbose-logging)\"/><path class=\"dg-arw\" d=\"M530,168 L658,131\" marker-end=\"url(#arw-tf-verbose-logging)\"/><rect x=\"660\" y=\"206\" width=\"180\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"750\" y=\"229\" text-anchor=\"middle\" class=\"dg-t\">TF_LOG_PATH alone</text><text x=\"750\" y=\"246\" text-anchor=\"middle\" class=\"dg-t\">logs nothing</text><path class=\"dg-arw\" d=\"M750,206 L750,153\" marker-end=\"url(#arw-tf-verbose-logging)\"/></svg>",
+  "dgvi": {
+    "aria": "Đặt một mức bằng TF_LOG sẽ bật log từ Terraform core, điều khiển bởi TF_LOG_CORE, và từ các provider plugin, điều khiển bởi TF_LOG_PROVIDER. Cả hai ghi dòng log ra stderr hoặc vào file có tên trong TF_LOG_PATH. Chỉ đặt TF_LOG_PATH thì không có log.",
+    "t": [
+      "ĐẶT MỨC LOG, RỒI ĐỌC LOG",
+      "Đặt mức log",
+      "TF_LOG=TRACE",
+      "Terraform core",
+      "TF_LOG_CORE",
+      "Provider plugin",
+      "TF_LOG_PROVIDER",
+      "Dòng log",
+      "stderr hoặc file log",
+      "TF_LOG_PATH một mình",
+      "không ghi log nào"
+    ]
+  },
+  "handson": "ans-01",
+  "handsonNote": {
+    "en": "Run the lab's preview step, `terraform plan -out=tfplan`, again with `TF_LOG=TRACE` and `TF_LOG_PATH` set, then open the log file and find the lines where the AWS provider reads the data sources in the code, such as `aws_ec2_instance_type_offerings` in `network.tf` and `aws_ssm_parameter` in `compute.tf`. Unset both variables afterwards and do not share or commit the log file.",
+    "vi": "Chạy lại bước xem trước của lab, `terraform plan -out=tfplan`, với `TF_LOG=TRACE` và `TF_LOG_PATH` đã đặt, rồi mở file log và tìm các dòng nơi provider AWS đọc các data source trong code, như `aws_ec2_instance_type_offerings` trong `network.tf` và `aws_ssm_parameter` trong `compute.tf`. Chạy xong hãy bỏ đặt cả hai biến, và đừng chia sẻ hay commit file log."
+  },
+  "questionIds": [
+    "tfa-131",
+    "tfa-132",
+    "tfa-133",
+    "tfa-134"
+  ]
+}

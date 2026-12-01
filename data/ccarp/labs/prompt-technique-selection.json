@@ -1,0 +1,112 @@
+{
+  "cert": "ccarp",
+  "domain": 2,
+  "task": "2.3",
+  "status": "ready",
+  "slug": "prompt-technique-selection",
+  "domainLabel": {
+    "en": "Claude Models, Prompting & Context Engineering",
+    "vi": "Model Claude, prompting và context engineering"
+  },
+  "objective": {
+    "en": "Prompt techniques",
+    "vi": "Kỹ thuật prompt"
+  },
+  "weight": "13%",
+  "title": {
+    "en": "Choosing the right prompting technique",
+    "vi": "Chọn đúng kỹ thuật prompt"
+  },
+  "lead": {
+    "en": "Zero-shot, few-shot, chain-of-thought aren't three options to try in order — each one fixes a specific kind of failure, and using the wrong one just wastes tokens without touching the actual bug.",
+    "vi": "Zero-shot, few-shot, chain-of-thought không phải ba lựa chọn để thử lần lượt — mỗi kỹ thuật sửa đúng một loại lỗi cụ thể, và dùng sai kỹ thuật chỉ tốn thêm token mà không chạm được vào lỗi thật."
+  },
+  "guideQuote": "Apply prompt engineering techniques (zero-shot, few-shot, chain-of-thought)",
+  "mechanism": {
+    "en": [
+      {
+        "h": "Zero-shot is the default — instructions alone",
+        "p": "A zero-shot prompt states the task and criteria with no examples, and for most tasks that abstract description is enough. It stays the right choice until a specific, recurring failure shows it isn't."
+      },
+      {
+        "h": "Ambiguous overlap calls for a concrete precedent",
+        "p": "When two categories' descriptions both plausibly match an input and the model picks inconsistently between them, more abstract description doesn't say which one wins. A few-shot example showing that exact overlap, paired with the intended category and a short reason, gives the model a concrete case to pattern-match against."
+      },
+      {
+        "h": "A multi-step error calls for chain-of-thought instead",
+        "p": "When a calculation with several ordered steps is collapsed into one leap to a final number, and the error could have entered at any step, asking the model to work through each step explicitly — in order, with a running total — gives it room to apply each rule correctly and leaves a visible trail for checking where an error crept in."
+      },
+      {
+        "h": "Few-shot has real costs and is not a universal win",
+        "p": "Every example is tokens spent on every call, so a few-shot prompt carries a real, recurring cost. The examples chosen can also bias the model toward the specific patterns shown, hurting inputs that differ from them — and no single technique outperforms the others on every task type, so the fix has to match the specific failure, not a default habit."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Zero-shot là mặc định — chỉ có chỉ dẫn",
+        "p": "Một prompt zero-shot nêu tác vụ và tiêu chí mà không kèm ví dụ nào, và với phần lớn tác vụ mô tả trừu tượng đó là đủ. Nó vẫn là lựa chọn đúng cho tới khi một lỗi cụ thể, hay lặp lại cho thấy nó không đủ."
+      },
+      {
+        "h": "Chồng lấn mập mờ cần một tiền lệ cụ thể",
+        "p": "Khi mô tả của hai nhóm đều có vẻ khớp với cùng một input và model chọn không nhất quán giữa chúng, thêm mô tả trừu tượng không nói cho model biết nhóm nào thắng. Một ví dụ few-shot cho đúng kiểu chồng lấn đó, kèm nhóm đúng và một lý do ngắn, cho model một ca cụ thể để đối chiếu theo khuôn mẫu."
+      },
+      {
+        "h": "Lỗi nhiều bước cần chain-of-thought thay vào đó",
+        "p": "Khi một phép tính có nhiều bước theo thứ tự bị gộp thành một bước nhảy thẳng tới con số cuối, và lỗi có thể lọt vào ở bất kỳ bước nào, yêu cầu model trình bày rõ từng bước — theo đúng thứ tự, kèm một tổng đang cộng dồn — cho model không gian để áp dụng đúng từng quy tắc, đồng thời để lại một dấu vết để xem lại lỗi lọt vào đâu."
+      },
+      {
+        "h": "Few-shot có chi phí thật, không phải lúc nào cũng thắng",
+        "p": "Mỗi ví dụ là token phải trả ở mỗi lần gọi, nên một prompt few-shot mang theo một chi phí thực, lặp lại. Các ví dụ được chọn cũng có thể ghim model vào đúng khuôn mẫu được cho xem, làm hại tới input khác đi — và không kỹ thuật nào luôn vượt trội các kỹ thuật còn lại trên mọi loại tác vụ, nên cách sửa phải khớp với đúng loại lỗi, không phải một thói quen mặc định."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "Two different prompt failures, two different fixes: a ticket that mixes billing and login gets a few-shot example showing that exact overlap resolved, while a prorated-refund calculation gets chain-of-thought instead of another example.",
+      "vi": "Hai lỗi prompt khác nhau, hai cách sửa khác nhau: một ticket vừa nhắc thanh toán vừa nhắc đăng nhập được cho thêm một ví dụ few-shot giải quyết đúng kiểu chồng lấn đó, còn một phép tính hoàn tiền theo tỷ lệ được cho chain-of-thought thay vì thêm ví dụ."
+    },
+    "examples": [
+      {
+        "kind": "few-shot",
+        "en": "A ticket mentioning both a billing issue and a login issue gets classified inconsistently. Adding one worked example — this exact mixed ticket, paired with the intended category and a short reason — gives the model a concrete precedent instead of more abstract category description.",
+        "vi": "Một ticket vừa nhắc vấn đề thanh toán vừa nhắc vấn đề đăng nhập bị phân loại không nhất quán. Thêm một ví dụ mẫu — đúng ticket chồng lấn này, kèm nhóm đúng và một lý do ngắn — cho model một tiền lệ cụ thể thay vì thêm mô tả nhóm trừu tượng."
+      },
+      {
+        "kind": "chain-of-thought",
+        "en": "A one-line prompt computing a prorated refund with a partial-month discount, a loyalty credit, and a promo adjustment in order sometimes gets the final number wrong. Asking for each adjustment worked step by step, with a running total, fixes it — not a shorter answer, not a different model tier.",
+        "vi": "Một prompt một dòng tính hoàn tiền theo tỷ lệ, gồm giảm giá theo phần tháng, tín dụng khách trung thành và điều chỉnh khuyến mãi theo thứ tự, đôi khi ra con số cuối sai. Yêu cầu tính từng khoản điều chỉnh theo từng bước, kèm tổng cộng dồn, sửa được lỗi này — không phải một câu trả lời ngắn hơn, không phải đổi tier model."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Matching the technique to the failure",
+        "vi": "Khớp kỹ thuật với đúng loại lỗi"
+      },
+      "code": "# Ambiguous category overlap -> few-shot, show the exact overlap\nexamples = [{\"ticket\": billing_and_login_ticket, \"category\": \"billing\",\n             \"reason\": \"payment failure is the root cause\"}]\n\n# Multi-step calculation -> chain-of-thought, not more examples\nprompt = \"\"\"Compute step by step, in order, showing the running total:\n1. partial-month discount  2. loyalty credit  3. promo adjustment\"\"\""
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 800 260\" role=\"img\" aria-label=\"Two different prompt failures call for two different techniques: ambiguous category overlap is fixed with a few-shot example showing that exact overlap resolved, while a multi-step calculation collapsed into one leap is fixed with chain-of-thought prompting that works through each step in order with a running total.\">\n<defs>\n<marker id=\"arw-prompt-technique-selection\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n</defs>\n<rect x=\"20\" y=\"100\" width=\"170\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"105\" y=\"120\" text-anchor=\"middle\" class=\"dg-t\">Prompt is</text>\n<text x=\"105\" y=\"139\" text-anchor=\"middle\" class=\"dg-t\">producing errors</text>\n<rect x=\"230\" y=\"90\" width=\"170\" height=\"70\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"315\" y=\"114\" text-anchor=\"middle\" class=\"dg-t\">What kind of</text>\n<text x=\"315\" y=\"133\" text-anchor=\"middle\" class=\"dg-t\">failure is it?</text>\n<rect x=\"440\" y=\"5\" width=\"180\" height=\"55\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"530\" y=\"26\" text-anchor=\"middle\" class=\"dg-t\">Few-shot:</text>\n<text x=\"530\" y=\"45\" text-anchor=\"middle\" class=\"dg-t\">show that overlap</text>\n<rect x=\"440\" y=\"180\" width=\"170\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"525\" y=\"201\" text-anchor=\"middle\" class=\"dg-t\">Steps collapsed</text>\n<text x=\"525\" y=\"217\" text-anchor=\"middle\" class=\"dg-t\">into one leap</text>\n<rect x=\"615\" y=\"180\" width=\"180\" height=\"70\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"705\" y=\"204\" text-anchor=\"middle\" class=\"dg-t\">Chain-of-thought:</text>\n<text x=\"705\" y=\"220\" text-anchor=\"middle\" class=\"dg-t\">step by step</text>\n<text x=\"705\" y=\"238\" text-anchor=\"middle\" class=\"dg-lbl\">in order, running total</text>\n<path class=\"dg-arw\" d=\"M190,125 L230,125\" marker-end=\"url(#arw-prompt-technique-selection)\"/>\n<path class=\"dg-arw\" d=\"M400,105 L420,105 L420,32 L440,32\" marker-end=\"url(#arw-prompt-technique-selection)\"/>\n<text x=\"412\" y=\"72\" text-anchor=\"end\" class=\"dg-lbl\">ambiguous categories</text>\n<path class=\"dg-arw\" d=\"M400,145 L420,145 L420,205 L440,205\" marker-end=\"url(#arw-prompt-technique-selection)\"/>\n<text x=\"412\" y=\"175\" text-anchor=\"end\" class=\"dg-lbl\">multi-step calc</text>\n<path class=\"dg-arw\" d=\"M610,205 L615,215\" marker-end=\"url(#arw-prompt-technique-selection)\"/>\n</svg>",
+  "questionIds": [
+    "ccarp-033",
+    "ccarp-034",
+    "ccarp-035"
+  ],
+  "dgvi": {
+    "aria": "Hai lỗi prompt khác nhau cần hai kỹ thuật khác nhau: sự chồng lấn danh mục mơ hồ được sửa bằng một ví dụ few-shot cho thấy đúng sự chồng lấn đó được giải quyết, còn một phép tính nhiều bước bị gộp thành một bước nhảy được sửa bằng chain-of-thought prompting đi qua từng bước theo thứ tự với một tổng chạy.",
+    "t": [
+      "Prompt đang",
+      "tạo ra lỗi",
+      "Đây là loại",
+      "lỗi gì?",
+      "Few-shot:",
+      "cho thấy chồng lấn đó",
+      "Các bước gộp",
+      "thành 1 bước nhảy",
+      "Chain-of-thought:",
+      "từng bước một",
+      "theo thứ tự, tổng chạy",
+      "danh mục mơ hồ",
+      "phép tính nhiều bước"
+    ]
+  }
+}

@@ -1,0 +1,115 @@
+{
+  "cert": "ccarp",
+  "domain": 1,
+  "task": "1.1",
+  "status": "ready",
+  "slug": "business-problem-translation",
+  "domainLabel": {
+    "en": "Solution Design & Architecture",
+    "vi": "Thiết kế giải pháp và kiến trúc"
+  },
+  "objective": {
+    "en": "Requirements translation",
+    "vi": "Dịch yêu cầu nghiệp vụ"
+  },
+  "weight": "17%",
+  "title": {
+    "en": "Translating a business ask into a Claude solution",
+    "vi": "Dịch một yêu cầu nghiệp vụ thành giải pháp Claude"
+  },
+  "lead": {
+    "en": "An executive's request and the actual bottleneck behind it are rarely the same sentence — the first thing a CCAR-P architect does is find out which one they are really being asked to solve.",
+    "vi": "Yêu cầu của một lãnh đạo và nút thắt thật sự đằng sau nó hiếm khi là cùng một câu nói — việc đầu tiên một kiến trúc sư CCAR-P làm là tìm ra mình thực sự đang được giao giải quyết cái nào."
+  },
+  "guideQuote": "Translate business problems into Claude-based AI solutions",
+  "mechanism": {
+    "en": [
+      {
+        "h": "A stated ask names a symptom, not a requirement",
+        "p": "\"Give agents an AI that can do anything\" or \"handle all of our support\" describes how the requester feels about the problem, not what a solution needs to do. Discovery — reading time-tracking data, interviewing the team, looking at ticket volume by type — is what turns a feeling into a requirement you can actually design against."
+      },
+      {
+        "h": "Anchor scope to what discovery found, not to the words used",
+        "p": "If 70% of ticket volume turns out to be two well-defined, high-frequency request types with a fixed procedure, that is the real requirement, even though the request was phrased as \"handle everything.\" Scoping the first solution to exactly what the evidence supports is what makes the design defensible later."
+      },
+      {
+        "h": "Match capability to the validated need, not to the phrase's ambition",
+        "p": "A request phrased as \"can do anything\" does not obligate you to build an agent with access to every action in the platform. Give Claude the specific tools the validated bottleneck requires and nothing more — the unscoped version just multiplies the surface for expensive mistakes without solving a problem discovery actually found."
+      },
+      {
+        "h": "Treat the first scoped version as a wedge, not a ceiling",
+        "p": "Solving the validated slice well is what earns the case for extending into the rest of the original, broader ask. Refusing to start until every future action is fully specified stalls the engagement; building the unscoped version on day one skips the validation discovery was supposed to provide."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Một yêu cầu được phát biểu ra chỉ nêu triệu chứng, không phải requirement",
+        "p": "\"Cho nhân viên một AI có thể làm được mọi thứ\" hay \"xử lý toàn bộ support của chúng ta\" mô tả cảm giác của người yêu cầu về vấn đề, không phải điều một giải pháp cần làm. Discovery — đọc dữ liệu time-tracking, phỏng vấn đội ngũ, xem khối lượng ticket theo từng loại — mới là thứ biến một cảm giác thành một requirement thực sự thiết kế được."
+      },
+      {
+        "h": "Neo phạm vi vào điều discovery tìm ra, không neo vào câu chữ đã nói",
+        "p": "Nếu 70% khối lượng ticket hóa ra là hai loại yêu cầu được định nghĩa rõ, tần suất cao, theo một quy trình cố định, đó mới là requirement thật sự, dù yêu cầu ban đầu được diễn đạt là \"xử lý mọi thứ.\" Giới hạn giải pháp đầu tiên đúng vào những gì bằng chứng ủng hộ là điều khiến thiết kế đứng vững được về sau."
+      },
+      {
+        "h": "Khớp năng lực với nhu cầu đã kiểm chứng, không khớp với độ lớn của câu nói",
+        "p": "Một yêu cầu được diễn đạt là \"có thể làm bất cứ gì\" không buộc bạn phải xây một agent có quyền truy cập mọi hành động trên nền tảng. Chỉ cấp cho Claude đúng những tool mà nút thắt đã kiểm chứng cần, không hơn — phiên bản không giới hạn chỉ nhân thêm bề mặt cho những sai sót tốn kém mà không giải quyết vấn đề discovery thực sự tìm ra."
+      },
+      {
+        "h": "Coi phiên bản giới hạn đầu tiên là bàn đạp, không phải giới hạn cuối cùng",
+        "p": "Giải quyết tốt đúng phần đã kiểm chứng là thứ tạo ra căn cứ để mở rộng sang phần còn lại của yêu cầu rộng ban đầu. Từ chối bắt đầu cho tới khi mọi hành động tương lai được đặc tả đầy đủ làm đình trệ dự án; xây phiên bản không giới hạn ngay từ ngày đầu thì bỏ qua luôn bước kiểm chứng mà discovery vốn phải cung cấp."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "The same broad request routes two ways: taken literally, it grants far more access than the data supports; translated through discovery, it becomes a small assistant scoped to the exact slice that was actually measured.",
+      "vi": "Cùng một yêu cầu rộng đi theo hai hướng: hiểu theo nghĩa đen, nó cấp quyền truy cập nhiều hơn hẳn những gì dữ liệu ủng hộ; dịch qua discovery, nó trở thành một trợ lý nhỏ giới hạn đúng phần đã được đo lường thật sự."
+    },
+    "examples": [
+      {
+        "kind": "literal",
+        "en": "A director says \"give agents an AI that can do anything in our support platform.\" Building exactly that grants read, write, refund, and delete access platform-wide — solving a request that was never actually validated against what agents spend their time on.",
+        "vi": "Một director nói \"cho nhân viên một AI có thể làm được mọi thứ trên nền tảng support của chúng ta.\" Xây đúng như vậy sẽ cấp quyền đọc, ghi, hoàn tiền, và xóa trên toàn nền tảng — giải quyết một yêu cầu chưa từng được kiểm chứng so với việc nhân viên thực sự tốn thời gian vào đâu."
+      },
+      {
+        "kind": "scoped",
+        "en": "Discovery shows the actual friction is composing a reply macro: picking a template, filling three fields, attaching a policy link. A scoped assistant that does exactly those three things, with no other platform access, solves the measured bottleneck and nothing else.",
+        "vi": "Discovery cho thấy điểm nghẽn thật sự là soạn một macro trả lời: chọn template, điền ba trường, gắn link chính sách. Một trợ lý giới hạn chỉ làm đúng ba việc đó, không có quyền truy cập nào khác trên nền tảng, giải quyết đúng nút thắt đã đo được và không gì hơn."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Scoping from evidence, not from wording",
+        "vi": "Giới hạn phạm vi theo bằng chứng, không theo câu chữ"
+      },
+      "code": "def scope_from_discovery(ask, evidence):\n    # evidence: tickets, time-tracking, interviews -- not the ask's wording\n    bottleneck = find_highest_cost_slice(evidence)\n    if not bottleneck:\n        return \"need more discovery before scoping\"\n    tools = tools_required_for(bottleneck)   # only these, not \"everything\"\n    return build_scoped_solution(bottleneck, tools)\n    # prove value here first, then extend scope to the next slice"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 800 205\" role=\"img\" aria-label=\"Translating a vague business ask into a Claude solution: gather evidence through discovery, find the real bottleneck the data points to, scope the first solution to exactly that evidence, then use the validated result to justify expanding to the next slice.\">\n<defs>\n<marker id=\"arw-business-problem-translation\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n<marker id=\"arwA-business-problem-translation\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" class=\"dg-hl-fill\"/></marker>\n</defs>\n<text x=\"400\" y=\"22\" text-anchor=\"middle\" class=\"dg-title\">TRANSLATING A BUSINESS ASK</text>\n<rect x=\"10\" y=\"100\" width=\"150\" height=\"44\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"85\" y=\"127\" text-anchor=\"middle\" class=\"dg-t\">Vague ask</text>\n<text x=\"85\" y=\"166\" text-anchor=\"middle\" class=\"dg-lbl\">\"handles all</text>\n<text x=\"85\" y=\"180\" text-anchor=\"middle\" class=\"dg-lbl\">of our support\"</text>\n<path class=\"dg-arw\" d=\"M160,122 L237,122\" marker-end=\"url(#arw-business-problem-translation)\"/>\n<text x=\"198\" y=\"110\" text-anchor=\"middle\" class=\"dg-lbl\">discovery</text>\n<rect x=\"237\" y=\"100\" width=\"150\" height=\"44\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"312\" y=\"127\" text-anchor=\"middle\" class=\"dg-t\">Evidence</text>\n<text x=\"312\" y=\"166\" text-anchor=\"middle\" class=\"dg-lbl\">tickets, time</text>\n<text x=\"312\" y=\"180\" text-anchor=\"middle\" class=\"dg-lbl\">logs, interviews</text>\n<path class=\"dg-arw\" d=\"M387,122 L396,122\" marker-end=\"url(#arw-business-problem-translation)\"/>\n<rect x=\"396\" y=\"100\" width=\"150\" height=\"44\" rx=\"9\" class=\"dg-em\"/>\n<text x=\"471\" y=\"127\" text-anchor=\"middle\" class=\"dg-t\">Real bottleneck</text>\n<text x=\"471\" y=\"166\" text-anchor=\"middle\" class=\"dg-lbl\">the specific slice</text>\n<text x=\"471\" y=\"180\" text-anchor=\"middle\" class=\"dg-lbl\">costing time/money</text>\n<path class=\"dg-arw\" d=\"M546,122 L646,122\" marker-end=\"url(#arw-business-problem-translation)\"/>\n<text x=\"596\" y=\"110\" text-anchor=\"middle\" class=\"dg-lbl\">scope it</text>\n<rect x=\"646\" y=\"100\" width=\"150\" height=\"44\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"721\" y=\"127\" text-anchor=\"middle\" class=\"dg-t\">Scoped solution</text>\n<text x=\"721\" y=\"166\" text-anchor=\"middle\" class=\"dg-lbl\">exact tools for</text>\n<text x=\"721\" y=\"180\" text-anchor=\"middle\" class=\"dg-lbl\">that slice only</text>\n<path class=\"dg-hl\" d=\"M721,100 C721,50 312,50 312,100\" marker-end=\"url(#arwA-business-problem-translation)\"/>\n<text x=\"517\" y=\"40\" text-anchor=\"middle\" class=\"dg-lbl hl\">proven: expand to the next validated slice</text>\n</svg>",
+  "questionIds": [
+    "ccarp-002",
+    "ccarp-009",
+    "ccarp-013"
+  ],
+  "dgvi": {
+    "aria": "Dịch một yêu cầu kinh doanh mơ hồ thành một giải pháp Claude: thu thập bằng chứng qua discovery, tìm ra nút thắt thật sự mà dữ liệu chỉ ra, giới hạn giải pháp đầu tiên đúng vào bằng chứng đó, rồi dùng kết quả đã kiểm chứng để biện minh cho việc mở rộng sang phần tiếp theo.",
+    "t": [
+      "DỊCH MỘT YÊU CẦU KINH DOANH",
+      "Yêu cầu mơ hồ",
+      "\"xử lý toàn bộ",
+      "hỗ trợ của ta\"",
+      "discovery",
+      "Bằng chứng",
+      "ticket, thời gian",
+      "log, phỏng vấn",
+      "Nút thắt thật",
+      "đúng phần cụ thể",
+      "tốn thời gian/tiền",
+      "giới hạn nó",
+      "Giải pháp giới hạn",
+      "đúng tool cho",
+      "riêng phần đó",
+      "đã kiểm chứng: mở sang phần tiếp"
+    ]
+  }
+}

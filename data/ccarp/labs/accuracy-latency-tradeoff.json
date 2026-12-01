@@ -1,0 +1,108 @@
+{
+  "cert": "ccarp",
+  "domain": 3,
+  "task": "3.3",
+  "status": "ready",
+  "slug": "accuracy-latency-tradeoff",
+  "domainLabel": {
+    "en": "Integration",
+    "vi": "Tích hợp"
+  },
+  "objective": {
+    "en": "Accuracy-latency trade-off",
+    "vi": "Đánh đổi độ chính xác - độ trễ"
+  },
+  "weight": "19%",
+  "title": {
+    "en": "Weighing accuracy against latency",
+    "vi": "Cân đối độ chính xác và độ trễ"
+  },
+  "lead": {
+    "en": "Every extra check you add — a verification call, a deeper retrieval, a bigger thinking budget — buys some accuracy back at the cost of time, and the right amount to buy depends on what a wrong answer here actually costs.",
+    "vi": "Mỗi lượt kiểm tra thêm bạn thêm vào — một lệnh xác minh, một lượt truy hồi sâu hơn, một ngân sách suy nghĩ lớn hơn — mua lại một phần độ chính xác bằng cái giá là thời gian, và lượng nên mua phụ thuộc vào cái giá thật sự của một câu trả lời sai ở đúng chỗ này."
+  },
+  "guideQuote": "Evaluate accuracy-latency trade-offs and justify configuration decisions",
+  "mechanism": {
+    "en": [
+      {
+        "h": "Name the three variables",
+        "p": "The SLA or latency budget, the baseline error rate without the extra check, and the cost of an error if it slips through. A configuration decision has to weigh these three against each other for the specific endpoint, not apply one rule everywhere."
+      },
+      {
+        "h": "Match the check to the stakes",
+        "p": "A reference number shown for context is cheap to get slightly wrong; a number that triggers a transaction is not. The same platform can justify a heavier check on one flow and skip it entirely on another, low-stakes one."
+      },
+      {
+        "h": "Prefer changes that don't cost accuracy",
+        "p": "Independent tool calls that don't depend on each other's output can run concurrently instead of sequentially — latency drops without touching what data is gathered or how it's reasoned over. That's a free win, unlike downsizing the model or dropping a data source to save time."
+      },
+      {
+        "h": "Budget thinking and retrieval per use case, not per platform",
+        "p": "An asynchronous pipeline with no live user waiting can spend a larger extended-thinking budget and deeper retrieval; a sub-2-second chat widget with low-stakes questions cannot. Same platform, opposite configuration, both justified by their own SLA and cost of error."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Gọi tên ba biến số",
+        "p": "Ngân sách SLA/độ trễ, tỉ lệ sai nền khi chưa có bước kiểm tra thêm, và cái giá phải trả nếu một lỗi lọt qua. Một quyết định cấu hình phải cân đối cả ba yếu tố này cho đúng luồng cụ thể, không áp một luật cho mọi nơi."
+      },
+      {
+        "h": "Khớp mức kiểm tra với mức rủi ro",
+        "p": "Một con số tham khảo hiển thị cho biết thì rẻ nếu sai đôi chút; một con số kích hoạt một giao dịch thì không. Cùng một nền tảng có thể biện minh cho một bước kiểm tra nặng hơn ở luồng này và bỏ hẳn nó ở một luồng khác, rủi ro thấp hơn."
+      },
+      {
+        "h": "Ưu tiên thay đổi không đánh đổi độ chính xác",
+        "p": "Các lời gọi tool độc lập, không phụ thuộc đầu ra của nhau, có thể chạy đồng thời thay vì tuần tự — độ trễ giảm mà không đụng tới dữ liệu được thu thập hay cách suy luận trên đó. Đây là một cải thiện miễn phí, khác với việc hạ cấp model hay bỏ bớt một nguồn dữ liệu để tiết kiệm thời gian."
+      },
+      {
+        "h": "Cấp ngân sách thinking và retrieval theo từng use case, không theo cả nền tảng",
+        "p": "Một pipeline bất đồng bộ, không có người dùng chờ trực tiếp, có thể chi một ngân sách extended-thinking lớn hơn và retrieval sâu hơn; một widget chat dưới 2 giây với câu hỏi rủi ro thấp thì không. Cùng một nền tảng, hai cấu hình ngược nhau, cả hai đều có căn cứ riêng theo SLA và cái giá của lỗi của chính nó."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "Three independent tool calls (stock price, news, ratings) run concurrently instead of sequentially to cut latency with no loss of information; a reference-only balance skips an extra verification call while a transaction-executing flow keeps it, because the cost of error differs.",
+      "vi": "Ba lời gọi tool độc lập (giá cổ phiếu, tin tức, đánh giá phân tích) chạy đồng thời thay vì tuần tự để giảm độ trễ mà không mất thông tin; một số dư tham khảo bỏ qua bước xác minh phụ trong khi một luồng thực hiện giao dịch thì giữ lại, vì cái giá của lỗi ở đó cao hơn nhiều."
+    },
+    "examples": [
+      {
+        "kind": "free-win",
+        "en": "Three independent tool calls (stock price, news, ratings) that don't depend on each other's output run concurrently instead of one-after-another — latency drops from 2.4s to about 800ms with no loss of information.",
+        "vi": "Ba lời gọi tool độc lập (giá cổ phiếu, tin tức, đánh giá phân tích) không phụ thuộc đầu ra của nhau chạy đồng thời thay vì tuần tự — độ trễ giảm từ 2,4 giây xuống còn khoảng 800 mili giây mà không mất thông tin nào."
+      },
+      {
+        "kind": "risk-calibrated",
+        "en": "A reference-only account balance with a sub-1% baseline error and a 2-second SLA skips an extra 1.5-second verification call; a flow that actually executes a transaction keeps it, because the cost of a wrong number there is much higher.",
+        "vi": "Một số dư tài khoản chỉ mang tính tham khảo, tỉ lệ sai nền dưới 1%, SLA 2 giây, bỏ qua một lượt xác minh phụ tốn thêm 1,5 giây; một luồng thực sự thực hiện giao dịch thì giữ lại bước đó, vì cái giá của một con số sai ở đó cao hơn nhiều."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "A per-endpoint verification rule",
+        "vi": "Luật xác minh theo từng endpoint"
+      },
+      "code": "# Configuration decision per endpoint, not one rule for all\ndef choose_verification(endpoint):\n    if endpoint.triggers_transaction:\n        return \"always_verify\"      # cost of error is high\n    if endpoint.baseline_error < 0.01 and endpoint.sla_ms < 2000:\n        return \"skip_verify\"        # low stakes, tight SLA\n    return \"sample_verify\"          # everything in between"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 740 210\" role=\"img\" aria-label=\"Two flows on the same platform get opposite configurations: an asynchronous, high-stakes pipeline accepts a larger extended-thinking budget and deeper retrieval for higher latency and cost, while a low-stakes, latency-bound chat flow uses a smaller budget and shallower retrieval to stay fast.\">\n<defs>\n<marker id=\"arw-accuracy-latency-tradeoff\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n</defs>\n<text x=\"370\" y=\"20\" text-anchor=\"middle\" class=\"dg-title\">MATCHING CONFIG TO STAKES AND SLA</text>\n<rect x=\"20\" y=\"38\" width=\"170\" height=\"44\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"105\" y=\"65\" text-anchor=\"middle\" class=\"dg-t\">High-stakes pipeline</text>\n<text x=\"105\" y=\"98\" text-anchor=\"middle\" class=\"dg-lbl\">no live user waiting</text>\n<path class=\"dg-arw\" d=\"M190,60 L216,60\" marker-end=\"url(#arw-accuracy-latency-tradeoff)\"/>\n<rect x=\"220\" y=\"38\" width=\"224\" height=\"44\" rx=\"9\" class=\"dg-em\"/>\n<text x=\"332\" y=\"65\" text-anchor=\"middle\" class=\"dg-t\">Big thinking + deep retrieval</text>\n<path class=\"dg-arw\" d=\"M444,60 L470,60\" marker-end=\"url(#arw-accuracy-latency-tradeoff)\"/>\n<rect x=\"474\" y=\"38\" width=\"200\" height=\"44\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"574\" y=\"65\" text-anchor=\"middle\" class=\"dg-t\">Slower &amp; pricier — accepted</text>\n<rect x=\"20\" y=\"140\" width=\"170\" height=\"44\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"105\" y=\"167\" text-anchor=\"middle\" class=\"dg-t\">Low-stakes chat flow</text>\n<text x=\"105\" y=\"200\" text-anchor=\"middle\" class=\"dg-lbl\">tight response SLA</text>\n<path class=\"dg-arw\" d=\"M190,162 L216,162\" marker-end=\"url(#arw-accuracy-latency-tradeoff)\"/>\n<rect x=\"220\" y=\"140\" width=\"224\" height=\"44\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"332\" y=\"167\" text-anchor=\"middle\" class=\"dg-t\">Small thinking + shallow retrieval</text>\n<path class=\"dg-arw\" d=\"M444,162 L470,162\" marker-end=\"url(#arw-accuracy-latency-tradeoff)\"/>\n<rect x=\"474\" y=\"140\" width=\"200\" height=\"44\" rx=\"9\" class=\"dg-em\"/>\n<text x=\"574\" y=\"167\" text-anchor=\"middle\" class=\"dg-t\">Fast — meets the SLA</text>\n</svg>",
+  "questionIds": [
+    "ccarp-048",
+    "ccarp-051",
+    "ccarp-054"
+  ],
+  "dgvi": {
+    "aria": "Hai luồng trên cùng một nền tảng nhận cấu hình ngược nhau: một pipeline bất đồng bộ, rủi ro cao chấp nhận ngân sách extended-thinking lớn hơn và retrieval sâu hơn để đổi lấy độ trễ và chi phí cao hơn, trong khi một luồng chat rủi ro thấp, bị ràng buộc độ trễ dùng ngân sách nhỏ hơn và retrieval nông hơn để giữ tốc độ nhanh.",
+    "t": [
+      "KHỚP CONFIG VỚI RỦI RO VÀ SLA",
+      "Pipeline rủi ro cao",
+      "không user chờ trực tiếp",
+      "Thinking lớn + retrieval sâu",
+      "Chậm hơn &amp; đắt hơn — chấp nhận",
+      "Luồng chat rủi ro thấp",
+      "SLA phản hồi ngặt",
+      "Thinking nhỏ + retrieval nông",
+      "Nhanh — đạt SLA"
+    ]
+  }
+}

@@ -1,0 +1,109 @@
+{
+  "cert": "ccao",
+  "domain": 4,
+  "task": "4.4",
+  "status": "ready",
+  "slug": "integrate-and-redesign-workflows",
+  "domainLabel": {
+    "en": "Workflow Integration and Solution Design",
+    "vi": "Tích hợp quy trình và thiết kế giải pháp"
+  },
+  "objective": {
+    "en": "Workflow integration",
+    "vi": "Tích hợp quy trình"
+  },
+  "weight": "16%",
+  "title": {
+    "en": "Fit Claude into the real workflow",
+    "vi": "Đặt Claude đúng vào quy trình thật"
+  },
+  "lead": {
+    "en": "Adding a chat window next to an existing tool isn't integration — it's decoration. Real integration means deciding exactly which step Claude takes over, and which step stays human.",
+    "vi": "Gắn thêm một cửa sổ chat bên cạnh công cụ sẵn có không phải là tích hợp — đó là trang trí. Tích hợp thật nghĩa là quyết định chính xác bước nào Claude đảm nhận, bước nào vẫn giữ cho con người."
+  },
+  "guideQuote": "Integrate Claude into existing workflows to augment or redesign them",
+  "mechanism": {
+    "en": [
+      {
+        "h": "Map the real steps before changing anything",
+        "p": "Integrating Claude starts with knowing the existing workflow well enough to divide it: which manual steps Claude can absorb, and which still need a human decision or a system Claude has no access to. Skipping this and adopting a generic \"ideal\" workflow description skips the actual integration work."
+      },
+      {
+        "h": "Augmenting means inserting Claude at one step, unchanged elsewhere",
+        "p": "Having Claude suggest a ticket's category, which a specialist still confirms or corrects, speeds up the manual step without touching the rest of the workflow or removing the checkpoint the team wants to keep. Adding a chat window beside the existing tool with no step actually changed doesn't augment anything — it's bolted on."
+      },
+      {
+        "h": "Redesigning means fixing the structure, not just the speed",
+        "p": "When the bottleneck is the structure itself — every expense request, down to a $20 receipt, goes through five sequential sign-offs — speeding up delivery of that same structure (a friendlier reminder, a shorter summary) leaves the real problem untouched. The fix is redesigning the structure first (route small amounts through one lightweight approval), then applying Claude to the new process."
+      },
+      {
+        "h": "Keep the checkpoint with a track record; move the lower-stakes one",
+        "p": "When one existing step has a real history of catching genuine errors, that's exactly the step to keep human — even while a comparatively lower-risk step, like a style pass, moves to Claude. Handing over the step with the actual safeguard, just because Claude is faster, trades a proven check for one with no equivalent verification."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Vẽ ra các bước thật trước khi đổi bất cứ gì",
+        "p": "Tích hợp Claude bắt đầu từ việc hiểu quy trình hiện có đủ rõ để chia nó ra: bước thủ công nào Claude có thể đảm nhận, bước nào vẫn cần một quyết định của con người hoặc một hệ thống Claude không tiếp cận được. Bỏ qua bước này và áp dụng thẳng một mô tả quy trình \"lý tưởng\" chung chung là bỏ qua đúng việc tích hợp thật sự."
+      },
+      {
+        "h": "Tăng cường nghĩa là chèn Claude vào một bước, phần còn lại giữ nguyên",
+        "p": "Để Claude gợi ý phân loại một ticket, mà chuyên viên vẫn xác nhận hoặc sửa lại, tăng tốc bước thủ công mà không đụng đến phần còn lại của quy trình hay xoá mất điểm kiểm tra đội muốn giữ. Gắn thêm một cửa sổ chat bên cạnh công cụ sẵn có mà không đổi bước nào thật sự chẳng tăng cường được gì — đó chỉ là gắn thêm."
+      },
+      {
+        "h": "Thiết kế lại nghĩa là sửa cấu trúc, không chỉ sửa tốc độ",
+        "p": "Khi điểm nghẽn chính là cấu trúc — mọi yêu cầu chi phí, kể cả một hoá đơn 20 đô, đều đi qua năm lượt ký duyệt tuần tự — làm nhanh hơn đúng cấu trúc đó (một email nhắc thân thiện hơn, một bản tóm tắt ngắn hơn) để nguyên vấn đề thật không đụng tới. Cách sửa là thiết kế lại cấu trúc trước (số tiền nhỏ đi qua một lối duyệt gọn), rồi mới áp dụng Claude cho quy trình mới."
+      },
+      {
+        "h": "Giữ con người ở bước có thành tích; chuyển bước ít rủi ro hơn",
+        "p": "Khi một bước hiện có thật sự từng bắt được lỗi thật, đó chính xác là bước nên giữ cho con người — ngay cả khi một bước rủi ro thấp hơn tương đối, như kiểm tra văn phong, được chuyển cho Claude. Giao luôn bước có lớp bảo vệ thật đó cho Claude chỉ vì nó nhanh hơn là đánh đổi một bước kiểm tra đã được chứng minh lấy một bước không có cơ chế xác minh tương đương."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "The same instruction — \"add Claude to speed this up\" — can mean bolting a chat window on the side, or actually redrawing the line between what Claude does and what a person still checks.",
+      "vi": "Cùng một chỉ dẫn — \"thêm Claude vào để tăng tốc\" — có thể là gắn thêm một cửa sổ chat bên cạnh, hoặc thật sự vẽ lại ranh giới giữa việc Claude làm và việc con người vẫn kiểm tra."
+    },
+    "examples": [
+      {
+        "kind": "bolt-on",
+        "en": "A support team adds a Claude chat window next to their ticket tool so staff can ask general questions on the side. Every manual triage step stays exactly as slow as before — nothing about the workflow actually changed.",
+        "vi": "Một đội hỗ trợ gắn thêm một cửa sổ chat Claude bên cạnh công cụ ticket để nhân viên tiện hỏi việc chung. Mọi bước phân loại thủ công vẫn chậm y như cũ — chẳng có gì trong quy trình thật sự thay đổi."
+      },
+      {
+        "kind": "redrawn",
+        "en": "Claude reads each incoming ticket and suggests a category and queue; the specialist confirms or corrects it before the ticket moves forward. The manual reading step is gone, the specialist's final say stays exactly where it was.",
+        "vi": "Claude đọc từng ticket gửi đến và gợi ý phân loại, hàng đợi; chuyên viên xác nhận hoặc sửa lại trước khi ticket đi tiếp. Bước đọc thủ công biến mất, quyền quyết định cuối của chuyên viên vẫn giữ nguyên chỗ cũ."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Inserting Claude at one step, keeping the checkpoint",
+        "vi": "Chèn Claude vào một bước, giữ nguyên điểm kiểm tra"
+      },
+      "code": "Context: Support tickets currently get read and categorized\nmanually before routing to a specialist queue. The specialist\nmust keep final say on category and queue.\n\nTask: For each incoming ticket, suggest a category and queue\nwith a one-line reason. Present it as a suggestion for the\nspecialist to confirm or correct — don't route the ticket or\nnotify the customer yourself."
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 760 210\" role=\"img\" aria-label=\"A workflow either gets a bolted-on Claude window with the manual steps unchanged, or gets mapped step by step so Claude absorbs one step as a suggestion while the specialist keeps the final checkpoint.\"><defs><marker id=\"arw-integrate-and-redesign-workflows\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker></defs><text x=\"380\" y=\"24\" text-anchor=\"middle\" class=\"dg-title\">BOLT-ON VS. REDRAWING THE LINE</text><rect x=\"290\" y=\"46\" width=\"180\" height=\"44\" rx=\"9\" class=\"dg-node\"/><text x=\"380\" y=\"73\" text-anchor=\"middle\" class=\"dg-t\">Existing workflow</text><rect x=\"40\" y=\"130\" width=\"200\" height=\"60\" rx=\"9\" class=\"dg-node\"/><text x=\"140\" y=\"154\" text-anchor=\"middle\" class=\"dg-t\">Chat window bolted on</text><text x=\"140\" y=\"170\" text-anchor=\"middle\" class=\"dg-lbl\">no step actually changed</text><rect x=\"290\" y=\"130\" width=\"180\" height=\"60\" rx=\"10\" class=\"dg-em\"/><text x=\"380\" y=\"154\" text-anchor=\"middle\" class=\"dg-t\">Claude suggests,</text><text x=\"380\" y=\"170\" text-anchor=\"middle\" class=\"dg-t\">absorbs one step</text><rect x=\"530\" y=\"130\" width=\"190\" height=\"60\" rx=\"9\" class=\"dg-node\"/><text x=\"625\" y=\"154\" text-anchor=\"middle\" class=\"dg-t\">Specialist confirms</text><text x=\"625\" y=\"170\" text-anchor=\"middle\" class=\"dg-lbl\">checkpoint kept</text><path class=\"dg-arw\" d=\"M330,90 L160,128\" marker-end=\"url(#arw-integrate-and-redesign-workflows)\"/><path class=\"dg-arw\" d=\"M380,90 L380,128\" marker-end=\"url(#arw-integrate-and-redesign-workflows)\"/><path class=\"dg-arw\" d=\"M470,160 L528,160\" marker-end=\"url(#arw-integrate-and-redesign-workflows)\"/></svg>",
+  "questionIds": [
+    "ccao-082",
+    "ccao-084",
+    "ccao-085",
+    "ccao-087",
+    "ccao-089"
+  ],
+  "dgvi": {
+    "aria": "Một workflow hoặc được gắn thêm một cửa sổ Claude bên cạnh mà các bước thủ công vẫn giữ nguyên, hoặc được vẽ lại theo từng bước để Claude đảm nhận một bước như một gợi ý trong khi chuyên gia vẫn giữ checkpoint cuối cùng.",
+    "t": [
+      "GẮN THÊM VS. VẼ LẠI RANH GIỚI",
+      "Workflow hiện có",
+      "Gắn thêm cửa sổ chat",
+      "không bước nào thực sự đổi",
+      "Claude gợi ý,",
+      "đảm nhận một bước",
+      "Chuyên gia xác nhận",
+      "giữ checkpoint"
+    ]
+  }
+}

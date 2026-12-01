@@ -1,0 +1,118 @@
+{
+  "cert": "tfa",
+  "domain": 4,
+  "task": "4.1",
+  "code": "4a",
+  "status": "ready",
+  "slug": "tf-resource-vs-data",
+  "domainLabel": {
+    "en": "Terraform configuration",
+    "vi": "Cấu hình Terraform"
+  },
+  "objective": {
+    "en": "Use and differentiate resource and data blocks",
+    "vi": "Dùng và phân biệt resource block với data block"
+  },
+  "title": {
+    "en": "Managing an object versus only reading one",
+    "vi": "Quản lý một object và chỉ đọc một object"
+  },
+  "lead": {
+    "en": "A resource block makes Terraform create and manage an object; a data block only reads something that already exists and hands you its attributes.",
+    "vi": "resource block bắt Terraform tạo và quản lý một object; data block chỉ đọc thứ đã có sẵn và đưa cho bạn các thuộc tính của nó."
+  },
+  "guideQuote": "Use and differentiate resource and data blocks",
+  "mechanism": {
+    "en": [
+      {
+        "h": "Two kinds of block, two jobs",
+        "p": "Some infrastructure is yours to build and some belongs to someone else. A `resource` block describes an object that Terraform manages: it creates it, updates it in place when it can, or destroys and re-creates it when a changed argument cannot be updated in place. A `data` block describes something that already exists and only reads it, so Terraform changes nothing."
+      },
+      {
+        "h": "Syntax and addresses",
+        "p": "Both blocks have a type and a name: `resource \"aws_s3_bucket\" \"logs\"` and `data \"aws_vpc\" \"shared\"`. The type comes from the provider, and the name is yours and exists only inside Terraform. You refer to a resource as `aws_s3_bucket.logs`, and to a data source with a prefix: `data.aws_vpc.shared.id`."
+      },
+      {
+        "h": "What the exam asks about the two blocks",
+        "p": "Choose the right block: to look up an existing VPC or AMI use `data`, to create a bucket use `resource`. Know that the `data.` prefix is part of every reference to a data source. Terraform reads a data source during planning when its arguments are known, and defers the read to apply when an argument is only known after apply. Both blocks accept `count`, `for_each`, `depends_on`, `provider` and `lifecycle`, but in a `data` block `lifecycle` only holds `precondition` and `postcondition`."
+      },
+      {
+        "h": "Easy to mix up",
+        "p": "A `data` block is not a copy or an import: the object stays outside Terraform's management, and `terraform destroy` never deletes it. A `resource` block written for an object that already exists tries to create a second one, or fails on a name clash. To start managing an existing object you import it (domain 7)."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Hai loại block, hai việc",
+        "p": "Có hạ tầng do bạn xây và có hạ tầng của người khác. `resource` block mô tả một object mà Terraform quản lý: nó tạo object, sửa tại chỗ khi được, hoặc xóa rồi tạo lại khi một argument bị đổi mà không sửa tại chỗ được. `data` block mô tả thứ đã có sẵn và chỉ đọc nó, nên Terraform không đổi gì."
+      },
+      {
+        "h": "Cú pháp và địa chỉ",
+        "p": "Cả hai block đều có loại và tên: `resource \"aws_s3_bucket\" \"logs\"` và `data \"aws_vpc\" \"shared\"`. Loại do provider định nghĩa, còn tên do bạn đặt và chỉ có nghĩa bên trong Terraform. Bạn gọi resource là `aws_s3_bucket.logs`, còn data source thì có tiền tố: `data.aws_vpc.shared.id`."
+      },
+      {
+        "h": "Đề hay hỏi gì về hai block",
+        "p": "Chọn đúng block: tra cứu một VPC hoặc AMI đã có thì dùng `data`, tạo một bucket thì dùng `resource`. Nhớ rằng tiền tố `data.` là một phần của mọi tham chiếu tới data source. Terraform đọc data source lúc plan nếu các argument đã biết, và dời việc đọc sang apply nếu một argument chỉ biết sau khi apply. Cả hai block đều nhận `count`, `for_each`, `depends_on`, `provider` và `lifecycle`, nhưng trong `data` block thì `lifecycle` chỉ chứa `precondition` và `postcondition`."
+      },
+      {
+        "h": "Chỗ dễ nhầm",
+        "p": "`data` block không phải bản sao hay import: object vẫn nằm ngoài sự quản lý của Terraform, và `terraform destroy` không bao giờ xóa nó. Viết `resource` block cho một object đã có sẽ cố tạo cái thứ hai, hoặc lỗi vì trùng tên. Muốn bắt đầu quản lý một object đã có thì import nó (domain 7)."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "Writing a resource block to look up a VPC that someone else owns makes Terraform try to create another one; a data block reads the real VPC and leaves it alone.",
+      "vi": "Viết resource block để tra cứu một VPC của người khác sẽ khiến Terraform cố tạo thêm một cái nữa; data block đọc VPC thật và để nguyên nó."
+    },
+    "examples": [
+      {
+        "kind": "resource-for-lookup",
+        "en": "Write `resource \"aws_vpc\" \"shared\"` to get the ID of a VPC that another team manages, then run `terraform apply`. → Terraform plans to create a new VPC, not to find the existing one.",
+        "vi": "Viết `resource \"aws_vpc\" \"shared\"` để lấy ID của một VPC đội khác đang quản lý, rồi chạy `terraform apply`. → Terraform lên kế hoạch tạo một VPC mới, không đi tìm VPC đã có."
+      },
+      {
+        "kind": "data-for-lookup",
+        "en": "Write `data \"aws_vpc\" \"shared\"` with a filter, and use `data.aws_vpc.shared.id` in the subnet. → Terraform only reads the VPC; nothing is created, and `terraform destroy` leaves it in place.",
+        "vi": "Viết `data \"aws_vpc\" \"shared\"` có bộ lọc, và dùng `data.aws_vpc.shared.id` trong subnet. → Terraform chỉ đọc VPC; không tạo gì, và `terraform destroy` để nó nguyên đó."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "One resource Terraform manages, one data source it only reads",
+        "vi": "Một resource Terraform quản lý, một data source nó chỉ đọc"
+      },
+      "code": "# resource: Terraform creates and manages this bucket\nresource \"aws_s3_bucket\" \"logs\" {\n  bucket = \"demo-logs-bucket\"\n}\n\n# data: Terraform only reads a VPC that already exists\ndata \"aws_vpc\" \"shared\" {\n  tags = {\n    Name = \"demo-shared\"\n  }\n}\n\n# a data source is reached with the data. prefix\nresource \"aws_subnet\" \"app\" {\n  vpc_id     = data.aws_vpc.shared.id\n  cidr_block = \"10.0.1.0/24\"\n}"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 860 230\" role=\"img\" aria-label=\"A resource block makes Terraform create, update in place or replace an object, giving a real bucket that Terraform manages. A data block makes Terraform only read, giving an existing VPC that Terraform does not manage.\"><defs><marker id=\"arw-tf-resource-vs-data\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker></defs><text x=\"430\" y=\"24\" text-anchor=\"middle\" class=\"dg-title\">RESOURCE OR DATA</text><rect x=\"20\" y=\"60\" width=\"230\" height=\"56\" rx=\"9\" class=\"dg-em\"/><text x=\"135\" y=\"83\" text-anchor=\"middle\" class=\"dg-t\">resource block</text><text x=\"135\" y=\"100\" text-anchor=\"middle\" class=\"dg-t\">aws_s3_bucket.logs</text><rect x=\"315\" y=\"60\" width=\"230\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"430\" y=\"83\" text-anchor=\"middle\" class=\"dg-t\">Create, update in place,</text><text x=\"430\" y=\"100\" text-anchor=\"middle\" class=\"dg-t\">or replace</text><rect x=\"610\" y=\"60\" width=\"230\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"725\" y=\"83\" text-anchor=\"middle\" class=\"dg-t\">Real bucket</text><text x=\"725\" y=\"100\" text-anchor=\"middle\" class=\"dg-t\">managed by Terraform</text><rect x=\"20\" y=\"150\" width=\"230\" height=\"56\" rx=\"9\" class=\"dg-em\"/><text x=\"135\" y=\"173\" text-anchor=\"middle\" class=\"dg-t\">data block</text><text x=\"135\" y=\"190\" text-anchor=\"middle\" class=\"dg-t\">data.aws_vpc.shared</text><rect x=\"315\" y=\"150\" width=\"230\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"430\" y=\"173\" text-anchor=\"middle\" class=\"dg-t\">Read only</text><text x=\"430\" y=\"190\" text-anchor=\"middle\" class=\"dg-t\">nothing is changed</text><rect x=\"610\" y=\"150\" width=\"230\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"725\" y=\"173\" text-anchor=\"middle\" class=\"dg-t\">Existing VPC</text><text x=\"725\" y=\"190\" text-anchor=\"middle\" class=\"dg-t\">not managed by Terraform</text><path class=\"dg-arw\" d=\"M250,88 L313,88\" marker-end=\"url(#arw-tf-resource-vs-data)\"/><path class=\"dg-arw\" d=\"M545,88 L608,88\" marker-end=\"url(#arw-tf-resource-vs-data)\"/><path class=\"dg-arw\" d=\"M250,178 L313,178\" marker-end=\"url(#arw-tf-resource-vs-data)\"/><path class=\"dg-arw\" d=\"M545,178 L608,178\" marker-end=\"url(#arw-tf-resource-vs-data)\"/></svg>",
+  "dgvi": {
+    "aria": "resource block khiến Terraform tạo, sửa tại chỗ hoặc thay thế một object, cho ra một bucket thật do Terraform quản lý. data block khiến Terraform chỉ đọc, cho ra một VPC đã có mà Terraform không quản lý.",
+    "t": [
+      "RESOURCE HAY DATA",
+      "resource block",
+      "aws_s3_bucket.logs",
+      "Tạo, sửa tại chỗ,",
+      "hoặc thay thế",
+      "Bucket thật",
+      "do Terraform quản lý",
+      "data block",
+      "data.aws_vpc.shared",
+      "Chỉ đọc",
+      "không đổi gì",
+      "VPC đã có",
+      "Terraform không quản lý"
+    ]
+  },
+  "handson": "ans-01",
+  "handsonNote": {
+    "en": "In `network.tf`, the `data \"aws_ec2_instance_type_offerings\" \"nano\"` block only reads which zones offer the instance type, while `resource \"aws_vpc\" \"main\"` below it is created and managed. `compute.tf` also has a data block, `aws_ssm_parameter`. After the apply, the `terraform state list` step shows these data sources with the `data.` prefix next to the managed resources.",
+    "vi": "Trong `network.tf`, block `data \"aws_ec2_instance_type_offerings\" \"nano\"` chỉ đọc xem vùng nào có loại máy đó, còn `resource \"aws_vpc\" \"main\"` ngay bên dưới được tạo và quản lý. `compute.tf` cũng có một data block là `aws_ssm_parameter`. Sau khi apply, bước `terraform state list` hiện các data source này với tiền tố `data.` cạnh các managed resource."
+  },
+  "questionIds": [
+    "tfa-057",
+    "tfa-058",
+    "tfa-059",
+    "tfa-060"
+  ]
+}

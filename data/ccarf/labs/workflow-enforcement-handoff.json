@@ -1,0 +1,342 @@
+{
+  "cert": "ccarf",
+  "domain": 1,
+  "status": "ready",
+  "task": "1.4",
+  "slug": "workflow-enforcement-handoff",
+  "domainLabel": {
+    "en": "Agentic Architecture & Orchestration",
+    "vi": "Kiến trúc agent và điều phối"
+  },
+  "objective": {
+    "en": "Enforcement",
+    "vi": "Thực thi bắt buộc"
+  },
+  "weight": "27%",
+  "title": {
+    "en": "Workflow enforcement & handoff",
+    "vi": "Thực thi workflow và bàn giao"
+  },
+  "lead": {
+    "en": "The exam's sharpest boundary between probabilistic prompt guidance and deterministic code enforcement — right where a skipped verification step moves real money, and mid-process escalation must hand off structured facts rather than raw chat logs.",
+    "vi": "Ranh giới sắc nét nhất trong đề thi giữa hướng dẫn xác suất bằng prompt và thực thi tất định bằng code — đúng tại chỗ một bước xác minh bị bỏ qua làm thất thoát tiền thật, và escalation giữa chừng phải bàn giao dữ kiện có cấu trúc thay vì log chat thô."
+  },
+  "guideQuote": "The difference between programmatic enforcement (hooks, prerequisite gates) and prompt-based guidance for workflow ordering. When deterministic compliance is required (e.g., identity verification before financial operations), prompt instructions alone have a non-zero failure rate. Structured handoff protocols for mid-process escalation that include customer details, root cause analysis, and recommended actions.",
+  "examScope": {
+    "knowledge": {
+      "en": [
+        "The difference between programmatic enforcement (hooks, prerequisite gates) and prompt-based guidance for workflow ordering",
+        "When deterministic compliance is required (e.g., identity verification before financial operations), prompt instructions alone have a non-zero failure rate",
+        "Structured handoff protocols for mid-process escalation that include customer details, root cause analysis, and recommended actions"
+      ],
+      "vi": [
+        "Sự khác biệt giữa thực thi cưỡng chế bằng mã nguồn (programmatic enforcement qua hook, prerequisite gate) và chỉ dẫn bằng prompt để kiểm soát thứ tự quy trình",
+        "Khi cần mức độ tuân thủ tất định (deterministic compliance, ví dụ: xác minh danh tính trước các thao tác tài chính), chỉ dẫn bằng prompt đơn thuần luôn có tỷ lệ thất bại khác không",
+        "Giao thức structured handoff để chuyển giao giữa chừng khi leo thang xử lý (escalation), bao gồm thông tin chi tiết khách hàng, phân tích nguyên nhân gốc rễ và hành động khuyến nghị"
+      ]
+    },
+    "skills": {
+      "en": [
+        "Implementing programmatic prerequisites that block downstream tool calls until prerequisite steps have completed (e.g., blocking process_refund until get_customer has returned a verified customer ID)",
+        "Decomposing multi-concern customer requests into distinct items, then investigating each in parallel using shared context before synthesizing a unified resolution",
+        "Compiling structured handoff summaries (customer ID, root cause, refund amount, recommended action) when escalating to human agents who lack access to the conversation transcript"
+      ],
+      "vi": [
+        "Triển khai các điều kiện tiên quyết bằng mã nguồn để chặn các lời gọi tool phía sau cho tới khi các bước tiên quyết đã hoàn tất (ví dụ: chặn process_refund cho đến khi get_customer trả về customer ID đã xác minh)",
+        "Phân rã các yêu cầu gồm nhiều vấn đề của khách hàng thành từng hạng mục riêng biệt, sau đó điều tra song song từng mục bằng ngữ cảnh dùng chung trước khi tổng hợp thành phương án giải quyết thống nhất",
+        "Biên soạn bản tóm tắt structured handoff (customer ID, nguyên nhân gốc rễ, số tiền hoàn, hành động khuyến nghị) khi chuyển giao cho nhân viên hỗ trợ vốn không có quyền xem toàn bộ lịch sử hội thoại"
+      ]
+    }
+  },
+  "mechanism": {
+    "en": [
+      {
+        "h": "Programmatic enforcement vs. prompt-based guidance",
+        "p": "Workflow enforcement separates probabilistic guidance (evaluated by Claude) from deterministic enforcement (executed unconditionally by the Claude Code harness). Prompts, `CLAUDE.md`, and `prompt`/`agent` hooks rely on model judgment, whereas `command` or `http` hooks with `onFailure: \"block\"` run every time. Trade-off: hooks guarantee zero-exception compliance on critical gates but are rigid for nuanced exceptions.",
+        "syntax": "json",
+        "code": "{\n  \"hooks\": {\n    \"PreToolUse\": [{\n      \"matcher\": \"process_refund\",\n      \"hooks\": [{\n        \"type\": \"command\",\n        \"command\": \"python3 hooks/gate_refund.py\",\n        \"onFailure\": \"block\"\n      }]\n    }]\n  }\n}"
+      },
+      {
+        "h": "Why prompts alone fail deterministic financial gates",
+        "p": "Prompt-only compliance is the probability that Claude follows an ordering instruction without external runtime checks; it always has a non-zero failure rate. As the prompting guide notes, system-prompt payment rules only guide Claude and enforce nothing on their own. Never gate `process_refund` on a model-written text marker like `\"VERIFIED:\"`.",
+        "syntax": "python",
+        "code": "# WRONG: trusts model-written text marker (non-zero failure rate)\nif \"VERIFIED:\" in last_assistant_message:\n    pass  # unverified refunds still slip through\n\n# RIGHT: fail closed deterministically in a PreToolUse command hook\nimport sys\nsys.stderr.write(\"Blocked: verify customer_id via get_customer first.\")\nsys.exit(2)  # exit code 2 blocks the tool call"
+      },
+      {
+        "h": "Block unverified calls with a `PreToolUse` prerequisite gate",
+        "p": "A prerequisite gate is a `PreToolUse` `command` hook that inspects `stdin` JSON (`tool_name`, `tool_input`, `tool_use_id`) and blocks downstream calls until earlier tool state is recorded. Pair `PostToolUse` on `get_customer` (recording `tool_response.customer_id`) with `PreToolUse` on `process_refund` (exiting `2` with policy guidance on `stderr` when missing).",
+        "syntax": "python",
+        "code": "payload = json.load(sys.stdin)\nif payload.get(\"tool_name\") == \"process_refund\":\n    cid = str(payload.get(\"tool_input\", {}).get(\"customer_id\", \"\"))\n    if cid not in load_verified_ids():  # recorded by PostToolUse\n        sys.stderr.write(\"Blocked: run get_customer first, or call escalate_to_human.\")\n        sys.exit(2)"
+      },
+      {
+        "h": "Decomposing multi-concern requests with shared context (exam pattern)",
+        "p": "Multi-concern decomposition (an exam orchestration pattern, not a built-in hook primitive) splits bundled customer issues — duplicate charge, missing promo, cancellation — into distinct items upfront. Investigate each item in parallel while reusing the single verified customer context instead of re-fetching records per item, then synthesize one unified resolution.",
+        "syntax": "python",
+        "code": "# Exam pattern: share verified context across parallel item checks\nconcerns = [\"duplicate_charge\", \"missing_promo\", \"cancel_order\"]\nresults = await asyncio.gather(*[\n    investigate_concern(item, verified_customer_ctx)\n    for item in concerns\n])"
+      },
+      {
+        "h": "Structured handoff protocols for mid-process escalation (exam pattern)",
+        "p": "A structured handoff (an exam escalation pattern) is a fixed JSON summary sent when escalating mid-process to human agents who lack access to the conversation transcript. Instead of passing raw chat logs or `\"unable to resolve\"`, include `customer_id`, `root_cause`, `refund_amount`, and `recommended_action` so the human acts immediately.",
+        "syntax": "json",
+        "code": "{\n  \"customer_id\": \"cust_88412\",\n  \"root_cause\": \"PreToolUse blocked refund: account identity unverified\",\n  \"refund_amount\": 129.00,\n  \"recommended_action\": \"Verify photo ID and approve duplicate-charge refund\"\n}"
+      }
+    ],
+    "vi": [
+      {
+        "h": "Cưỡng chế bằng code (programmatic enforcement) vs. hướng dẫn bằng prompt",
+        "p": "Workflow enforcement tách biệt hướng dẫn xác suất (do Claude tự đánh giá) với cưỡng chế tất định (do harness Claude Code thực thi vô điều kiện). Prompt, `CLAUDE.md`, và `prompt`/`agent` hook phụ thuộc phán đoán của model, còn `command`/`http` hook kèm `onFailure: \"block\"` chạy mọi lúc. Đánh đổi (trade-off): hook đảm bảo tuân thủ tuyệt đối nhưng cứng nhắc với ca ngoại lệ.",
+        "syntax": "json",
+        "code": "{\n  \"hooks\": {\n    \"PreToolUse\": [{\n      \"matcher\": \"process_refund\",\n      \"hooks\": [{\n        \"type\": \"command\",\n        \"command\": \"python3 hooks/gate_refund.py\",\n        \"onFailure\": \"block\"\n      }]\n    }]\n  }\n}"
+      },
+      {
+        "h": "Vì sao chỉ dùng prompt sẽ thất bại trước các cổng tài chính tất định",
+        "p": "Tuân thủ thuần bằng prompt là xác suất Claude làm theo thứ tự mà không có kiểm tra runtime bên ngoài; tỷ lệ trượt luôn khác 0. Như tài liệu prompting đã nêu, quy tắc thanh toán trong prompt chỉ hướng dẫn chứ không tự thực thi. Tuyệt đối không mở cổng `process_refund` dựa trên marker chữ như `\"VERIFIED:\"`.",
+        "syntax": "python",
+        "code": "# SAI: tin marker chữ do model viết (tỷ lệ trượt khác 0)\nif \"VERIFIED:\" in last_assistant_message:\n    pass  # hoàn tiền chưa xác minh vẫn lọt qua\n\n# ĐÚNG: chặn tất định trong PreToolUse command hook\nimport sys\nsys.stderr.write(\"Blocked: verify customer_id via get_customer first.\")\nsys.exit(2)  # exit code 2 chặn lời gọi tool"
+      },
+      {
+        "h": "Chặn lời gọi chưa xác minh bằng cổng điều kiện `PreToolUse`",
+        "p": "Prerequisite gate là một `PreToolUse` `command` hook đọc JSON từ `stdin` (`tool_name`, `tool_input`, `tool_use_id`) và chặn lời gọi phía sau cho tới khi trạng thái tool trước đó được ghi nhận. Ghép `PostToolUse` trên `get_customer` (lưu `tool_response.customer_id`) với `PreToolUse` trên `process_refund` (thoát `2` kèm hướng dẫn trên `stderr`).",
+        "syntax": "python",
+        "code": "payload = json.load(sys.stdin)\nif payload.get(\"tool_name\") == \"process_refund\":\n    cid = str(payload.get(\"tool_input\", {}).get(\"customer_id\", \"\"))\n    if cid not in load_verified_ids():  # do PostToolUse ghi nhận\n        sys.stderr.write(\"Blocked: run get_customer first, or call escalate_to_human.\")\n        sys.exit(2)"
+      },
+      {
+        "h": "Phân rã yêu cầu nhiều mối quan tâm với ngữ cảnh dùng chung (exam pattern)",
+        "p": "Phân rã nhiều mối quan tâm (exam orchestration pattern, không phải hook primitive có sẵn) tách các vấn đề gộp — tính phí trùng, thiếu mã giảm giá, hủy đơn — thành từng mục riêng từ đầu. Điều tra song song trên cùng ngữ cảnh khách hàng đã xác minh thay vì gọi lại dữ liệu cho từng mục, rồi tổng hợp thành một phản hồi thống nhất.",
+        "syntax": "python",
+        "code": "# Exam pattern: dùng chung ngữ cảnh đã xác minh cho các nhánh song song\nconcerns = [\"duplicate_charge\", \"missing_promo\", \"cancel_order\"]\nresults = await asyncio.gather(*[\n    investigate_concern(item, verified_customer_ctx)\n    for item in concerns\n])"
+      },
+      {
+        "h": "Structured handoff cho escalation giữa chừng (exam pattern)",
+        "p": "Structured handoff (exam escalation pattern) là bản tóm tắt JSON cố định gửi khi escalate giữa chừng cho nhân viên không có quyền xem conversation transcript. Thay vì gửi log chat thô hoặc `\"unable to resolve\"`, hãy gửi `customer_id`, `root_cause`, `refund_amount`, và `recommended_action` để người nhận xử lý ngay.",
+        "syntax": "json",
+        "code": "{\n  \"customer_id\": \"cust_88412\",\n  \"root_cause\": \"PreToolUse blocked refund: account identity unverified\",\n  \"refund_amount\": 129.00,\n  \"recommended_action\": \"Verify photo ID and approve duplicate-charge refund\"\n}"
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "A `PostToolUse` hook records verified `customer_id` results from `get_customer`, and a `PreToolUse` hook blocks `process_refund` with exit code `2` whenever verification is missing — relying on system-recorded state rather than model-written markers. When blocked or escalating mid-process, `escalate_to_human` receives a structured handoff payload instead of a raw transcript.",
+      "vi": "Hook `PostToolUse` ghi nhận `customer_id` đã xác minh từ `get_customer`, còn hook `PreToolUse` chặn `process_refund` bằng exit code `2` mỗi khi thiếu xác minh — dựa vào trạng thái do hệ thống ghi thay vì marker do model tự viết. Khi bị chặn hoặc escalate giữa chừng, `escalate_to_human` nhận payload structured handoff thay vì transcript thô."
+    },
+    "docFigures": [
+      {
+        "src": "https://res.cloudinary.com/dv3vzmogk/image/upload/v1796011755/aha-mind/docs-crawler/code.claude.com/hooks-lifecycle_tsgxbc.svg",
+        "alt": "Hook lifecycle diagram showing optional Setup feeding into SessionStart, then a per-turn loop containing UserPromptSubmit, UserPromptExpansion for slash commands, the nested agentic loop (PreToolUse, PermissionRequest, PostToolUse, PostToolUseFailure, PostToolBatch, SubagentStart/Stop, TaskCreated, TaskCompleted), and Stop or StopFailure",
+        "caption": {
+          "en": "Official Anthropic lifecycle: `PreToolUse` fires before every tool call inside the nested agentic loop (able to block execution) and `PostToolUse` fires immediately after it succeeds to record verified state.",
+          "vi": "Vòng đời chính thức từ Anthropic: `PreToolUse` chạy trước mỗi lời gọi tool trong nested agentic loop (có thể chặn thực thi) và `PostToolUse` chạy ngay sau khi tool thành công để ghi nhận trạng thái đã xác minh."
+        },
+        "doc": "code.claude.com/docs/en/hooks.md#L17"
+      },
+      {
+        "src": "https://res.cloudinary.com/dv3vzmogk/image/upload/v1796011755/aha-mind/docs-crawler/code.claude.com/hook-resolution_ku7goe.svg",
+        "alt": "Diagram of hook resolution: PreToolUse fires, the matcher checks for a match, then the hook command runs and returns permissionDecision deny so the tool call is blocked.",
+        "caption": {
+          "en": "Official hook resolution flow: event fires -> `matcher` filters the tool name -> handler runs -> `permissionDecision: \"deny\"` (or exit code `2`) blocks the call.",
+          "vi": "Luồng phân giải hook chính thức: sự kiện kích hoạt -> `matcher` lọc tên tool -> handler chạy -> `permissionDecision: \"deny\"` (hoặc exit code `2`) chặn lời gọi."
+        },
+        "doc": "code.claude.com/docs/en/hooks.md#L79"
+      }
+    ],
+    "examples": [
+      {
+        "kind": "prompt-based",
+        "en": "A prerequisite check permits `process_refund` whenever Claude's last message contains `\"VERIFIED: <id>\"`, as instructed in `CLAUDE.md`. Refunds still slip through on unverified accounts because prompt compliance has a non-zero failure rate and the gate trusts text Claude wrote rather than a recorded tool result.",
+        "vi": "Một kiểm tra điều kiện tiên quyết cho phép `process_refund` chạy mỗi khi tin nhắn gần nhất của Claude chứa `\"VERIFIED: <id>\"` theo chỉ dẫn trong `CLAUDE.md`. Hoàn tiền vẫn lọt qua cho tài khoản chưa xác minh vì tuân thủ bằng prompt có tỷ lệ trượt khác 0 và cổng lại tin vào chữ Claude tự viết thay vì kết quả tool đã ghi."
+      },
+      {
+        "kind": "hook",
+        "en": "Wiring `PostToolUse` on `get_customer` to record verified `customer_id` values and `PreToolUse` on `process_refund` (with `onFailure: \"block\"`) closes the loophole deterministically. If `tool_input.customer_id` is not in the recorded verified set, the hook writes the policy block reason to `stderr` and exits with code `2`.",
+        "vi": "Gắn `PostToolUse` trên `get_customer` để ghi nhận các `customer_id` đã xác minh và `PreToolUse` trên `process_refund` (kèm `onFailure: \"block\"`) đóng kín lỗ hổng một cách tất định. Nếu `tool_input.customer_id` không nằm trong tập đã xác minh được ghi lại, hook ghi lý do chặn chính sách ra `stderr` và thoát với mã `2`."
+      },
+      {
+        "kind": "raw-handoff",
+        "en": "On a three-concern ticket (duplicate charge, missing promo, cancel order), the agent re-fetches customer data separately for each item, hits a policy block, and calls `escalate_to_human` with only `\"unable to resolve\"` or the raw transcript. Human agents without transcript access waste minutes reconstructing facts and re-asking the customer.",
+        "vi": "Trên một ticket ba vấn đề (tính phí trùng, thiếu mã giảm giá, hủy đơn), agent gọi lại dữ liệu khách hàng riêng lẻ cho từng mục, đụng cổng chặn chính sách, rồi gọi `escalate_to_human` chỉ với `\"unable to resolve\"` hoặc nguyên văn transcript. Nhân viên không có quyền xem transcript mất nhiều phút dựng lại dữ kiện và phải hỏi lại khách."
+      },
+      {
+        "kind": "structured-handoff",
+        "en": "Following the exam orchestration pattern, the agent splits the three concerns upfront, investigates each in parallel using the shared verified customer context, and synthesizes one unified response. If escalation is required, `escalate_to_human` sends structured JSON (`customer_id`, `root_cause`, `refund_amount`, `recommended_action`) so the human acts immediately.",
+        "vi": "Áp dụng exam orchestration pattern, agent tách ba mối quan tâm ngay từ đầu, điều tra song song từng mục trên cùng ngữ cảnh khách hàng đã xác minh, rồi tổng hợp thành một phản hồi thống nhất. Nếu cần escalate, `escalate_to_human` gửi JSON có cấu trúc (`customer_id`, `root_cause`, `refund_amount`, `recommended_action`) để nhân viên hành động ngay."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "PreToolUse gate hook: block unverified process_refund via exit code 2 (hooks/gate_refund.py)",
+        "vi": "Hook PreToolUse: chặn process_refund chưa xác minh bằng exit code 2 (hooks/gate_refund.py)"
+      },
+      "syntax": "python",
+      "code": "import json\nimport os\nimport sys\n\nSTATE_PATH = \"/tmp/verified_customers.json\"\n\n# PreToolUse receives JSON on stdin with tool_name, tool_input, and tool_use_id\npayload = json.load(sys.stdin)\nif payload.get(\"tool_name\") != \"process_refund\":\n    sys.exit(0)  # allow unrelated tool calls to proceed\n\ntool_input = payload.get(\"tool_input\") or {}\ncustomer_id = tool_input.get(\"customer_id\")\n\nverified = {}\nif os.path.exists(STATE_PATH):\n    with open(STATE_PATH, encoding=\"utf-8\") as f:\n        verified = json.load(f)\n\n# Gate only on system-recorded PostToolUse state, never on text Claude wrote\nif customer_id and str(customer_id) in verified:\n    sys.exit(0)  # exit 0 lets process_refund execute\n\n# Exit code 2 blocks PreToolUse; Claude Code surfaces stderr as the blocking reason\nsys.stderr.write(\n    \"POLICY BLOCK: process_refund requires a verified customer_id recorded by \"\n    \"get_customer. Call get_customer first, or call escalate_to_human with a \"\n    \"structured handoff (customer_id, root_cause, refund_amount, recommended_action).\\n\"\n)\nsys.exit(2)"
+    },
+    "extraPrompts": [
+      {
+        "title": {
+          "en": "Claude Code hook config in .claude/settings.json (fail-closed with onFailure: block)",
+          "vi": "Cấu hình hook trong .claude/settings.json (fail-closed với onFailure: block)"
+        },
+        "syntax": "json",
+        "code": "{\n  \"hooks\": {\n    \"PostToolUse\": [\n      {\n        \"matcher\": \"get_customer\",\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"python3 hooks/record_verified_customer.py\"\n          }\n        ]\n      }\n    ],\n    \"PreToolUse\": [\n      {\n        \"matcher\": \"process_refund\",\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"python3 hooks/gate_refund.py\",\n            \"onFailure\": \"block\"\n          }\n        ]\n      }\n    ]\n  }\n}"
+      },
+      {
+        "title": {
+          "en": "PostToolUse recorder: persist verified get_customer state (hooks/record_verified_customer.py)",
+          "vi": "Hook PostToolUse: lưu trạng thái get_customer đã xác minh (hooks/record_verified_customer.py)"
+        },
+        "syntax": "python",
+        "code": "import json\nimport os\nimport sys\n\nSTATE_PATH = \"/tmp/verified_customers.json\"\n\n# PostToolUse receives tool_name, tool_input, and tool_response on stdin\npayload = json.load(sys.stdin)\nif payload.get(\"tool_name\") != \"get_customer\":\n    sys.exit(0)  # ignore non-verification tools\n\nraw_resp = payload.get(\"tool_response\", {})\nif isinstance(raw_resp, str):\n    try:\n        resp = json.loads(raw_resp)\n    except ValueError:\n        resp = {}\nelse:\n    resp = raw_resp\n\n# Persist only verified customer IDs so failed lookups cannot unlock refunds\ncid = resp.get(\"customer_id\") if isinstance(resp, dict) else None\nif isinstance(resp, dict) and resp.get(\"verified\") is True and cid:\n    verified = {}\n    if os.path.exists(STATE_PATH):\n        with open(STATE_PATH, encoding=\"utf-8\") as f:\n            verified = json.load(f)\n    verified[str(cid)] = True\n    with open(STATE_PATH, \"w\", encoding=\"utf-8\") as f:\n        json.dump(verified, f)"
+      },
+      {
+        "title": {
+          "en": "Structured handoff payload for escalate_to_human (exam pattern)",
+          "vi": "Payload structured handoff cho escalate_to_human (pattern đề thi)"
+        },
+        "syntax": "json",
+        "code": "{\n  \"customer_id\": \"cust_84920\",\n  \"root_cause\": \"Duplicate settlement batch charged order ORD-4412 twice; automated email verification failed.\",\n  \"refund_amount\": 149.00,\n  \"recommended_action\": \"Verify government ID with caller, confirm duplicate capture on ORD-4412, and issue $149.00 refund.\"\n}"
+      }
+    ]
+  },
+  "coverage": [
+    {
+      "id": "K1",
+      "where": [
+        "mechanism.0",
+        "demo.examples.0",
+        "demo.examples.1"
+      ]
+    },
+    {
+      "id": "K2",
+      "where": [
+        "mechanism.1",
+        "demo.examples.0"
+      ]
+    },
+    {
+      "id": "K3",
+      "where": [
+        "mechanism.4",
+        "demo.examples.2",
+        "demo.examples.3",
+        "demo.extraPrompts.2"
+      ]
+    },
+    {
+      "id": "S1",
+      "where": [
+        "mechanism.2",
+        "demo.examples.1",
+        "demo.prompt",
+        "demo.extraPrompts.0",
+        "demo.extraPrompts.1"
+      ]
+    },
+    {
+      "id": "S2",
+      "where": [
+        "mechanism.3",
+        "demo.examples.2",
+        "demo.examples.3"
+      ]
+    },
+    {
+      "id": "S3",
+      "where": [
+        "mechanism.4",
+        "demo.examples.2",
+        "demo.examples.3",
+        "demo.extraPrompts.2"
+      ]
+    }
+  ],
+  "refs": [
+    {
+      "t": {
+        "en": "Claude Code Best Practices — Deterministic vs. non-deterministic instructions",
+        "vi": "Claude Code Best Practices — Chỉ dẫn tất định vs. phi tất định"
+      },
+      "u": "https://code.claude.com/docs/en/best-practices",
+      "doc": "code.claude.com/docs/en/best-practices.md#L29-L52"
+    },
+    {
+      "t": {
+        "en": "Claude Code Best Practices — Enforce rules with hooks",
+        "vi": "Claude Code Best Practices — Cưỡng chế quy tắc bằng hooks"
+      },
+      "u": "https://code.claude.com/docs/en/best-practices",
+      "doc": "code.claude.com/docs/en/best-practices.md#L167-L185"
+    },
+    {
+      "t": {
+        "en": "Hooks reference — Hook lifecycle & resolution diagrams",
+        "vi": "Hooks reference — Sơ đồ vòng đời & phân giải hook"
+      },
+      "u": "https://code.claude.com/docs/en/hooks",
+      "doc": "code.claude.com/docs/en/hooks.md#L17-L80"
+    },
+    {
+      "t": {
+        "en": "Hooks reference — Configuration (.claude/settings.json, matcher, command, onFailure)",
+        "vi": "Hooks reference — Cấu hình (.claude/settings.json, matcher, command, onFailure)"
+      },
+      "u": "https://code.claude.com/docs/en/hooks",
+      "doc": "code.claude.com/docs/en/hooks.md#L93-L246"
+    },
+    {
+      "t": {
+        "en": "Hooks reference — Common stdin input, exit code 2 blocking, and onFailure: block",
+        "vi": "Hooks reference — Đầu vào stdin chung, chặn bằng exit code 2 và onFailure: block"
+      },
+      "u": "https://code.claude.com/docs/en/hooks",
+      "doc": "code.claude.com/docs/en/hooks.md#L391-L459"
+    },
+    {
+      "t": {
+        "en": "Hooks reference — PreToolUse hook & input fields",
+        "vi": "Hooks reference — Hook PreToolUse & các trường đầu vào"
+      },
+      "u": "https://code.claude.com/docs/en/hooks",
+      "doc": "code.claude.com/docs/en/hooks.md#L966-L1030"
+    },
+    {
+      "t": {
+        "en": "Hooks reference — PostToolUse input schema (tool_input, tool_response)",
+        "vi": "Hooks reference — Schema đầu vào PostToolUse (tool_input, tool_response)"
+      },
+      "u": "https://code.claude.com/docs/en/hooks",
+      "doc": "code.claude.com/docs/en/hooks.md#L1274-L1293"
+    },
+    {
+      "t": {
+        "en": "Prompting best practices — Payments, account numbers, and financial records",
+        "vi": "Prompting best practices — Thanh toán, số tài khoản và hồ sơ tài chính"
+      },
+      "u": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices",
+      "doc": "platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices.md#L256-L269"
+    }
+  ],
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 760 260\" role=\"img\" aria-label=\"get_customer must return a verified customer ID before a prerequisite gate allows process_refund; when the ID is missing, the gate blocks the call and hands off a structured summary to escalate_to_human instead.\">\n<defs>\n<marker id=\"arw-workflow-enforcement-handoff\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n</defs>\n<rect x=\"20\" y=\"100\" width=\"160\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"100\" y=\"121\" text-anchor=\"middle\" class=\"dg-t\">get_customer</text>\n<text x=\"100\" y=\"137\" text-anchor=\"middle\" class=\"dg-lbl\">tool-call history</text>\n<rect x=\"220\" y=\"90\" width=\"170\" height=\"70\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"305\" y=\"115\" text-anchor=\"middle\" class=\"dg-t\">verified customer</text>\n<text x=\"305\" y=\"131\" text-anchor=\"middle\" class=\"dg-t\">ID on record?</text>\n<rect x=\"430\" y=\"30\" width=\"160\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"510\" y=\"51\" text-anchor=\"middle\" class=\"dg-t\">process_refund</text>\n<text x=\"510\" y=\"67\" text-anchor=\"middle\" class=\"dg-lbl\">allowed to run</text>\n<rect x=\"430\" y=\"150\" width=\"170\" height=\"60\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"515\" y=\"173\" text-anchor=\"middle\" class=\"dg-t\">escalate_to_human</text>\n<text x=\"515\" y=\"189\" text-anchor=\"middle\" class=\"dg-lbl\">structured handoff</text>\n<rect x=\"630\" y=\"150\" width=\"110\" height=\"60\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"685\" y=\"173\" text-anchor=\"middle\" class=\"dg-t\">customer ID,</text>\n<text x=\"685\" y=\"189\" text-anchor=\"middle\" class=\"dg-t\">root cause,</text>\n<text x=\"685\" y=\"203\" text-anchor=\"middle\" class=\"dg-t\">action</text>\n<path class=\"dg-arw\" d=\"M180,125 L220,125\" marker-end=\"url(#arw-workflow-enforcement-handoff)\"/>\n<path class=\"dg-arw\" d=\"M305,90 L305,55 L430,55\" marker-end=\"url(#arw-workflow-enforcement-handoff)\"/>\n<text x=\"367\" y=\"45\" text-anchor=\"middle\" class=\"dg-lbl\">verified</text>\n<path class=\"dg-arw\" d=\"M305,160 L305,180 L430,180\" marker-end=\"url(#arw-workflow-enforcement-handoff)\"/>\n<text x=\"350\" y=\"200\" text-anchor=\"middle\" class=\"dg-lbl\">not verified: block</text>\n<path class=\"dg-arw\" d=\"M600,180 L630,180\" marker-end=\"url(#arw-workflow-enforcement-handoff)\"/>\n</svg>",
+  "questionIds": [
+    "cca1-001",
+    "cca2-007",
+    "cca2-008"
+  ],
+  "dgvi": {
+    "aria": "get_customer phải trả về một customer ID đã xác minh trước khi một cổng điều kiện tiên quyết cho phép process_refund; khi thiếu ID, cổng đó chặn lệnh gọi và bàn giao một bản tóm tắt có cấu trúc cho escalate_to_human thay vào đó.",
+    "t": [
+      "get_customer",
+      "lịch sử tool-call",
+      "customer đã xác minh",
+      "ID đã ghi nhận?",
+      "process_refund",
+      "được phép chạy",
+      "escalate_to_human",
+      "bàn giao có cấu trúc",
+      "customer ID,",
+      "căn nguyên,",
+      "hành động",
+      "đã xác minh",
+      "chưa xác minh: chặn"
+    ]
+  }
+}

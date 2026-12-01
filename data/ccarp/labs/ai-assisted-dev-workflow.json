@@ -1,0 +1,113 @@
+{
+  "cert": "ccarp",
+  "domain": 7,
+  "task": "7.2",
+  "status": "ready",
+  "slug": "ai-assisted-dev-workflow",
+  "domainLabel": {
+    "en": "Developer Productivity & Operational Enablement",
+    "vi": "Năng suất lập trình viên và vận hành"
+  },
+  "objective": {
+    "en": "AI-assisted workflows",
+    "vi": "Workflow có AI hỗ trợ"
+  },
+  "weight": "7%",
+  "title": {
+    "en": "Folding AI-assisted tooling into dev workflows",
+    "vi": "Đưa công cụ AI hỗ trợ vào workflow lập trình"
+  },
+  "lead": {
+    "en": "Claude Code can draft the pull request, the migration, the fix, the test — the architect's real job is deciding how much of that draft gets to move before a human looks at it.",
+    "vi": "Claude Code có thể soạn pull request, soạn bản migration, soạn bản sửa, soạn test — việc thật sự của kiến trúc sư là quyết định bao nhiêu phần của bản nháp đó được phép chạy trước khi có người xem qua."
+  },
+  "guideQuote": "Improve developer workflows using AI-assisted tooling",
+  "mechanism": {
+    "en": [
+      {
+        "h": "Automate the first pass, not the whole decision",
+        "p": "An automated review step run in the CI pipeline that posts findings as pull-request comments gives a senior engineer a shorter, already-flagged list to start from, freeing their attention for architecture and design judgment — while a human still reviews and approves before anything merges."
+      },
+      {
+        "h": "Large mechanical changes go faster as a repeatable task",
+        "p": "A framework migration across thousands of files is safer and more consistent as a defined, repeatable task — a script or slash command that processes reviewable batches, applies one transformation pattern per file, and runs the test suite after each batch — than as one uncontrolled pass over the whole codebase or improvised independently per engineer."
+      },
+      {
+        "h": "Scope autonomy to the risk, not to convenience",
+        "p": "A workflow that proposes fixes on its own — for flaky tests, for instance — should open a pull request rather than merge directly, and its permissions should be scoped narrowly to what it's actually meant to touch. That keeps a human checkpoint in place and contains the blast radius of a wrong automated proposal."
+      },
+      {
+        "h": "Generated output that looks finished can create false confidence",
+        "p": "AI-generated test scaffolding saves the time of writing boilerplate by hand, but it is a starting point, not a deliverable: an engineer still has to review it, extend the assertions, and confirm they actually validate the intended behavior before it counts toward real coverage."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Tự động hoá vòng đầu, không phải toàn bộ quyết định",
+        "p": "Một bước review tự động chạy trong CI pipeline, đăng các phát hiện thành comment trên pull request, cho kỹ sư senior một danh sách ngắn hơn, đã được đánh dấu sẵn để bắt đầu, giải phóng sự chú ý của họ cho phán đoán kiến trúc và thiết kế — trong khi một người vẫn review và duyệt trước khi bất cứ gì được gộp."
+      },
+      {
+        "h": "Thay đổi cơ học quy mô lớn nhanh hơn khi thành một tác vụ lặp lại",
+        "p": "Một cuộc di chuyển framework qua hàng nghìn file an toàn và nhất quán hơn khi là một tác vụ đã định nghĩa, lặp lại được — một script hay slash command xử lý theo từng lô đủ nhỏ để review, áp cùng một khuôn chuyển đổi cho mỗi file, chạy test sau mỗi lô — so với một lượt không kiểm soát trùm cả codebase hay để mỗi kỹ sư tự ứng biến riêng."
+      },
+      {
+        "h": "Giới hạn tự chủ theo rủi ro, không theo sự tiện lợi",
+        "p": "Một workflow tự đề xuất bản sửa — chẳng hạn cho các bài test flaky — nên mở một pull request thay vì gộp thẳng, và quyền hạn của nó nên được giới hạn hẹp đúng phạm vi nó thực sự cần đụng tới. Điều đó giữ một điểm chốt của con người và khoanh vùng ảnh hưởng nếu đề xuất tự động sai."
+      },
+      {
+        "h": "Kết quả sinh ra trông đã hoàn thiện có thể tạo cảm giác sai",
+        "p": "Khung bài test do AI sinh ra tiết kiệm thời gian viết boilerplate bằng tay, nhưng nó là điểm khởi đầu, không phải một sản phẩm hoàn chỉnh: kỹ sư vẫn phải review, bổ sung assertion, và xác nhận chúng thực sự kiểm chứng đúng hành vi mong muốn trước khi nó được tính vào coverage thật."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "Four different tasks, one recurring pattern: automate the draft — a review, a migration batch, a fix, a test scaffold — and gate the outcome behind a human review or a narrowly scoped permission before it reaches production.",
+      "vi": "Bốn tác vụ khác nhau, một mẫu hình lặp lại: tự động hoá bản nháp — một lượt review, một lô migration, một bản sửa, một khung test — rồi chặn kết quả sau một lượt review của con người hoặc một quyền hạn giới hạn hẹp trước khi nó chạm tới production."
+    },
+    "examples": [
+      {
+        "kind": "ci-review",
+        "en": "An automated first-pass review runs as part of the CI pipeline and posts Claude Code's findings as pull-request comments — catching missing tests and style issues automatically, while a senior engineer still approves the merge.",
+        "vi": "Một lượt review sơ bộ tự động chạy như một phần của CI pipeline và đăng các phát hiện của Claude Code thành comment trên pull request — tự động bắt các test thiếu và lỗi style, trong khi kỹ sư senior vẫn duyệt việc gộp."
+      },
+      {
+        "kind": "scoped-fix",
+        "en": "A workflow that proposes fixes for flaky tests opens a pull request rather than merging directly, and its permissions are scoped to test files only — a wrong diagnosis cannot reach production application code.",
+        "vi": "Một workflow đề xuất bản sửa cho các bài test flaky mở một pull request thay vì gộp thẳng, và quyền của nó chỉ giới hạn trong file test — một chẩn đoán sai không thể chạm tới mã ứng dụng production."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Automated draft, human or scoped-permission gate",
+        "vi": "Bản nháp tự động, chốt bằng review hoặc quyền hạn giới hạn"
+      },
+      "code": "# CI step: first pass, posts comments, never merges by itself\nfindings = claude_code.review(pull_request.diff)\npull_request.add_comments(findings)      # human still approves the merge\n\n# Batch migration: reviewable chunks, tested as it goes\nfor batch in chunks(files_to_migrate, size=25):\n    apply_pattern(batch)\n    run_test_suite()                     # catch a bad pattern early"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 780 260\" role=\"img\" aria-label=\"AI-assisted developer workflows -- first-pass review, batch migration, automated fixes, test scaffolding -- work best scoped to narrow permissions and gated behind a pull request or explicit human confirmation before anything merges, is filed, or counts toward coverage, rather than given full autonomy that skips that checkpoint.\">\n<defs>\n<marker id=\"arw-ai-assisted-dev-workflow\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n</defs>\n<rect x=\"20\" y=\"100\" width=\"170\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"105\" y=\"121\" text-anchor=\"middle\" class=\"dg-t\">AI-assisted</text>\n<text x=\"105\" y=\"137\" text-anchor=\"middle\" class=\"dg-t\">dev task</text>\n<rect x=\"230\" y=\"90\" width=\"170\" height=\"70\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"315\" y=\"115\" text-anchor=\"middle\" class=\"dg-t\">How much</text>\n<text x=\"315\" y=\"131\" text-anchor=\"middle\" class=\"dg-t\">autonomy to grant?</text>\n<rect x=\"440\" y=\"5\" width=\"180\" height=\"55\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"530\" y=\"26\" text-anchor=\"middle\" class=\"dg-t\">Full autonomy:</text>\n<text x=\"530\" y=\"45\" text-anchor=\"middle\" class=\"dg-t\">merge/file directly</text>\n<rect x=\"440\" y=\"180\" width=\"170\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"525\" y=\"200\" text-anchor=\"middle\" class=\"dg-t\">Scoped + gated:</text>\n<text x=\"525\" y=\"219\" text-anchor=\"middle\" class=\"dg-t\">PR / human confirms</text>\n<rect x=\"620\" y=\"180\" width=\"130\" height=\"70\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"685\" y=\"205\" text-anchor=\"middle\" class=\"dg-t\">Engineer</text>\n<text x=\"685\" y=\"221\" text-anchor=\"middle\" class=\"dg-t\">approves</text>\n<text x=\"685\" y=\"237\" text-anchor=\"middle\" class=\"dg-lbl\">before it counts</text>\n<path class=\"dg-arw\" d=\"M190,125 L230,125\" marker-end=\"url(#arw-ai-assisted-dev-workflow)\"/>\n<path class=\"dg-arw\" d=\"M400,105 L420,105 L420,32 L440,32\" marker-end=\"url(#arw-ai-assisted-dev-workflow)\"/>\n<text x=\"412\" y=\"72\" text-anchor=\"end\" class=\"dg-lbl\">skips the checkpoint</text>\n<path class=\"dg-arw\" d=\"M400,145 L420,145 L420,205 L440,205\" marker-end=\"url(#arw-ai-assisted-dev-workflow)\"/>\n<text x=\"412\" y=\"175\" text-anchor=\"end\" class=\"dg-lbl\">narrow permissions</text>\n<path class=\"dg-arw\" d=\"M610,205 L620,215\" marker-end=\"url(#arw-ai-assisted-dev-workflow)\"/>\n</svg>",
+  "questionIds": [
+    "ccarp-144",
+    "ccarp-145",
+    "ccarp-146",
+    "ccarp-147"
+  ],
+  "dgvi": {
+    "aria": "Các việc dev có AI hỗ trợ — review đầu tiên, migration hàng loạt, sửa tự động, dựng khung test — hoạt động tốt nhất khi bị giới hạn quyền hẹp và bị chặn sau một pull request hoặc một xác nhận rõ ràng của con người trước khi bất cứ gì được merge, file, hay tính vào coverage, thay vì được toàn quyền bỏ qua điểm chặn đó.",
+    "t": [
+      "Có AI hỗ trợ",
+      "việc dev",
+      "Cho phép",
+      "tự chủ đến đâu?",
+      "Toàn quyền:",
+      "merge/file trực tiếp",
+      "Giới hạn + chặn:",
+      "PR / người xác nhận",
+      "Kỹ sư",
+      "duyệt",
+      "trước khi tính",
+      "bỏ qua điểm chặn",
+      "quyền hạn hẹp"
+    ]
+  }
+}

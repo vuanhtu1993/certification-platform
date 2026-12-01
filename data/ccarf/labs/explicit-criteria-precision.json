@@ -1,0 +1,247 @@
+{
+  "cert": "ccarf",
+  "domain": 4,
+  "status": "ready",
+  "task": "4.1",
+  "slug": "explicit-criteria-precision",
+  "domainLabel": {
+    "en": "Prompt Engineering & Structured Output",
+    "vi": "Prompt engineering và đầu ra có cấu trúc"
+  },
+  "objective": {
+    "en": "Explicit Criteria",
+    "vi": "Tiêu chí tường minh"
+  },
+  "weight": "20%",
+  "title": {
+    "en": "Design prompts with explicit criteria to improve precision and reduce false positives",
+    "vi": "Thiết kế prompt với tiêu chí tường minh để tăng độ chính xác và giảm báo động sai"
+  },
+  "lead": {
+    "en": "Which lines deserve a review comment? Compare the same diff against two prompts, classify each candidate by evidence and decide when a noisy category is ready to return.",
+    "vi": "Dòng nào cần báo trong code review? Hãy dùng hai prompt trên cùng diff, phân loại từng finding dựa vào bằng chứng rồi quyết định khi nào nên bật lại nhóm có nhiều báo động sai."
+  },
+  "guideQuote": "The importance of explicit criteria over vague instructions (e.g., \"flag comments only when claimed behavior contradicts actual code behavior\" vs \"check that comments are accurate\"). How general instructions like \"be conservative\" or \"only report high-confidence findings\" fail to improve precision compared to specific categorical criteria. The impact of false positive rates on developer trust: high false positive categories undermine confidence in accurate categories.",
+  "examScope": {
+    "knowledge": {
+      "en": [
+        "The importance of explicit criteria over vague instructions (e.g., \"flag comments only when claimed behavior contradicts actual code behavior\" vs \"check that comments are accurate\")",
+        "How general instructions like \"be conservative\" or \"only report high-confidence findings\" fail to improve precision compared to specific categorical criteria",
+        "The impact of false positive rates on developer trust: high false positive categories undermine confidence in accurate categories"
+      ],
+      "vi": [
+        "Tầm quan trọng của tiêu chí tường minh so với chỉ dẫn mơ hồ (ví dụ: \"chỉ gắn cờ comment khi hành vi được mô tả mâu thuẫn với hành vi thực tế của code\" thay vì \"kiểm tra xem comment có chính xác không\")",
+        "Lý do các chỉ dẫn chung chung như \"hãy thận trọng\" (be conservative) hoặc \"chỉ báo cáo các finding có độ tin cậy cao\" không cải thiện được precision so với tiêu chí phân loại cụ thể",
+        "Tác động của tỷ lệ false positive lên niềm tin của developer: các nhóm có tỷ lệ false positive cao sẽ làm giảm độ tin cậy đối với cả những nhóm báo cáo chính xác"
+      ]
+    },
+    "skills": {
+      "en": [
+        "Writing specific review criteria that define which issues to report (bugs, security) versus skip (minor style, local patterns) rather than relying on confidence-based filtering",
+        "Temporarily disabling high false-positive categories to restore developer trust while improving prompts for those categories",
+        "Defining explicit severity criteria with concrete code examples for each severity level to achieve consistent classification"
+      ],
+      "vi": [
+        "Viết tiêu chí review cụ thể để phân định rõ vấn đề nào cần báo cáo (bug, security) và vấn đề nào cần bỏ qua (style nhỏ, pattern cục bộ) thay vì dựa vào bộ lọc theo độ tin cậy",
+        "Tạm thời vô hiệu hóa các nhóm có tỷ lệ false positive cao để khôi phục niềm tin của developer trong khi cải thiện prompt cho những nhóm đó",
+        "Định nghĩa tiêu chí severity tường minh kèm ví dụ code cụ thể cho từng mức độ nghiêm trọng để đạt được sự phân loại nhất quán"
+      ]
+    }
+  },
+  "mechanism": {
+    "en": [
+      {
+        "h": "Replace vague instructions with explicit criteria to improve precision",
+        "p": "Read the order contract and the added lines below. Ask one reviewer to “check that comments are accurate” and the other to report a comment only when its claim contradicts actual behavior. At quantity zero, the return expression makes the contradiction at L2 reproducible. At nine and ten items, the comment at L5 agrees with the implementation.",
+        "syntax": "text",
+        "code": "# orders.py: accepted quantities are positive; orders of 10+ ship free.\n+def allowed(qty):                    # L1\n+    # Reject zero and negatives.     # L2\n+    return qty >= 0                  # L3\n+def fee(items):                      # L4\n+    # Charge 5 below ten.            # L5\n+    shipFee = 5 if items < 10 else 0 # L6\n+    return shipFee                   # L7"
+      },
+      {
+        "h": "Define reportable categories, severity levels and concrete code examples",
+        "p": "A reviewer who receives “be conservative” still has to guess whether naming matters. Give the reviewer report and skip categories, then anchor each severity to observable impact. A call returning a private order to another customer is high severity in this exercise. The quantity bug is medium; the misleading claim in its comment is low. Severity describes consequences, independently of confidence.",
+        "syntax": "text",
+        "code": "High: get_order(user_b, order_a) returns customer A's private order.\nMedium: allowed(0) returns True; the contract requires a positive quantity.\nLow: \"# Reject zero\" precedes \"return qty >= 0\".\nSkip: shipFee follows the local naming style and computes the correct fee."
+      },
+      {
+        "h": "Track false-positive rates per category to protect developer trust",
+        "p": "Compare candidate findings with adjudicated labels. In this exercise the broad review reports four documentation findings, and only one is a real contradiction. A dismiss rate also includes disagreements, so inspect the evidence before marking a false alert. Developers repeatedly interrupted by noisy comments may begin ignoring useful bug findings from the same reviewer.",
+        "syntax": "python",
+        "code": "labels = {\"documentation\": [True, False, False, False], \"bug\": [True]}\nfor category, confirmed in labels.items():\n    precision = sum(confirmed) / len(confirmed)\n    print(category, precision)"
+      },
+      {
+        "h": "Pause noisy categories and re-enable only after validating refined prompts",
+        "p": "For this exam scenario, pause publication of documentation findings while bug reviews continue. Rewrite the documentation instruction around a testable contradiction. Replay the candidate decisions on the same labeled sample and check both the real contradiction and the acceptable comments. Before restoring the category for the team, also try unseen comments so a rule tailored to one example cannot pass by memorization.",
+        "syntax": "text",
+        "code": "Pause: documentation only; continue the bug review.\nReplay: report the contradictory comment and skip the three accurate ones.\nCheck a new contradiction and an accurate paraphrase.\nRestore the category after the reviewer passes those checks."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Thay chỉ dẫn mơ hồ bằng tiêu chí tường minh để tăng độ chính xác",
+        "p": "Đọc hợp đồng đặt hàng và các dòng mới. Yêu cầu người thứ nhất “kiểm tra độ chính xác của comment”; người thứ hai chỉ báo comment khi phát biểu mâu thuẫn với hành vi thật. Thử số lượng bằng 0 để thấy mâu thuẫn ở L2. Thử 9 và 10 sản phẩm để kiểm chứng comment ở L5 khớp với code.",
+        "syntax": "text",
+        "code": "# orders.py: accepted quantities are positive; orders of 10+ ship free.\n+def allowed(qty):                    # L1\n+    # Reject zero and negatives.     # L2\n+    return qty >= 0                  # L3\n+def fee(items):                      # L4\n+    # Charge 5 below ten.            # L5\n+    shipFee = 5 if items < 10 else 0 # L6\n+    return shipFee                   # L7"
+      },
+      {
+        "h": "Định nghĩa loại lỗi cần báo, thang mức độ nghiêm trọng và ví dụ code cụ thể",
+        "p": "Lời nhắc “hãy thận trọng” vẫn để ngỏ câu hỏi có báo lỗi đặt tên hay không. Liệt kê nhóm cần báo, nhóm bỏ qua rồi gắn từng mức độ với hậu quả quan sát được. Trong rubric của bài, trả đơn riêng tư cho khách khác là mức cao, chấp nhận số lượng 0 là mức trung bình, còn comment sai là mức thấp.",
+        "syntax": "text",
+        "code": "High: get_order(user_b, order_a) returns customer A's private order.\nMedium: allowed(0) returns True; the contract requires a positive quantity.\nLow: \"# Reject zero\" precedes \"return qty >= 0\".\nSkip: shipFee follows the local naming style and computes the correct fee."
+      },
+      {
+        "h": "Đo tỷ lệ báo động giả theo từng nhóm để giữ độ tin cậy của hệ thống",
+        "p": "Đối chiếu từng finding với nhãn mà người review đã kiểm bằng chứng. Trong bài tập, prompt rộng báo bốn lỗi tài liệu nhưng chỉ một comment thực sự mâu thuẫn. Việc người dùng bỏ qua finding cũng có thể do bất đồng, nên hãy kiểm trước khi gán nhãn báo sai. Nhiều cảnh báo tài liệu sai khiến người đọc dễ bỏ qua cả lỗi logic đúng.",
+        "syntax": "python",
+        "code": "labels = {\"documentation\": [True, False, False, False], \"bug\": [True]}\nfor category, confirmed in labels.items():\n    precision = sum(confirmed) / len(confirmed)\n    print(category, precision)"
+      },
+      {
+        "h": "Tạm dừng nhóm báo động giả cao và chỉ mở lại sau khi kiểm chứng prompt mới",
+        "p": "Trong tình huống đề thi, tạm ngừng gửi finding tài liệu nhưng tiếp tục gửi lỗi logic. Viết lại tiêu chí tài liệu quanh mâu thuẫn có thể kiểm được. Chấm lại trên cùng tập nhãn, gồm cả comment sai thật và các comment đúng. Trước khi bật lại cho nhóm, kiểm thêm comment chưa từng dùng để phát hiện rubric chỉ khớp mẫu cũ.",
+        "syntax": "text",
+        "code": "Pause: documentation only; continue the bug review.\nReplay: report the contradictory comment and skip the three accurate ones.\nCheck a new contradiction and an accurate paraphrase.\nRestore the category after the reviewer passes those checks."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "Try both prompts on the diff in step 1. D3 and D4 in the offline replay stand for two additional accurate comments. Compare the number of confirmed findings and missed issues in each category.",
+      "vi": "Thử hai prompt với diff ở bước 1. Trong demo offline, D3 và D4 đại diện cho hai comment đúng khác. So số finding được xác nhận và số lỗi bỏ sót theo từng nhóm."
+    },
+    "examples": [
+      {
+        "kind": "confidence-only",
+        "en": "“Only report high-confidence findings” leaves naming in scope. One reviewer flags shipFee at L6; another skips it.",
+        "vi": "“Chỉ báo finding có độ tin cậy cao” vẫn để ngỏ tiêu chí tên biến. Một người báo shipFee ở L6, người khác bỏ qua."
+      },
+      {
+        "kind": "explicit-contract",
+        "en": "Skip the name at L6. Report L3 because allowed(0) returns true; report L2 because the comment promises to reject zero.",
+        "vi": "Bỏ qua tên biến ở L6. Báo L3 vì allowed(0) trả true; báo L2 vì comment nói rằng code từ chối 0."
+      },
+      {
+        "kind": "pooled-count",
+        "en": "A lead silences all checks after seeing many dismissed comments. Confirmed quantity bugs disappear from review too.",
+        "vi": "Thấy nhiều comment bị bác, trưởng nhóm tắt mọi phép kiểm. Các lỗi số lượng đã được xác nhận cũng biến mất khỏi kết quả."
+      },
+      {
+        "kind": "category-replay",
+        "en": "Keep the bug check. Suspend documentation alerts, review the labels, and run both true and false cases against revised criteria before restoring it.",
+        "vi": "Giữ phép kiểm lỗi logic. Tạm dừng cảnh báo tài liệu, rà nhãn rồi chấm cả ca đúng lẫn sai theo tiêu chí mới trước khi bật lại."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Replay broad, paused and revised decisions",
+        "vi": "So ba tập quyết định bằng nhãn mẫu"
+      },
+      "syntax": "python",
+      "code": "# Replay labeled reviewer decisions. These are fixtures, not live model output.\n# Two extra candidates in the labeled sample:\n# D3: \"# Return euros\" above return cents / 100 (input is euro cents).\n# D4: \"# Sort ascending\" above sorted(ids). Both comments agree with the code.\ncases = {\n    \"L2\": (\"docs\", True), \"L5\": (\"docs\", False),\n    \"D3\": (\"docs\", False), \"D4\": (\"docs\", False),\n    \"L3\": (\"bug\", True), \"L6-style\": (\"style\", False),\n}\nbroad = set(cases)\npaused = broad - {k for k, (group, _) in cases.items() if group == \"docs\"}\nrevised = {\"L2\", \"L3\"}\nfor name, reported in [(\"broad\", broad), (\"docs paused\", paused), (\"revised\", revised)]:\n    for category in (\"docs\", \"bug\", \"style\"):\n        alerts = [k for k in reported if cases[k][0] == category]\n        correct = sum(cases[k][1] for k in alerts)\n        missed = [k for k, (group, real) in cases.items()\n                  if group == category and real and k not in reported]\n        print(name, category, \"confirmed/reported\", f\"{correct}/{len(alerts)}\",\n              \"missed\", sorted(missed))\nassert revised == {key for key, (_, real) in cases.items() if real}"
+    },
+    "extraPrompts": [
+      {
+        "title": {
+          "en": "Give both reviewers these criteria for the second pass",
+          "vi": "Giao tiêu chí này cho hai người ở lượt review thứ hai"
+        },
+        "syntax": "text",
+        "code": "Report a bug when a boundary input breaks the stated contract.\nReport a security finding when evidence shows unauthorized access.\nFor documentation, flag comments only when claimed behavior contradicts actual code behavior.\nSkip naming, formatting and local conventions.\nHigh: an unauthorized caller receives a private order.\nMedium: allowed(0) accepts a forbidden order quantity.\nLow: a stale comment claims a behavior the implementation contradicts.\nFor every finding give the line, input or evidence, and severity."
+      }
+    ]
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 760 280\" role=\"img\" aria-label=\"Two review prompts applied to the same diff. Reviewers disagree about style until the reportable categories and evidence are specified.\">\n<defs>\n<marker id=\"arw-explicit-criteria-precision\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n<marker id=\"arwA-explicit-criteria-precision\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" class=\"dg-hl-fill\"/></marker>\n</defs>\n<rect x=\"300\" y=\"100\" width=\"160\" height=\"60\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"380\" y=\"124\" text-anchor=\"middle\" class=\"dg-t\">Interpret the</text>\n<text x=\"380\" y=\"140\" text-anchor=\"middle\" class=\"dg-t\">review prompt</text>\n<rect x=\"40\" y=\"20\" width=\"180\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"130\" y=\"41\" text-anchor=\"middle\" class=\"dg-t\">Vague hedge</text>\n<text x=\"130\" y=\"57\" text-anchor=\"middle\" class=\"dg-lbl\">\"be conservative\"</text>\n<rect x=\"34\" y=\"100\" width=\"192\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"130\" y=\"121\" text-anchor=\"middle\" class=\"dg-t\">No category rule</text>\n<text x=\"130\" y=\"137\" text-anchor=\"middle\" class=\"dg-lbl\">does style count?</text>\n<rect x=\"40\" y=\"180\" width=\"180\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"130\" y=\"199\" text-anchor=\"middle\" class=\"dg-t\">Reviewers differ</text>\n<text x=\"130\" y=\"219\" text-anchor=\"middle\" class=\"dg-t\">about L6</text>\n<rect x=\"540\" y=\"20\" width=\"180\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"630\" y=\"41\" text-anchor=\"middle\" class=\"dg-t\">Explicit criteria</text>\n<text x=\"630\" y=\"57\" text-anchor=\"middle\" class=\"dg-lbl\">report or skip</text>\n<rect x=\"540\" y=\"100\" width=\"180\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"630\" y=\"121\" text-anchor=\"middle\" class=\"dg-t\">Inspect evidence</text>\n<text x=\"630\" y=\"137\" text-anchor=\"middle\" class=\"dg-t\">try quantity zero</text>\n<rect x=\"540\" y=\"180\" width=\"180\" height=\"50\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"630\" y=\"201\" text-anchor=\"middle\" class=\"dg-t\">Replay labels</text>\n<text x=\"630\" y=\"217\" text-anchor=\"middle\" class=\"dg-lbl\">count real alerts</text>\n<path class=\"dg-arw\" d=\"M300,115 C 260,90 240,65 220,45\" marker-end=\"url(#arw-explicit-criteria-precision)\"/>\n<text x=\"270\" y=\"60\" text-anchor=\"middle\" class=\"dg-lbl\">vague</text>\n<path class=\"dg-arw\" d=\"M130,70 L130,100\" marker-end=\"url(#arw-explicit-criteria-precision)\"/>\n<path class=\"dg-arw\" d=\"M130,150 L130,180\" marker-end=\"url(#arw-explicit-criteria-precision)\"/>\n<path class=\"dg-arw\" d=\"M460,115 C 500,90 520,65 540,45\" marker-end=\"url(#arw-explicit-criteria-precision)\"/>\n<text x=\"500\" y=\"35\" text-anchor=\"middle\" class=\"dg-lbl\">explicit</text>\n<path class=\"dg-arw\" d=\"M630,70 L630,100\" marker-end=\"url(#arw-explicit-criteria-precision)\"/>\n<path class=\"dg-hl\" d=\"M630,150 L630,180\" marker-end=\"url(#arwA-explicit-criteria-precision)\"/>\n</svg>",
+  "questionIds": [
+    "cca2-040",
+    "cca2-041"
+  ],
+  "dgvi": {
+    "aria": "Hai prompt trên cùng diff. Reviewer bất đồng về style khi chưa quy định nhóm lỗi và bằng chứng cần báo.",
+    "t": [
+      "Đọc tiêu chí",
+      "của prompt",
+      "Nhắc chung chung",
+      "“hãy thận trọng”",
+      "Chưa rõ phạm vi",
+      "có báo style?",
+      "Hai người bất đồng",
+      "về L6",
+      "Tiêu chí rõ",
+      "báo hay bỏ",
+      "Kiểm bằng chứng",
+      "thử số lượng 0",
+      "Chấm theo nhãn",
+      "đếm báo đúng",
+      "mơ hồ",
+      "tường minh"
+    ]
+  },
+  "refs": [
+    {
+      "t": {
+        "en": "Give clear criteria",
+        "vi": "Viết tiêu chí rõ ràng"
+      },
+      "u": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices",
+      "doc": "platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices.md#L35-L44"
+    },
+    {
+      "t": {
+        "en": "Define success and evaluation cases",
+        "vi": "Định nghĩa thành công và ca đánh giá"
+      },
+      "u": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests",
+      "doc": "platform.claude.com/docs/en/test-and-evaluate/develop-tests.md#L11-L47"
+    },
+    {
+      "t": {
+        "en": "Grade with a concrete rubric",
+        "vi": "Chấm bằng rubric cụ thể"
+      },
+      "u": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests",
+      "doc": "platform.claude.com/docs/en/test-and-evaluate/develop-tests.md#L64-L67"
+    }
+  ],
+  "coverage": [
+    {
+      "id": "K1",
+      "where": [
+        "mechanism.0",
+        "demo.examples.1"
+      ]
+    },
+    {
+      "id": "K2",
+      "where": [
+        "mechanism.1",
+        "demo.examples.0"
+      ]
+    },
+    {
+      "id": "K3",
+      "where": [
+        "mechanism.2",
+        "demo.examples.2"
+      ]
+    },
+    {
+      "id": "S1",
+      "where": [
+        "mechanism.1",
+        "demo.extraPrompts.0"
+      ]
+    },
+    {
+      "id": "S2",
+      "where": [
+        "mechanism.3",
+        "demo.prompt"
+      ]
+    },
+    {
+      "id": "S3",
+      "where": [
+        "mechanism.1",
+        "demo.extraPrompts.0"
+      ]
+    }
+  ]
+}

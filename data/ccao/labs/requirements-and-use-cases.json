@@ -1,0 +1,113 @@
+{
+  "cert": "ccao",
+  "domain": 4,
+  "task": "4.1",
+  "status": "ready",
+  "slug": "requirements-and-use-cases",
+  "domainLabel": {
+    "en": "Workflow Integration and Solution Design",
+    "vi": "Tích hợp quy trình và thiết kế giải pháp"
+  },
+  "objective": {
+    "en": "Requirements analysis",
+    "vi": "Phân tích yêu cầu"
+  },
+  "weight": "16%",
+  "title": {
+    "en": "Find out what's actually needed",
+    "vi": "Tìm ra thứ thực sự cần"
+  },
+  "lead": {
+    "en": "Before Claude can help redesign anything, it has to understand what's actually broken — and that means giving it the real process, not a one-line wish.",
+    "vi": "Trước khi Claude giúp thiết kế lại bất cứ thứ gì, nó phải hiểu đúng chỗ nào đang có vấn đề — muốn vậy phải đưa cho nó quy trình thật, không phải một câu ước mơ hồ."
+  },
+  "guideQuote": "Apply Claude to analyze requirements and use cases",
+  "mechanism": {
+    "en": [
+      {
+        "h": "Jumping to a solution skips the step that matters",
+        "p": "Asking Claude to \"redesign onboarding\" or \"name the best tool\" without describing how the process actually works today throws away the one thing analysis is supposed to use: the real detail. Claude ends up filling the gap with generic best practices instead of this organization's actual situation."
+      },
+      {
+        "h": "Feed Claude the real process, not a label",
+        "p": "Describing the actual steps, the inputs and outputs, and specifically where delays or errors happen gives Claude something concrete to reason about. \"Our approval process is slow\" is a label; \"legal sign-off alone takes four days and nothing else does\" is a requirement Claude can actually analyze."
+      },
+      {
+        "h": "Ask Claude to sort fit from judgment",
+        "p": "Once Claude has the real detail, its most useful move is separating steps that look like a good fit for its help from steps that involve a judgment call or sensitive data that should stay with a person. Treating every step as automatable just because it can be described clearly ignores that second category entirely."
+      },
+      {
+        "h": "A wrong assumption needs a fact, not a better guess",
+        "p": "When Claude's use case rests on something that isn't true — assuming every invoice arrives by email when 30% actually come in on paper — the fix is telling it the real number, not asking it to estimate one. Only you or your team knows the fact Claude is missing."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Nhảy thẳng sang giải pháp bỏ qua đúng bước quan trọng",
+        "p": "Yêu cầu Claude \"thiết kế lại onboarding\" hay \"gọi tên công cụ tốt nhất\" mà không mô tả quy trình hiện đang vận hành ra sao thì vứt bỏ đúng thứ mà việc phân tích cần dùng: chi tiết thật. Claude sẽ lấp khoảng trống đó bằng best practice chung chung thay vì tình huống thật của tổ chức."
+      },
+      {
+        "h": "Đưa cho Claude quy trình thật, không phải một cái nhãn",
+        "p": "Mô tả các bước thật, đầu vào đầu ra, và cụ thể chỗ nào đang chậm hay lỗi cho Claude thứ gì đó cụ thể để suy luận. \"Quy trình duyệt của tụi mình chậm\" là một cái nhãn; \"riêng khâu pháp lý ký duyệt đã mất bốn ngày, không khâu nào khác vậy\" mới là một yêu cầu Claude thực sự phân tích được."
+      },
+      {
+        "h": "Nhờ Claude tách việc hợp với nó khỏi việc cần phán đoán",
+        "p": "Khi đã có chi tiết thật, việc hữu ích nhất Claude làm được là tách ra bước nào có vẻ hợp để nó hỗ trợ, bước nào cần một quyết định cần suy xét hoặc liên quan dữ liệu nhạy cảm nên giữ lại cho con người. Coi mọi bước đều tự động hoá được chỉ vì mô tả được rõ ràng là bỏ qua hẳn nhóm thứ hai đó."
+      },
+      {
+        "h": "Giả định sai cần một sự thật, không cần một phỏng đoán tốt hơn",
+        "p": "Khi use case của Claude dựa trên điều không đúng — giả định mọi hoá đơn đến qua email trong khi thực tế 30% đến bằng giấy — cách sửa là nói cho nó sự thật, không phải nhờ nó ước lượng một con số. Chỉ có bạn hoặc đội của bạn mới biết sự thật mà Claude đang thiếu."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "The same request — \"help with our onboarding process\" — can produce a generic wish list or a grounded analysis, depending on whether Claude sees the real steps and pain points first.",
+      "vi": "Cùng một yêu cầu — \"giúp quy trình onboarding của tụi mình\" — có thể ra một danh sách ước mơ chung chung hoặc một phân tích có căn cứ, tuỳ vào việc Claude có được thấy các bước thật và điểm nghẽn thật trước hay không."
+    },
+    "examples": [
+      {
+        "kind": "ungrounded",
+        "en": "\"Redesign our onboarding process for new hires.\" — with no description of the current steps, Claude has nothing real to analyze and answers with generic best practices instead.",
+        "vi": "\"Thiết kế lại quy trình onboarding nhân viên mới cho tụi mình.\" — không mô tả các bước hiện tại, Claude không có gì thật để phân tích và trả lời bằng best practice chung chung."
+      },
+      {
+        "kind": "grounded",
+        "en": "\"Here are our 9 onboarding steps, what each one produces, and where new hires get stuck (step 6, IT account setup, takes 3 days). Tell me which steps you could help with directly, and which involve a judgment call or sensitive data that should stay with HR.\" — Claude has real material to reason about.",
+        "vi": "\"Đây là 9 bước onboarding của tụi mình, mỗi bước tạo ra gì, và chỗ nào nhân viên mới hay bị kẹt (bước 6, tạo tài khoản IT, mất 3 ngày). Cho tôi biết bước nào bạn hỗ trợ trực tiếp được, bước nào cần suy xét hoặc liên quan dữ liệu nhạy cảm nên để HR giữ.\" — Claude có tư liệu thật để suy luận."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Grounding a requirements analysis",
+        "vi": "Đặt nền cho một phân tích yêu cầu"
+      },
+      "code": "Context: Our customer-onboarding process has 9 steps. Step 6\n(IT account setup) takes 3 days and is the main delay; the rest\nrun in under a day each. New hires currently email IT directly.\n\nTask: Look at these 9 steps and tell me:\n1. Which steps look like a good fit for you to help with directly\n2. Which steps involve a judgment call, approval, or sensitive\n   data (SSN, bank details) that should stay with a person\nDon't propose a redesign yet — just sort the steps first."
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 740 260\" role=\"img\" aria-label=\"A vague request with no real process detail leads Claude to a generic answer, while the real steps and pain points let Claude sort them into a good-fit-for-Claude group and a keep-with-a-person group.\"><defs><marker id=\"arw-requirements-and-use-cases\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker></defs><text x=\"370\" y=\"24\" text-anchor=\"middle\" class=\"dg-title\">ANALYZE THE REAL PROCESS, NOT A LABEL</text><rect x=\"30\" y=\"60\" width=\"190\" height=\"52\" rx=\"9\" class=\"dg-node\"/><text x=\"125\" y=\"82\" text-anchor=\"middle\" class=\"dg-t\">Vague ask</text><text x=\"125\" y=\"98\" text-anchor=\"middle\" class=\"dg-t\">\"redesign onboarding\"</text><rect x=\"30\" y=\"150\" width=\"190\" height=\"60\" rx=\"9\" class=\"dg-em\"/><text x=\"125\" y=\"171\" text-anchor=\"middle\" class=\"dg-t\">Real steps, inputs/outputs,</text><text x=\"125\" y=\"195\" text-anchor=\"middle\" class=\"dg-t\">where delays happen</text><rect x=\"300\" y=\"105\" width=\"170\" height=\"60\" rx=\"10\" class=\"dg-em\"/><text x=\"385\" y=\"129\" text-anchor=\"middle\" class=\"dg-t\">Claude sorts</text><text x=\"385\" y=\"145\" text-anchor=\"middle\" class=\"dg-t\">steps by fit</text><rect x=\"540\" y=\"60\" width=\"180\" height=\"50\" rx=\"9\" class=\"dg-node\"/><text x=\"630\" y=\"82\" text-anchor=\"middle\" class=\"dg-t\">Good fit for Claude</text><text x=\"630\" y=\"98\" text-anchor=\"middle\" class=\"dg-lbl\">describe, summarize...</text><rect x=\"521\" y=\"150\" width=\"218\" height=\"60\" rx=\"9\" class=\"dg-node\"/><text x=\"630\" y=\"174\" text-anchor=\"middle\" class=\"dg-t\">Keep with a person</text><text x=\"630\" y=\"190\" text-anchor=\"middle\" class=\"dg-lbl\">judgment call, sensitive data</text><path class=\"dg-arw\" d=\"M220,86 L298,120\" marker-end=\"url(#arw-requirements-and-use-cases)\"/><text x=\"210\" y=\"125\" text-anchor=\"middle\" class=\"dg-lbl\">generic guess</text><path class=\"dg-arw\" d=\"M220,180 L298,155\" marker-end=\"url(#arw-requirements-and-use-cases)\"/><text x=\"225\" y=\"142\" text-anchor=\"middle\" class=\"dg-lbl\">grounded analysis</text><path class=\"dg-arw\" d=\"M470,120 L538,90\" marker-end=\"url(#arw-requirements-and-use-cases)\"/><path class=\"dg-arw\" d=\"M470,150 L523,175\" marker-end=\"url(#arw-requirements-and-use-cases)\"/></svg>",
+  "questionIds": [
+    "ccao-072",
+    "ccao-073",
+    "ccao-074",
+    "ccao-075"
+  ],
+  "dgvi": {
+    "aria": "Một yêu cầu mơ hồ không có chi tiết quy trình thật dẫn Claude tới một câu trả lời chung chung, trong khi các bước và điểm nghẽn thật cho phép Claude sắp xếp chúng vào nhóm phù hợp với Claude và nhóm nên giữ lại cho một người.",
+    "t": [
+      "PHÂN TÍCH QUY TRÌNH THẬT, KHÔNG PHẢI TÊN GỌI",
+      "Hỏi mơ hồ",
+      "\"thiết kế lại onboarding\"",
+      "Các bước thật, input/output,",
+      "chỗ nào chậm trễ",
+      "Claude sắp xếp",
+      "bước theo độ phù hợp",
+      "Phù hợp với Claude",
+      "mô tả, tóm tắt...",
+      "Giữ lại cho một người",
+      "phán đoán, dữ liệu nhạy cảm",
+      "đoán chung chung",
+      "phân tích có căn cứ"
+    ]
+  }
+}

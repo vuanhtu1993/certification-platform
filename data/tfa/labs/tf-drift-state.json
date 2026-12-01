@@ -1,0 +1,116 @@
+{
+  "cert": "tfa",
+  "domain": 6,
+  "task": "6.4",
+  "code": "6d",
+  "status": "ready",
+  "slug": "tf-drift-state",
+  "domainLabel": {
+    "en": "Terraform state management",
+    "vi": "Quản lý state"
+  },
+  "objective": {
+    "en": "Manage resource drift and Terraform state",
+    "vi": "Quản lý drift của resource và state của Terraform"
+  },
+  "title": {
+    "en": "When reality moves away from the state, and keeping state safe",
+    "vi": "Khi thực tế lệch khỏi state, và giữ state an toàn"
+  },
+  "lead": {
+    "en": "Drift is the gap between the state and the real objects after someone changes them outside Terraform. `plan -refresh-only` shows it, and you then choose to accept it into the state or to change the object back.",
+    "vi": "Drift là khoảng lệch giữa state và object thật sau khi ai đó đổi chúng ngoài Terraform. `plan -refresh-only` cho thấy nó, rồi bạn chọn ghi nhận nó vào state hoặc đổi object về như cũ."
+  },
+  "guideQuote": "Manage resource drift and Terraform state",
+  "mechanism": {
+    "en": [
+      {
+        "h": "State can fall behind reality",
+        "p": "Someone edits a security group in the console, or a script changes a tag. The real object now differs from what the state recorded and from what your code says. This is drift. If you ignore it, the next plan may undo the change, or even destroy and recreate a resource, which you did not intend."
+      },
+      {
+        "h": "See first, then choose a direction",
+        "p": "`terraform plan -refresh-only` reads the real objects, compares them with the state and reports the differences, without proposing infrastructure changes. Then you pick. To accept the change, `terraform apply -refresh-only` records it in the state after you confirm, and leaves the infrastructure alone. To revert it, run a normal `terraform apply`, which changes the object back to match the configuration. You can also edit the code to match the new reality."
+      },
+      {
+        "h": "Details the exam likes",
+        "p": "`terraform refresh` is deprecated. It acts like `apply -refresh-only -auto-approve`: it updates the state at once, with no review, and with wrong credentials Terraform may decide that objects were deleted and remove them from the state. Prefer the `-refresh-only` modes, which show the differences and ask first. Managing state also means protecting it: it can hold secrets in plain text, so keep it out of Git, store it remotely with encryption, and limit who can read it."
+      },
+      {
+        "h": "Easy to mix up",
+        "p": "`-refresh-only` never changes real infrastructure; a normal `apply` may, including undoing a fix someone made on purpose during an incident, so read the plan. `sensitive = true` hides a value in command output but does not keep it out of the state. And `terraform state rm` does not solve drift: it makes Terraform forget the object, which is then unmanaged."
+      }
+    ],
+    "vi": [
+      {
+        "h": "State có thể tụt lại sau thực tế",
+        "p": "Ai đó sửa một security group trong console, hoặc một script đổi một tag. Object thật giờ khác với những gì state đã ghi và khác với code của bạn. Đó là drift. Nếu bỏ qua, lần plan sau có thể hoàn tác thay đổi, thậm chí xóa rồi tạo lại một resource, điều mà bạn không định làm."
+      },
+      {
+        "h": "Xem trước, rồi chọn hướng",
+        "p": "`terraform plan -refresh-only` đọc các object thật, so với state và báo sự khác biệt, mà không đề xuất đổi hạ tầng. Rồi bạn chọn. Muốn chấp nhận thay đổi, `terraform apply -refresh-only` ghi nó vào state sau khi bạn xác nhận, và để yên hạ tầng. Muốn hoàn tác, chạy `terraform apply` thường, lệnh này đổi object về khớp cấu hình. Bạn cũng có thể sửa code cho khớp với thực tế mới."
+      },
+      {
+        "h": "Chi tiết đề thích hỏi",
+        "p": "`terraform refresh` đã deprecated. Nó hoạt động như `apply -refresh-only -auto-approve`: cập nhật state ngay, không xem lại, và nếu thông tin xác thực sai thì Terraform có thể cho rằng object đã bị xóa và bỏ chúng khỏi state. Hãy ưu tiên các chế độ `-refresh-only`, vì chúng cho xem khác biệt và hỏi trước. Quản lý state cũng là bảo vệ nó: state có thể chứa bí mật ở dạng văn bản thường, nên đừng đưa lên Git, hãy lưu từ xa có mã hóa, và hạn chế người đọc được."
+      },
+      {
+        "h": "Chỗ dễ nhầm",
+        "p": "`-refresh-only` không bao giờ đổi hạ tầng thật; `apply` thường thì có thể, kể cả hoàn tác một bản sửa mà ai đó cố ý làm lúc sự cố, nên hãy đọc plan. `sensitive = true` ẩn giá trị trong đầu ra lệnh nhưng không giữ nó ra khỏi state. Và `terraform state rm` không giải quyết drift: nó làm Terraform quên object, rồi object đó không còn được quản lý."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "Applying blindly reverts whatever the console changed, while a refresh-only plan first shows the drift so that you can decide.",
+      "vi": "Apply thẳng sẽ hoàn tác mọi thứ console đã đổi, còn plan refresh-only cho xem drift trước để bạn quyết định."
+    },
+    "examples": [
+      {
+        "kind": "apply-blind",
+        "en": "A colleague opened a port in the console during an incident. You run `terraform apply -auto-approve`. → The port is closed again at once, with no review, and the fix is undone.",
+        "vi": "Đồng nghiệp mở một cổng trong console lúc sự cố. Bạn chạy `terraform apply -auto-approve`. → Cổng bị đóng lại ngay, không xem lại, và bản sửa bị hoàn tác."
+      },
+      {
+        "kind": "refresh-only-first",
+        "en": "Run `terraform plan -refresh-only` and read the difference. If the change is wanted, run `terraform apply -refresh-only` and update the code to match; if not, run `terraform apply`. → You decide the direction knowingly.",
+        "vi": "Chạy `terraform plan -refresh-only` và đọc phần khác biệt. Nếu muốn giữ thay đổi, chạy `terraform apply -refresh-only` và sửa code cho khớp; nếu không, chạy `terraform apply`. → Bạn quyết định hướng một cách có hiểu biết."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Look at drift, then accept it or revert it",
+        "vi": "Xem drift, rồi chấp nhận hoặc hoàn tác"
+      },
+      "code": "# 1. See the difference between the state and the real objects. Changes nothing.\nterraform plan -refresh-only\n\n# 2a. Accept it: record the real values in the state (asks for yes).\nterraform apply -refresh-only\n\n# 2b. Or revert it: change the real object back to match the code.\nterraform apply\n\n# Deprecated: updates the state at once, no review, no confirmation.\n#   terraform refresh"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 860 230\" role=\"img\" aria-label=\"A real object is changed outside Terraform. terraform plan -refresh-only shows the drift without changing anything. Then apply -refresh-only records the change in the state while leaving the infrastructure untouched, or a normal apply changes the infrastructure back to match the code.\"><defs><marker id=\"arw-tf-drift-state\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker></defs><text x=\"430\" y=\"24\" text-anchor=\"middle\" class=\"dg-title\">SEE THE DRIFT, THEN CHOOSE</text><rect x=\"20\" y=\"100\" width=\"180\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"110\" y=\"123\" text-anchor=\"middle\" class=\"dg-t\">Real object changed</text><text x=\"110\" y=\"140\" text-anchor=\"middle\" class=\"dg-t\">outside Terraform</text><rect x=\"250\" y=\"100\" width=\"200\" height=\"56\" rx=\"9\" class=\"dg-em\"/><text x=\"350\" y=\"123\" text-anchor=\"middle\" class=\"dg-t\">plan -refresh-only</text><text x=\"350\" y=\"140\" text-anchor=\"middle\" class=\"dg-t\">shows the drift only</text><rect x=\"540\" y=\"50\" width=\"300\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"690\" y=\"73\" text-anchor=\"middle\" class=\"dg-t\">apply -refresh-only</text><text x=\"690\" y=\"90\" text-anchor=\"middle\" class=\"dg-t\">state records it, infra untouched</text><rect x=\"540\" y=\"150\" width=\"300\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"690\" y=\"173\" text-anchor=\"middle\" class=\"dg-t\">apply</text><text x=\"690\" y=\"190\" text-anchor=\"middle\" class=\"dg-t\">infra is changed back to match code</text><path class=\"dg-arw\" d=\"M200,128 L248,128\" marker-end=\"url(#arw-tf-drift-state)\"/><path class=\"dg-arw\" d=\"M450,118 L538,88\" marker-end=\"url(#arw-tf-drift-state)\"/><path class=\"dg-arw\" d=\"M450,138 L538,168\" marker-end=\"url(#arw-tf-drift-state)\"/></svg>",
+  "dgvi": {
+    "aria": "Một object thật bị đổi ngoài Terraform. terraform plan -refresh-only cho thấy drift mà không đổi gì. Sau đó apply -refresh-only ghi thay đổi vào state và để yên hạ tầng, hoặc apply thường đổi hạ tầng về khớp với code.",
+    "t": [
+      "XEM DRIFT TRƯỚC, RỒI CHỌN",
+      "Object thật bị đổi",
+      "ngoài Terraform",
+      "plan -refresh-only",
+      "chỉ cho xem drift",
+      "apply -refresh-only",
+      "state ghi nhận, hạ tầng giữ nguyên",
+      "apply",
+      "hạ tầng được đưa về như trong code"
+    ]
+  },
+  "handsonNone": {
+    "kind": "planned",
+    "reason": {
+      "en": "A lab is planned that changes a tag on a lab resource outside Terraform, then uses plan -refresh-only, apply -refresh-only and a normal apply to see both ways of resolving the drift. No date is set.",
+      "vi": "Sẽ có một lab đổi một tag của resource trong lab ngoài Terraform, rồi dùng plan -refresh-only, apply -refresh-only và apply thường để thấy cả hai cách xử lý drift. Chưa có ngày."
+    }
+  },
+  "questionIds": [
+    "tfa-119",
+    "tfa-120",
+    "tfa-121",
+    "tfa-122"
+  ]
+}

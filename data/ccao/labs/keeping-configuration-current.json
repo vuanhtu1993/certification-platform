@@ -1,0 +1,109 @@
+{
+  "cert": "ccao",
+  "domain": 5,
+  "task": "5.4",
+  "status": "ready",
+  "slug": "keeping-configuration-current",
+  "domainLabel": {
+    "en": "Configuration and Knowledge Management",
+    "vi": "Cấu hình và quản lý tri thức"
+  },
+  "objective": {
+    "en": "Maintaining configuration",
+    "vi": "Duy trì cấu hình"
+  },
+  "weight": "12%",
+  "title": {
+    "en": "Keeping a Project current",
+    "vi": "Giữ Project luôn cập nhật"
+  },
+  "lead": {
+    "en": "A Project's setup doesn't stay accurate on its own — the company rebrands, a system gets replaced, old drafts pile up — and only someone actively updating it keeps answers matching reality.",
+    "vi": "Cấu hình của một Project không tự động đúng mãi — công ty đổi thương hiệu, một hệ thống bị thay thế, các bản nháp cũ chất chồng — và chỉ có ai đó chủ động cập nhật mới giữ được câu trả lời khớp với thực tế."
+  },
+  "guideQuote": "Inform, maintain, and update Claude configurations, knowledge sources, and instructions",
+  "mechanism": {
+    "en": [
+      {
+        "h": "Claude doesn't notice the real world changed",
+        "p": "A Project's knowledge is only what was explicitly uploaded or written into it — Claude doesn't pick up a company rebrand, a system replacement, or a policy update from outside news or general awareness. If the underlying reality changes and the Project's setup doesn't, the gap between them just sits there until someone closes it."
+      },
+      {
+        "h": "Fix the reference at its source, in the standing configuration",
+        "p": "Noticing that instructions still name an old system or an outdated fact calls for editing the Project's actual instructions directly, not just mentioning the problem inside one chat. A comment made in a single conversation doesn't change what every future chat in the Project will see — only editing the standing configuration does that."
+      },
+      {
+        "h": "Old and current material sitting together produces contradictions",
+        "p": "When a superseded handbook or an old policy draft stays uploaded next to the current version, different phrasings of the same question can each surface a different document — and the resulting contradictory answers are a direct symptom of that pile-up, not random chance. The fix is removing the superseded material, not adding a stronger instruction on top of it."
+      },
+      {
+        "h": "Review on a schedule, not only after something breaks",
+        "p": "Periodically checking which knowledge sources are outdated or superseded, and revisiting instructions whenever the process, policy, or product they describe changes, catches drift before it causes a visible problem. Waiting until a mistake surfaces means the Project ran on stale material for however long it took someone to notice."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Claude không tự nhận ra thế giới thật đã đổi",
+        "p": "Tri thức của một Project chỉ là những gì đã được đưa vào rõ ràng — Claude không tự nhận ra công ty đổi thương hiệu, hệ thống bị thay, hay chính sách được cập nhật từ tin tức bên ngoài hay hiểu biết chung. Nếu thực tế thay đổi mà cấu hình Project không đổi theo, khoảng cách đó cứ nằm yên ở đó cho tới khi có ai đó khép lại nó."
+      },
+      {
+        "h": "Sửa tận gốc, ngay trong cấu hình nền",
+        "p": "Nhận ra instructions vẫn nhắc tới một hệ thống cũ hay một sự kiện đã lỗi thời thì cần chỉnh sửa trực tiếp instructions thật của Project, không chỉ nhắc vấn đề đó trong một chat. Một câu nhắc trong một cuộc hội thoại không thay đổi những gì mọi chat tương lai của Project sẽ thấy — chỉ chỉnh sửa cấu hình nền mới làm được điều đó."
+      },
+      {
+        "h": "Tài liệu cũ và mới nằm cạnh nhau sinh ra mâu thuẫn",
+        "p": "Khi một sổ tay đã bị thay thế hay một bản nháp chính sách cũ vẫn nằm cạnh bản hiện hành, những cách hỏi khác nhau cho cùng một câu hỏi có thể lôi ra tài liệu khác nhau — và các câu trả lời mâu thuẫn kết quả là hệ quả trực tiếp của việc chồng chất đó, không phải ngẫu nhiên. Cách sửa là gỡ bỏ tài liệu đã bị thay thế, không phải thêm một chỉ dẫn mạnh hơn đè lên trên."
+      },
+      {
+        "h": "Rà soát theo lịch, không chỉ khi đã có sự cố",
+        "p": "Rà soát định kỳ xem knowledge source nào đã lỗi thời hoặc bị thay thế, và xem lại instructions mỗi khi quy trình, chính sách hay sản phẩm mà chúng mô tả thay đổi, bắt được sự lệch pha trước khi nó gây ra vấn đề thấy rõ. Đợi tới khi một sai sót lộ ra nghĩa là Project đã chạy trên tài liệu cũ suốt khoảng thời gian trước khi ai đó nhận ra."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "The same outdated reference — a ticketing system the company stopped using — is handled two ways: pointed out once in a chat and forgotten, or corrected directly in the Project's standing instructions so it's gone for good.",
+      "vi": "Cùng một chi tiết lỗi thời — một hệ thống ticketing công ty đã ngừng dùng — được xử lý theo hai cách: nhắc một lần trong chat rồi quên, hoặc sửa trực tiếp trong standing instructions của Project để nó biến mất hẳn."
+    },
+    "examples": [
+      {
+        "kind": "mentioned",
+        "en": "\"By the way, we don't use that old ticketing system anymore\" — said once, inside one chat. The instructions still say it next week, because nothing about the standing configuration actually changed.",
+        "vi": "\"À, tụi mình không còn dùng hệ thống ticketing cũ đó nữa đâu\" — nói một lần, trong một chat. Instructions tuần sau vẫn ghi y vậy, vì cấu hình nền chẳng có gì thay đổi thật sự."
+      },
+      {
+        "kind": "corrected",
+        "en": "The Project's instructions are edited directly to name the current ticketing system. Every chat from that point on, for everyone on the team, reflects the correction.",
+        "vi": "Instructions của Project được chỉnh sửa trực tiếp để nêu đúng hệ thống ticketing hiện tại. Mọi chat từ lúc đó trở đi, của mọi người trong nhóm, đều phản ánh đúng chỉnh sửa đó."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Updating a Project after a real change",
+        "vi": "Cập nhật một Project sau một thay đổi thật"
+      },
+      "code": "# Company rebranded: new name + new tagline\n- Edit the Project's custom instructions to use\n  the new name and tagline\n- Replace the old brand/style guide file with the\n  current one in knowledge sources (don't just add\n  the new one alongside the old)\n\n# Found: instructions still name a retired system\n- Edit the instructions directly, now --\n  don't just mention it once in a chat and move on\n\n# Every quarter: review knowledge sources for\n# anything superseded or no longer accurate"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 780 260\" role=\"img\" aria-label=\"A Project's setup is periodically checked against current reality; if it still matches nothing changes, and if it does not, instructions and knowledge sources are updated before the loop checks again.\"><defs><marker id=\"arw-keeping-configuration-current\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker><marker id=\"arwA-keeping-configuration-current\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" class=\"dg-hl-fill\"/></marker></defs><text x=\"390\" y=\"24\" text-anchor=\"middle\" class=\"dg-title\">KEEP CONFIGURATION MATCHED TO REALITY</text><rect x=\"14\" y=\"108\" width=\"180\" height=\"48\" rx=\"10\" class=\"dg-node\"/><text x=\"104\" y=\"136\" text-anchor=\"middle\" class=\"dg-t\">Project's current setup</text><rect x=\"324\" y=\"88\" width=\"190\" height=\"88\" rx=\"10\" class=\"dg-em\"/><text x=\"419\" y=\"126\" text-anchor=\"middle\" class=\"dg-t\">Still matches</text><text x=\"419\" y=\"144\" text-anchor=\"middle\" class=\"dg-t\">current reality?</text><rect x=\"616\" y=\"108\" width=\"150\" height=\"48\" rx=\"10\" class=\"dg-node\"/><text x=\"691\" y=\"136\" text-anchor=\"middle\" class=\"dg-t\">No changes needed</text><path class=\"dg-arw\" d=\"M194,132 L322,132\" marker-end=\"url(#arw-keeping-configuration-current)\"/><text x=\"258\" y=\"122\" text-anchor=\"middle\" class=\"dg-lbl\">periodic check</text><path class=\"dg-arw\" d=\"M514,132 L614,132\" marker-end=\"url(#arw-keeping-configuration-current)\"/><text x=\"564\" y=\"122\" text-anchor=\"middle\" class=\"dg-lbl\">yes, matches</text><path class=\"dg-hl\" d=\"M419,176 C419,228 104,228 104,158\" marker-end=\"url(#arwA-keeping-configuration-current)\"/><text x=\"262\" y=\"230\" text-anchor=\"middle\" class=\"dg-lbl hl\">no — update instructions & knowledge,</text><text x=\"262\" y=\"246\" text-anchor=\"middle\" class=\"dg-lbl hl\">then check again</text></svg>",
+  "questionIds": [
+    "ccao-110",
+    "ccao-111",
+    "ccao-112",
+    "ccao-113"
+  ],
+  "dgvi": {
+    "aria": "Cấu hình của một Project được kiểm tra định kỳ so với thực tế hiện tại; nếu vẫn khớp thì không đổi gì, và nếu không thì instructions và knowledge source được cập nhật trước khi vòng lặp kiểm tra lại.",
+    "t": [
+      "GIỮ CẤU HÌNH KHỚP VỚI THỰC TẾ",
+      "Cấu hình hiện tại của Project",
+      "Vẫn khớp",
+      "thực tế hiện tại?",
+      "Không cần đổi gì",
+      "kiểm tra định kỳ",
+      "có, khớp",
+      "không — cập nhật instructions &amp; knowledge,",
+      "rồi kiểm tra lại"
+    ]
+  }
+}

@@ -1,0 +1,107 @@
+{
+  "cert": "ccarp",
+  "domain": 3,
+  "task": "3.6",
+  "status": "ready",
+  "slug": "retrieval-strategy-fit",
+  "domainLabel": {
+    "en": "Integration",
+    "vi": "Tích hợp"
+  },
+  "objective": {
+    "en": "Retrieval strategy fit",
+    "vi": "Khớp chiến lược truy hồi"
+  },
+  "weight": "19%",
+  "title": {
+    "en": "Matching retrieval strategy to data and query",
+    "vi": "Khớp chiến lược truy hồi với dữ liệu và câu hỏi"
+  },
+  "lead": {
+    "en": "Vector search answers 'what's similar' — it was never built to answer 'what's the exact match' or 'give me every one of them', and picking retrieval by habit instead of by query shape is where most retrieval quality is lost.",
+    "vi": "Vector search trả lời câu hỏi 'cái gì giống nhau' — nó chưa bao giờ được xây để trả lời 'cái gì khớp tuyệt đối' hay 'cho tôi mọi kết quả thuộc loại này', và chọn cách truy hồi theo thói quen thay vì theo hình dạng câu hỏi chính là nơi phần lớn chất lượng truy hồi bị mất."
+  },
+  "guideQuote": "Apply retrieval strategies matched to data shape and query pattern",
+  "mechanism": {
+    "en": [
+      {
+        "h": "Classify the query before choosing the mechanism",
+        "p": "An exact identifier lookup (a SKU, an error code), a conceptual question, and an aggregation request ('list every X') are three different shapes, and each needs a different retrieval mechanism to be answered well."
+      },
+      {
+        "h": "Exact-match data needs exact-match lookup",
+        "p": "Dense vector search measures closeness, not identity — a SKU or error code with no real semantic structure gets embedded similarly to unrelated numeric strings, so route these to a direct database or key-value lookup, or combine with sparse lexical search (BM25) and re-rank."
+      },
+      {
+        "h": "Aggregation needs coarse-to-fine, not one fixed top-k",
+        "p": "A query asking for every instance of a category scattered across a large corpus overflows a single fixed top-k pass built for 'closest few matches'; narrow first with document- or section-level signals, then exhaustively collect matches within that narrowed set."
+      },
+      {
+        "h": "Hybrid when both shapes coexist",
+        "p": "When a single system serves both exact lookups and open conceptual questions, add a query-classification step that routes each pattern to its own mechanism — instead of forcing one retrieval method to do a job it wasn't built for."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Phân loại câu hỏi trước khi chọn cơ chế",
+        "p": "Một tra cứu định danh chính xác (mã SKU, mã lỗi), một câu hỏi khái niệm, và một yêu cầu tổng hợp ('liệt kê mọi X') là ba hình dạng khác nhau, và mỗi loại cần một cơ chế truy hồi khác nhau để trả lời tốt."
+      },
+      {
+        "h": "Dữ liệu khớp chính xác cần tra cứu khớp chính xác",
+        "p": "Dense vector search đo độ gần, không đo sự đồng nhất — một mã SKU hay mã lỗi vốn không có cấu trúc ngữ nghĩa thật sẽ được embedding tương tự như những chuỗi số không liên quan khác, nên hãy định tuyến các trường hợp này sang tra thẳng database/key-value, hoặc kết hợp thêm tìm kiếm lexical (BM25) rồi rerank."
+      },
+      {
+        "h": "Tổng hợp cần từ thô đến tinh, không phải một top-k cố định",
+        "p": "Một truy vấn đòi mọi trường hợp thuộc một danh mục rải rác khắp kho dữ liệu lớn sẽ tràn ra ngoài một lượt top-k cố định vốn được xây cho 'vài kết quả gần nhất'; hãy thu hẹp trước bằng tín hiệu ở cấp tài liệu/mục, rồi thu thập triệt để trong tập đã thu hẹp đó."
+      },
+      {
+        "h": "Kết hợp hybrid khi cả hai hình dạng cùng tồn tại",
+        "p": "Khi một hệ thống phục vụ cả tra cứu chính xác lẫn câu hỏi khái niệm mở, hãy thêm một bước phân loại truy vấn để định tuyến mỗi kiểu về đúng cơ chế của nó — thay vì ép một phương pháp truy hồi duy nhất làm một việc nó chưa từng được xây để làm."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "A SKU price lookup needs an exact match, so it's routed to a database; an error code and a conceptual throttling question are two different shapes over the same docs, calling for dense vector search combined with BM25.",
+      "vi": "Tra giá theo mã SKU cần khớp tuyệt đối nên định tuyến sang database; câu hỏi 'tại sao request bị throttle' và mã lỗi ERR_429 là hai hình dạng khác nhau trên cùng kho tài liệu, cần kết hợp dense vector search với BM25."
+    },
+    "examples": [
+      {
+        "kind": "exact-lookup",
+        "en": "\"What is the current list price of SKU 4471?\" is a literal match, not a similarity search — routing it to a direct database lookup instead of vector search fixes wrong or near-miss SKUs.",
+        "vi": "'Giá niêm yết hiện tại của SKU 4471 là bao nhiêu?' là một khớp tuyệt đối, không phải một tìm kiếm tương tự — định tuyến sang tra thẳng database thay vì vector search sửa được lỗi trả về SKU sai hoặc gần giống."
+      },
+      {
+        "kind": "hybrid",
+        "en": "\"ERR_429_RATE_LIMIT\" and \"why do my requests get throttled\" are two different query shapes over the same docs — combining dense vector search with BM25 lexical search and merging results serves both.",
+        "vi": "'ERR_429_RATE_LIMIT' và 'tại sao request của tôi bị throttle' là hai hình dạng truy vấn khác nhau trên cùng tài liệu — kết hợp dense vector search với tìm kiếm lexical BM25 rồi gộp kết quả phục vụ được cả hai."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Routing a query to the right retrieval mechanism",
+        "vi": "Định tuyến câu hỏi tới đúng cơ chế truy hồi"
+      },
+      "code": "# Route by query shape, not one retrieval path for everything\ndef retrieve(query):\n    if is_exact_identifier(query):      # SKU, error code, ID\n        return db_lookup(query)\n    if is_aggregation(query):           # \"list every ...\"\n        subset = coarse_filter(query)   # section/metadata narrowing\n        return exhaustive_scan(subset)\n    return hybrid_search(query)         # dense + BM25, re-ranked"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 740 210\" role=\"img\" aria-label=\"A query-classification step routes each query to the retrieval mechanism that matches its shape: an exact identifier goes to a direct database lookup, a conceptual question goes to vector search, and a request to aggregate every matching item goes to a coarse-to-fine scan.\">\n<defs>\n<marker id=\"arw-retrieval-strategy-fit\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n</defs>\n<text x=\"370\" y=\"20\" text-anchor=\"middle\" class=\"dg-title\">ROUTE BY QUERY SHAPE</text>\n<rect x=\"290\" y=\"34\" width=\"160\" height=\"44\" rx=\"9\" class=\"dg-em\"/>\n<text x=\"370\" y=\"61\" text-anchor=\"middle\" class=\"dg-t\">Classify query shape</text>\n<path class=\"dg-arw\" d=\"M320,78 L125,136\" marker-end=\"url(#arw-retrieval-strategy-fit)\"/>\n<path class=\"dg-arw\" d=\"M370,78 L370,136\" marker-end=\"url(#arw-retrieval-strategy-fit)\"/>\n<path class=\"dg-arw\" d=\"M420,78 L615,136\" marker-end=\"url(#arw-retrieval-strategy-fit)\"/>\n<rect x=\"20\" y=\"140\" width=\"210\" height=\"44\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"125\" y=\"167\" text-anchor=\"middle\" class=\"dg-t\">Exact identifier</text>\n<text x=\"125\" y=\"200\" text-anchor=\"middle\" class=\"dg-lbl\">→ direct DB / key-value</text>\n<rect x=\"265\" y=\"140\" width=\"210\" height=\"44\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"370\" y=\"167\" text-anchor=\"middle\" class=\"dg-t\">Conceptual question</text>\n<text x=\"370\" y=\"200\" text-anchor=\"middle\" class=\"dg-lbl\">→ dense vector search</text>\n<rect x=\"510\" y=\"140\" width=\"210\" height=\"44\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"615\" y=\"167\" text-anchor=\"middle\" class=\"dg-t\">Aggregation query</text>\n<text x=\"615\" y=\"200\" text-anchor=\"middle\" class=\"dg-lbl\">→ coarse-to-fine, collect all</text>\n</svg>",
+  "questionIds": [
+    "ccarp-059",
+    "ccarp-062",
+    "ccarp-064"
+  ],
+  "dgvi": {
+    "aria": "Một bước phân loại truy vấn định tuyến mỗi truy vấn tới cơ chế retrieval khớp với hình dạng của nó: một định danh chính xác đi tới tra cứu database trực tiếp, một câu hỏi khái niệm đi tới vector search, và một yêu cầu tổng hợp mọi mục khớp đi tới một lượt quét từ thô tới mịn.",
+    "t": [
+      "ĐỊNH TUYẾN THEO DẠNG QUERY",
+      "Phân loại hình dạng query",
+      "Định danh chính xác",
+      "→ DB trực tiếp / key-value",
+      "Câu hỏi khái niệm",
+      "→ dense vector search",
+      "Query tổng hợp",
+      "→ thô tới mịn, gom hết"
+    ]
+  }
+}

@@ -1,0 +1,117 @@
+{
+  "cert": "ccarp",
+  "domain": 1,
+  "task": "1.3",
+  "status": "ready",
+  "slug": "solution-architecture",
+  "domainLabel": {
+    "en": "Solution Design & Architecture",
+    "vi": "Thiết kế giải pháp và kiến trúc"
+  },
+  "objective": {
+    "en": "Architecture patterns",
+    "vi": "Mẫu kiến trúc"
+  },
+  "weight": "17%",
+  "title": {
+    "en": "Choosing a solution architecture",
+    "vi": "Chọn kiến trúc giải pháp"
+  },
+  "lead": {
+    "en": "Before any prompt or tool gets written, one decision shapes everything downstream: how much of the path should Claude itself be allowed to choose.",
+    "vi": "Trước khi viết bất kỳ prompt hay tool nào, có một quyết định định hình mọi thứ phía sau: nên để Claude tự chọn bao nhiêu phần của con đường đi."
+  },
+  "guideQuote": "Select appropriate architectural patterns (workflow, agentic, augmented LLM)",
+  "mechanism": {
+    "en": [
+      {
+        "h": "Start from the augmented LLM",
+        "p": "The smallest building block is a single call to Claude that has been given tools, retrieved documents, or memory of past turns. Many real requirements — one question, one lookup, one classification — are fully solved by this alone, with no workflow or agent wrapped around it."
+      },
+      {
+        "h": "A workflow is a fixed chain",
+        "p": "When a task needs more than one step and you already know what those steps are and the order they run in, wire them together in ordinary code: step one's output feeds step two, and so on. Anthropic's own patterns here are prompt chaining, routing, parallelization, and orchestrator-workers — the code, not Claude, decides what happens next."
+      },
+      {
+        "h": "An agent decides at runtime",
+        "p": "When the steps cannot be listed in advance, because they depend on what the previous step turns up, hand Claude the goal instead and let it choose the next tool call itself, on every turn, until it judges the goal met. This is the same agent loop covered under agent architecture, applied here as the top of the autonomy spectrum."
+      },
+      {
+        "h": "Pick the cheapest pattern that fits",
+        "p": "Work down this spectrum, not up: ask first whether one augmented call is enough, then whether a fixed workflow covers it, and only reach for an agent when the steps genuinely cannot be predicted. Each step up costs more latency, more tokens, and more unpredictability, so the business requirement — a cost ceiling, a latency SLA, how much variance is tolerable — should decide where you stop, not which pattern feels more sophisticated."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Bắt đầu từ augmented LLM",
+        "p": "Khối nhỏ nhất là một lệnh gọi Claude được trang bị thêm tool, tài liệu truy hồi, hoặc bộ nhớ các lượt trước. Rất nhiều yêu cầu thực tế — một câu hỏi, một lần tra cứu, một lần phân loại — được giải quyết trọn vẹn chỉ bằng khối này, không cần bọc thêm workflow hay agent nào."
+      },
+      {
+        "h": "Workflow là một chuỗi cố định",
+        "p": "Khi tác vụ cần nhiều hơn một bước và bạn đã biết rõ các bước đó cùng thứ tự chạy, hãy nối chúng lại bằng code thông thường: đầu ra bước một nuôi bước hai, cứ thế tiếp tục. Các mẫu chính thức của Anthropic ở đây là prompt chaining, routing, parallelization và orchestrator-workers — chính code, không phải Claude, quyết định điều gì xảy ra tiếp theo."
+      },
+      {
+        "h": "Agent quyết định ngay khi chạy",
+        "p": "Khi các bước không thể liệt kê trước, vì chúng phụ thuộc vào những gì bước trước phát hiện ra, hãy giao mục tiêu cho Claude và để nó tự chọn tool gọi tiếp theo, ở mỗi lượt, cho tới khi tự thấy đạt mục tiêu. Đây chính là vòng lặp agent, áp dụng ở đây như đầu cao nhất của phổ mức độ tự chủ."
+      },
+      {
+        "h": "Chọn mẫu rẻ nhất mà vẫn vừa",
+        "p": "Đi từ dưới phổ lên, đừng đi ngược: trước hết hỏi một lệnh gọi có tool đã đủ chưa, rồi hỏi một workflow cố định có bao quát được không, và chỉ dùng tới agent khi các bước thực sự không thể lường trước. Mỗi bước đi lên tốn thêm độ trễ, thêm token, và thêm phần khó đoán, nên yêu cầu nghiệp vụ — trần chi phí, SLA độ trễ, mức sai lệch chấp nhận được — mới là thứ quyết định dừng ở đâu, không phải mẫu nào nghe có vẻ tinh vi hơn."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "Three requests, three shapes. A support-ticket router with fixed steps is an augmented-LLM/workflow job (left); a coding assistant that must investigate before it knows what to do is an agent job (right). The deciding question is always whether the steps are knowable in advance.",
+      "vi": "Ba yêu cầu, ba hình dạng. Một bộ định tuyến ticket hỗ trợ với các bước cố định là việc của augmented LLM/workflow (trái); một trợ lý lập trình phải điều tra trước khi biết làm gì là việc của agent (phải). Câu hỏi quyết định luôn là: các bước có biết trước được không."
+    },
+    "examples": [
+      {
+        "kind": "workflow",
+        "en": "A ticket-routing feature: classify the ticket, look up the right team from a fixed table, draft an acknowledgement, assign it. Every step and its order are fixed by policy — a workflow, no agent needed.",
+        "vi": "Tính năng định tuyến ticket: phân loại ticket, tra đúng nhóm phụ trách từ một bảng cố định, soạn thư xác nhận, gán việc. Mọi bước và thứ tự đều cố định theo chính sách — một workflow, không cần agent."
+      },
+      {
+        "kind": "agent",
+        "en": "A coding assistant asked to 'fix the failing test': which files are involved, what the bug is, and how many edits it takes cannot be known until it starts reading the codebase and running the test.",
+        "vi": "Trợ lý lập trình được giao 'sửa test đang fail': file nào liên quan, lỗi ở đâu, cần sửa bao nhiêu chỗ — không thể biết trước, chỉ rõ ra khi nó bắt đầu đọc code và chạy test."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "A one-function architecture picker",
+        "vi": "Một hàm chọn kiến trúc"
+      },
+      "code": "def choose_pattern(task):\n    if task.solvable_in_one_call_with_tools():\n        return \"augmented_llm\"       # simplest case, try this first\n    if task.steps_known_and_fixed():\n        return \"workflow\"            # code sets the order\n    if task.steps_depend_on_runtime_results():\n        return \"agent\"               # Claude decides each step\n    return \"workflow\"                # default: prefer the cheaper pattern"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 740 205\" role=\"img\" aria-label=\"Three architecture patterns arranged by increasing autonomy: augmented LLM for a single call, workflow for a fixed chain of steps, and agent for a Claude-driven runtime loop, chosen by whether the steps are known in advance.\">\n<defs>\n<marker id=\"arw-solution-architecture\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n<marker id=\"arwA-solution-architecture\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" class=\"dg-hl-fill\"/></marker>\n</defs>\n<text x=\"370\" y=\"22\" text-anchor=\"middle\" class=\"dg-title\">CHOOSING AN ARCHITECTURE PATTERN</text>\n<rect x=\"20\" y=\"100\" width=\"160\" height=\"44\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"100\" y=\"127\" text-anchor=\"middle\" class=\"dg-t\">Augmented LLM</text>\n<text x=\"100\" y=\"166\" text-anchor=\"middle\" class=\"dg-lbl\">one call + tools /</text>\n<text x=\"100\" y=\"180\" text-anchor=\"middle\" class=\"dg-lbl\">retrieval / memory</text>\n<path class=\"dg-arw\" d=\"M180,122 L286,122\" marker-end=\"url(#arw-solution-architecture)\"/>\n<text x=\"235\" y=\"96\" text-anchor=\"middle\" class=\"dg-lbl\">more than 1</text>\n<text x=\"235\" y=\"110\" text-anchor=\"middle\" class=\"dg-lbl\">fixed step?</text>\n<rect x=\"290\" y=\"100\" width=\"160\" height=\"44\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"370\" y=\"127\" text-anchor=\"middle\" class=\"dg-t\">Workflow</text>\n<text x=\"370\" y=\"166\" text-anchor=\"middle\" class=\"dg-lbl\">code sets the order,</text>\n<text x=\"370\" y=\"180\" text-anchor=\"middle\" class=\"dg-lbl\">each step fixed</text>\n<path class=\"dg-arw\" d=\"M450,122 L556,122\" marker-end=\"url(#arw-solution-architecture)\"/>\n<text x=\"505\" y=\"96\" text-anchor=\"middle\" class=\"dg-lbl\">steps unknown</text>\n<text x=\"505\" y=\"110\" text-anchor=\"middle\" class=\"dg-lbl\">till runtime?</text>\n<rect x=\"560\" y=\"100\" width=\"160\" height=\"44\" rx=\"9\" class=\"dg-em\"/>\n<text x=\"640\" y=\"127\" text-anchor=\"middle\" class=\"dg-t\">Agent</text>\n<text x=\"640\" y=\"166\" text-anchor=\"middle\" class=\"dg-lbl\">Claude decides</text>\n<text x=\"640\" y=\"180\" text-anchor=\"middle\" class=\"dg-lbl\">the next step itself</text>\n<path class=\"dg-hl\" d=\"M700,100 C700,50 580,50 580,100\" marker-end=\"url(#arwA-solution-architecture)\"/>\n<text x=\"610\" y=\"40\" text-anchor=\"middle\" class=\"dg-lbl hl\">acts, reads result, decides again</text>\n</svg>",
+  "questionIds": [
+    "ccarp-001",
+    "ccarp-004",
+    "ccarp-007",
+    "ccarp-012",
+    "ccarp-005",
+    "ccarp-010"
+  ],
+  "dgvi": {
+    "aria": "Ba pattern kiến trúc xếp theo mức độ tự chủ tăng dần: augmented LLM cho một lệnh gọi đơn, workflow cho một chuỗi bước cố định, và agent cho một vòng lặp runtime do Claude dẫn dắt, được chọn theo việc các bước có biết trước hay không.",
+    "t": [
+      "CHỌN MỘT PATTERN KIẾN TRÚC",
+      "Augmented LLM",
+      "một lệnh gọi + tool /",
+      "retrieval / memory",
+      "hơn 1",
+      "bước cố định?",
+      "Workflow",
+      "code đặt thứ tự,",
+      "mỗi bước cố định",
+      "bước chưa biết",
+      "tới lúc chạy?",
+      "Agent",
+      "Claude quyết định",
+      "tự bước tiếp theo",
+      "hành động, đọc kết quả, quyết lại"
+    ]
+  }
+}

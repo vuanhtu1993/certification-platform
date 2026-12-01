@@ -1,0 +1,293 @@
+{
+  "cert": "ccarf",
+  "domain": 5,
+  "status": "ready",
+  "task": "5.1",
+  "slug": "case-facts-context",
+  "domainLabel": {
+    "en": "Context Management & Reliability",
+    "vi": "Quản lý ngữ cảnh và độ tin cậy"
+  },
+  "objective": {
+    "en": "Context preservation",
+    "vi": "Bảo toàn ngữ cảnh"
+  },
+  "weight": "15%",
+  "title": {
+    "en": "Manage conversation context to preserve critical information across long interactions",
+    "vi": "Giữ dữ kiện chính xác qua nhiều lượt tương tác"
+  },
+  "lead": {
+    "en": "Two orders share a conversation. Save the exact details that distinguish the returns, then decide what the next agent must receive after the rest of the history has been summarized.",
+    "vi": "Hai đơn hàng xuất hiện trong cùng cuộc hội thoại. Hãy lưu những dữ kiện giúp phân biệt hai yêu cầu trả hàng rồi quyết định agent kế tiếp cần nhận gì sau khi lịch sử còn lại đã được tóm tắt."
+  },
+  "guideQuote": "Progressive summarization risks: condensing numerical values, percentages, dates, and customer-stated expectations into vague summaries. The \"lost in the middle\" effect: models reliably process information at the beginning and end of long inputs but may omit findings from middle sections. How tool results accumulate in context and consume tokens disproportionately to their relevance (e.g., 40+ fields per order lookup when only 5 are relevant). The importance of passing complete conversation history in subsequent API requests to maintain conversational coherence.",
+  "examScope": {
+    "knowledge": {
+      "en": [
+        "Progressive summarization risks: condensing numerical values, percentages, dates, and customer-stated expectations into vague summaries",
+        "The \"lost in the middle\" effect: models reliably process information at the beginning and end of long inputs but may omit findings from middle sections",
+        "How tool results accumulate in context and consume tokens disproportionately to their relevance (e.g., 40+ fields per order lookup when only 5 are relevant)",
+        "The importance of passing complete conversation history in subsequent API requests to maintain conversational coherence"
+      ],
+      "vi": [
+        "Rủi ro của progressive summarization: nén các giá trị số, tỷ lệ phần trăm, ngày tháng và kỳ vọng do khách hàng nêu thành các bản tóm tắt mơ hồ",
+        "Hiệu ứng \"lost in the middle\": model xử lý ổn định thông tin ở phần đầu và phần cuối của đầu vào dài nhưng có thể bỏ sót các phát hiện nằm ở đoạn giữa",
+        "Cách kết quả tool tích tụ trong ngữ cảnh và tiêu tốn token không tương xứng với mức độ liên quan (ví dụ: 40+ trường cho mỗi lượt tra cứu đơn hàng trong khi chỉ có 5 trường liên quan)",
+        "Tầm quan trọng của việc truyền đầy đủ lịch sử hội thoại trong các API request tiếp theo để duy trì tính mạch lạc của cuộc trò chuyện"
+      ]
+    },
+    "skills": {
+      "en": [
+        "Extracting transactional facts (amounts, dates, order numbers, statuses) into a persistent \"case facts\" block included in each prompt, outside summarized history",
+        "Extracting and persisting structured issue data (order IDs, amounts, statuses) into a separate context layer for multi-issue sessions",
+        "Trimming verbose tool outputs to only relevant fields before they accumulate in context (e.g., keeping only return-relevant fields from order lookups)",
+        "Placing key findings summaries at the beginning of aggregated inputs and organizing detailed results with explicit section headers to mitigate position effects",
+        "Requiring subagents to include metadata (dates, source locations, methodological context) in structured outputs to support accurate downstream synthesis",
+        "Modifying upstream agents to return structured data (key facts, citations, relevance scores) instead of verbose content and reasoning chains when downstream agents have limited context budgets"
+      ],
+      "vi": [
+        "Trích xuất các dữ kiện giao dịch (số tiền, ngày tháng, mã đơn hàng, trạng thái) vào một khối \"case facts\" cố định được đưa vào mỗi prompt, tách biệt khỏi phần lịch sử đã tóm tắt",
+        "Trích xuất và lưu trữ bền vững dữ liệu vấn đề có cấu trúc (mã đơn hàng, số tiền, trạng thái) vào một lớp ngữ cảnh riêng cho các phiên xử lý nhiều vấn đề",
+        "Cắt gọn đầu ra tool dài dòng chỉ giữ lại các trường liên quan trước khi chúng tích tụ trong ngữ cảnh (ví dụ: chỉ giữ các trường phục vụ đổi trả từ kết quả tra cứu đơn hàng)",
+        "Đặt bản tóm tắt các phát hiện chính ở đầu đầu vào tổng hợp và tổ chức kết quả chi tiết theo các tiêu đề mục rõ ràng để giảm thiểu hiệu ứng vị trí",
+        "Yêu cầu subagent đính kèm metadata (ngày tháng, vị trí nguồn, bối cảnh phương pháp) trong đầu ra có cấu trúc để hỗ trợ tổng hợp chính xác ở bước sau",
+        "Điều chỉnh các agent tuyến trước trả về dữ liệu có cấu trúc (dữ kiện chính, trích dẫn, điểm liên quan) thay cho nội dung dài dòng và chuỗi suy luận khi các agent tuyến sau có ngân sách ngữ cảnh hạn chế"
+      ]
+    }
+  },
+  "mechanism": {
+    "en": [
+      {
+        "h": "Trim verbose tool outputs (40+ fields → 5 relevant fields) to prevent context bloat",
+        "p": "A return lookup can contain carrier scans, warehouse identifiers and other details that compete with the fields needed for a return. In the exam example, keep five fields before adding the result to the conversation. Store amounts with their currency and precision. A different workflow may need a different projection.",
+        "syntax": "python",
+        "code": "fields = (\"order_id\", \"purchase_date\", \"item_status\", \"amount_paid\", \"return_window\")\nkept = {key: lookup[key] for key in fields}\nassert len(kept) == 5"
+      },
+      {
+        "h": "Extract a persistent \"case facts\" block to prevent progressive summarization loss",
+        "p": "The customer discusses two returns in one conversation. A summary saying “discount and follow-up agreed” drops both the percentage and the deadline. Keep an application-owned case record keyed by order ID for this exercise. Add the customer’s stated expectation to the matching issue and save it separately from any narrative summary.",
+        "syntax": "python",
+        "code": "case[kept[\"order_id\"]] = {\n    \"lookup\": kept, \"rate\": \"15%\", \"promise\": \"Email by Oct 22\"\n}\nstore.write_text(json.dumps(case))"
+      },
+      {
+        "h": "Re-inject case facts alongside summaries across multi-turn Messages requests",
+        "p": "For an ordinary multi-turn Messages request, the application sends the complete history, including previous assistant replies. If the application deliberately replaces older turns with a summary, omitted details are unavailable unless supplied again. In that design, reload case facts into each new prompt along with the summary and current question. The offline demo replays two successive summaries.",
+        "syntax": "python",
+        "code": "history.append({\"role\": \"assistant\", \"content\": previous_reply})\nhistory.append({\"role\": \"user\", \"content\": question})\nfull_request = {\"messages\": history.copy()}\ncondensed = f\"Case facts\\n{json.dumps(case)}\\nHistory\\n{summary}\\nQuestion\\n{question}\"\ncompact_request = {\"messages\": [{\"role\": \"user\", \"content\": condensed}]}"
+      },
+      {
+        "h": "Mitigate the \"lost in the middle\" effect with key findings first and clear headers",
+        "p": "Imagine that the only inspection proving damage sits between dozens of routine delivery updates. The exam calls this a lost-in-the-middle risk. Start the aggregated input with the key finding, give the evidence its own heading and place the question after the supporting material. A reader can then locate the inspection before deciding the return.",
+        "syntax": "text",
+        "code": "Key findings\nA17 arrived damaged.\nInspection evidence\ninspection-A17#line-3: damage recorded on arrival.\nQuestion\nWhich order has evidence for a damage replacement?"
+      },
+      {
+        "h": "Enforce structured subagent output contracts with dates, citations and relevance",
+        "p": "Give the inspection worker a small output contract. Ask for the fact, observation date, source location, method and relevance to the requested decision. That lets the synthesis agent select the observation and check its origin without rereading the worker’s entire transcript. The relevance score is a ranking aid defined by the application.",
+        "syntax": "json",
+        "code": "{\n  \"key_fact\": \"A17 arrived damaged\", \"date\": \"2026-10-06\",\n  \"citation\": \"inspection-A17#line-3\", \"method\": \"arrival inspection\",\n  \"relevance\": 0.9\n}"
+      }
+    ],
+    "vi": [
+      {
+        "h": "Cắt gọn đầu ra tool dài (40+ trường → 5 trường liên quan) để tránh phình ngữ cảnh",
+        "p": "Kết quả tra đơn có thể chứa lịch sử vận chuyển và mã kho dù người xử lý chỉ cần quyết định về đổi trả. Trong tình huống đề thi, giữ năm trường trước khi đưa kết quả vào hội thoại. Lưu số tiền kèm đơn vị tiền tệ và độ chính xác ban đầu. Quy trình khác có thể cần bộ trường khác.",
+        "syntax": "python",
+        "code": "fields = (\"order_id\", \"purchase_date\", \"item_status\", \"amount_paid\", \"return_window\")\nkept = {key: lookup[key] for key in fields}\nassert len(kept) == 5"
+      },
+      {
+        "h": "Tách khối \"case facts\" cố định để không mất số liệu và cam kết khi tóm tắt lũy tiến",
+        "p": "Khách trao đổi hai yêu cầu trả hàng trong cùng hội thoại. Tóm tắt “đã thống nhất giảm giá và liên hệ lại” làm mất cả tỷ lệ lẫn hạn liên hệ. Trong bài tập, ứng dụng lưu từng vấn đề theo mã đơn. Gắn kỳ vọng khách nêu vào đúng bản ghi và lưu riêng với phần tóm tắt.",
+        "syntax": "python",
+        "code": "case[kept[\"order_id\"]] = {\n    \"lookup\": kept, \"rate\": \"15%\", \"promise\": \"Email by Oct 22\"\n}\nstore.write_text(json.dumps(case))"
+      },
+      {
+        "h": "Nạp lại case facts cùng bản tóm tắt qua các lượt request Messages",
+        "p": "Ở luồng Messages nhiều lượt thông thường, ứng dụng gửi toàn bộ lịch sử, gồm cả các phản hồi trước của assistant. Nếu chủ động thay các lượt cũ bằng tóm tắt, ứng dụng phải cung cấp lại chi tiết đã lược đi khi cần dùng. Hãy nạp case facts cùng tóm tắt và câu hỏi mới vào mỗi prompt. Demo dùng hai bản tóm tắt liên tiếp.",
+        "syntax": "python",
+        "code": "history.append({\"role\": \"assistant\", \"content\": previous_reply})\nhistory.append({\"role\": \"user\", \"content\": question})\nfull_request = {\"messages\": history.copy()}\ncondensed = f\"Case facts\\n{json.dumps(case)}\\nHistory\\n{summary}\\nQuestion\\n{question}\"\ncompact_request = {\"messages\": [{\"role\": \"user\", \"content\": condensed}]}"
+      },
+      {
+        "h": "Giảm thiểu hiệu ứng \"lost in the middle\" bằng cách đặt phát hiện chính lên đầu và chia tiêu đề rõ",
+        "p": "Giả sử biên bản duy nhất xác nhận hàng hỏng nằm giữa hàng chục cập nhật giao nhận. Đề thi gọi đây là rủi ro bỏ sót thông tin ở giữa. Đặt phát hiện chính ở đầu khối tổng hợp, dùng tiêu đề riêng cho phần bằng chứng rồi đặt câu hỏi sau tài liệu. Người đọc có thể tìm ngay biên bản trước khi quyết định.",
+        "syntax": "text",
+        "code": "Key findings\nA17 arrived damaged.\nInspection evidence\ninspection-A17#line-3: damage recorded on arrival.\nQuestion\nWhich order has evidence for a damage replacement?"
+      },
+      {
+        "h": "Chuẩn hóa hợp đồng đầu ra subagent gồm ngày tháng, trích dẫn nguồn và mức liên quan",
+        "p": "Giao cho subagent kiểm tra một hợp đồng đầu ra gọn. Yêu cầu phát hiện, ngày quan sát, vị trí nguồn, phương pháp và mức liên quan tới quyết định đang xét. Agent tổng hợp có thể chọn và truy lại quan sát mà không cần nạp toàn bộ hội thoại của subagent. Điểm liên quan là trường xếp hạng do ứng dụng định nghĩa.",
+        "syntax": "json",
+        "code": "{\n  \"key_fact\": \"A17 arrived damaged\", \"date\": \"2026-10-06\",\n  \"citation\": \"inspection-A17#line-3\", \"method\": \"arrival inspection\",\n  \"relevance\": 0.9\n}"
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "Replay two intentionally lossy summaries and inspect the saved promises and evidence packet.",
+      "vi": "Chạy lại hai lượt tóm tắt có chủ ý lược bớt thông tin rồi kiểm tra cam kết đã lưu và gói bằng chứng."
+    },
+    "examples": [
+      {
+        "kind": "summary-only",
+        "en": "After two summaries the agent knows there are two returns but cannot tell which order was promised an email. It guesses the 25th.",
+        "vi": "Sau hai lượt tóm tắt, agent biết có hai đơn trả nhưng không biết đã hứa gửi email cho đơn nào. Agent đoán ngày 25."
+      },
+      {
+        "kind": "order-keyed",
+        "en": "The A17 record retains 15% and “Email by Oct 22”. B24 retains 5% and “Call by Oct 25”. Read the promise from the requested order.",
+        "vi": "Bản ghi A17 giữ 15% và “Email by Oct 22”. B24 giữ 5% và “Call by Oct 25”. Đọc cam kết từ đúng đơn được hỏi."
+      },
+      {
+        "kind": "buried-evidence",
+        "en": "The worker forwards every turn. The arrival inspection is buried between carrier updates, with no indication of its source.",
+        "vi": "Subagent chuyển tiếp mọi lượt. Biên bản kiểm hàng nằm giữa các cập nhật vận chuyển và thiếu vị trí nguồn."
+      },
+      {
+        "kind": "traceable-evidence",
+        "en": "Put the A17 damage finding first. Follow it with the dated inspection record and citation so the next agent can verify the claim.",
+        "vi": "Đặt phát hiện hàng A17 bị hỏng lên đầu. Bên dưới là bản ghi có ngày và vị trí trích dẫn để agent kế tiếp kiểm chứng."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Preserve two returns through two summaries",
+        "vi": "Giữ dữ kiện hai đơn hàng qua hai lượt tóm tắt"
+      },
+      "syntax": "python",
+      "code": "import json\nfrom pathlib import Path\nfrom tempfile import TemporaryDirectory\n\nfields = (\"order_id\", \"purchase_date\", \"item_status\", \"amount_paid\", \"return_window\")\nrows = [\n    (\"A17\", \"2026-10-06\", \"damaged\", \"USD 89.20\", \"open\"),\n    (\"B24\", \"2026-10-11\", \"unopened\", \"USD 104.50\", \"open\"),\n]\nterms = {\"A17\": (\"15%\", \"Email by Oct 22\"), \"B24\": (\"5%\", \"Call by Oct 25\")}\nwith TemporaryDirectory() as tmp:\n    store = Path(tmp) / \"case.json\"\n    store.write_text(\"{}\")\n    for row in rows:\n        lookup = dict(zip(fields, row))\n        lookup.update({f\"warehouse_{i}\": i for i in range(40)})\n        kept = {field: lookup[field] for field in fields}\n        assert len(lookup) == 45 and len(kept) == 5\n        case = json.loads(store.read_text())\n        rate, promise = terms[row[0]]\n        case[row[0]] = {\"lookup\": kept, \"rate\": rate, \"promise\": promise}\n        store.write_text(json.dumps(case))\n    summaries = [\"Two returns are open.\", \"Returns discussed; follow-up requested.\"]\n    for summary in summaries:\n        # The app reloads the snapshot before composing every condensed request.\n        case = json.loads(store.read_text())\n        content = f\"Case facts\\n{json.dumps(case)}\\nConversation summary\\n{summary}\"\n        messages = [{\"role\": \"user\", \"content\": content}]\n        for row in rows:\n            issue = case[row[0]]\n            assert tuple(issue[\"lookup\"][f] for f in fields) == row\n            assert (issue[\"rate\"], issue[\"promise\"]) == terms[row[0]]\n        print(summary, \"|\", case[\"A17\"][\"promise\"], \"|\", case[\"B24\"][\"promise\"])\n\n# This is an application-defined worker record for a simulated warehouse check.\nworker = {\"key_fact\": \"A17 arrived damaged\", \"date\": \"2026-10-06\",\n          \"citation\": \"inspection-A17#line-3\", \"method\": \"arrival inspection\",\n          \"relevance\": 0.9}\n# The decisive inspection is entry 51 of 101 in the original packet.\nrecords = [f\"Routine scan {n}: no exception\" for n in range(100)]\nrecords.insert(50, json.dumps(worker))\nassert json.loads(records[50]) == worker\noriginal = \"\\n\".join(records)\nbundle = (f\"Key findings\\n{worker['key_fact']} ({worker['citation']})\\n\"\n          f\"\\nInspection evidence\\n{original}\")\nassert bundle.startswith(\"Key findings\") and bundle.endswith(original)\nprint(\"Before: entry 51 of\", len(records))\nprint(\"After:\", bundle.splitlines()[:2])\n"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 740 240\" role=\"img\" aria-label=\"Tool output is trimmed into a persistent case-facts block that reaches every prompt untouched, while the rest of the conversation is progressively summarized and can drop precise values.\">\n<defs>\n<marker id=\"arw-case-facts-context\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n<marker id=\"arwA-case-facts-context\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" class=\"dg-hl-fill\"/></marker>\n</defs>\n<rect x=\"20\" y=\"40\" width=\"160\" height=\"44\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"100\" y=\"59\" text-anchor=\"middle\" class=\"dg-t\">lookup_order result</text>\n<text x=\"100\" y=\"75\" text-anchor=\"middle\" class=\"dg-lbl\">40+ fields</text>\n<rect x=\"230\" y=\"40\" width=\"160\" height=\"44\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"310\" y=\"66\" text-anchor=\"middle\" class=\"dg-t\">Trim to 5 fields</text>\n<rect x=\"440\" y=\"40\" width=\"160\" height=\"44\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"520\" y=\"59\" text-anchor=\"middle\" class=\"dg-t\">Case facts block</text>\n<text x=\"520\" y=\"75\" text-anchor=\"middle\" class=\"dg-lbl\">persists every turn</text>\n<rect x=\"20\" y=\"170\" width=\"160\" height=\"44\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"100\" y=\"196\" text-anchor=\"middle\" class=\"dg-t\">Conversation history</text>\n<rect x=\"230\" y=\"170\" width=\"160\" height=\"44\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"310\" y=\"189\" text-anchor=\"middle\" class=\"dg-t\">Progressive summary</text>\n<text x=\"310\" y=\"205\" text-anchor=\"middle\" class=\"dg-lbl\">lossy</text>\n<rect x=\"620\" y=\"95\" width=\"100\" height=\"50\" rx=\"9\" class=\"dg-em\"/>\n<text x=\"670\" y=\"117\" text-anchor=\"middle\" class=\"dg-t\">Prompt</text>\n<text x=\"670\" y=\"133\" text-anchor=\"middle\" class=\"dg-lbl\">every turn</text>\n<path class=\"dg-arw\" d=\"M180,62 L230,62\" marker-end=\"url(#arw-case-facts-context)\"/>\n<path class=\"dg-arw\" d=\"M390,62 L440,62\" marker-end=\"url(#arw-case-facts-context)\"/>\n<path class=\"dg-hl\" d=\"M520,40 L520,20 L670,20 L670,95\" marker-end=\"url(#arwA-case-facts-context)\"/>\n<text x=\"595\" y=\"35\" text-anchor=\"middle\" class=\"dg-lbl hl\">bypasses summary</text>\n<path class=\"dg-arw\" d=\"M180,192 L230,192\" marker-end=\"url(#arw-case-facts-context)\"/>\n<path class=\"dg-arw\" style=\"stroke-dasharray:4 5\" d=\"M390,192 C 500,192 580,160 620,135\" marker-end=\"url(#arw-case-facts-context)\"/>\n<text x=\"480\" y=\"215\" text-anchor=\"middle\" class=\"dg-lbl\">condensed history</text>\n</svg>",
+  "questionIds": [
+    "cca2-055"
+  ],
+  "dgvi": {
+    "aria": "Tool output được tỉa xuống thành một khối case-facts sống sót, đi tới mọi prompt nguyên vẹn, trong khi phần còn lại của cuộc hội thoại được tóm tắt dần dần và có thể mất đi các giá trị chính xác.",
+    "t": [
+      "kết quả lookup_order",
+      "40+ field",
+      "Tỉa còn 5 field",
+      "Khối case facts",
+      "sống sót mọi turn",
+      "Lịch sử hội thoại",
+      "Tóm tắt dần dần",
+      "mất",
+      "Prompt",
+      "mọi turn",
+      "bỏ qua tóm tắt",
+      "lịch sử cô đọng"
+    ]
+  },
+  "refs": [
+    {
+      "t": {
+        "en": "Clearing tool results",
+        "vi": "Thu gọn kết quả tool"
+      },
+      "u": "https://platform.claude.com/docs/en/build-with-claude/context-editing",
+      "doc": "platform.claude.com/docs/en/build-with-claude/context-editing.md#L25-L30"
+    },
+    {
+      "t": {
+        "en": "Compaction",
+        "vi": "Nén ngữ cảnh"
+      },
+      "u": "https://platform.claude.com/docs/en/build-with-claude/compaction",
+      "doc": "platform.claude.com/docs/en/build-with-claude/compaction.md#L7-L28"
+    },
+    {
+      "t": {
+        "en": "External memory",
+        "vi": "Bộ nhớ ngoài"
+      },
+      "u": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/memory-tool",
+      "doc": "platform.claude.com/docs/en/agents-and-tools/tool-use/memory-tool.md#L7-L27"
+    },
+    {
+      "t": {
+        "en": "Multi-turn Messages",
+        "vi": "Messages nhiều lượt"
+      },
+      "u": "https://platform.claude.com/docs/en/build-with-claude/working-with-messages",
+      "doc": "platform.claude.com/docs/en/build-with-claude/working-with-messages.md#L20-L27"
+    },
+    {
+      "t": {
+        "en": "Organize long inputs",
+        "vi": "Tổ chức đầu vào dài"
+      },
+      "u": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices",
+      "doc": "platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices.md#L75-L85"
+    }
+  ],
+  "coverage": [
+    {
+      "id": "K1",
+      "where": [
+        "mechanism.1",
+        "demo.examples.0"
+      ]
+    },
+    {
+      "id": "K2",
+      "where": [
+        "mechanism.3"
+      ]
+    },
+    {
+      "id": "K3",
+      "where": [
+        "mechanism.0"
+      ]
+    },
+    {
+      "id": "K4",
+      "where": [
+        "mechanism.2"
+      ]
+    },
+    {
+      "id": "S1",
+      "where": [
+        "mechanism.1",
+        "mechanism.2",
+        "demo.prompt"
+      ]
+    },
+    {
+      "id": "S2",
+      "where": [
+        "mechanism.1",
+        "demo.examples.1"
+      ]
+    },
+    {
+      "id": "S3",
+      "where": [
+        "mechanism.0",
+        "demo.prompt"
+      ]
+    },
+    {
+      "id": "S4",
+      "where": [
+        "mechanism.3",
+        "demo.prompt"
+      ]
+    },
+    {
+      "id": "S5",
+      "where": [
+        "mechanism.4"
+      ]
+    },
+    {
+      "id": "S6",
+      "where": [
+        "mechanism.4",
+        "demo.examples.3"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,310 @@
+{
+  "cert": "ccarf",
+  "domain": 1,
+  "status": "ready",
+  "task": "1.1",
+  "slug": "agentic-loop-lifecycle",
+  "domainLabel": {
+    "en": "Agentic Architecture & Orchestration",
+    "vi": "Kiến trúc agent và điều phối"
+  },
+  "objective": {
+    "en": "Loop Control",
+    "vi": "Điều khiển vòng lặp"
+  },
+  "weight": "27%",
+  "title": {
+    "en": "Agentic loop lifecycle",
+    "vi": "Vòng đời vòng lặp agentic"
+  },
+  "lead": {
+    "en": "The very first mechanism the exam expects you to get right — every other pattern in this domain assumes you already know how to keep an agentic loop running correctly, and where it must stop.",
+    "vi": "Cơ chế đầu tiên đề thi mong bạn nắm chắc — mọi mẫu hình khác trong domain này đều giả định bạn đã biết cách giữ một vòng lặp agentic chạy đúng, và biết khi nào nó phải dừng."
+  },
+  "guideQuote": "The agentic loop lifecycle: sending requests to Claude, inspecting stop_reason (\"tool_use\" vs \"end_turn\"), executing requested tools, and returning results for the next iteration. How tool results are appended to conversation history so the model can reason about the next action. The distinction between model-driven decision-making (Claude reasons about which tool to call next based on context) and pre-configured decision trees or tool sequences.",
+  "examScope": {
+    "knowledge": {
+      "en": [
+        "The agentic loop lifecycle: sending requests to Claude, inspecting stop_reason (\"tool_use\" vs \"end_turn\"), executing requested tools, and returning results for the next iteration",
+        "How tool results are appended to conversation history so the model can reason about the next action",
+        "The distinction between model-driven decision-making (Claude reasons about which tool to call next based on context) and pre-configured decision trees or tool sequences"
+      ],
+      "vi": [
+        "Vòng đời của agentic loop: gửi request tới Claude, kiểm tra stop_reason (\"tool_use\" so với \"end_turn\"), thực thi các tool được yêu cầu và trả kết quả về cho vòng lặp tiếp theo",
+        "Cách kết quả tool được nối vào lịch sử hội thoại (conversation history) để model có thể suy luận hành động tiếp theo",
+        "Sự khác biệt giữa ra quyết định model-driven (Claude tự suy luận nên gọi tool nào tiếp theo dựa trên ngữ cảnh) và cây quyết định hoặc chuỗi tool cấu hình sẵn"
+      ]
+    },
+    "skills": {
+      "en": [
+        "Implementing agentic loop control flow that continues when stop_reason is \"tool_use\" and terminates when stop_reason is \"end_turn\"",
+        "Adding tool results to conversation context between iterations so the model can incorporate new information into its reasoning",
+        "Avoiding anti-patterns such as parsing natural language signals to determine loop termination, setting arbitrary iteration caps as the primary stopping mechanism, or checking for assistant text content as a completion indicator"
+      ],
+      "vi": [
+        "Triển khai luồng điều khiển agentic loop tiếp tục chạy khi stop_reason là \"tool_use\" và dừng lại khi stop_reason là \"end_turn\"",
+        "Bổ sung kết quả tool vào ngữ cảnh hội thoại giữa các vòng lặp để model đưa thông tin mới vào quá trình suy luận",
+        "Tránh các anti-pattern như phân tích tín hiệu ngôn ngữ tự nhiên để quyết định dừng vòng lặp, đặt giới hạn số lần lặp tùy ý làm cơ chế dừng chính, hoặc kiểm tra nội dung text của assistant để làm dấu hiệu hoàn tất"
+      ]
+    }
+  },
+  "mechanism": {
+    "en": [
+      {
+        "h": "Control loop exit with `stop_reason` (`tool_use` vs `end_turn`)",
+        "p": "The agentic loop control signal is the Messages API `stop_reason` field, which tells your application why Claude stopped generating on that turn. `\"tool_use\"` means Claude emitted `tool_use` blocks and awaits execution, `\"end_turn\"` signals normal completion, while `\"max_tokens\"`, `\"pause_turn\"`, or `\"refusal\"` require dedicated handling. Failure mode: assuming any non-`\"end_turn\"` response is a tool call mishandles truncated or refused turns.",
+        "syntax": "python",
+        "code": "def route_turn(response):\n    if response.stop_reason == \"end_turn\":\n        return response  # normal completion: exit the loop cleanly\n    if response.stop_reason == \"tool_use\":\n        return [b for b in response.content if b.type == \"tool_use\"]\n    # Handle \"max_tokens\", \"pause_turn\", or \"refusal\" explicitly — never loop blindly\n    raise RuntimeError(f\"Stop reason requires handling: {response.stop_reason}\")"
+      },
+      {
+        "h": "Append `tool_result` blocks to stateless conversation history",
+        "p": "Because the Messages API is stateless, conversation memory lives entirely in the `messages` array you resend each turn. When `stop_reason == \"tool_use\"`, first append `{\"role\": \"assistant\", \"content\": response.content}` unchanged, then append one `user` message containing a `tool_result` block (matched by `tool_use_id`, with `is_error: True` on failure) for every `tool_use` block. Failure mode: logging outputs externally triggers repeated calls; wrong ordering returns HTTP `400`.",
+        "syntax": "python",
+        "code": "# 1. Append assistant turn FIRST so every tool_use id exists in history\nmessages.append({\"role\": \"assistant\", \"content\": response.content})\n# 2. Bundle ALL tool_result blocks (matched by tool_use_id) in ONE user message\nresults = [\n    {\"type\": \"tool_result\", \"tool_use_id\": b.id, \"content\": run_tool(b)}\n    for b in response.content\n    if b.type == \"tool_use\"\n]\nmessages.append({\"role\": \"user\", \"content\": results})"
+      },
+      {
+        "h": "Model-driven decision-making vs. pre-configured decision trees",
+        "p": "Model-driven decision-making delegates tool selection to Claude, which inspects accumulated `messages` and intermediate `tool_result` outputs each turn to decide the next tool or stop. By contrast, a pre-configured decision tree or fixed sequence hard-codes `if/else` branches and tool order in application code regardless of findings. Trade-off: model-driven loops adapt cleanly to open-ended tasks and unexpected findings, while deterministic sequences or hooks enforce zero-exception compliance gates.",
+        "syntax": "python",
+        "code": "# Pre-configured tree: rigid order runs irrelevant tools and misses exceptions\norder = lookup_order(order_id)\nship = check_shipping_status(order_id)  # wasted on warranty/expired tickets\nreply = calculate_refund(order, ship)   # breaks when order > 30-day policy\n\n# Model-driven loop: Claude reads tool_result context and chooses the next tool\nwhile response.stop_reason == \"tool_use\":\n    response = next_turn_from_context(messages, tools)  # e.g., check_exception_policy"
+      },
+      {
+        "h": "Run the `while` loop on `stop_reason` and execute tools",
+        "p": "Canonical loop control flow is a `while` loop keyed on `response.stop_reason == \"tool_use\"` that resends the growing `messages` history and unchanged `tools` array until `\"end_turn\"`. Execute every `tool_use` block per turn (supporting parallel calls), wrap tool failures with `is_error: True`, and exit cleanly on `\"end_turn\"`. Trade-off: keep `max_iterations` (or SDK `max_turns`) solely as a runaway safety guardrail that escalates on overflow, never as normal completion.",
+        "syntax": "python",
+        "code": "def run_loop(client, messages, tools, max_iterations=20):\n    for _ in range(max_iterations):  # runaway guardrail only, never normal stop\n        resp = client.messages.create(model=\"claude-sonnet-4-6\", max_tokens=4096, tools=tools, messages=messages)\n        if resp.stop_reason == \"end_turn\":\n            return resp\n        if resp.stop_reason != \"tool_use\":\n            raise RuntimeError(f\"Unexpected stop_reason: {resp.stop_reason}\")\n        messages = step_tools(messages, resp)\n    raise RuntimeError(\"Runaway guardrail: max_iterations reached\")"
+      },
+      {
+        "h": "Avoid three loop termination anti-patterns (text parsing, caps, assistant text)",
+        "p": "Loop-control anti-patterns replace the structured `stop_reason` contract with fragile heuristics on text or iteration counts. Parsing phrases (`\"I'm done\"`, `\"research complete\"`) breaks on varied or mid-task wording; fixed caps (`range(5)`) silently truncate unfinished work; and exiting on any `text` block aborts early because Claude often emits `[TextBlock, ToolUseBlock]` together while `stop_reason` is still `\"tool_use\"`. Always inspect `stop_reason` instead.",
+        "syntax": "python",
+        "code": "# 1. BAD: natural-language parsing (\"Done step 1, checking policy next\" exits early)\nif \"done\" in extract_text(response).lower():\n    stop_now()\n# 2. BAD: arbitrary iteration cap silently truncates unfinished work\nfor _ in range(5):\n    response = call_claude(messages)\n# 3. BAD: text + tool_use coexist in one turn while stop_reason == \"tool_use\"\nif any(b.type == \"text\" for b in response.content):\n    stop_now()  # aborts on turn 1 before lookup_order ever executes!"
+      }
+    ],
+    "vi": [
+      {
+        "h": "Điều khiển dừng vòng lặp bằng `stop_reason` (`tool_use` vs `end_turn`)",
+        "p": "Tín hiệu điều khiển vòng lặp agentic là trường `stop_reason` trong Messages API, cho biết lý do Claude dừng sinh ở lượt đó. `\"tool_use\"` báo Claude đã phát khối `tool_use` và chờ thực thi, `\"end_turn\"` báo hoàn tất bình thường, còn `\"max_tokens\"`, `\"pause_turn\"`, hoặc `\"refusal\"` cần nhánh xử lý riêng. Lỗi thường gặp: mặc định mọi phản hồi khác `\"end_turn\"` đều là gọi tool sẽ xử lý sai lượt bị cắt ngắn hay từ chối.",
+        "syntax": "python",
+        "code": "def route_turn(response):\n    if response.stop_reason == \"end_turn\":\n        return response  # hoàn tất bình thường: thoát vòng lặp\n    if response.stop_reason == \"tool_use\":\n        return [b for b in response.content if b.type == \"tool_use\"]\n    # Xử lý tường minh \"max_tokens\", \"pause_turn\", \"refusal\" — không lặp mù quáng\n    raise RuntimeError(f\"Stop reason requires handling: {response.stop_reason}\")"
+      },
+      {
+        "h": "Nối khối `tool_result` vào lịch sử hội thoại (API stateless)",
+        "p": "Vì Messages API là stateless (không lưu trạng thái giữa các request), trí nhớ hội thoại nằm trọn trong mảng `messages` gửi lại mỗi lượt. Khi `stop_reason == \"tool_use\"`, phải nối `{\"role\": \"assistant\", \"content\": response.content}` nguyên vẹn trước, rồi nối một message `user` chứa đủ `tool_result` (khớp `tool_use_id`, kèm `is_error: True` nếu lỗi) cho mọi khối `tool_use`. Lỗi thường gặp: chỉ ghi log ngoài khiến Claude gọi lặp tool; sai thứ tự trả HTTP `400`.",
+        "syntax": "python",
+        "code": "# 1. Nối lượt assistant TRƯỚC để mọi tool_use id có mặt trong lịch sử\nmessages.append({\"role\": \"assistant\", \"content\": response.content})\n# 2. Gom TẤT CẢ tool_result (khớp tool_use_id) vào MỘT user message duy nhất\nresults = [\n    {\"type\": \"tool_result\", \"tool_use_id\": b.id, \"content\": run_tool(b)}\n    for b in response.content\n    if b.type == \"tool_use\"\n]\nmessages.append({\"role\": \"user\", \"content\": results})"
+      },
+      {
+        "h": "Ra quyết định model-driven vs. cây quyết định cấu hình sẵn",
+        "p": "Ra quyết định model-driven (do model dẫn dắt) giao quyền chọn tool cho Claude: ở mỗi lượt, model đọc `messages` tích lũy và `tool_result` trung gian để chọn bước tiếp theo hoặc dừng. Ngược lại, cây quyết định cấu hình sẵn hay chuỗi cố định viết cứng nhánh `if/else` và thứ tự tool trong code. Đánh đổi: model-driven linh hoạt cho tác vụ mở; chuỗi cố định hoặc hook đảm bảo tuân thủ tuyệt đối.",
+        "syntax": "python",
+        "code": "# Cây cấu hình sẵn: thứ tự cứng chạy thừa tool và gãy khi gặp ngoại lệ\norder = lookup_order(order_id)\nship = check_shipping_status(order_id)  # thừa với ticket bảo hành/quá hạn\nreply = calculate_refund(order, ship)   # sai nghiệp vụ nếu đơn > 30 ngày\n\n# Vòng lặp model-driven: Claude đọc tool_result và tự chọn tool tiếp theo\nwhile response.stop_reason == \"tool_use\":\n    response = next_turn_from_context(messages, tools)  # ví dụ check_exception_policy"
+      },
+      {
+        "h": "Cài đặt vòng lặp `while` theo `stop_reason` và thực thi tool",
+        "p": "Luồng điều khiển chuẩn là vòng `while` bám theo `response.stop_reason == \"tool_use\"`, gửi lại lịch sử `messages` đang tăng cùng mảng `tools` không đổi tới khi gặp `\"end_turn\"`. Thực thi mọi khối `tool_use` trong lượt (hỗ trợ gọi song song), bọc lỗi bằng `is_error: True`, và thoát khi `\"end_turn\"`. Đánh đổi: giữ `max_iterations` (hay SDK `max_turns`) thuần túy làm lan can báo sự cố khi tràn vòng, không phải điều kiện dừng chính.",
+        "syntax": "python",
+        "code": "def run_loop(client, messages, tools, max_iterations=20):\n    for _ in range(max_iterations):  # chỉ làm lan can chống chạy hoang, không phải dừng chuẩn\n        resp = client.messages.create(model=\"claude-sonnet-4-6\", max_tokens=4096, tools=tools, messages=messages)\n        if resp.stop_reason == \"end_turn\":\n            return resp\n        if resp.stop_reason != \"tool_use\":\n            raise RuntimeError(f\"Unexpected stop_reason: {resp.stop_reason}\")\n        messages = step_tools(messages, resp)\n    raise RuntimeError(\"Runaway guardrail: max_iterations reached\")"
+      },
+      {
+        "h": "Tránh ba anti-pattern dừng vòng lặp (parse text, giới hạn vòng, kiểm tra text)",
+        "p": "Anti-pattern điều khiển vòng lặp là việc thay hợp đồng `stop_reason` có cấu trúc bằng suy đoán mong manh trên text hoặc số đếm. Quét cụm chữ (`\"I'm done\"`, `\"research complete\"`) gãy khi câu chữ đổi hoặc xuất hiện giữa chừng; đặt `range(5)` làm điều kiện dừng chính âm thầm cắt việc dở dang; còn thoát khi thấy khối `text` ngắt sớm vì Claude hay trả `[TextBlock, ToolUseBlock]` cùng lượt khi `stop_reason` vẫn là `\"tool_use\"`.",
+        "syntax": "python",
+        "code": "# 1. SAI: quét cụm từ (\"Xong bước 1, giờ kiểm tra chính sách\" làm thoát sớm)\nif \"done\" in extract_text(response).lower():\n    stop_now()\n# 2. SAI: giới hạn lặp tùy ý âm thầm cắt ngang tác vụ chưa hoàn tất\nfor _ in range(5):\n    response = call_claude(messages)\n# 3. SAI: text + tool_use cùng tồn tại trong 1 lượt khi stop_reason == \"tool_use\"\nif any(b.type == \"text\" for b in response.content):\n    stop_now()  # ngắt ngay lượt 1 trước khi lookup_order kịp chạy!"
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "The same loop, traced end to end: a request goes out, `stop_reason` says whether to keep going, a `tool_result` comes back into the conversation, and the cycle repeats until Claude itself signals it is done.",
+      "vi": "Cùng một vòng lặp, theo dõi từ đầu đến cuối: một request được gửi đi, `stop_reason` cho biết có tiếp tục hay không, `tool_result` quay lại vào hội thoại, và chu trình lặp lại cho tới khi chính Claude báo hiệu đã xong."
+    },
+    "docFigures": [
+      {
+        "src": "https://res.cloudinary.com/dv3vzmogk/image/upload/v1796012428/aha-mind/docs-crawler/code.claude.com/agent-loop-diagram_q1yvfm.svg",
+        "alt": "Diagram of the agent loop: your prompt enters the agentic loop, where Claude evaluates and either requests tool calls, whose results feed back into another evaluation, or returns the final answer",
+        "caption": {
+          "en": "Official Agent SDK loop diagram: your prompt enters the loop where Claude evaluates state, either requesting tool calls whose `tool_result` outputs feed back into the next evaluation (`stop_reason == \"tool_use\"`), or returning the final answer (`\"end_turn\"`).",
+          "vi": "Sơ đồ vòng lặp Agent SDK chính thức: prompt đi vào vòng lặp để Claude đánh giá trạng thái, phát lời gọi tool có kết quả `tool_result` quay lại lượt đánh giá tiếp theo (`stop_reason == \"tool_use\"`), hoặc trả về câu trả lời cuối (`\"end_turn\"`)."
+        },
+        "doc": "code.claude.com/docs/en/agent-sdk/agent-loop.md#L13"
+      },
+      {
+        "src": "https://res.cloudinary.com/dv3vzmogk/image/upload/v1796011592/aha-mind/docs-crawler/code.claude.com/agentic-loop_o6cima.svg",
+        "alt": "Diagram of the agentic loop: Your prompt leads to Claude gathering context, taking action, verifying results, and repeating until task complete. You can interrupt at any point.",
+        "caption": {
+          "en": "Official Claude Code agentic loop: Claude adapts dynamically across three blended phases — gather context, take action, and verify results — choosing each next step from accumulated context rather than following a fixed script.",
+          "vi": "Vòng lặp agentic chính thức của Claude Code: Claude thích ứng linh hoạt qua ba pha đan xen — thu thập ngữ cảnh, hành động, và kiểm chứng kết quả — tự chọn bước tiếp theo từ ngữ cảnh tích lũy thay vì chạy kịch bản cố định."
+        },
+        "doc": "code.claude.com/docs/en/how-claude-code-works.md#L13"
+      }
+    ],
+    "examples": [
+      {
+        "kind": "broken",
+        "en": "A loop rebuilds `messages` from only the original user turn plus Claude's latest assistant turn — tool results are written to an app log and never appended as `tool_result` blocks. `lookup_order` gets called 3–4 times in a row with the same order ID because Claude never sees the answer in its conversation history.",
+        "vi": "Một vòng lặp dựng lại `messages` chỉ từ lượt `user` gốc cộng lượt `assistant` gần nhất của Claude — kết quả tool chỉ ghi ra file log chứ không bao giờ được nối dưới dạng `tool_result`. `lookup_order` bị gọi 3–4 lần liên tiếp với cùng một order ID vì trong lịch sử hội thoại, Claude không hề thấy câu trả lời."
+      },
+      {
+        "kind": "model-driven vs tree",
+        "en": "A pre-configured sequence hard-codes `lookup_order -> issue_refund` for every refund request and breaks when an order is past the 30-day window. A model-driven loop reads the `lookup_order` `tool_result` in `messages`, notices the order is 45 days old, and dynamically chooses to call `check_exception_policy` instead of `issue_refund`.",
+        "vi": "Một chuỗi tool cố định lập trình cứng `lookup_order -> issue_refund` cho mọi yêu cầu hoàn tiền sẽ bị lỗi nghiệp vụ khi đơn hàng đã quá hạn 30 ngày. Vòng lặp model-driven đọc `tool_result` của `lookup_order` trong `messages`, nhận ra đơn đã 45 ngày, và tự quyết định gọi `check_exception_policy` thay vì `issue_refund`."
+      },
+      {
+        "kind": "anti-pattern",
+        "en": "On iteration 1, Claude responds with BOTH a `text` block (\"Let me check order #1234 for you.\") and a `tool_use` block (`lookup_order`), with `stop_reason == \"tool_use\"`. A loop that checks `if has_text_block(response): break` terminates immediately — the tool never runs and the user only gets a half-baked promise.",
+        "vi": "Ở vòng 1, Claude trả về CÙNG LÚC một khối `text` (\"Để tôi kiểm tra đơn #1234 giúp bạn.\") và một khối `tool_use` (`lookup_order`), với `stop_reason == \"tool_use\"`. Nếu vòng lặp kiểm tra `if has_text_block(response): break`, nó sẽ dừng ngay lập tức — tool không bao giờ chạy và người dùng chỉ nhận được một lời hứa bỏ lửng."
+      },
+      {
+        "kind": "fixed",
+        "en": "A subagent previously stopped on the phrase `\"research complete\"` or after 5 iterations, causing both premature stops and wasted turns. Switching loop control to `stop_reason` (`\"tool_use\"` continues, `\"end_turn\"` terminates) and demoting `max_iterations` to an error-reporting runaway guardrail fixes both symptoms at once.",
+        "vi": "Một subagent trước đây dừng khi thấy cụm `\"research complete\"` hoặc sau 5 vòng lặp, vừa hay bỏ sót việc vừa hay chạy thừa. Chuyển điều khiển vòng lặp sang `stop_reason` (`\"tool_use\"` thì chạy tiếp, `\"end_turn\"` thì dừng) và hạ `max_iterations` xuống làm lan can báo sự cố chữa dứt điểm cả hai triệu chứng."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Practice: Correct agentic loop implementation (Anthropic Python SDK)",
+        "vi": "Thực hành chuẩn: Cài đặt Agentic Loop với Anthropic Python SDK"
+      },
+      "syntax": "python",
+      "code": "def run_agent_loop(client, messages, tools, max_iterations=20):\n    # max_iterations is ONLY a runaway safety guardrail, never the primary stop rule\n    for _ in range(max_iterations):\n        response = client.messages.create(\n            model=\"claude-sonnet-4-6\",  # pinned dateless model ID (4.6+ format)\n            max_tokens=4096,\n            tools=tools,                # keep the same tools array on every turn\n            messages=messages,          # stateless API: must send full conversation history\n        )\n\n        # 1. Always append Claude's assistant turn FIRST so tool_use IDs exist in history\n        messages.append({\"role\": \"assistant\", \"content\": response.content})\n\n        # 2. Primary termination signal: structured stop_reason == \"end_turn\"\n        if response.stop_reason == \"end_turn\":\n            return response\n\n        # 3. Continue loop ONLY when stop_reason == \"tool_use\"\n        if response.stop_reason == \"tool_use\":\n            tool_results = []\n            for block in response.content:\n                if block.type == \"tool_use\":\n                    try:\n                        result = execute_tool(block.name, block.input)\n                        tool_results.append({\n                            \"type\": \"tool_result\",\n                            \"tool_use_id\": block.id,  # must match the exact tool_use block.id\n                            \"content\": str(result),\n                        })\n                    except Exception as exc:\n                        # Every tool_use MUST get a tool_result even on failure; is_error lets Claude recover\n                        tool_results.append({\n                            \"type\": \"tool_result\",\n                            \"tool_use_id\": block.id,\n                            \"content\": f\"Tool execution error: {exc}\",\n                            \"is_error\": True,\n                        })\n            # Append ALL tool_results from this turn in ONE user message (preserves alternation)\n            messages.append({\"role\": \"user\", \"content\": tool_results})\n            continue\n\n        # 4. Handle non-tool_use stop reasons (e.g. \"max_tokens\", \"refusal\") explicitly\n        raise RuntimeError(f\"Unexpected stop_reason: {response.stop_reason}\")\n\n    # Runaway guardrail triggered -> surface as an incident/escalation, not normal completion\n    raise RuntimeError(\"Runaway guardrail: max_iterations reached without end_turn\")"
+    },
+    "extraPrompts": [
+      {
+        "title": {
+          "en": "Anti-patterns to avoid in loop control",
+          "vi": "3 Anti-pattern cần tránh khi điều khiển vòng lặp"
+        },
+        "syntax": "python",
+        "code": "# ANTI-PATTERN 1: Keyword/phrase parsing (checks WHAT the text says)\n# Why it breaks: wording varies (\"All set\") or appears mid-task (\"Done step 1, now calling tool 2\").\nif \"done\" in extract_text(response).lower():\n    break\n\n# ANTI-PATTERN 2: Arbitrary iteration cap as the primary stopping mechanism\n# Why it breaks: silently cuts off unfinished tasks or wastes turns after completion.\nfor step in range(5):\n    response = call_claude(messages)\nreturn response  # caller never knows if the agent actually finished!\n\n# ANTI-PATTERN 3: Checking for ANY text block (assumes text & tool_use are mutually exclusive)\n# Why it breaks: a single turn with stop_reason == \"tool_use\" often has BOTH blocks:\n#   response.content = [TextBlock(\"Let me check order #1234...\"), ToolUseBlock(\"lookup_order\")]\nif any(b.type == \"text\" for b in response.content):\n    break  # aborts on turn 1 before lookup_order ever executes!"
+      }
+    ]
+  },
+  "coverage": [
+    {
+      "id": "K1",
+      "where": [
+        "mechanism.0",
+        "mechanism.3",
+        "demo.prompt"
+      ]
+    },
+    {
+      "id": "K2",
+      "where": [
+        "mechanism.1",
+        "demo.examples.0",
+        "demo.prompt"
+      ]
+    },
+    {
+      "id": "K3",
+      "where": [
+        "mechanism.2",
+        "demo.examples.1"
+      ]
+    },
+    {
+      "id": "S1",
+      "where": [
+        "mechanism.0",
+        "mechanism.3",
+        "demo.examples.3",
+        "demo.prompt"
+      ]
+    },
+    {
+      "id": "S2",
+      "where": [
+        "mechanism.1",
+        "demo.examples.0",
+        "demo.prompt"
+      ]
+    },
+    {
+      "id": "S3",
+      "where": [
+        "mechanism.4",
+        "demo.examples.2",
+        "demo.examples.3",
+        "demo.extraPrompts.0"
+      ]
+    }
+  ],
+  "questionIds": [
+    "cca2-001",
+    "cca2-002",
+    "cca2-061",
+    "cca2-062"
+  ],
+  "refs": [
+    {
+      "t": {
+        "en": "How tool use works — The agentic loop",
+        "vi": "How tool use works — Vòng lặp agentic"
+      },
+      "u": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works",
+      "doc": "platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works.md#L39-L54"
+    },
+    {
+      "t": {
+        "en": "Handle tool calls — tool_result & is_error",
+        "vi": "Handle tool calls — tool_result & xử lý lỗi is_error"
+      },
+      "u": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls",
+      "doc": "platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls.md#L13-L51"
+    },
+    {
+      "t": {
+        "en": "Stop reasons and fallback — stop_reason reference & 400 error rules",
+        "vi": "Stop reasons and fallback — Tham chiếu stop_reason & quy tắc lỗi 400"
+      },
+      "u": "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons",
+      "doc": "platform.claude.com/docs/en/build-with-claude/handling-stop-reasons.md#L13-L146"
+    },
+    {
+      "t": {
+        "en": "Model IDs and versioning (4.6+ dateless format)",
+        "vi": "Model IDs and versioning (định dạng từ thế hệ 4.6+)"
+      },
+      "u": "https://platform.claude.com/docs/en/about-claude/models/model-ids-and-versions",
+      "doc": "platform.claude.com/docs/en/about-claude/models/model-ids-and-versions.md#L15-L21"
+    },
+    {
+      "t": {
+        "en": "Agent SDK — How the agent loop works (official loop diagram & max_turns)",
+        "vi": "Agent SDK — Cách vòng lặp agent hoạt động (sơ đồ chính thức & max_turns)"
+      },
+      "u": "https://code.claude.com/docs/en/agent-sdk/agent-loop",
+      "doc": "code.claude.com/docs/en/agent-sdk/agent-loop.md#L9-L33"
+    },
+    {
+      "t": {
+        "en": "How Claude Code works — Adaptive agentic loop diagram",
+        "vi": "How Claude Code works — Sơ đồ vòng lặp agentic thích ứng"
+      },
+      "u": "https://code.claude.com/docs/en/how-claude-code-works",
+      "doc": "code.claude.com/docs/en/how-claude-code-works.md#L9-L20"
+    }
+  ],
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 760 250\" role=\"img\" aria-label=\"A request goes to Claude; stop_reason tool_use routes to executing the tool and appending its result back into the conversation before looping to the next request, while stop_reason end_turn routes to the final answer.\">\n<defs>\n<marker id=\"arw-agentic-loop-lifecycle\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n<marker id=\"arwA-agentic-loop-lifecycle\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" class=\"dg-hl-fill\"/></marker>\n</defs>\n<rect x=\"25\" y=\"45\" width=\"180\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"115\" y=\"66\" text-anchor=\"middle\" class=\"dg-t\">Send request</text>\n<text x=\"115\" y=\"82\" text-anchor=\"middle\" class=\"dg-t\">to Claude</text>\n<rect x=\"270\" y=\"30\" width=\"160\" height=\"80\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"350\" y=\"62\" text-anchor=\"middle\" class=\"dg-t\">stop_reason?</text>\n<text x=\"350\" y=\"80\" text-anchor=\"middle\" class=\"dg-lbl\">tool_use vs</text>\n<text x=\"350\" y=\"94\" text-anchor=\"middle\" class=\"dg-lbl\">end_turn</text>\n<rect x=\"270\" y=\"175\" width=\"160\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"350\" y=\"196\" text-anchor=\"middle\" class=\"dg-t\">Execute the</text>\n<text x=\"350\" y=\"212\" text-anchor=\"middle\" class=\"dg-t\">requested tool</text>\n<rect x=\"25\" y=\"175\" width=\"180\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"115\" y=\"196\" text-anchor=\"middle\" class=\"dg-t\">Append tool_result</text>\n<text x=\"115\" y=\"212\" text-anchor=\"middle\" class=\"dg-t\">to messages</text>\n<rect x=\"575\" y=\"45\" width=\"160\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"655\" y=\"66\" text-anchor=\"middle\" class=\"dg-t\">Final answer</text>\n<text x=\"655\" y=\"82\" text-anchor=\"middle\" class=\"dg-lbl\">(end_turn)</text>\n<path class=\"dg-arw\" d=\"M205,70 L270,70\" marker-end=\"url(#arw-agentic-loop-lifecycle)\"/>\n<path class=\"dg-arw\" d=\"M350,110 L350,175\" marker-end=\"url(#arw-agentic-loop-lifecycle)\"/>\n<text x=\"362\" y=\"147\" class=\"dg-lbl\">tool_use</text>\n<path class=\"dg-arw\" d=\"M430,70 L575,70\" marker-end=\"url(#arw-agentic-loop-lifecycle)\"/>\n<text x=\"502\" y=\"60\" text-anchor=\"middle\" class=\"dg-lbl\">end_turn</text>\n<path class=\"dg-arw\" d=\"M270,200 L205,200\" marker-end=\"url(#arw-agentic-loop-lifecycle)\"/>\n<path class=\"dg-hl\" d=\"M115,175 L115,95\" marker-end=\"url(#arwA-agentic-loop-lifecycle)\"/>\n<text x=\"258\" y=\"140\" text-anchor=\"end\" class=\"dg-lbl hl\">loop: next request</text>\n</svg>",
+  "dgvi": {
+    "aria": "Một request được gửi tới Claude; stop_reason là tool_use dẫn tới thực thi tool và nối kết quả trở lại vào hội thoại trước khi lặp sang request tiếp theo, còn stop_reason là end_turn dẫn tới câu trả lời cuối.",
+    "t": [
+      "Gửi request",
+      "tới Claude",
+      "stop_reason?",
+      "tool_use hay",
+      "end_turn",
+      "Thực thi",
+      "tool được gọi",
+      "Nối tool_result",
+      "vào messages",
+      "Câu trả lời",
+      "(end_turn)",
+      "tool_use",
+      "end_turn",
+      "lặp: request tiếp"
+    ]
+  }
+}

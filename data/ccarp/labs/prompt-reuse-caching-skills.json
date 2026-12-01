@@ -1,0 +1,116 @@
+{
+  "cert": "ccarp",
+  "domain": 2,
+  "task": "2.5",
+  "status": "ready",
+  "slug": "prompt-reuse-caching-skills",
+  "domainLabel": {
+    "en": "Claude Models, Prompting & Context Engineering",
+    "vi": "Model Claude, prompting và context engineering"
+  },
+  "objective": {
+    "en": "Prompt reuse",
+    "vi": "Tái dùng prompt"
+  },
+  "weight": "13%",
+  "title": {
+    "en": "Prompt reuse: caching, modular prompts, Skills",
+    "vi": "Tái dùng prompt: caching, prompt modular, Skill"
+  },
+  "lead": {
+    "en": "The same 10,000 tokens of system prompt and tool definitions get sent on every single call — whether that's a sunk cost paid again and again, or a cache hit paid once, comes down to a few details of ordering and timing.",
+    "vi": "Cùng 10.000 token system prompt và tool definition được gửi đi ở mỗi lần gọi — việc đó là một chi phí chìm phải trả đi trả lại, hay một lần cache hit chỉ trả một lần, phụ thuộc vào vài chi tiết về thứ tự và thời gian."
+  },
+  "guideQuote": "Implement prompt reuse strategies (caching, modular prompts, Skills)",
+  "mechanism": {
+    "en": [
+      {
+        "h": "Caching reuses a prefix only when it's identical",
+        "p": "Put the stable content — system prompt, tool definitions — first, mark a cache breakpoint right after it, and keep everything that varies (the user's turn, any per-request value) after that point. A prefix that isn't byte-for-byte identical to the last call, even a stray timestamp inserted for logging, is a guaranteed cache miss."
+      },
+      {
+        "h": "Modular prompts separate what's shared from what isn't",
+        "p": "When many agents share role, tone, and guardrails but differ in product-specific content, extracting the shared 70% into a common base module means a policy change is made once and every agent composing from that base picks it up automatically — instead of a manual, easy-to-miss edit repeated across every one of them."
+      },
+      {
+        "h": "A Skill packages instructions for on-demand loading",
+        "p": "For a task that comes up occasionally — the same formatting rules and example reports pasted in fresh every quarter — packaging them as a Skill lets Claude load that content only for the sessions where it's actually relevant, without adding permanent token overhead to the many unrelated sessions in between."
+      },
+      {
+        "h": "Caching has operational details that determine whether it fires",
+        "p": "The default cache lifetime is five minutes; an extended one-hour option exists for workloads with a longer gap between calls. If a worker's call cadence is longer than the cache's lifetime, the prefix has already expired by the next call, and every call pays for a fresh cache write instead of a hit — matching the cache duration to the actual traffic pattern is what makes reuse happen at all."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Caching chỉ tái dùng prefix khi nó giống hệt nhau",
+        "p": "Đặt nội dung ổn định — system prompt, tool definition — lên trước, đánh dấu một cache breakpoint ngay sau đó, và giữ mọi thứ biến đổi (lượt của người dùng, giá trị riêng theo request) sau điểm đó. Một prefix không giống hệt về mặt văn bản so với lần gọi trước, dù chỉ một timestamp lạc vào để ghi log, cũng chắc chắn gây cache miss."
+      },
+      {
+        "h": "Prompt modular tách phần dùng chung khỏi phần riêng",
+        "p": "Khi nhiều agent dùng chung vai trò, tông giọng, guardrail nhưng khác nhau ở nội dung riêng sản phẩm, tách phần chung (khoảng 70%) thành một base module dùng chung nghĩa là một thay đổi chính sách chỉ cần sửa một lần, và mọi agent ghép từ base đó tự động nhận thay đổi — thay vì phải sửa tay, dễ bỏ sót, lặp lại ở từng agent."
+      },
+      {
+        "h": "Skill đóng gói chỉ dẫn để nạp theo nhu cầu",
+        "p": "Với một tác vụ chỉ thỉnh thoảng xuất hiện — cùng quy tắc định dạng và báo cáo mẫu được dán mới mỗi quý — đóng gói chúng thành một Skill giúp Claude chỉ nạp nội dung đó cho những phiên thực sự cần, không thêm chi phí token thường trực cho rất nhiều phiên không liên quan ở giữa."
+      },
+      {
+        "h": "Caching có những chi tiết vận hành quyết định nó có chạy hay không",
+        "p": "Thời gian sống mặc định của cache là năm phút; có tuỳ chọn mở rộng một giờ cho các workload có khoảng cách giữa các lần gọi dài hơn. Nếu nhịp gọi của một worker dài hơn thời gian sống của cache, prefix đã hết hạn trước khi lần gọi kế tiếp tới, và mỗi lần gọi đều phải trả phí ghi cache mới thay vì hit — khớp thời hạn cache với đúng nhịp traffic thực tế mới là thứ khiến việc tái dùng thực sự xảy ra."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "Four bots sharing a 6,000-token policy block: ordering it first with a cache breakpoint, keeping it byte-identical across calls, and matching the cache's lifetime to how often each worker actually calls are what turn a repeated cost into a cache hit.",
+      "vi": "Bốn bot dùng chung một khối chính sách 6.000 token: đặt nó lên trước kèm cache breakpoint, giữ nó giống hệt nhau qua các lần gọi, và khớp thời gian sống của cache với đúng nhịp gọi thực tế của mỗi worker mới là thứ biến một chi phí lặp lại thành một lần cache hit."
+    },
+    "examples": [
+      {
+        "kind": "cache-ordering",
+        "en": "The shared policy block and tool definitions go first, with a cache breakpoint marked right after them; the product-specific paragraph and the user's question — the parts that differ every call — go after the breakpoint, with no timestamp or request ID hidden inside the shared block.",
+        "vi": "Khối chính sách dùng chung và tool definition đứng trước, đánh dấu cache breakpoint ngay sau đó; đoạn riêng theo sản phẩm và câu hỏi của người dùng — phần đổi ở mỗi lần gọi — đứng sau breakpoint, không có timestamp hay request ID nào giấu bên trong khối dùng chung."
+      },
+      {
+        "kind": "skill",
+        "en": "A quarterly compliance report's three pages of formatting rules and example reports, previously pasted in fresh every time, get packaged as a Skill that Claude loads only for that once-a-quarter task, adding no cost to unrelated sessions in between.",
+        "vi": "Ba trang quy tắc định dạng và báo cáo mẫu của một báo cáo tuân thủ hàng quý, trước đây được dán mới mỗi lần, được đóng gói thành một Skill mà Claude chỉ nạp cho đúng tác vụ mỗi quý một lần đó, không thêm chi phí cho các phiên không liên quan ở giữa."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "A cacheable prefix, kept identical",
+        "vi": "Một prefix cache được, giữ giống hệt nhau"
+      },
+      "code": "messages = [\n    {\"role\": \"system\", \"content\": SHARED_POLICY_BLOCK,   # identical every call\n     \"cache_control\": {\"type\": \"ephemeral\", \"ttl\": \"1h\"}},  # cadence > 5min\n    {\"role\": \"user\", \"content\": this_call_unique_question},\n]\n# No timestamp, no request_id inside SHARED_POLICY_BLOCK --\n# any per-call value there breaks the identical-prefix requirement."
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 740 235\" role=\"img\" aria-label=\"Prompt reuse keeps the stable content -- system prompt and tool definitions -- first with a cache breakpoint marked right after it, appends the variable per-call content after that point, and each following call with an identical prefix reuses the cache instead of paying for a fresh write, provided the calls arrive within the cache's lifetime.\">\n<defs>\n<marker id=\"arw-prompt-reuse-caching-skills\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n<marker id=\"arwA-prompt-reuse-caching-skills\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" class=\"dg-hl-fill\"/></marker>\n</defs>\n<text x=\"370\" y=\"22\" text-anchor=\"middle\" class=\"dg-title\">PROMPT REUSE: CACHE, MODULE, SKILL</text>\n<rect x=\"20\" y=\"140\" width=\"140\" height=\"44\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"90\" y=\"167\" text-anchor=\"middle\" class=\"dg-t\">Stable block</text>\n<text x=\"90\" y=\"206\" text-anchor=\"middle\" class=\"dg-lbl\">system prompt</text>\n<text x=\"90\" y=\"220\" text-anchor=\"middle\" class=\"dg-lbl\">+ tool defs</text>\n<path class=\"dg-arw\" d=\"M160,162 L196,162\" marker-end=\"url(#arw-prompt-reuse-caching-skills)\"/>\n<rect x=\"200\" y=\"140\" width=\"140\" height=\"44\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"270\" y=\"167\" text-anchor=\"middle\" class=\"dg-t\">Cache breakpoint</text>\n<text x=\"270\" y=\"206\" text-anchor=\"middle\" class=\"dg-lbl\">marked right</text>\n<text x=\"270\" y=\"220\" text-anchor=\"middle\" class=\"dg-lbl\">after it</text>\n<path class=\"dg-arw\" d=\"M340,162 L376,162\" marker-end=\"url(#arw-prompt-reuse-caching-skills)\"/>\n<rect x=\"380\" y=\"140\" width=\"140\" height=\"44\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"450\" y=\"167\" text-anchor=\"middle\" class=\"dg-t\">Variable content</text>\n<text x=\"450\" y=\"206\" text-anchor=\"middle\" class=\"dg-lbl\">user turn, per-</text>\n<text x=\"450\" y=\"220\" text-anchor=\"middle\" class=\"dg-lbl\">call values</text>\n<path class=\"dg-arw\" d=\"M520,162 L556,162\" marker-end=\"url(#arw-prompt-reuse-caching-skills)\"/>\n<text x=\"538\" y=\"150\" text-anchor=\"middle\" class=\"dg-lbl\">sent</text>\n<rect x=\"560\" y=\"140\" width=\"150\" height=\"44\" rx=\"9\" class=\"dg-em\"/>\n<text x=\"635\" y=\"167\" text-anchor=\"middle\" class=\"dg-t\">Cache hit</text>\n<text x=\"635\" y=\"206\" text-anchor=\"middle\" class=\"dg-lbl\">if within cache</text>\n<text x=\"635\" y=\"220\" text-anchor=\"middle\" class=\"dg-lbl\">TTL</text>\n<path class=\"dg-hl\" d=\"M650,140 C650,86 270,86 270,140\" marker-end=\"url(#arwA-prompt-reuse-caching-skills)\"/>\n<text x=\"460\" y=\"74\" text-anchor=\"middle\" class=\"dg-lbl hl\">next call: identical prefix reused</text>\n</svg>",
+  "questionIds": [
+    "ccarp-037",
+    "ccarp-039",
+    "ccarp-041",
+    "ccarp-043",
+    "ccarp-045"
+  ],
+  "dgvi": {
+    "aria": "Việc tái dùng prompt giữ nội dung ổn định -- system prompt và định nghĩa tool -- ở đầu kèm một cache breakpoint đánh dấu ngay sau đó, gắn thêm nội dung biến đổi theo từng lượt gọi sau điểm đó, và mỗi lượt gọi tiếp theo có cùng tiền tố sẽ tái dùng cache thay vì trả phí ghi mới, miễn là các lượt gọi tới trong vòng đời của cache.",
+    "t": [
+      "TÁI DÙNG PROMPT: CACHE, MODULE, SKILL",
+      "Khối ổn định",
+      "system prompt",
+      "+ tool defs",
+      "Cache breakpoint",
+      "đánh dấu ngay",
+      "sau đó",
+      "Nội dung biến đổi",
+      "lượt user, theo",
+      "từng lượt gọi",
+      "gửi",
+      "Cache hit",
+      "nếu còn trong TTL",
+      "của cache",
+      "gọi kế: tiền tố giống hệt được tái dùng"
+    ]
+  }
+}

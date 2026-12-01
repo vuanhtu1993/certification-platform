@@ -1,0 +1,391 @@
+{
+  "cert": "ccarf",
+  "domain": 1,
+  "status": "ready",
+  "task": "1.7",
+  "slug": "session-state-resumption",
+  "domainLabel": {
+    "en": "Agentic Architecture & Orchestration",
+    "vi": "Kiến trúc agent và điều phối"
+  },
+  "objective": {
+    "en": "Session State",
+    "vi": "Trạng thái phiên"
+  },
+  "weight": "27%",
+  "title": {
+    "en": "Session state, resumption & forking",
+    "vi": "Trạng thái phiên, resume và fork"
+  },
+  "lead": {
+    "en": "Every multi-day agent workflow hits a state fork: carry yesterday's named context forward intact, update only the files that changed since stopping, branch cleanly into divergent experiments, or start fresh with a structured summary before stale tool results poison reasoning.",
+    "vi": "Mọi workflow agent kéo dài nhiều ngày đều đứng trước ngã rẽ trạng thái: mang nguyên ngữ cảnh có tên của hôm qua đi tiếp, chỉ cập nhật đúng những file đã đổi từ lúc dừng, tách nhánh độc lập cho các hướng thử nghiệm khác nhau, hay mở phiên mới kèm bản tóm tắt có cấu trúc trước khi tool result lỗi thời làm sai lệch suy luận."
+  },
+  "guideQuote": "Named session resumption using --resume <session-name> to continue a specific prior conversation. fork_session for creating independent branches from a shared analysis baseline to explore divergent approaches. The importance of informing the agent about changes to previously analyzed files when resuming sessions after code modifications. Why starting a new session with a structured summary is more reliable than resuming with stale tool results.",
+  "examScope": {
+    "knowledge": {
+      "en": [
+        "Named session resumption using --resume <session-name> to continue a specific prior conversation",
+        "fork_session for creating independent branches from a shared analysis baseline to explore divergent approaches",
+        "The importance of informing the agent about changes to previously analyzed files when resuming sessions after code modifications",
+        "Why starting a new session with a structured summary is more reliable than resuming with stale tool results"
+      ],
+      "vi": [
+        "Khôi phục phiên làm việc theo tên bằng --resume <session-name> để tiếp tục một cuộc hội thoại cụ thể trước đó",
+        "Sử dụng fork_session để tạo các nhánh độc lập từ một mốc phân tích nền tảng chung nhằm khám phá những hướng tiếp cận khác nhau",
+        "Tầm quan trọng của việc thông báo cho agent về những thay đổi ở các file đã phân tích trước đó khi khôi phục phiên làm việc sau khi mã nguồn bị chỉnh sửa",
+        "Lý do việc bắt đầu một phiên mới kèm bản tóm tắt có cấu trúc lại đáng tin cậy hơn so với việc tiếp tục phiên cũ đang chứa các kết quả tool lỗi thời"
+      ]
+    },
+    "skills": {
+      "en": [
+        "Using --resume with session names to continue named investigation sessions across work sessions",
+        "Using fork_session to create parallel exploration branches (e.g., comparing two testing strategies or refactoring approaches from a shared codebase analysis)",
+        "Choosing between session resumption (when prior context is mostly valid) and starting fresh with injected summaries (when prior tool results are stale)",
+        "Informing a resumed session about specific file changes for targeted re-analysis rather than requiring full re-exploration"
+      ],
+      "vi": [
+        "Sử dụng --resume kèm tên phiên để tiếp tục các phiên điều tra đã đặt tên xuyên suốt nhiều đợt làm việc",
+        "Sử dụng fork_session để tạo các nhánh khám phá song song (ví dụ: so sánh hai chiến lược kiểm thử hoặc hai hướng tái cấu trúc từ một bản phân tích codebase chung)",
+        "Lựa chọn giữa việc khôi phục phiên cũ (khi ngữ cảnh trước đó phần lớn vẫn còn hiệu lực) và bắt đầu phiên mới với bản tóm tắt được nạp vào (khi kết quả tool trước đó đã lỗi thời)",
+        "Thông báo cho phiên vừa khôi phục về các thay đổi file cụ thể để thực hiện phân tích lại có trọng tâm thay vì phải khảo sát lại từ đầu"
+      ]
+    }
+  },
+  "mechanism": {
+    "en": [
+      {
+        "h": "Resume named sessions (`--resume`) across CLI and Agent SDK",
+        "p": "Named session resumption reloads a saved conversation transcript under an explicit handle so multi-day investigations continue with prior tool reads intact. Name CLI runs via `claude -n <name>` or `/rename <name>` and reopen with `claude --resume <name>` (restoring messages, tool calls, and compaction summaries), or pass `ResultMessage.session_id` to `resume` in Python `ClaudeAgentOptions` / TypeScript `Options`. Failure mode: default display names like `my-app-3f` are not resume handles.",
+        "syntax": "bash",
+        "code": "# Name upfront (-n) or mid-session (/rename); default my-app-3f names cannot resume\nclaude -n billing-service-map\n# Reopen the named session next morning with messages and tool calls intact\nclaude --resume billing-service-map\n# For -p or Agent SDK runs (excluded from picker), resume by ResultMessage.session_id\nclaude --resume 5b3f2c1a-8d4e-4f6b-9a7c-2e1d0f9b8a6c"
+      },
+      {
+        "h": "Fork independent branches (`--fork-session` / `fork_session`) from one baseline",
+        "p": "Session forking clones a baseline conversation transcript up to the branch point into a new session ID so parallel investigations diverge without mutating the shared origin. Where the exam writes `fork_session`, CLI combines `claude --resume <name> --fork-session` (or in-session `/branch`), Python SDK sets `ClaudeAgentOptions(resume=..., fork_session=True)` or calls `fork_session()`, and TypeScript sets `forkSession: true`. Failure mode: resuming one session concurrently without `--fork-session` interleaves both runs into one transcript and destroys the clean baseline.",
+        "syntax": "python",
+        "code": "from claude_agent_sdk import ClaudeAgentOptions, fork_session, query\n\n# CLI: claude --resume billing-map --fork-session | TS: forkSession: true\nbranch_a = query(\n    prompt=\"Compare property-based tests from baseline.\",\n    options=ClaudeAgentOptions(resume=baseline_id, fork_session=True),\n)\n# Synchronous fork_session() clones transcript to new session_id; baseline stays intact\nbranch_b = fork_session(session_id=baseline_id, title=\"contract-mocks\")"
+      },
+      {
+        "h": "Targeted re-analysis after specific file modifications",
+        "p": "Targeted delta re-analysis is a resumed-session prompt pattern that tells Claude exactly which previously analyzed files changed on disk, scoping re-reads to those edits alone. Open `claude --resume <name> \"...\"` (or the resumed `query()` prompt) by naming each changed file, what changed, and confirming untouched files still hold. Failure mode: resuming silently loads saved transcript history without syncing disk edits, leaving stale reads in context.",
+        "syntax": "bash",
+        "code": "# Case A: repo untouched overnight -> resume intact history without re-reading\nclaude --resume billing-service-map\n\n# Case B: 2 of 40 files changed -> scope re-analysis with explicit file deltas\nclaude --resume billing-service-map \\\n  \"Changed since stopping: invoice.py, refund.py (added tax_rate). Re-read only those 2; findings on the other 38 files still hold.\""
+      },
+      {
+        "h": "Starting fresh with structured summaries when tool results go stale",
+        "p": "Fresh-session handoff replaces an invalidated conversation transcript with a brand-new session seeded by a concise structured summary of verified facts, decisions, and diffs. Start clean via `claude -n <new-name>`, CLI `/clear` (plus one grounded prompt), or a fresh Agent SDK `query()` without `resume`, supplying only confirmed conclusions rather than stale tool outputs. Trade-off: you sacrifice verbatim transcript depth so obsolete schema reads and failed attempts stop poisoning model reasoning.",
+        "syntax": "markdown",
+        "code": "# Launch fresh session (claude -n billing-v2, /clear, or query() without resume)\n## Verified Baseline Summary (replaces stale ORM/schema tool results)\n- Architecture: Invoice -> TaxCalculator -> SettlementBatch (verified)\n- Locked decision: enforce get_customer before process_refund via PreToolUse\n- Breaking diff: migration 014 altered invoices.tax_bps (old line numbers invalid)\n- Next action: re-read invoice.py and settlement.py against new tax_bps schema"
+      },
+      {
+        "h": "Choosing the right continuation mode for the task",
+        "p": "Continuation mode selection matches session state—intact history, narrow file deltas, parallel branching, or stale tool outputs—to the right lifecycle primitive. Choose `--resume <name>` when context holds, `--resume` plus explicit file deltas for small edits, `--fork-session` / `fork_session=True` / `forkSession: true` to branch experiments, and fresh `query()` (or `/clear`) with a structured summary when evidence is stale. Trade-off: stale resumes corrupt patches, while needless restarts discard costly discovery.",
+        "syntax": "python",
+        "code": "def pick_session_mode(valid_ctx: bool, changed_files: int, branch: bool) -> str:\n    if branch:\n        # Fork independent copy (--fork-session / fork_session=True / forkSession: true)\n        return \"fork_session\"\n    if not valid_ctx:\n        # Stale tool results poison reasoning: fresh query() + structured summary\n        return \"fresh_with_summary\"\n    if changed_files > 0:\n        return \"resume_with_file_deltas\"  # --resume <name> + explicit file changes\n    return \"resume_intact\"  # --resume <name> when repo state stayed unchanged"
+      }
+    ],
+    "vi": [
+      {
+        "h": "Tiếp tục phiên có tên (`--resume`) trên CLI và Agent SDK",
+        "p": "Named session resumption nạp lại conversation transcript đã lưu theo định danh tường minh để cuộc điều tra nhiều ngày tiếp tục với các lượt đọc tool trước đó còn nguyên vẹn. Đặt tên CLI qua `claude -n <name>` hoặc `/rename <name>` rồi mở lại bằng `claude --resume <name>` (khôi phục messages, tool calls và compaction summaries), hoặc truyền `ResultMessage.session_id` vào `resume` trong `ClaudeAgentOptions` (Python) / `Options` (TypeScript). Lỗi thường gặp: default display name dạng `my-app-3f` không dùng để resume được.",
+        "syntax": "bash",
+        "code": "# Đặt tên từ đầu (-n) hoặc giữa phiên (/rename); tên mặc định my-app-3f không resume được\nclaude -n billing-service-map\n# Sáng hôm sau mở lại đúng phiên có tên, giữ nguyên messages và tool calls cũ\nclaude --resume billing-service-map\n# Với phiên -p hoặc Agent SDK (ẩn khỏi picker), resume bằng ResultMessage.session_id\nclaude --resume 5b3f2c1a-8d4e-4f6b-9a7c-2e1d0f9b8a6c"
+      },
+      {
+        "h": "Rẽ nhánh độc lập (`--fork-session` / `fork_session`) từ một baseline chung",
+        "p": "Session forking sao chép conversation transcript nền tới điểm tách nhánh sang một session ID mới để các hướng điều tra song song rẽ nhánh mà không làm biến đổi điểm gốc dùng chung. Ở chỗ đề thi ghi `fork_session`, CLI ghép `claude --resume <name> --fork-session` (hoặc `/branch` trong phiên), Python SDK đặt `ClaudeAgentOptions(resume=..., fork_session=True)` hoặc gọi `fork_session()`, còn TypeScript đặt `forkSession: true`. Lỗi thường gặp: resume đồng thời một session mà thiếu `--fork-session` sẽ ghi xen lẫn hai lượt vào một transcript và phá hỏng baseline sạch.",
+        "syntax": "python",
+        "code": "from claude_agent_sdk import ClaudeAgentOptions, fork_session, query\n\n# CLI: claude --resume billing-map --fork-session | TS: forkSession: true\nbranch_a = query(\n    prompt=\"Compare property-based tests from baseline.\",\n    options=ClaudeAgentOptions(resume=baseline_id, fork_session=True),\n)\n# Hàm đồng bộ fork_session() sao chép transcript sang session_id mới; baseline giữ nguyên\nbranch_b = fork_session(session_id=baseline_id, title=\"contract-mocks\")"
+      },
+      {
+        "h": "Phân tích lại có khoanh vùng sau khi sửa vài file cụ thể",
+        "p": "Targeted delta re-analysis là pattern viết prompt khi resume nhằm báo đích danh cho Claude biết những file đã phân tích nào vừa thay đổi trên đĩa, giúp khoanh vùng việc đọc lại đúng vào các chỗ sửa đó. Hãy mở đầu `claude --resume <name> \"...\"` (hoặc prompt `query()` khi resume) bằng tên từng file đổi, nội dung đổi và xác nhận phần file chưa đụng tới vẫn đúng. Lỗi thường gặp: resume im lặng chỉ nạp transcript đã lưu chứ không tự đồng bộ file trên đĩa, để lại bản đọc cũ trong context.",
+        "syntax": "bash",
+        "code": "# Trường hợp A: repo không đổi qua đêm -> resume nguyên vẹn lịch sử mà không đọc lại\nclaude --resume billing-service-map\n\n# Trường hợp B: 2 trên 40 file đổi -> khoanh vùng phân tích lại bằng delta tường minh\nclaude --resume billing-service-map \\\n  \"Changed since stopping: invoice.py, refund.py (added tax_rate). Re-read only those 2; findings on the other 38 files still hold.\""
+      },
+      {
+        "h": "Mở phiên mới kèm structured summary khi tool results đã lỗi thời",
+        "p": "Fresh-session handoff thay thế một conversation transcript đã mất hiệu lực bằng phiên hoàn toàn mới được mồi bằng structured summary ngắn gọn gồm các dữ kiện, quyết định và diffs đã xác minh. Khởi tạo phiên sạch qua `claude -n <new-name>`, lệnh `/clear` (kèm một prompt có căn cứ), hoặc `query()` mới không truyền `resume`, chỉ đưa kết luận đã kiểm chứng thay vì tool outputs cũ. Đánh đổi (trade-off): hy sinh chi tiết transcript thô để các lượt đọc schema lỗi thời và lần thử sai không đầu độc suy luận.",
+        "syntax": "markdown",
+        "code": "# Mở phiên mới (claude -n billing-v2, /clear, hoặc query() không truyền resume)\n## Verified Baseline Summary (replaces stale ORM/schema tool results)\n- Architecture: Invoice -> TaxCalculator -> SettlementBatch (verified)\n- Locked decision: enforce get_customer before process_refund via PreToolUse\n- Breaking diff: migration 014 altered invoices.tax_bps (old line numbers invalid)\n- Next action: re-read invoice.py and settlement.py against new tax_bps schema"
+      },
+      {
+        "h": "Chọn đúng chế độ tiếp nối phiên theo trạng thái ngữ cảnh",
+        "p": "Continuation mode selection đối chiếu trạng thái phiên — lịch sử nguyên vẹn, sửa vài file hẹp, rẽ nhánh song song, hay tool outputs lỗi thời — với đúng lifecycle primitive. Chọn `--resume <name>` khi ngữ cảnh còn đúng, `--resume` kèm file deltas tường minh cho sửa đổi nhỏ, `--fork-session` / `fork_session=True` / `forkSession: true` để tách hướng thử nghiệm, và `query()` mới (hoặc `/clear`) kèm structured summary khi bằng chứng cũ đã sai. Đánh đổi (trade-off): resume nhầm ngữ cảnh hỏng tạo patch sai, còn mở mới tùy tiện làm mất công sức khám phá.",
+        "syntax": "python",
+        "code": "def pick_session_mode(valid_ctx: bool, changed_files: int, branch: bool) -> str:\n    if branch:\n        # Tách bản sao độc lập (--fork-session / fork_session=True / forkSession: true)\n        return \"fork_session\"\n    if not valid_ctx:\n        # Tool results lỗi thời làm sai suy luận: mở query() mới + structured summary\n        return \"fresh_with_summary\"\n    if changed_files > 0:\n        return \"resume_with_file_deltas\"  # --resume <name> + nêu file đổi tường minh\n    return \"resume_intact\"  # --resume <name> khi trạng thái repo không đổi"
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "Same starting point, four distinct paths: run `claude --resume <name>` when repository state stayed intact, list changed files explicitly for targeted re-analysis after small edits, branch with `--fork-session` / `fork_session=True` to compare alternatives cleanly, or launch a fresh session with a structured summary when prior tool outputs are stale.",
+      "vi": "Cùng một điểm xuất phát, bốn lối rẽ rạch ròi: chạy `claude --resume <name>` khi trạng thái repo không đổi, nêu đích danh file đã sửa để phân tích lại có khoanh vùng sau thay đổi nhỏ, tách nhánh bằng `--fork-session` / `fork_session=True` để so sánh hai hướng sạch sẽ, hoặc mở phiên mới kèm structured summary khi tool outputs trước đó đã lỗi thời."
+    },
+    "docFigures": [
+      {
+        "src": "https://res.cloudinary.com/dv3vzmogk/image/upload/v1796011592/aha-mind/docs-crawler/code.claude.com/session-continuity_us6nuo.svg",
+        "alt": "Diagram of session continuity: resume continues the same session, fork creates a new branch with a new ID.",
+        "caption": {
+          "en": "Official Anthropic session-continuity diagram: `claude --resume` (or `--continue`) appends new turns under the existing session ID, whereas `--fork-session` (or `/branch`) copies the transcript into a separate branch with a new session ID while keeping the original intact.",
+          "vi": "Sơ đồ nối tiếp phiên chính thức từ Anthropic: `claude --resume` (hoặc `--continue`) nối tiếp lượt mới vào cùng session ID hiện có, còn `--fork-session` (hoặc `/branch`) sao chép transcript sang nhánh riêng với session ID mới và giữ nguyên bản gốc."
+        },
+        "doc": "code.claude.com/docs/en/how-claude-code-works.md#L87"
+      }
+    ],
+    "examples": [
+      {
+        "kind": "stale-resume",
+        "en": "After a weekend ORM migration alters 25 models and invalidates earlier schema reads, an engineer still runs `claude --resume billing-map` — or resumes silently after editing 3 of 40 analyzed files. Because a resumed session does not auto-sync with disk, Claude keeps reasoning on stale tool results already in history and emits broken refactor patches.",
+        "vi": "Sau đợt migrate ORM cuối tuần làm đổi 25 model và vô hiệu hóa các lượt đọc schema cũ, kỹ sư vẫn chạy `claude --resume billing-map` — hoặc resume im lặng sau khi sửa 3 trên 40 file đã phân tích. Vì session resume không tự đồng bộ với đĩa, Claude tiếp tục suy luận trên tool results lỗi thời đã nằm trong history và sinh patch refactor sai."
+      },
+      {
+        "kind": "resume-targeted-or-fresh",
+        "en": "When nothing moved overnight, `claude --resume billing-map` restores every prior read intact. When 3 of 40 files changed, opening the resumed turn by naming those 3 files and their edits scopes re-reading to them while keeping 37 findings; after a sweeping schema shift, starting a fresh session with a structured summary discards stale tool results cleanly.",
+        "vi": "Khi qua đêm không gì thay đổi, `claude --resume billing-map` khôi phục nguyên vẹn mọi lượt đọc trước đó. Khi 3 trên 40 file đổi, mở đầu lượt resume bằng tên 3 file đó và nội dung đổi giúp khoanh vùng đọc lại mà vẫn giữ 37 phát hiện; còn sau đợt đổi schema diện rộng, mở phiên mới kèm structured summary sẽ gạt bỏ sạch tool results lỗi thời."
+      },
+      {
+        "kind": "unforked-branch",
+        "en": "To compare property-based tests against contract mocks from one shared `auth-baseline` analysis, an engineer opens two terminals and runs `claude --resume auth-baseline` without `--fork-session` (or passes `resume=baseline_id` without `fork_session=True`). Both runs append into and mutate the single baseline transcript, interleaving conflicting edits and destroying the clean starting point.",
+        "vi": "Để so sánh property-based tests với contract mocks từ cùng một bản phân tích `auth-baseline`, kỹ sư mở hai terminal và chạy `claude --resume auth-baseline` mà thiếu `--fork-session` (hoặc truyền `resume=baseline_id` mà quên `fork_session=True`). Cả hai lượt cùng ghi đan xen và làm biến dạng một transcript gốc duy nhất, xóa sạch điểm xuất phát chuẩn."
+      },
+      {
+        "kind": "forked-branches",
+        "en": "From the named `auth-baseline` session, the team runs `claude --resume auth-baseline --fork-session` twice (or uses `ClaudeAgentOptions(resume=baseline_id, fork_session=True)` in Python / `forkSession: true` in TypeScript). Each branch receives its own new session ID with full baseline context while leaving `auth-baseline` untouched for rollback or later forks.",
+        "vi": "Từ session có tên `auth-baseline`, nhóm chạy `claude --resume auth-baseline --fork-session` hai lần (hoặc dùng `ClaudeAgentOptions(resume=baseline_id, fork_session=True)` trong Python / `forkSession: true` trong TypeScript). Mỗi nhánh nhận một session ID mới cùng đầy đủ ngữ cảnh baseline trong khi giữ nguyên vẹn `auth-baseline` để quay lại hoặc tách nhánh tiếp."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "CLI session workflow: --resume <name>, --fork-session, targeted edits & fresh start",
+        "vi": "Workflow CLI session: --resume <name>, --fork-session, cập nhật file & mở phiên mới"
+      },
+      "syntax": "bash",
+      "code": "# 1. Name the investigation upfront so it is resumable (default my-app-3f names are not)\nclaude -n billing-service-map\n\n# 2. Next morning with no repo changes -> resume intact history without lossy summaries\nclaude --resume billing-service-map\n\n# 3. 2 of 40 files changed overnight -> pass explicit file deltas for targeted re-analysis\nclaude --resume billing-service-map \\\n  \"Since stopping: invoice.py and refund.py changed (added tax_rate); re-read only those two. Earlier findings on the other 38 files still hold.\"\n\n# 4. Compare two refactor approaches from one shared baseline without interleaving transcripts\n# (Exam writes `fork_session`; CLI uses `--fork-session` or in-session `/branch <name>`)\nclaude --resume billing-service-map --fork-session   # Branch A -> /rename approach-a-events\nclaude --resume billing-service-map --fork-session   # Branch B -> /rename approach-b-locks\n\n# 5. Most prior tool results are stale -> start fresh (or /clear) with a structured summary\nclaude -n billing-v2-clean\n# Paste only verified findings, decisions, and file diffs into the new session's first prompt"
+    },
+    "extraPrompts": [
+      {
+        "title": {
+          "en": "Agent SDK resume, fork_session=True, fork_session(), and fresh fallback (Python)",
+          "vi": "Agent SDK resume, fork_session=True, fork_session() và mở phiên mới (Python)"
+        },
+        "syntax": "python",
+        "code": "import asyncio\nfrom claude_agent_sdk import ClaudeAgentOptions, fork_session, query\n\nREAD_TOOLS = [\"Read\", \"Grep\", \"Glob\"]\n\n\nasync def run_turn(prompt: str, options: ClaudeAgentOptions) -> tuple[str, str]:\n    # Read ResultMessage.session_id on every turn so callers can resume or fork later\n    async for msg in query(prompt=prompt, options=options):\n        subtype = getattr(msg, \"subtype\", None)\n        if subtype in {\n            \"success\",\n            \"error_during_execution\",\n            \"error_max_turns\",\n            \"error_max_budget_usd\",\n            \"error_max_structured_output_retries\",\n        }:\n            if getattr(msg, \"is_error\", False):\n                raise RuntimeError(\n                    f\"Session failed ({msg.terminal_reason}): {msg.errors or msg.result}\"\n                )\n            return msg.session_id, msg.result or \"\"\n    raise RuntimeError(\"Query stream ended without a ResultMessage\")\n\n\nasync def manage_session_lifecycle(\n    changed_files: list[str] | None = None,\n    mostly_stale: bool = False,\n) -> None:\n    # 1. Build a shared analysis baseline and capture its UUID from ResultMessage.session_id\n    baseline_id, baseline_summary = await run_turn(\n        \"Map billing service module boundaries and invoice flow.\",\n        ClaudeAgentOptions(tools=READ_TOOLS, allowed_tools=READ_TOOLS, max_turns=10),\n    )\n\n    # 2. Fork two independent exploration branches while keeping baseline_id intact\n    # (Python uses fork_session=True or fork_session(); TypeScript uses forkSession: true)\n    branch_a_id, _ = await run_turn(\n        \"Evaluate property-based tests for invoice tax calculation.\",\n        ClaudeAgentOptions(\n            resume=baseline_id,\n            fork_session=True,\n            tools=READ_TOOLS,\n            allowed_tools=READ_TOOLS,\n            max_turns=8,\n        ),\n    )\n    branch_b = fork_session(session_id=baseline_id, title=\"approach-b-contracts\")\n    branch_b_id, _ = await run_turn(\n        \"Evaluate contract mock tests for invoice tax calculation.\",\n        ClaudeAgentOptions(\n            resume=branch_b.session_id, tools=READ_TOOLS, allowed_tools=READ_TOOLS, max_turns=8\n        ),\n    )\n    print(f\"Baseline={baseline_id} | Fork A={branch_a_id} | Fork B={branch_b_id}\")\n\n    # 3. Continue, run targeted re-analysis, or start fresh with a structured summary\n    if mostly_stale:\n        # Stale tool results poison resumed context: start fresh without resume\n        await run_turn(\n            f\"Start fresh with verified baseline conclusions only:\\n{baseline_summary}\",\n            ClaudeAgentOptions(tools=READ_TOOLS, allowed_tools=READ_TOOLS, max_turns=10),\n        )\n    elif changed_files:\n        # Resumed sessions do not auto-detect disk edits: name exact changed files\n        delta_prompt = (\n            f\"Files changed since stopping: {', '.join(changed_files)}. \"\n            \"Re-read only those files; earlier findings on untouched files still hold.\"\n        )\n        await run_turn(\n            delta_prompt,\n            ClaudeAgentOptions(\n                resume=baseline_id, tools=READ_TOOLS, allowed_tools=READ_TOOLS, max_turns=8\n            ),\n        )\n    else:\n        await run_turn(\n            \"Continue billing analysis using the intact baseline context.\",\n            ClaudeAgentOptions(\n                resume=baseline_id, tools=READ_TOOLS, allowed_tools=READ_TOOLS, max_turns=8\n            ),\n        )\n\n\nif __name__ == \"__main__\":\n    asyncio.run(manage_session_lifecycle(changed_files=[\"invoice.py\", \"refund.py\"]))"
+      },
+      {
+        "title": {
+          "en": "Structured summary template for fresh sessions when tool results are stale",
+          "vi": "Mẫu structured summary cho phiên mới khi tool results đã lỗi thời"
+        },
+        "syntax": "markdown",
+        "code": "## Verified Context (pass to fresh session instead of stale transcript)\n- Analysis output: Billing pipeline flows Invoice -> TaxCalculator -> SettlementBatch; retries without idempotency keys double-charge.\n- Decisions locked: Keep PostgreSQL advisory locks; enforce get_customer before process_refund via PreToolUse hook.\n- File diffs since stopping: migrations/014_tax_rate.sql altered invoices.tax_bps (all earlier invoice.py line numbers are obsolete).\n- Next task: Re-read invoice.py and settlement.py against the new tax_bps schema; disregard prior schema reads."
+      }
+    ]
+  },
+  "coverage": [
+    {
+      "id": "K1",
+      "where": [
+        "mechanism.0",
+        "demo.examples.1",
+        "demo.prompt",
+        "demo.extraPrompts.0"
+      ]
+    },
+    {
+      "id": "K2",
+      "where": [
+        "mechanism.1",
+        "demo.examples.2",
+        "demo.examples.3",
+        "demo.prompt",
+        "demo.extraPrompts.0"
+      ]
+    },
+    {
+      "id": "K3",
+      "where": [
+        "mechanism.2",
+        "demo.examples.0",
+        "demo.examples.1",
+        "demo.prompt",
+        "demo.extraPrompts.0"
+      ]
+    },
+    {
+      "id": "K4",
+      "where": [
+        "mechanism.3",
+        "demo.examples.0",
+        "demo.examples.1",
+        "demo.extraPrompts.0",
+        "demo.extraPrompts.1"
+      ]
+    },
+    {
+      "id": "S1",
+      "where": [
+        "mechanism.0",
+        "mechanism.4",
+        "demo.examples.1",
+        "demo.prompt"
+      ]
+    },
+    {
+      "id": "S2",
+      "where": [
+        "mechanism.1",
+        "mechanism.4",
+        "demo.examples.2",
+        "demo.examples.3",
+        "demo.prompt",
+        "demo.extraPrompts.0"
+      ]
+    },
+    {
+      "id": "S3",
+      "where": [
+        "mechanism.3",
+        "mechanism.4",
+        "demo.examples.0",
+        "demo.examples.1",
+        "demo.prompt",
+        "demo.extraPrompts.0",
+        "demo.extraPrompts.1"
+      ]
+    },
+    {
+      "id": "S4",
+      "where": [
+        "mechanism.2",
+        "mechanism.4",
+        "demo.examples.0",
+        "demo.examples.1",
+        "demo.prompt",
+        "demo.extraPrompts.0"
+      ]
+    }
+  ],
+  "refs": [
+    {
+      "t": {
+        "en": "Manage sessions — Resume entry points, prompt follow-ups, and restored state",
+        "vi": "Manage sessions — Điểm vào resume, prompt tiếp nối và trạng thái được khôi phục"
+      },
+      "u": "https://code.claude.com/docs/en/sessions",
+      "doc": "code.claude.com/docs/en/sessions.md#L9-L47"
+    },
+    {
+      "t": {
+        "en": "Manage sessions — Resume by ID/name and naming sessions (claude -n, /rename, my-app-3f)",
+        "vi": "Manage sessions — Resume theo ID/tên và đặt tên session (claude -n, /rename, my-app-3f)"
+      },
+      "u": "https://code.claude.com/docs/en/sessions",
+      "doc": "code.claude.com/docs/en/sessions.md#L120-L150"
+    },
+    {
+      "t": {
+        "en": "Manage sessions — Branching with --fork-session / /branch and concurrent resume warning",
+        "vi": "Manage sessions — Tách nhánh với --fork-session / /branch và cảnh báo resume đồng thời"
+      },
+      "u": "https://code.claude.com/docs/en/sessions",
+      "doc": "code.claude.com/docs/en/sessions.md#L170-L185"
+    },
+    {
+      "t": {
+        "en": "How Claude Code works — Session independence, resume vs fork, and continuity diagram",
+        "vi": "How Claude Code works — Phiên độc lập, resume vs fork và sơ đồ nối tiếp phiên"
+      },
+      "u": "https://code.claude.com/docs/en/how-claude-code-works",
+      "doc": "code.claude.com/docs/en/how-claude-code-works.md#L75-L90"
+    },
+    {
+      "t": {
+        "en": "Agent SDK sessions — Continue, resume by session_id, and fork",
+        "vi": "Agent SDK sessions — Continue, resume theo session_id và fork"
+      },
+      "u": "https://code.claude.com/docs/en/agent-sdk/sessions",
+      "doc": "code.claude.com/docs/en/agent-sdk/sessions.md#L15-L80"
+    },
+    {
+      "t": {
+        "en": "Agent SDK sessions — Passing extracted results into a fresh session instead of resuming",
+        "vi": "Agent SDK sessions — Truyền kết quả đã trích xuất vào phiên mới thay vì resume"
+      },
+      "u": "https://code.claude.com/docs/en/agent-sdk/sessions",
+      "doc": "code.claude.com/docs/en/agent-sdk/sessions.md#L81-L94"
+    },
+    {
+      "t": {
+        "en": "Python Agent SDK — query() default fresh session behavior",
+        "vi": "Python Agent SDK — Hành vi mở phiên mới mặc định của query()"
+      },
+      "u": "https://code.claude.com/docs/en/agent-sdk/python",
+      "doc": "code.claude.com/docs/en/agent-sdk/python.md#L33-L49"
+    },
+    {
+      "t": {
+        "en": "Python Agent SDK — Synchronous fork_session() helper",
+        "vi": "Python Agent SDK — Hàm đồng bộ fork_session()"
+      },
+      "u": "https://code.claude.com/docs/en/agent-sdk/python",
+      "doc": "code.claude.com/docs/en/agent-sdk/python.md#L222-L244"
+    },
+    {
+      "t": {
+        "en": "Python Agent SDK — ClaudeAgentOptions (resume, fork_session, resume_session_at)",
+        "vi": "Python Agent SDK — ClaudeAgentOptions (resume, fork_session, resume_session_at)"
+      },
+      "u": "https://code.claude.com/docs/en/agent-sdk/python",
+      "doc": "code.claude.com/docs/en/agent-sdk/python.md#L317-L371"
+    },
+    {
+      "t": {
+        "en": "Python Agent SDK — ResultMessage error and session completion fields",
+        "vi": "Python Agent SDK — Các trường lỗi và kết thúc phiên trên ResultMessage"
+      },
+      "u": "https://code.claude.com/docs/en/agent-sdk/python",
+      "doc": "code.claude.com/docs/en/agent-sdk/python.md#L697-L718"
+    },
+    {
+      "t": {
+        "en": "TypeScript Agent SDK — Options (continue, forkSession, persistSession, resume)",
+        "vi": "TypeScript Agent SDK — Options (continue, forkSession, persistSession, resume)"
+      },
+      "u": "https://code.claude.com/docs/en/agent-sdk/typescript",
+      "doc": "code.claude.com/docs/en/agent-sdk/typescript.md#L298-L369"
+    },
+    {
+      "t": {
+        "en": "Claude Code Best Practices — /clear for stale context and /rename + --resume",
+        "vi": "Claude Code Best Practices — /clear khi ngữ cảnh cũ và /rename + --resume"
+      },
+      "u": "https://code.claude.com/docs/en/best-practices",
+      "doc": "code.claude.com/docs/en/best-practices.md#L283-L300"
+    }
+  ],
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 760 320\" role=\"img\" aria-label=\"A named baseline session branches three ways: valid or few-file-edit states route to --resume with optional targeted file deltas, stale tool results route to a new session with a structured summary, and comparing divergent approaches forks independent branches via --fork-session or fork_session.\">\n<defs>\n<marker id=\"arw-session-state-resumption\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n</defs>\n<rect x=\"30\" y=\"110\" width=\"165\" height=\"60\" rx=\"10\" class=\"dg-node\"/>\n<text x=\"112\" y=\"135\" text-anchor=\"middle\" class=\"dg-t\">Named baseline</text>\n<text x=\"112\" y=\"153\" text-anchor=\"middle\" class=\"dg-lbl\">--resume &lt;name&gt;</text>\n<rect x=\"245\" y=\"105\" width=\"180\" height=\"70\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"335\" y=\"135\" text-anchor=\"middle\" class=\"dg-t\">Prior context</text>\n<text x=\"335\" y=\"153\" text-anchor=\"middle\" class=\"dg-t\">still valid?</text>\n<rect x=\"495\" y=\"20\" width=\"235\" height=\"68\" rx=\"10\" class=\"dg-node\"/>\n<text x=\"612\" y=\"47\" text-anchor=\"middle\" class=\"dg-t\">--resume &lt;name&gt;</text>\n<text x=\"612\" y=\"65\" text-anchor=\"middle\" class=\"dg-lbl\">intact or targeted file deltas</text>\n<rect x=\"495\" y=\"115\" width=\"235\" height=\"68\" rx=\"10\" class=\"dg-node\"/>\n<text x=\"612\" y=\"142\" text-anchor=\"middle\" class=\"dg-t\">New session + summary</text>\n<text x=\"612\" y=\"160\" text-anchor=\"middle\" class=\"dg-lbl\">when tool results are stale</text>\n<rect x=\"495\" y=\"220\" width=\"235\" height=\"68\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"612\" y=\"247\" text-anchor=\"middle\" class=\"dg-t\">--fork-session / fork_session</text>\n<text x=\"612\" y=\"265\" text-anchor=\"middle\" class=\"dg-lbl\">compare independent branches</text>\n<path class=\"dg-arw\" d=\"M195,140 L245,140\" marker-end=\"url(#arw-session-state-resumption)\"/>\n<path class=\"dg-arw\" d=\"M335,105 L335,54 L495,54\" marker-end=\"url(#arw-session-state-resumption)\"/>\n<text x=\"415\" y=\"44\" text-anchor=\"middle\" class=\"dg-lbl\">valid / few edits</text>\n<path class=\"dg-arw\" d=\"M425,149 L495,149\" marker-end=\"url(#arw-session-state-resumption)\"/>\n<text x=\"460\" y=\"137\" text-anchor=\"middle\" class=\"dg-lbl\">stale</text>\n<path class=\"dg-arw\" d=\"M112,170 L112,254 L495,254\" marker-end=\"url(#arw-session-state-resumption)\"/>\n<text x=\"300\" y=\"244\" text-anchor=\"middle\" class=\"dg-lbl\">explore 2 approaches</text>\n</svg>",
+  "questionIds": [
+    "cca2-015",
+    "cca2-016"
+  ],
+  "dgvi": {
+    "aria": "Một baseline có tên rẽ theo ba hướng: ngữ cảnh còn đúng hoặc chỉ sửa vài file thì dùng --resume kèm danh sách file đổi có khoanh vùng, tool results lỗi thời thì mở phiên mới kèm bản tóm tắt có cấu trúc, còn so sánh các hướng khác nhau thì tách nhánh độc lập bằng --fork-session hoặc fork_session.",
+    "t": [
+      "Baseline có tên",
+      "--resume <name>",
+      "Ngữ cảnh trước",
+      "còn hợp lệ?",
+      "--resume <name>",
+      "nguyên vẹn hoặc chỉ định file đổi",
+      "Phiên mới + tóm tắt",
+      "khi tool results đã lỗi thời",
+      "--fork-session / fork_session",
+      "so sánh các nhánh độc lập",
+      "còn đúng / sửa ít",
+      "lỗi thời",
+      "thử 2 hướng"
+    ]
+  }
+}

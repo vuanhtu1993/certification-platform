@@ -1,0 +1,112 @@
+{
+  "cert": "ccao",
+  "domain": 3,
+  "task": "3.4",
+  "status": "ready",
+  "slug": "managing-context",
+  "domainLabel": {
+    "en": "Product and Model Selection",
+    "vi": "Chọn sản phẩm và model"
+  },
+  "objective": {
+    "en": "Context and memory",
+    "vi": "Ngữ cảnh và bộ nhớ"
+  },
+  "weight": "12%",
+  "title": {
+    "en": "When to restart, summarize, or persist",
+    "vi": "Khi nào nên mở lại, tóm tắt, hay lưu lâu dài"
+  },
+  "lead": {
+    "en": "A conversation that runs for weeks doesn't fail loudly — it just starts forgetting the early details and contradicting itself, quietly, until you notice.",
+    "vi": "Một cuộc hội thoại chạy suốt nhiều tuần không sập một cách ồn ào — nó chỉ âm thầm quên dần các chi tiết ban đầu và tự mâu thuẫn với chính mình, cho tới khi bạn nhận ra."
+  },
+  "guideQuote": "Understand and manage context limitations and memory considerations (when to restart, summarize, or persist)",
+  "mechanism": {
+    "en": [
+      {
+        "h": "A conversation's context is not unlimited",
+        "p": "The active context is what stays reliably available to Claude within one conversation. A single thread that runs for weeks across many unrelated topics can grow past what fits comfortably in that active context, pushing out the earliest details while responses also start feeling slower."
+      },
+      {
+        "h": "Two warning signs to watch for",
+        "p": "Claude losing track of details from early in the conversation, and Claude contradicting a decision it had already confirmed earlier in that same thread, are the two clearest signals that the active context is strained. A conversation that just started, or one that's short and about to finish, shows neither sign — there's nothing to fix there."
+      },
+      {
+        "h": "Don't restart while a dependency is still active",
+        "p": "If the next several replies still genuinely need figures or decisions from earlier in the same conversation, staying put is correct — restarting would throw away exactly the information still in use. Summarizing or restarting is the right move once that dependency has actually ended, not before."
+      },
+      {
+        "h": "Summarize the essentials, then choose where they go",
+        "p": "Once it's time to act, distill the key decisions and facts into a concise summary rather than pasting the whole transcript into a new message. Carry that summary into a fresh conversation if the need ends there, or into a Project's instructions or knowledge if it needs to persist across many future, separate conversations — a plain conversation's context doesn't carry itself anywhere on its own."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Ngữ cảnh của một cuộc hội thoại không vô hạn",
+        "p": "Ngữ cảnh đang hoạt động là phần Claude giữ và tham chiếu đáng tin cậy trong một cuộc hội thoại. Một luồng chạy suốt nhiều tuần qua nhiều chủ đề không liên quan có thể vượt quá phần vừa vặn trong ngữ cảnh đang hoạt động đó, đẩy các chi tiết sớm nhất ra ngoài, trong khi phản hồi cũng bắt đầu chậm hơn."
+      },
+      {
+        "h": "Hai dấu hiệu cảnh báo cần để ý",
+        "p": "Claude quên dần chi tiết từ đầu cuộc hội thoại, và Claude mâu thuẫn với một quyết định đã được chính nó xác nhận trước đó trong cùng luồng, là hai dấu hiệu rõ ràng nhất cho thấy ngữ cảnh đang hoạt động bị quá tải. Một cuộc hội thoại vừa mới bắt đầu, hay một cuộc ngắn sắp xong việc, không có dấu hiệu nào trong hai điều đó — không có gì cần sửa ở đó."
+      },
+      {
+        "h": "Đừng mở lại khi vẫn còn phụ thuộc đang hoạt động",
+        "p": "Nếu vài lượt trả lời tiếp theo vẫn thực sự cần con số hay quyết định từ đầu cuộc hội thoại, ở lại là đúng — mở lại sẽ vứt bỏ đúng thông tin đang cần dùng. Tóm tắt hoặc mở lại chỉ nên làm khi sự phụ thuộc đó thực sự đã kết thúc, không phải trước đó."
+      },
+      {
+        "h": "Tóm tắt phần cốt lõi, rồi chọn nơi giữ nó",
+        "p": "Khi đến lúc hành động, hãy chắt lọc các quyết định và dữ kiện quan trọng thành một bản tóm tắt cô đọng, thay vì dán cả bản ghi vào tin nhắn mới. Mang bản tóm tắt đó sang một cuộc hội thoại mới nếu nhu cầu chỉ dừng ở đó, hoặc đưa vào instructions/knowledge của một Project nếu cần giữ lại xuyên suốt nhiều cuộc hội thoại riêng biệt trong tương lai — ngữ cảnh của một cuộc hội thoại thường không tự mang sang đâu cả."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "The same warning signs — fading early details, a self-contradiction — tell you it's time to summarize and move on, but only once nothing currently in progress still depends on what's in that conversation.",
+      "vi": "Cùng những dấu hiệu cảnh báo đó — chi tiết đầu phai dần, tự mâu thuẫn — báo cho bạn biết đã đến lúc tóm tắt rồi chuyển sang, nhưng chỉ khi không còn việc nào đang dở dang còn phụ thuộc vào nội dung trong cuộc hội thoại đó."
+    },
+    "examples": [
+      {
+        "kind": "strained",
+        "en": "Weeks-long conversation, many unrelated project phases, Claude just contradicted a decision it confirmed earlier. → summarize the essentials, start a new conversation (or a Project, if it should persist).",
+        "vi": "Cuộc hội thoại kéo dài nhiều tuần, nhiều giai đoạn dự án không liên quan, Claude vừa mâu thuẫn với một quyết định đã xác nhận trước đó. → tóm tắt phần cốt lõi, mở cuộc hội thoại mới (hoặc một Project, nếu cần giữ lâu dài)."
+      },
+      {
+        "kind": "still active",
+        "en": "Midway through drafting a proposal, still need specific figures and decisions from earlier in this same conversation for the next few replies. → stay in the current conversation; restarting now would lose what's still in use.",
+        "vi": "Đang giữa chừng soạn một đề xuất, vẫn cần các con số và quyết định cụ thể từ đầu cuộc hội thoại này cho vài lượt trả lời tiếp theo. → ở lại trong cuộc hội thoại hiện tại; mở lại lúc này sẽ mất đúng phần đang cần dùng."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Carrying a summary into a fresh conversation",
+        "vi": "Mang một bản tóm tắt sang cuộc hội thoại mới"
+      },
+      "code": "Continuing from an earlier conversation. Here's what's settled\nso far, so you don't need the full history:\n\n- Budget approved: $18,000 for Q3 campaign\n- Audience: existing customers only, not prospects\n- Tone decided: friendly, not formal\n- Still open: exact launch date\n\nPlease continue from here, consistent with the above."
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 800 340\" role=\"img\" aria-label=\"A conversation is checked for whether earlier details are still actively needed and no warning signs have appeared; if so, it loops back to continue the same conversation, and if not, the essentials are summarized and carried into a new conversation or a Project.\"><defs><marker id=\"arw-managing-context\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker><marker id=\"arwA-managing-context\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" class=\"dg-hl-fill\"/></marker></defs><text x=\"400\" y=\"18\" text-anchor=\"middle\" class=\"dg-title\">STAY, SUMMARIZE, OR PERSIST?</text><rect x=\"280\" y=\"34\" width=\"200\" height=\"48\" rx=\"9\" class=\"dg-node\"/><text x=\"380\" y=\"55\" text-anchor=\"middle\" class=\"dg-t\">Working in a</text><text x=\"380\" y=\"72\" text-anchor=\"middle\" class=\"dg-t\">conversation</text><rect x=\"190\" y=\"124\" width=\"380\" height=\"90\" rx=\"12\" class=\"dg-em\"/><text x=\"380\" y=\"152\" text-anchor=\"middle\" class=\"dg-t\">Earlier details still needed,</text><text x=\"380\" y=\"170\" text-anchor=\"middle\" class=\"dg-t\">and no warning signs (fading recall,</text><text x=\"380\" y=\"188\" text-anchor=\"middle\" class=\"dg-t\">self-contradiction)?</text><rect x=\"210\" y=\"254\" width=\"260\" height=\"50\" rx=\"9\" class=\"dg-node\"/><text x=\"340\" y=\"275\" text-anchor=\"middle\" class=\"dg-t\">Summarize</text><text x=\"340\" y=\"291\" text-anchor=\"middle\" class=\"dg-t\">the essentials</text><rect x=\"500\" y=\"254\" width=\"260\" height=\"60\" rx=\"9\" class=\"dg-node\"/><text x=\"630\" y=\"276\" text-anchor=\"middle\" class=\"dg-t\">New conversation, or a</text><text x=\"630\" y=\"292\" text-anchor=\"middle\" class=\"dg-t\">Project's instructions/knowledge</text><path class=\"dg-arw\" d=\"M380,82 L380,122\" marker-end=\"url(#arw-managing-context)\"/><path class=\"dg-hl\" d=\"M570,169 C650,169 650,58 482,58\" marker-end=\"url(#arwA-managing-context)\"/><text x=\"712\" y=\"110\" text-anchor=\"middle\" class=\"dg-lbl hl\">yes — keep going here</text><path class=\"dg-arw\" d=\"M380,214 C380,235 340,235 340,252\" marker-end=\"url(#arw-managing-context)\"/><text x=\"305\" y=\"235\" text-anchor=\"middle\" class=\"dg-lbl\">no</text><path class=\"dg-arw\" d=\"M470,279 L498,284\" marker-end=\"url(#arw-managing-context)\"/></svg>",
+  "questionIds": [
+    "ccao-068",
+    "ccao-069",
+    "ccao-070",
+    "ccao-071"
+  ],
+  "dgvi": {
+    "aria": "Một cuộc hội thoại được kiểm xem chi tiết trước đó có còn thực sự cần dùng và chưa xuất hiện dấu hiệu cảnh báo nào không; nếu có thì lặp lại để tiếp tục cùng cuộc hội thoại đó, còn nếu không thì phần cốt lõi được tóm tắt và mang sang một cuộc hội thoại mới hoặc một Project.",
+    "t": [
+      "Ở LẠI, TÓM TẮT, HAY LƯU LẠI?",
+      "Đang ở trong",
+      "một hội thoại",
+      "Chi tiết trước còn cần,",
+      "và chưa có dấu hiệu cảnh báo (nhớ mờ dần,",
+      "tự mâu thuẫn)?",
+      "Tóm tắt",
+      "phần cốt lõi",
+      "Hội thoại mới, hoặc",
+      "instructions/knowledge của Project",
+      "có — tiếp tục ở đây",
+      "không"
+    ]
+  }
+}

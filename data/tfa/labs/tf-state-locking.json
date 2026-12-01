@@ -1,0 +1,120 @@
+{
+  "cert": "tfa",
+  "domain": 6,
+  "task": "6.2",
+  "code": "6b",
+  "status": "ready",
+  "slug": "tf-state-locking",
+  "domainLabel": {
+    "en": "Terraform state management",
+    "vi": "Quản lý state"
+  },
+  "objective": {
+    "en": "Describe state locking",
+    "vi": "Mô tả khóa state (state locking)"
+  },
+  "title": {
+    "en": "One writer at a time: how state locking works",
+    "vi": "Mỗi lần một người ghi: khóa state hoạt động thế nào"
+  },
+  "lead": {
+    "en": "When an operation could write the state, Terraform first takes a lock, so two runs cannot change the same state together. If the lock is taken, the second run stops.",
+    "vi": "Khi một thao tác có thể ghi state, Terraform lấy khóa trước, để hai lần chạy không thể cùng đổi một state. Nếu khóa đã bị giữ, lần chạy thứ hai dừng lại."
+  },
+  "guideQuote": "Describe state locking",
+  "mechanism": {
+    "en": [
+      {
+        "h": "Two writers, one state",
+        "p": "Imagine you and a CI job run `apply` on the same state at the same moment. Both read the same state, both change it, and the second write can overwrite the first or leave the state broken. The state is the only record of what Terraform manages, so damage to it is costly."
+      },
+      {
+        "h": "A lock before the write",
+        "p": "For operations that could write state, Terraform asks the backend for a lock first and releases it when it is done. If the lock cannot be acquired, Terraform does not continue. This happens automatically, but only if the backend supports locking, and not every backend does; each backend's page says whether it does."
+      },
+      {
+        "h": "Locking in the S3 backend",
+        "p": "On S3, locking is opt-in. In Terraform 1.12 the way to enable it is `use_lockfile = true`, which stores a `.tflock` object next to the state object in the same bucket; S3-native locking became generally available in 1.11. It needs `s3:GetObject`, `s3:PutObject` and `s3:DeleteObject` on the lock object. The older way, `dynamodb_table`, needs a table with a string partition key named `LockID` and is deprecated; both can be set together while you migrate."
+      },
+      {
+        "h": "Easy to mix up",
+        "p": "`-lock=false` skips locking for one command and is not recommended, since it removes the protection. If a run dies and leaves a stuck lock, `terraform force-unlock LOCK_ID` removes it, using the ID printed in the error. It changes only the lock, not your infrastructure, and you should use it only for your own stale lock: removing someone else's lets two writers work together. `encrypt` and `kms_key_id` are about encryption, not locking."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Hai người ghi, một state",
+        "p": "Hãy hình dung bạn và một job CI cùng chạy `apply` trên một state vào cùng lúc. Cả hai đọc cùng state, cả hai đều sửa nó, và lần ghi thứ hai có thể đè lên lần đầu hoặc làm state hỏng. State là bản ghi duy nhất về những gì Terraform quản lý, nên hỏng nó rất tốn kém."
+      },
+      {
+        "h": "Lấy khóa trước khi ghi",
+        "p": "Với các thao tác có thể ghi state, Terraform xin backend một khóa trước và nhả khóa khi xong. Nếu không lấy được khóa, Terraform không tiếp tục. Việc này tự động xảy ra, nhưng chỉ khi backend hỗ trợ khóa, và không phải backend nào cũng hỗ trợ; trang của từng backend nói rõ điều đó."
+      },
+      {
+        "h": "Khóa trong S3 backend",
+        "p": "Trên S3, khóa là tùy chọn bật thêm. Ở Terraform 1.12, cách bật là `use_lockfile = true`, lưu một object `.tflock` cạnh object state trong cùng bucket; khóa gốc S3 ra mắt chính thức ở 1.11. Nó cần quyền `s3:GetObject`, `s3:PutObject` và `s3:DeleteObject` trên object khóa. Cách cũ, `dynamodb_table`, cần một bảng có partition key kiểu string tên `LockID` và đã deprecated; có thể đặt cả hai cùng lúc khi bạn đang chuyển."
+      },
+      {
+        "h": "Chỗ dễ nhầm",
+        "p": "`-lock=false` bỏ qua khóa trong một lệnh và không được khuyên dùng, vì nó bỏ mất lớp bảo vệ. Nếu một lần chạy chết và để lại khóa kẹt, `terraform force-unlock LOCK_ID` gỡ nó, dùng ID in trong thông báo lỗi. Lệnh chỉ đổi khóa, không đổi hạ tầng, và chỉ nên dùng cho khóa kẹt của chính bạn: gỡ khóa của người khác khiến hai bên ghi cùng lúc. `encrypt` và `kms_key_id` nói về mã hóa chứ không phải khóa."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "Without a lock, two applies race to write the same state; with the lock, the second one is stopped until the first finishes or the stale lock is removed.",
+      "vi": "Không có khóa, hai lần apply chạy đua ghi cùng một state; có khóa, lần thứ hai bị chặn cho đến khi lần đầu xong hoặc khóa kẹt được gỡ."
+    },
+    "examples": [
+      {
+        "kind": "lock-disabled",
+        "en": "Two people run `terraform apply -lock=false` on the same state at the same moment. → Both write the state, and one set of changes can be lost or the state can end up inconsistent.",
+        "vi": "Hai người chạy `terraform apply -lock=false` trên cùng một state vào cùng lúc. → Cả hai cùng ghi state, và một bộ thay đổi có thể mất hoặc state có thể không nhất quán."
+      },
+      {
+        "kind": "lock-held",
+        "en": "The first `terraform apply` takes the lock; a second one started meanwhile reports that the state is locked, with a lock ID, and stops. → One writer at a time. If the first run was killed, `terraform force-unlock LOCK_ID` clears the stuck lock.",
+        "vi": "`terraform apply` đầu tiên lấy khóa; lần thứ hai chạy trong lúc đó báo state đang bị khóa, kèm lock ID, rồi dừng. → Mỗi lần một người ghi. Nếu lần chạy đầu bị tắt giữa chừng, `terraform force-unlock LOCK_ID` gỡ khóa kẹt."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "S3 backend with a lock file, and what to do about a stuck lock",
+        "vi": "S3 backend có file khóa, và xử lý khi khóa bị kẹt"
+      },
+      "code": "terraform {\n  backend \"s3\" {\n    bucket       = \"demo-state-bucket\"\n    key          = \"network/terraform.tfstate\"\n    region       = \"us-east-1\"\n    encrypt      = true\n    use_lockfile = true   # lock object network/terraform.tfstate.tflock in the same bucket\n  }\n}\n\n# The older way, deprecated: needs a table with a string key named LockID\n#   dynamodb_table = \"demo-locks\"\n\n# A run was killed and the lock stayed behind (the error prints the ID):\n#   terraform force-unlock LOCK_ID\n\n# Skips locking for this command only, not recommended:\n#   terraform apply -lock=false"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 860 280\" role=\"img\" aria-label=\"Two runs of terraform apply both ask for the state lock. Run 1 takes the lock and writes the state in the backend. Run 2 started during Run 1 cannot get the lock, so it stops with a lock error. In the S3 backend, use_lockfile creates a lock object next to the state.\"><defs><marker id=\"arw-tf-state-locking\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker></defs><text x=\"430\" y=\"24\" text-anchor=\"middle\" class=\"dg-title\">ONE WRITER AT A TIME</text><rect x=\"20\" y=\"50\" width=\"200\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"120\" y=\"73\" text-anchor=\"middle\" class=\"dg-t\">Run 1: terraform apply</text><text x=\"120\" y=\"90\" text-anchor=\"middle\" class=\"dg-t\">takes the lock first</text><rect x=\"20\" y=\"140\" width=\"200\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"120\" y=\"163\" text-anchor=\"middle\" class=\"dg-t\">Run 2: terraform apply</text><text x=\"120\" y=\"180\" text-anchor=\"middle\" class=\"dg-t\">starts during Run 1</text><rect x=\"330\" y=\"95\" width=\"200\" height=\"56\" rx=\"9\" class=\"dg-em\"/><text x=\"430\" y=\"118\" text-anchor=\"middle\" class=\"dg-t\">State lock</text><text x=\"430\" y=\"135\" text-anchor=\"middle\" class=\"dg-t\">one holder at a time</text><rect x=\"640\" y=\"95\" width=\"200\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"740\" y=\"118\" text-anchor=\"middle\" class=\"dg-t\">State in backend</text><text x=\"740\" y=\"135\" text-anchor=\"middle\" class=\"dg-t\">written by the holder</text><rect x=\"330\" y=\"205\" width=\"200\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"430\" y=\"228\" text-anchor=\"middle\" class=\"dg-t\">Run 2 stops</text><text x=\"430\" y=\"245\" text-anchor=\"middle\" class=\"dg-t\">with a lock error</text><rect x=\"640\" y=\"205\" width=\"200\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"740\" y=\"228\" text-anchor=\"middle\" class=\"dg-t\">S3 lock object</text><text x=\"740\" y=\"245\" text-anchor=\"middle\" class=\"dg-t\">use_lockfile = true</text><path class=\"dg-arw\" d=\"M220,78 L328,113\" marker-end=\"url(#arw-tf-state-locking)\"/><path class=\"dg-arw\" d=\"M220,168 L328,133\" marker-end=\"url(#arw-tf-state-locking)\"/><path class=\"dg-arw\" d=\"M530,123 L638,123\" marker-end=\"url(#arw-tf-state-locking)\"/><path class=\"dg-arw\" d=\"M430,151 L430,203\" marker-end=\"url(#arw-tf-state-locking)\"/><path class=\"dg-arw\" d=\"M740,205 L740,153\" marker-end=\"url(#arw-tf-state-locking)\"/></svg>",
+  "dgvi": {
+    "aria": "Hai lần chạy terraform apply cùng xin khóa state. Lần 1 lấy được khóa và ghi state trong backend. Lần 2 bắt đầu khi lần 1 đang chạy không lấy được khóa nên dừng với lỗi khóa. Trong S3 backend, use_lockfile tạo một object khóa cạnh state.",
+    "t": [
+      "MỖI LẦN MỘT NGƯỜI GHI",
+      "Lần 1: terraform apply",
+      "lấy khóa trước",
+      "Lần 2: terraform apply",
+      "bắt đầu khi lần 1 chạy",
+      "Khóa state",
+      "một người giữ mỗi lần",
+      "State trong backend",
+      "người giữ khóa mới ghi",
+      "Lần 2 dừng lại",
+      "với lỗi khóa",
+      "Object khóa trên S3",
+      "use_lockfile = true"
+    ]
+  },
+  "handsonNone": {
+    "kind": "planned",
+    "reason": {
+      "en": "A lab is planned that moves a small configuration to an S3 backend with use_lockfile = true, starts two runs to see the lock error, and clears a stuck lock with force-unlock. No date is set.",
+      "vi": "Sẽ có một lab chuyển một cấu hình nhỏ sang S3 backend với use_lockfile = true, chạy hai lần để thấy lỗi khóa, và gỡ khóa kẹt bằng force-unlock. Chưa có ngày."
+    }
+  },
+  "questionIds": [
+    "tfa-111",
+    "tfa-112",
+    "tfa-113",
+    "tfa-114"
+  ]
+}

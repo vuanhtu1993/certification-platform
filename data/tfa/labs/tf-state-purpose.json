@@ -1,0 +1,114 @@
+{
+  "cert": "tfa",
+  "domain": 2,
+  "task": "2.4",
+  "code": "2d",
+  "status": "ready",
+  "slug": "tf-state-purpose",
+  "domainLabel": {
+    "en": "Terraform fundamentals",
+    "vi": "Nền tảng Terraform"
+  },
+  "objective": {
+    "en": "Explain how Terraform uses and manages state",
+    "vi": "Giải thích cách Terraform dùng và quản lý state"
+  },
+  "title": {
+    "en": "The record that links your code to what really exists",
+    "vi": "Bản ghi nối code của bạn với những gì đang thật sự tồn tại"
+  },
+  "lead": {
+    "en": "The configuration says what you want, and the state remembers what Terraform has built: for every resource address, the real object behind it. Plans, updates and deletions all depend on that record.",
+    "vi": "Cấu hình nói bạn muốn gì, còn state ghi nhớ Terraform đã dựng gì: với mỗi địa chỉ resource, đó là object thật đứng sau nó. Plan, cập nhật và xóa đều dựa vào bản ghi này."
+  },
+  "guideQuote": "Explain how Terraform uses and manages state",
+  "mechanism": {
+    "en": [
+      {
+        "h": "Why Terraform keeps a record",
+        "p": "Your code lists resources, but a resource block is not an object in the cloud. Terraform has to know that `aws_instance.foo` is instance i-abcd1234, or it could not update or delete the right thing. Early prototypes tried to use tags on the cloud objects, but not every resource and provider supports tags, so a state record became a requirement."
+      },
+      {
+        "h": "What the state holds",
+        "p": "The state binds each resource address to one real object and stores that object's identity. It also keeps metadata, such as dependencies, so a resource that was removed from the code can still be destroyed in the right order, and it caches attribute values for speed. By default `plan` and `apply` refresh the state first by asking the providers; options like `-refresh=false` skip that and trust the cached values."
+      },
+      {
+        "h": "Where it lives and how to treat it",
+        "p": "By default the state is a JSON file named `terraform.tfstate` in the working directory, with the previous version kept as `terraform.tfstate.backup`. A team should use a remote backend, which gives shared access, locking and encryption, and should not commit state to Git. Do not edit the file by hand: use the `terraform state` commands, or `import` blocks, which hide the internal format."
+      },
+      {
+        "h": "Easy to mix up",
+        "p": "State can contain secrets in plain text. `sensitive = true` only hides values on screen, and Terraform still writes them to the state and to plan files. State is not the lock file, which records provider versions, and it is not the code. Each real object should be bound to only one resource instance. If you lose the state, the infrastructure keeps running, but Terraform has forgotten it and a plan wants to create everything again."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Vì sao Terraform giữ một bản ghi",
+        "p": "Code của bạn liệt kê resource, nhưng một khối resource không phải là object trên cloud. Terraform phải biết `aws_instance.foo` chính là máy i-abcd1234, nếu không nó không cập nhật hay xóa đúng thứ được. Những bản thử nghiệm đầu từng dùng tag trên object cloud, nhưng không phải resource và provider nào cũng hỗ trợ tag, nên bản ghi state trở thành điều bắt buộc."
+      },
+      {
+        "h": "State chứa gì",
+        "p": "State gắn mỗi địa chỉ resource với một object thật và lưu danh tính của object đó. Nó còn giữ metadata, như các phụ thuộc, để một resource đã bị xóa khỏi code vẫn được hủy theo đúng thứ tự, và lưu đệm giá trị thuộc tính cho nhanh. Mặc định `plan` và `apply` làm mới (refresh) state trước bằng cách hỏi các provider; các tùy chọn như `-refresh=false` bỏ bước đó và tin vào giá trị lưu đệm."
+      },
+      {
+        "h": "Nó nằm ở đâu và nên đối xử ra sao",
+        "p": "Mặc định state là một file JSON tên `terraform.tfstate` trong thư mục làm việc, còn bản trước đó giữ ở `terraform.tfstate.backup`. Một nhóm nên dùng remote backend, có truy cập chung, khóa và mã hóa, và không nên commit state vào Git. Đừng sửa file bằng tay: hãy dùng các lệnh `terraform state`, hoặc `import` block, vì chúng che đi định dạng bên trong."
+      },
+      {
+        "h": "Chỗ dễ nhầm",
+        "p": "State có thể chứa bí mật ở dạng văn bản thuần. `sensitive = true` chỉ ẩn giá trị trên màn hình, còn Terraform vẫn ghi chúng vào state và file plan. State không phải lock file, nơi ghi phiên bản provider, và cũng không phải code. Mỗi object thật chỉ nên gắn với một resource instance. Nếu mất state, hạ tầng vẫn chạy, nhưng Terraform đã quên nó và plan sẽ muốn tạo lại tất cả."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "With the state, a plan after a small edit is a small change; without it, Terraform has no record of what it built and plans to create everything again.",
+      "vi": "Có state thì plan sau một chỉnh sửa nhỏ chỉ là thay đổi nhỏ; mất state thì Terraform không có bản ghi nào về thứ nó đã dựng và lên kế hoạch tạo lại tất cả."
+    },
+    "examples": [
+      {
+        "kind": "state-kept",
+        "en": "Change one tag in the code and run `terraform plan` with the state in place. → Terraform finds the bound object and shows a single change, with nothing to add or destroy.",
+        "vi": "Đổi một tag trong code và chạy `terraform plan` khi state còn nguyên. → Terraform tìm thấy object đã gắn và hiện một thay đổi duy nhất, không có gì cần thêm hay xóa."
+      },
+      {
+        "kind": "state-lost",
+        "en": "Lose the state file while the resources still exist, then run `terraform plan`. → Terraform sees no bindings, treats every resource as new, and plans to create them all again, which can clash with the ones that exist.",
+        "vi": "Mất file state trong khi các resource vẫn còn, rồi chạy `terraform plan`. → Terraform không thấy mối gắn nào, coi mọi resource là mới và lên kế hoạch tạo lại tất cả, có thể xung đột với những cái đang tồn tại."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Where the local state is and how to read it",
+        "vi": "State cục bộ nằm đâu và đọc nó thế nào"
+      },
+      "code": "# after terraform apply, the default local backend writes next to the code\n#   terraform.tfstate          JSON record; do not edit, do not commit\n#   terraform.tfstate.backup   the previous version\n\nterraform state list                       # addresses recorded in the state\nterraform state show aws_s3_bucket.main    # attributes stored for one resource\nterraform show                             # human-readable view of the state\n\n# values marked sensitive are hidden on screen but are still in the state file"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 860 250\" role=\"img\" aria-label=\"The state links each address in the configuration to a real object. terraform plan compares the configuration, the state and the real infrastructure, which it refreshes by asking providers.\"><defs><marker id=\"arw-tf-state-purpose\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker></defs><text x=\"430\" y=\"24\" text-anchor=\"middle\" class=\"dg-title\">STATE LINKS CODE TO REAL OBJECTS</text><rect x=\"20\" y=\"60\" width=\"200\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"120\" y=\"83\" text-anchor=\"middle\" class=\"dg-t\">Configuration</text><text x=\"120\" y=\"100\" text-anchor=\"middle\" class=\"dg-t\">what you want</text><rect x=\"330\" y=\"60\" width=\"200\" height=\"56\" rx=\"9\" class=\"dg-em\"/><text x=\"430\" y=\"83\" text-anchor=\"middle\" class=\"dg-t\">State</text><text x=\"430\" y=\"100\" text-anchor=\"middle\" class=\"dg-t\">address to real object</text><rect x=\"640\" y=\"60\" width=\"200\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"740\" y=\"83\" text-anchor=\"middle\" class=\"dg-t\">Real infrastructure</text><text x=\"740\" y=\"100\" text-anchor=\"middle\" class=\"dg-t\">what exists now</text><rect x=\"330\" y=\"170\" width=\"200\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"430\" y=\"193\" text-anchor=\"middle\" class=\"dg-t\">terraform plan</text><text x=\"430\" y=\"210\" text-anchor=\"middle\" class=\"dg-t\">compares all three</text><path class=\"dg-arw\" marker-end=\"url(#arw-tf-state-purpose)\" d=\"M120,116 L328,190\"/><path class=\"dg-arw\" marker-end=\"url(#arw-tf-state-purpose)\" d=\"M430,170 L430,118\"/><path class=\"dg-arw\" marker-end=\"url(#arw-tf-state-purpose)\" d=\"M740,116 L532,190\"/></svg>",
+  "dgvi": {
+    "aria": "State nối mỗi địa chỉ trong cấu hình với một object thật. terraform plan so sánh cấu hình, state và hạ tầng thật, phần mà nó làm mới bằng cách hỏi các provider.",
+    "t": [
+      "STATE NỐI CODE VỚI OBJECT THẬT",
+      "Cấu hình",
+      "thứ bạn muốn",
+      "State",
+      "địa chỉ trỏ tới object",
+      "Hạ tầng thật",
+      "thứ đang tồn tại",
+      "terraform plan",
+      "so sánh cả ba"
+    ]
+  },
+  "handson": "ans-01",
+  "handsonNote": {
+    "en": "`terraform.tf` in the lab has no `backend` block, so Terraform uses the default local backend: after the create step, a `terraform.tfstate` file appears in the lab folder. After the step that runs `terraform state list` and `terraform output`, run `terraform state show aws_s3_bucket.main` and compare it with what the plan showed. Do not edit or commit that file. One of the self-check questions at the end of the lab README asks what happens if the state is deleted: answer it from this lesson, and do not try it on the live lab.",
+    "vi": "`terraform.tf` trong lab không có khối `backend`, nên Terraform dùng backend cục bộ mặc định: sau bước tạo, file `terraform.tfstate` xuất hiện trong thư mục lab. Sau bước chạy `terraform state list` và `terraform output`, hãy chạy `terraform state show aws_s3_bucket.main` và so với những gì plan đã hiện. Đừng sửa hay commit file đó. Một trong các câu tự kiểm tra ở cuối README của lab hỏi điều gì xảy ra nếu xóa state: hãy trả lời bằng bài này, và đừng thử trên lab đang chạy."
+  },
+  "questionIds": [
+    "tfa-025",
+    "tfa-026",
+    "tfa-027",
+    "tfa-028"
+  ]
+}

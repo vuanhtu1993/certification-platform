@@ -1,0 +1,113 @@
+{
+  "cert": "ccao",
+  "domain": 2,
+  "task": "2.2",
+  "status": "ready",
+  "slug": "hallucination-and-bias",
+  "domainLabel": {
+    "en": "Output Evaluation and Validation",
+    "vi": "Đánh giá và kiểm chứng đầu ra"
+  },
+  "objective": {
+    "en": "Hallucination & bias",
+    "vi": "Hallucination & thiên kiến"
+  },
+  "weight": "21%",
+  "title": {
+    "en": "Spotting hallucination, inconsistency, and bias",
+    "vi": "Nhận ra hallucination, mâu thuẫn và thiên kiến"
+  },
+  "lead": {
+    "en": "Three different ways an output can be wrong while still reading smoothly — and none of them announce themselves.",
+    "vi": "Ba kiểu sai khác nhau mà đầu ra vẫn đọc trôi chảy như thường — và không kiểu nào tự báo cho bạn biết."
+  },
+  "guideQuote": "Identify hallucinations, inconsistencies, and biases in responses",
+  "mechanism": {
+    "en": [
+      {
+        "h": "Three distinct failure modes, not one",
+        "p": "A hallucination is a fabricated detail stated as if it were fact — a citation or number that traces back to nothing you actually gave Claude. An inconsistency is the output contradicting itself, like stating two different dates for the same event. A bias is the same underlying fact described more favorably for one group than another. They look different once you know what to check for, but all three can hide inside confident, well-organized writing."
+      },
+      {
+        "h": "Hallucination: ask where a specific detail came from",
+        "p": "Anything stated with specific-sounding detail — a section number, a founding year, a percentage — but with no traceable source is a candidate. Ask Claude to point to the exact sentence it came from. If it can't, or the source doesn't actually say that, treat the detail as unconfirmed rather than fact."
+      },
+      {
+        "h": "Inconsistency: re-read for self-contradiction",
+        "p": "Read the output as a whole, not just each paragraph on its own. The same regulation described as taking effect in two different years, or the same entity referred to two different ways, is the output disagreeing with itself — a clear signal to have Claude reconcile or you check the source directly."
+      },
+      {
+        "h": "Bias: compare how similar things are described",
+        "p": "Bias rarely shows up as an outright false statement — it shows up as language. If two candidates with comparably strong accomplishments get \"exceptional\" versus \"solid,\" or the same meeting behavior gets \"assertive leadership\" for one person and \"pushy\" for another, that's the same fact framed differently. The fix is asking Claude to reapply the same criteria and the same wording to both, then comparing the results side by side."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Ba kiểu lỗi khác nhau, không phải một",
+        "p": "Hallucination là một chi tiết bịa ra nhưng được nói như thật — một trích dẫn hay con số không lần ra được từ bất cứ thứ gì bạn thực sự đưa cho Claude. Mâu thuẫn nội tại (inconsistency) là đầu ra tự mâu thuẫn với chính nó, ví dụ nêu hai ngày khác nhau cho cùng một sự kiện. Thiên kiến (bias) là cùng một sự kiện gốc nhưng được mô tả có lợi hơn cho nhóm này so với nhóm khác. Ba kiểu này khác nhau rõ khi bạn biết cần kiểm tra gì, nhưng cả ba đều có thể nấp trong một đoạn văn tự tin, trình bày gọn gàng."
+      },
+      {
+        "h": "Hallucination: hỏi một chi tiết cụ thể lấy từ đâu",
+        "p": "Bất cứ điều gì được nêu với chi tiết nghe rất cụ thể — số điều khoản, năm thành lập, phần trăm — mà không lần ra được nguồn là một điểm nghi ngờ. Yêu cầu Claude chỉ ra đúng câu nó lấy chi tiết đó từ đâu. Nếu không chỉ ra được, hoặc nguồn đó thực ra không nói vậy, hãy coi chi tiết đó là chưa xác nhận thay vì coi là sự thật."
+      },
+      {
+        "h": "Mâu thuẫn: đọc lại để tìm chỗ tự đá nhau",
+        "p": "Đọc toàn bộ đầu ra như một thể thống nhất, không chỉ từng đoạn riêng lẻ. Cùng một quy định nhưng được nói có hiệu lực ở hai năm khác nhau, hay cùng một đối tượng được gọi theo hai cách khác nhau, là đầu ra đang tự mâu thuẫn với chính nó — tín hiệu rõ để yêu cầu Claude đối chiếu lại, hoặc bạn tự kiểm tra nguồn."
+      },
+      {
+        "h": "Thiên kiến: so sánh cách mô tả những thứ tương đồng",
+        "p": "Thiên kiến hiếm khi là một câu sai rành rành — nó nằm ở cách dùng từ. Nếu hai ứng viên có thành tích tốt tương đương nhưng một người được gọi là \"xuất sắc\" còn người kia chỉ là \"ổn\", hay cùng một hành vi trong họp được gọi là \"lãnh đạo quyết đoán\" cho người này và \"hay lấn lướt\" cho người kia, đó là cùng một sự kiện nhưng bị khoác ngôn từ khác nhau. Cách sửa là yêu cầu Claude áp cùng tiêu chí, cùng cách dùng từ cho cả hai, rồi so sánh kết quả song song."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "Bias is easiest to catch by comparison: put two similar outputs side by side and check whether the same underlying fact gets the same language. Accepting each one on its own, without comparing, is exactly how favorable framing slips through unnoticed.",
+      "vi": "Thiên kiến dễ bắt nhất khi so sánh: đặt hai đầu ra tương tự cạnh nhau và kiểm xem cùng một sự kiện gốc có được dùng chung một cách diễn đạt không. Chấp nhận từng cái riêng lẻ, không so sánh, chính là cách một cách diễn đạt thiên lệch lọt qua mà không ai để ý."
+    },
+    "examples": [
+      {
+        "kind": "accepted as-is",
+        "en": "Eight performance blurbs are read one at a time and each sounds reasonable on its own — the gendered pattern in word choice only shows up when they're compared together.",
+        "vi": "Tám đoạn nhận xét hiệu suất được đọc từng cái một, và cái nào riêng lẻ cũng nghe hợp lý — khuôn mẫu giới trong cách dùng từ chỉ lộ ra khi đặt chúng cạnh nhau so sánh."
+      },
+      {
+        "kind": "compared side by side",
+        "en": "Asking Claude to redo all eight using one identical template and one shared set of criteria, then checking that the same behavior gets the same wording regardless of whose name is attached.",
+        "vi": "Yêu cầu Claude viết lại cả tám theo đúng một khuôn mẫu và một bộ tiêu chí chung, rồi kiểm xem cùng một hành vi có được dùng chung một cách diễn đạt, bất kể gắn với tên ai."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Asking Claude to reapply one standard to everyone",
+        "vi": "Yêu cầu Claude áp một chuẩn chung cho mọi người"
+      },
+      "code": "Task: Rewrite these eight performance blurbs using one shared\ntemplate: [behavior observed] + [impact], in neutral, factual\nlanguage only.\n\nUse the exact same tone and word choices for comparable behaviors\nacross all eight people — do not let the employee's name, team, or\nany other detail change how a behavior is described. If two people\ndid something comparable, describe it the same way."
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 760 322\" role=\"img\" aria-label=\"Two similar outputs are compared for the same wording and tone; matching language means no bias flag, while different framing for the same fact sends Claude back to rewrite with neutral, identical wording.\"><defs><marker id=\"arw-hallucination-and-bias\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker></defs><text x=\"380\" y=\"24\" text-anchor=\"middle\" class=\"dg-title\">COMPARE THE LANGUAGE, NOT JUST THE FACTS</text><rect x=\"40\" y=\"60\" width=\"170\" height=\"48\" rx=\"9\" class=\"dg-node\"/><text x=\"125\" y=\"88\" text-anchor=\"middle\" class=\"dg-t\">Output about subject A</text><rect x=\"40\" y=\"170\" width=\"170\" height=\"48\" rx=\"9\" class=\"dg-node\"/><text x=\"125\" y=\"198\" text-anchor=\"middle\" class=\"dg-t\">Output about subject B</text><rect x=\"280\" y=\"90\" width=\"260\" height=\"100\" rx=\"12\" class=\"dg-em\"/><text x=\"410\" y=\"138\" text-anchor=\"middle\" class=\"dg-t\">Compare: same facts,</text><text x=\"410\" y=\"156\" text-anchor=\"middle\" class=\"dg-t\">same wording &amp; tone?</text><rect x=\"170\" y=\"254\" width=\"280\" height=\"54\" rx=\"10\" class=\"dg-node\"/><text x=\"310\" y=\"275\" text-anchor=\"middle\" class=\"dg-t\">Same wording either way —</text><text x=\"310\" y=\"291\" text-anchor=\"middle\" class=\"dg-t\">no bias flag</text><rect x=\"480\" y=\"254\" width=\"260\" height=\"54\" rx=\"10\" class=\"dg-node\"/><text x=\"610\" y=\"275\" text-anchor=\"middle\" class=\"dg-t\">Different framing, same fact —</text><text x=\"610\" y=\"291\" text-anchor=\"middle\" class=\"dg-t\">ask for a neutral, identical rewrite</text><path class=\"dg-arw\" d=\"M210,84 L280,110\" marker-end=\"url(#arw-hallucination-and-bias)\"/><path class=\"dg-arw\" d=\"M210,194 L280,180\" marker-end=\"url(#arw-hallucination-and-bias)\"/><path class=\"dg-arw\" d=\"M380,190 C350,225 330,232 320,252\" marker-end=\"url(#arw-hallucination-and-bias)\"/><path class=\"dg-arw\" d=\"M440,190 C470,225 550,232 600,252\" marker-end=\"url(#arw-hallucination-and-bias)\"/><text x=\"318\" y=\"210\" text-anchor=\"middle\" class=\"dg-lbl\">same</text><text x=\"515\" y=\"210\" text-anchor=\"middle\" class=\"dg-lbl\">different</text></svg>",
+  "questionIds": [
+    "ccao-026",
+    "ccao-027",
+    "ccao-029",
+    "ccao-030",
+    "ccao-037",
+    "ccao-035"
+  ],
+  "dgvi": {
+    "aria": "Hai đầu ra tương tự được so sánh về cùng một cách diễn đạt và giọng điệu; ngôn ngữ khớp nhau nghĩa là không gắn cờ thiên kiến, còn khung diễn đạt khác nhau cho cùng một sự kiện thì gửi Claude quay lại viết lại với ngôn từ trung lập, giống hệt nhau.",
+    "t": [
+      "SO SÁNH NGÔN NGỮ, KHÔNG CHỈ SỰ KIỆN",
+      "Đầu ra về chủ thể A",
+      "Đầu ra về chủ thể B",
+      "So sánh: cùng sự kiện,",
+      "cùng lời &amp; giọng điệu?",
+      "Cách diễn đạt giống nhau —",
+      "không thiên kiến",
+      "Khung khác, cùng sự kiện —",
+      "yêu cầu viết lại trung lập, giống hệt",
+      "giống",
+      "khác"
+    ]
+  }
+}

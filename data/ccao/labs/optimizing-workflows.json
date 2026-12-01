@@ -1,0 +1,111 @@
+{
+  "cert": "ccao",
+  "domain": 7,
+  "task": "7.3",
+  "status": "ready",
+  "slug": "optimizing-workflows",
+  "domainLabel": {
+    "en": "Troubleshooting and Optimization",
+    "vi": "Xử lý sự cố và tối ưu"
+  },
+  "objective": {
+    "en": "Optimizing workflows",
+    "vi": "Tối ưu quy trình"
+  },
+  "weight": "10%",
+  "title": {
+    "en": "Optimizing the workflow around Claude",
+    "vi": "Tối ưu cả quy trình quanh Claude"
+  },
+  "lead": {
+    "en": "Fixing one prompt is a small win — the bigger one is fixing the recurring process that prompt sits inside.",
+    "vi": "Sửa một prompt là thắng nhỏ — thắng lớn hơn là sửa cả quy trình lặp lại mà prompt đó nằm trong."
+  },
+  "guideQuote": "Optimize workflows for efficiency and effectiveness",
+  "mechanism": {
+    "en": [
+      {
+        "h": "Look for repeated manual work first",
+        "p": "The clearest optimization target is the same instructions retyped every week, or the same multi-step request rebuilt from scratch each time. Turning a recurring prompt into something saved and reusable — or a Project with standing instructions — removes that repeated work instead of just tolerating it."
+      },
+      {
+        "h": "Match effort to the task's actual stakes and volume",
+        "p": "Heavy review rounds and carefully crafted, iterated prompts make sense for high-stakes or frequently reused work. The same level of effort spent on a one-off, low-stakes note that one person reads once is time that isn't buying anything — right-sizing effort to each task, in both directions, is part of optimizing."
+      },
+      {
+        "h": "Put Claude in the right place in the sequence",
+        "p": "A workflow where several people edit a document by hand and Claude is only added at the very end to \"clean up and finalize\" can undo wording those people already agreed on. Moving Claude earlier in the sequence, or scoping its final pass so it doesn't touch already-approved language, usually fixes this kind of redesign problem."
+      },
+      {
+        "h": "Remove unnecessary approval steps, not necessary ones",
+        "p": "A routine, low-stakes approval round that hasn't produced a single change in a year is a real candidate to streamline or drop. This is different from skipping a review step because it's inconvenient — a step that exists for a genuinely high-stakes output stays, and optimizing means cutting the waste around it, not the safeguard itself."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Tìm việc thủ công bị lặp lại trước tiên",
+        "p": "Mục tiêu tối ưu rõ nhất là cùng một chỉ dẫn được gõ lại mỗi tuần, hay cùng một yêu cầu nhiều bước được dựng lại từ đầu mỗi lần. Biến một prompt lặp lại thành thứ được lưu và dùng lại — hoặc một Project có chỉ dẫn cố định — loại bỏ hẳn việc lặp lại đó thay vì chỉ chịu đựng nó."
+      },
+      {
+        "h": "Cân công sức theo đúng rủi ro và khối lượng thật của việc",
+        "p": "Rà soát nhiều vòng và prompt được chăm chút, lặp lại nhiều lần hợp lý cho việc rủi ro cao hoặc dùng lại thường xuyên. Bỏ cùng mức công sức đó cho một ghi chú một lần, rủi ro thấp, chỉ một người đọc một lần là thời gian không mua lại được gì — cân công sức đúng mức cho từng việc, theo cả hai chiều, cũng là một phần của tối ưu."
+      },
+      {
+        "h": "Đặt Claude đúng chỗ trong chuỗi quy trình",
+        "p": "Một quy trình mà nhiều người chỉnh tay một tài liệu và Claude chỉ được thêm vào ở bước cuối cùng để \"dọn và hoàn thiện\" có thể xoá mất những chỗ họ đã thống nhất sửa. Đưa Claude vào sớm hơn trong chuỗi, hoặc giới hạn phạm vi bước cuối để nó không đụng vào phần đã được duyệt, thường sửa được kiểu vấn đề thiết kế lại này."
+      },
+      {
+        "h": "Bỏ bước duyệt không cần thiết, giữ bước cần thiết",
+        "p": "Một vòng duyệt thường lệ, rủi ro thấp, cả năm không tạo ra một thay đổi nào là ứng viên thật sự để tinh gọn hoặc bỏ. Điều này khác với việc bỏ một bước rà soát chỉ vì thấy bất tiện — một bước tồn tại vì đầu ra thực sự rủi ro cao thì phải giữ lại, và tối ưu nghĩa là cắt phần lãng phí quanh nó, không phải cắt chính lớp bảo vệ đó."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "The same weekly status report can start from a blank prompt every time, or from a saved instruction that already knows the audience, format, and tone. The content produced can end up similar — the time spent getting there is not.",
+      "vi": "Cùng một báo cáo tiến độ hằng tuần có thể bắt đầu từ một prompt trắng mỗi lần, hoặc từ một chỉ dẫn đã lưu sẵn biết trước đối tượng đọc, định dạng, giọng điệu. Nội dung tạo ra có thể tương tự nhau — thời gian bỏ ra để có được nó thì không."
+    },
+    "examples": [
+      {
+        "kind": "retyped every week",
+        "en": "Every week, the same detailed instructions — audience, format, tone, required sections — are retyped from an old email before asking Claude to draft the status report.",
+        "vi": "Mỗi tuần, cùng những chỉ dẫn chi tiết — đối tượng đọc, định dạng, giọng điệu, các mục bắt buộc — lại được gõ lại từ một email cũ trước khi nhờ Claude soạn báo cáo tiến độ."
+      },
+      {
+        "kind": "saved and reused",
+        "en": "Those same instructions saved once as a reusable prompt or a Project with standing instructions, then reused every week with just the week's new details filled in.",
+        "vi": "Cùng những chỉ dẫn đó được lưu một lần thành một prompt dùng lại hoặc một Project có chỉ dẫn cố định, rồi dùng lại mỗi tuần, chỉ cần điền thêm chi tiết mới của tuần đó."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "A saved instruction for a recurring report",
+        "vi": "Một chỉ dẫn đã lưu cho báo cáo lặp lại"
+      },
+      "code": "Standing instruction (save and reuse weekly):\n\nAudience: my manager and two stakeholders, all non-technical.\nFormat: three sections — Progress, Blockers, Next steps — under\n150 words total. Tone: direct, no filler phrases.\n\nEach week I'll paste this week's raw notes below this instruction\nand ask you to draft the report — no need to re-explain the format."
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 780 350\" role=\"img\" aria-label=\"A recurring task is checked for where the waste actually is — retyped instructions, mismatched effort, Claude in the wrong step, or a stale approval round — and each cause converges on a leaner, repeatable workflow.\"><defs><marker id=\"arw-optimizing-workflows\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker></defs><text x=\"390\" y=\"24\" text-anchor=\"middle\" class=\"dg-title\">WHERE'S THE WASTE IN THIS WORKFLOW?</text><g class=\"dg-shift\" transform=\"translate(0,30)\"><rect x=\"278\" y=\"16\" width=\"224\" height=\"42\" rx=\"9\" class=\"dg-node\"/><text x=\"390\" y=\"42\" text-anchor=\"middle\" class=\"dg-t\">Recurring task, done by hand</text><path class=\"dg-arw\" d=\"M390,58 L390,88\" marker-end=\"url(#arw-optimizing-workflows)\"/><rect x=\"280\" y=\"90\" width=\"220\" height=\"50\" rx=\"12\" class=\"dg-em\"/><text x=\"390\" y=\"120\" text-anchor=\"middle\" class=\"dg-t\">Where's the waste?</text><rect x=\"20\" y=\"160\" width=\"230\" height=\"70\" rx=\"10\" class=\"dg-node\"/><text x=\"135\" y=\"188\" text-anchor=\"middle\" class=\"dg-t\">Retyped instructions,</text><text x=\"135\" y=\"206\" text-anchor=\"middle\" class=\"dg-t\">rebuilt each time</text><rect x=\"275\" y=\"160\" width=\"230\" height=\"70\" rx=\"10\" class=\"dg-node\"/><text x=\"390\" y=\"188\" text-anchor=\"middle\" class=\"dg-t\">Effort doesn't</text><text x=\"390\" y=\"206\" text-anchor=\"middle\" class=\"dg-t\">match the stakes</text><rect x=\"530\" y=\"160\" width=\"230\" height=\"70\" rx=\"10\" class=\"dg-node\"/><text x=\"645\" y=\"188\" text-anchor=\"middle\" class=\"dg-t\">Claude in the wrong step,</text><text x=\"645\" y=\"206\" text-anchor=\"middle\" class=\"dg-t\">or a stale approval round</text><path class=\"dg-arw\" d=\"M390,140 C390,150 135,150 135,158\" marker-end=\"url(#arw-optimizing-workflows)\"/><path class=\"dg-arw\" d=\"M390,140 L390,158\" marker-end=\"url(#arw-optimizing-workflows)\"/><path class=\"dg-arw\" d=\"M390,140 C390,150 645,150 645,158\" marker-end=\"url(#arw-optimizing-workflows)\"/><rect x=\"275\" y=\"250\" width=\"230\" height=\"50\" rx=\"10\" class=\"dg-node\"/><text x=\"390\" y=\"280\" text-anchor=\"middle\" class=\"dg-t\">Leaner, repeatable workflow</text><path class=\"dg-arw\" d=\"M135,230 C135,245 390,245 390,248\" marker-end=\"url(#arw-optimizing-workflows)\"/><path class=\"dg-arw\" d=\"M390,230 L390,248\" marker-end=\"url(#arw-optimizing-workflows)\"/><path class=\"dg-arw\" d=\"M645,230 C645,245 390,245 390,248\" marker-end=\"url(#arw-optimizing-workflows)\"/></g>\n</svg>",
+  "questionIds": [
+    "ccao-146",
+    "ccao-147",
+    "ccao-148",
+    "ccao-149",
+    "ccao-150"
+  ],
+  "dgvi": {
+    "aria": "Một việc lặp lại được kiểm tra xem lãng phí thật sự nằm ở đâu — chỉ dẫn gõ lại, công sức không khớp mức độ quan trọng, Claude ở sai bước, hay một vòng duyệt cũ — và mỗi nguyên nhân đều dẫn tới một workflow gọn hơn, lặp lại được.",
+    "t": [
+      "LÃNG PHÍ NẰM Ở ĐÂU TRONG WORKFLOW?",
+      "Việc lặp lại, làm thủ công",
+      "Lãng phí ở đâu?",
+      "Chỉ dẫn gõ lại,",
+      "dựng lại mỗi lần",
+      "Công sức không",
+      "khớp độ quan trọng",
+      "Claude sai bước,",
+      "hoặc vòng duyệt cũ",
+      "Workflow gọn, lặp lại được"
+    ]
+  }
+}

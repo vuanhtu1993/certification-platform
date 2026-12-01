@@ -1,0 +1,119 @@
+{
+  "cert": "ccarp",
+  "domain": 6,
+  "task": "6.4",
+  "status": "ready",
+  "slug": "architecture-documentation",
+  "domainLabel": {
+    "en": "Stakeholder Communication & Lifecycle Management",
+    "vi": "Giao tiếp với bên liên quan và quản lý vòng đời"
+  },
+  "objective": {
+    "en": "Architecture documentation",
+    "vi": "Tài liệu hoá kiến trúc"
+  },
+  "weight": "14%",
+  "title": {
+    "en": "Documenting architectures & implementation guidance",
+    "vi": "Tài liệu hoá kiến trúc và implementation guidance"
+  },
+  "lead": {
+    "en": "A decision that isn't written down doesn't stay decided — it just waits for someone with no memory of the reasoning to relitigate it, or worse, to build against a document that quietly stopped being true.",
+    "vi": "Một quyết định không được ghi lại thì không giữ nguyên trạng thái đã quyết — nó chỉ chờ ai đó không có ký ức về lý do đứng sau đem ra tranh luận lại, hoặc tệ hơn, xây dựng dựa trên một tài liệu đã âm thầm không còn đúng."
+  },
+  "guideQuote": "Document architectures and provide implementation guidance",
+  "mechanism": {
+    "en": [
+      {
+        "h": "Write the decision record while the reasoning is still fresh",
+        "p": "An architecture decision record captures the problem context, the alternatives that were seriously considered, the specific reason each one was rejected, and the trade-offs accepted by the choice — all at the time the decision is made. Without it, a future architect has no way to know a rejected alternative was already tried in spirit and ruled out for a real reason."
+      },
+      {
+        "h": "Implementation guidance needs numbers a team can check against",
+        "p": "'Chunk documents sensibly' lets five teams land in five different places. A guide that instead states chunk-size ranges per document type, exactly where static content sits so caching engages, and one shared contract every team's output must satisfy turns a principle into a spec multiple teams can build the same way."
+      },
+      {
+        "h": "Name the failure modes before someone finds them the hard way",
+        "p": "Pinning down each component's exact scoped tool access and input/output contract, plus the known failure modes seen in comparable systems and their specific mitigations, lets the implementing team build the safeguard in from the start instead of discovering the gap in production."
+      },
+      {
+        "h": "A document that stops changing starts lying",
+        "p": "Once the model, tools, or parameters a document names are no longer what production runs, the document isn't just incomplete — it actively misleads whoever trusts it next. Treating it as living documentation, updated and versioned alongside every material change, keeps it usable across the system's life instead of a snapshot of day one."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Viết decision record khi lý do còn tươi mới",
+        "p": "Một architecture decision record ghi lại bối cảnh bài toán, các phương án đã thực sự được cân nhắc, lý do cụ thể vì sao mỗi phương án bị loại, và những đánh đổi đã chấp nhận khi chọn — tất cả ngay tại thời điểm ra quyết định. Không có nó, một kiến trúc sư sau này không có cách nào biết một phương án bị loại đã từng được thử về mặt tinh thần và loại vì một lý do thật."
+      },
+      {
+        "h": "Implementation guidance cần những con số đối chiếu được",
+        "p": "'Chia chunk sao cho hợp lý' để năm đội đi tới năm kết quả khác nhau. Một guide nêu rõ khoảng kích thước chunk theo từng loại tài liệu, vị trí chính xác đặt nội dung tĩnh để caching phát huy tác dụng, và một hợp đồng dùng chung mà đầu ra mọi đội phải tuân theo biến một nguyên tắc thành một bản đặc tả nhiều đội có thể xây giống nhau."
+      },
+      {
+        "h": "Nêu tên failure mode trước khi ai đó phát hiện theo cách đau đớn",
+        "p": "Xác định rõ bộ tool và hợp đồng đầu vào/đầu ra chính xác cho từng thành phần, cùng các failure mode đã biết từ những hệ thống tương tự và biện pháp giảm thiểu cụ thể cho từng cái, cho đội triển khai xây sẵn lớp bảo vệ ngay từ đầu thay vì phát hiện ra khoảng trống đó ở production."
+      },
+      {
+        "h": "Một tài liệu ngừng cập nhật thì bắt đầu nói dối",
+        "p": "Một khi model, tool, hay tham số mà tài liệu nêu tên không còn là những gì production đang chạy, tài liệu đó không chỉ chưa đầy đủ — nó đang chủ động làm lạc hướng bất kỳ ai tin vào nó tiếp theo. Coi nó là living documentation, cập nhật và quản lý phiên bản song song với mỗi thay đổi đáng kể, giữ nó dùng được suốt vòng đời hệ thống thay vì chỉ là một lát cắt của ngày đầu."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "Two years apart, the same decision gets audited twice: once by a reviewer who finds an ADR naming the rejected alternative and the reason, and once by a reviewer who finds only a changelog line and has to re-run the whole evaluation from zero.",
+      "vi": "Cách nhau hai năm, cùng một quyết định bị soát lại hai lần: một lần bởi người rà soát tìm thấy một ADR nêu tên phương án bị loại và lý do, một lần bởi người chỉ tìm thấy một dòng changelog và phải chạy lại toàn bộ đánh giá từ số 0."
+    },
+    "examples": [
+      {
+        "kind": "changelog-only",
+        "en": "A changelog entry records only the migration date and the approving engineer's name — it preserves that something happened, not why, so a later reviewer re-runs an evaluation the team already completed.",
+        "vi": "Một mục changelog chỉ ghi ngày chuyển đổi và tên kỹ sư phê duyệt — nó lưu lại việc gì đó đã xảy ra, không lưu vì sao, nên người rà soát sau này chạy lại một đánh giá đội đã từng hoàn tất."
+      },
+      {
+        "kind": "adr",
+        "en": "An ADR records the alternatives considered, including the one now being re-proposed, and the specific reason it was rejected (an on-call burden the team couldn't staff) — letting a future reviewer judge whether that reason still holds.",
+        "vi": "Một ADR ghi lại các phương án đã cân nhắc, kể cả phương án giờ đang được đề xuất lại, và lý do cụ thể vì sao nó bị loại (gánh nặng on-call đội khi đó không đủ người) — cho người rà soát sau này cơ sở để đánh giá xem lý do đó còn đúng không."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "An ADR entry, written at decision time",
+        "vi": "Một mục ADR, viết ngay lúc ra quyết định"
+      },
+      "code": "# Architecture Decision Record -- written when the choice is made\ndecision = {\n    \"context\": \"Claims classification needs low-latency routing\",\n    \"chosen\": \"Claude with a 5-tool scoped set\",\n    \"alternatives\": [\n        {\"option\": \"custom rules engine\",\n         \"rejected_because\": \"brittle against new claim types\"},\n    ],\n    \"trade_offs_accepted\": \"higher per-call cost, lower maintenance\",\n}\nsave_and_version(decision)   # update again on every material change"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 780 280\" role=\"img\" aria-label=\"A decision made feeds an architecture decision record naming alternatives and why each was rejected, which feeds an implementation guide with concrete specs and known failure modes, which engineering builds against; as the system evolves through material changes, the update loops back to revise the ADR and guide.\">\n<defs>\n<marker id=\"arw-architecture-documentation\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n<marker id=\"arwA-architecture-documentation\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" class=\"dg-hl-fill\"/></marker>\n</defs>\n<text x=\"390\" y=\"22\" text-anchor=\"middle\" class=\"dg-title\">FROM DECISION TO LIVING DOCUMENTATION</text>\n<rect x=\"20\" y=\"60\" width=\"150\" height=\"48\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"95\" y=\"89\" text-anchor=\"middle\" class=\"dg-t\">Decision made</text>\n<text x=\"95\" y=\"130\" text-anchor=\"middle\" class=\"dg-lbl\">chosen option</text>\n<path class=\"dg-arw\" d=\"M170,84 L186,84\" marker-end=\"url(#arw-architecture-documentation)\"/>\n<rect x=\"190\" y=\"60\" width=\"190\" height=\"48\" rx=\"9\" class=\"dg-em\"/>\n<text x=\"285\" y=\"89\" text-anchor=\"middle\" class=\"dg-t\">ADR</text>\n<text x=\"285\" y=\"130\" text-anchor=\"middle\" class=\"dg-lbl\">alternatives + why rejected,</text>\n<text x=\"285\" y=\"144\" text-anchor=\"middle\" class=\"dg-lbl\">trade-offs accepted</text>\n<path class=\"dg-arw\" d=\"M380,84 L406,84\" marker-end=\"url(#arw-architecture-documentation)\"/>\n<rect x=\"410\" y=\"60\" width=\"190\" height=\"48\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"505\" y=\"82\" text-anchor=\"middle\" class=\"dg-t\">Implementation</text>\n<text x=\"505\" y=\"100\" text-anchor=\"middle\" class=\"dg-t\">guide</text>\n<text x=\"505\" y=\"130\" text-anchor=\"middle\" class=\"dg-lbl\">concrete specs, contracts,</text>\n<text x=\"505\" y=\"144\" text-anchor=\"middle\" class=\"dg-lbl\">failure modes</text>\n<path class=\"dg-arw\" d=\"M600,84 L626,84\" marker-end=\"url(#arw-architecture-documentation)\"/>\n<rect x=\"630\" y=\"60\" width=\"130\" height=\"48\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"695\" y=\"82\" text-anchor=\"middle\" class=\"dg-t\">Engineering</text>\n<text x=\"695\" y=\"100\" text-anchor=\"middle\" class=\"dg-t\">build</text>\n<text x=\"610\" y=\"175\" text-anchor=\"middle\" class=\"dg-lbl\">checkable against guide</text>\n<path class=\"dg-arw\" d=\"M695,108 L695,114 L605,114 L605,160 L505,160 L505,190\" marker-end=\"url(#arw-architecture-documentation)\"/>\n<rect x=\"410\" y=\"190\" width=\"190\" height=\"44\" rx=\"9\" class=\"dg-em\"/>\n<text x=\"505\" y=\"211\" text-anchor=\"middle\" class=\"dg-t\">System</text>\n<text x=\"505\" y=\"227\" text-anchor=\"middle\" class=\"dg-t\">evolves</text>\n<text x=\"505\" y=\"256\" text-anchor=\"middle\" class=\"dg-lbl\">model swap, new tool,</text>\n<text x=\"505\" y=\"270\" text-anchor=\"middle\" class=\"dg-lbl\">re-tuned parameter</text>\n<path class=\"dg-hl\" d=\"M410,212 L180,212 L180,70 L190,70\" marker-end=\"url(#arwA-architecture-documentation)\"/>\n<text x=\"350\" y=\"50\" text-anchor=\"middle\" class=\"dg-lbl hl\">material change → update ADR + guide</text>\n</svg>",
+  "questionIds": [
+    "ccarp-130",
+    "ccarp-131",
+    "ccarp-132",
+    "ccarp-133",
+    "ccarp-134"
+  ],
+  "dgvi": {
+    "aria": "Một quyết định đã có đưa vào một ADR nêu tên các phương án khác và lý do mỗi phương án bị loại, ADR này đưa vào một hướng dẫn triển khai với spec cụ thể và các kiểu lỗi đã biết, mà kỹ sư dựa vào đó để xây dựng; khi hệ thống tiến hoá qua các thay đổi lớn, việc cập nhật quay lại để sửa ADR và hướng dẫn.",
+    "t": [
+      "TỪ QUYẾT ĐỊNH ĐẾN TÀI LIỆU SỐNG",
+      "Quyết định đã có",
+      "phương án đã chọn",
+      "ADR",
+      "phương án khác + lý do loại,",
+      "đánh đổi đã chấp nhận",
+      "Hướng dẫn",
+      "triển khai",
+      "spec cụ thể, contract,",
+      "kiểu lỗi",
+      "Kỹ sư",
+      "build",
+      "đối chiếu được với hướng dẫn",
+      "Hệ thống",
+      "tiến hoá",
+      "đổi model, tool mới,",
+      "tham số chỉnh lại",
+      "thay đổi lớn → cập nhật ADR + hướng dẫn"
+    ]
+  }
+}

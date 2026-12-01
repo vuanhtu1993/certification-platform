@@ -1,0 +1,118 @@
+{
+  "cert": "ccao",
+  "domain": 3,
+  "task": "3.3",
+  "status": "ready",
+  "slug": "matching-model-to-task",
+  "domainLabel": {
+    "en": "Product and Model Selection",
+    "vi": "Chọn sản phẩm và model"
+  },
+  "objective": {
+    "en": "Matching model to task",
+    "vi": "Khớp model với tác vụ"
+  },
+  "weight": "12%",
+  "title": {
+    "en": "Picking a line for this task, not out of habit",
+    "vi": "Chọn dòng model cho đúng tác vụ này, không phải theo thói quen"
+  },
+  "lead": {
+    "en": "The right model line isn't the one you always use — it's the one that matches how much this specific task depends on reasoning, speed, and what a wrong answer would cost.",
+    "vi": "Dòng model đúng không phải là dòng bạn luôn quen dùng — mà là dòng khớp với việc tác vụ cụ thể này cần suy luận đến đâu, cần nhanh đến đâu, và một câu trả lời sai sẽ tốn kém thế nào."
+  },
+  "guideQuote": "Align model selection with task requirements (cost, speed, quality)",
+  "mechanism": {
+    "en": [
+      {
+        "h": "Three questions, not habit, decide the line",
+        "p": "How much does this task depend on deep, multi-step reasoning versus being straightforward and repetitive? How quickly is the result needed? And how costly would it be — in time, money, or consequences — if the output turns out wrong or low-quality? These three genuinely drive the choice; the day of the week, or whichever line happens to already be open, do not."
+      },
+      {
+        "h": "High volume, low stakes, straightforward → the fastest line",
+        "p": "Hundreds of short, templated customer-reply drafts a day, where speed and cost matter more than deep reasoning, is exactly the profile that favors the fastest, most economical line. Reaching for the most capable line here only adds cost and latency the task doesn't need."
+      },
+      {
+        "h": "High stakes, ambiguous reasoning → the most capable line",
+        "p": "A dense, multi-party contract with interacting clauses to weigh, or a single high-visibility document with only one round to get right, is where the extra reasoning depth of the most capable line earns its higher cost and latency. Stakes and reasoning demand, not volume, are what push the choice this direction."
+      },
+      {
+        "h": "Everyday work → the balanced line, reassessed per task",
+        "p": "Moderate synthesis with a prompt turnaround and no high-stakes consequences — a weekly status update — is the everyday-work profile a balanced line is built for. Locking into one line permanently, regardless of what each new task actually needs, defeats the point of having a choice; the right move is to weigh reasoning depth, speed, and stakes again for each task."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Ba câu hỏi, không phải thói quen, quyết định dòng model",
+        "p": "Tác vụ này phụ thuộc bao nhiêu vào suy luận sâu, nhiều bước, hay chỉ đơn giản, lặp lại? Cần kết quả nhanh đến mức nào? Và sẽ tốn kém ra sao — về thời gian, tiền bạc, hay hậu quả — nếu đầu ra sai hoặc kém chất lượng? Ba yếu tố này thực sự dẫn dắt lựa chọn; ngày trong tuần, hay bất cứ dòng nào đang mở sẵn, thì không."
+      },
+      {
+        "h": "Khối lượng lớn, rủi ro thấp, đơn giản → dòng nhanh nhất",
+        "p": "Hàng trăm bản nháp trả lời khách hàng ngắn, theo mẫu mỗi ngày, nơi tốc độ và chi phí quan trọng hơn suy luận sâu, đúng là hồ sơ phù hợp với dòng nhanh nhất, tiết kiệm nhất. Dùng dòng mạnh nhất ở đây chỉ thêm chi phí và độ trễ mà tác vụ không cần."
+      },
+      {
+        "h": "Rủi ro cao, suy luận mơ hồ → dòng mạnh nhất",
+        "p": "Một hợp đồng nhiều bên dày đặc với các điều khoản cần cân nhắc qua lại, hay một tài liệu hiển thị cao duy nhất chỉ có một lượt để làm đúng, là nơi độ sâu suy luận thêm của dòng mạnh nhất xứng đáng với chi phí và độ trễ cao hơn của nó. Mức độ rủi ro và yêu cầu suy luận, không phải khối lượng, mới là thứ đẩy lựa chọn về hướng này."
+      },
+      {
+        "h": "Công việc hàng ngày → dòng cân bằng, xét lại theo từng tác vụ",
+        "p": "Tổng hợp mức độ vừa phải, cần xong nhanh, không có hậu quả cao — như một báo cáo tình hình hàng tuần — là hồ sơ công việc hàng ngày mà một dòng cân bằng được xây để phục vụ. Cố định vĩnh viễn một dòng bất kể mỗi tác vụ mới thực sự cần gì làm mất ý nghĩa của việc có nhiều lựa chọn; cách đúng là cân nhắc lại độ sâu suy luận, tốc độ, và mức rủi ro cho từng tác vụ."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "The same team can need two opposite choices in one week: the fastest line for a flood of routine replies, and the most capable line for the one contract review where a missed clause has real consequences.",
+      "vi": "Cùng một nhóm có thể cần hai lựa chọn ngược nhau trong một tuần: dòng nhanh nhất cho một loạt câu trả lời thường lệ, và dòng mạnh nhất cho một lần rà soát hợp đồng duy nhất, nơi bỏ sót một điều khoản có hậu quả thật."
+    },
+    "examples": [
+      {
+        "kind": "high-volume, low-stakes",
+        "en": "Hundreds of short customer-reply drafts a day, each a straightforward rewording. → the faster, more economical line: speed and cost matter, and deep reasoning isn't the bottleneck.",
+        "vi": "Hàng trăm bản nháp trả lời khách hàng ngắn mỗi ngày, mỗi cái chỉ là diễn đạt lại đơn giản. → dòng nhanh hơn, tiết kiệm hơn: tốc độ và chi phí quan trọng, và suy luận sâu không phải yếu tố giới hạn."
+      },
+      {
+        "kind": "high-stakes, complex",
+        "en": "A dense multi-party contract, weighing several interacting clauses before flagging risk. → the most capable line: getting it right matters more than saving cost or time.",
+        "vi": "Một hợp đồng nhiều bên dày đặc, cần cân nhắc nhiều điều khoản tương tác nhau trước khi chỉ ra rủi ro. → dòng mạnh nhất: làm đúng quan trọng hơn tiết kiệm chi phí hay thời gian."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "The three questions, as a quick note to self",
+        "vi": "Ba câu hỏi, ghi nhanh cho chính mình"
+      },
+      "code": "Before starting this task, quickly check:\n- Reasoning: straightforward/repetitive, or deep and ambiguous?\n- Speed: does this need to come back fast, at volume?\n- Stakes: what does a wrong or low-quality answer actually cost?\n\nStraightforward + fast + low stakes  -> fastest line\nDeep reasoning + high stakes         -> most capable line\nEverything else, typical work        -> balanced line"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 760 410\" role=\"img\" aria-label=\"A task first checks whether it needs high stakes or complex reasoning, routing to the most capable line; otherwise it checks whether it is high-volume and straightforward, routing to the fastest line, or otherwise to the balanced line for everyday work.\"><defs><marker id=\"arw-matching-model-to-task\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker></defs><text x=\"380\" y=\"20\" text-anchor=\"middle\" class=\"dg-title\">MATCH THE LINE TO THIS TASK</text><rect x=\"290\" y=\"34\" width=\"180\" height=\"42\" rx=\"9\" class=\"dg-node\"/><text x=\"380\" y=\"60\" text-anchor=\"middle\" class=\"dg-t\">A task comes in</text><rect x=\"230\" y=\"108\" width=\"300\" height=\"70\" rx=\"10\" class=\"dg-em\"/><text x=\"380\" y=\"138\" text-anchor=\"middle\" class=\"dg-t\">High stakes, or deep/</text><text x=\"380\" y=\"156\" text-anchor=\"middle\" class=\"dg-t\">ambiguous reasoning?</text><rect x=\"580\" y=\"128\" width=\"160\" height=\"50\" rx=\"9\" class=\"dg-node\"/><text x=\"660\" y=\"149\" text-anchor=\"middle\" class=\"dg-t\">Most capable</text><text x=\"660\" y=\"165\" text-anchor=\"middle\" class=\"dg-t\">line</text><rect x=\"230\" y=\"228\" width=\"300\" height=\"70\" rx=\"10\" class=\"dg-em\"/><text x=\"380\" y=\"256\" text-anchor=\"middle\" class=\"dg-t\">High-volume, straightforward,</text><text x=\"380\" y=\"274\" text-anchor=\"middle\" class=\"dg-t\">speed/cost matter most?</text><rect x=\"580\" y=\"248\" width=\"160\" height=\"50\" rx=\"9\" class=\"dg-node\"/><text x=\"660\" y=\"269\" text-anchor=\"middle\" class=\"dg-t\">Fastest line</text><text x=\"660\" y=\"285\" text-anchor=\"middle\" class=\"dg-t\">(Haiku)</text><rect x=\"230\" y=\"338\" width=\"300\" height=\"50\" rx=\"9\" class=\"dg-node\"/><text x=\"380\" y=\"359\" text-anchor=\"middle\" class=\"dg-t\">Balanced line (Sonnet)</text><text x=\"380\" y=\"375\" text-anchor=\"middle\" class=\"dg-t\">everyday work</text><path class=\"dg-arw\" d=\"M380,76 L380,106\" marker-end=\"url(#arw-matching-model-to-task)\"/><path class=\"dg-arw\" d=\"M530,143 C558,143 560,153 578,153\" marker-end=\"url(#arw-matching-model-to-task)\"/><text x=\"555\" y=\"130\" text-anchor=\"middle\" class=\"dg-lbl\">yes</text><path class=\"dg-arw\" d=\"M380,178 L380,226\" marker-end=\"url(#arw-matching-model-to-task)\"/><text x=\"400\" y=\"205\" text-anchor=\"middle\" class=\"dg-lbl\">no</text><path class=\"dg-arw\" d=\"M530,263 C558,263 560,273 578,273\" marker-end=\"url(#arw-matching-model-to-task)\"/><text x=\"555\" y=\"250\" text-anchor=\"middle\" class=\"dg-lbl\">yes</text><path class=\"dg-arw\" d=\"M380,298 L380,336\" marker-end=\"url(#arw-matching-model-to-task)\"/><text x=\"412\" y=\"310\" text-anchor=\"middle\" class=\"dg-lbl\">no</text></svg>",
+  "questionIds": [
+    "ccao-061",
+    "ccao-063",
+    "ccao-064",
+    "ccao-065",
+    "ccao-066",
+    "ccao-067"
+  ],
+  "dgvi": {
+    "aria": "Một tác vụ trước tiên được kiểm xem có mức rủi ro cao hay lý luận phức tạp không, dẫn tới dòng mạnh nhất; nếu không thì kiểm xem có khối lượng lớn và đơn giản không, dẫn tới dòng nhanh nhất, hoặc nếu không thì dẫn tới dòng cân bằng cho công việc hằng ngày.",
+    "t": [
+      "KHỚP DÒNG MODEL VỚI TÁC VỤ",
+      "Một tác vụ tới",
+      "Rủi ro cao, hoặc lý luận",
+      "sâu/mơ hồ?",
+      "Mạnh nhất",
+      "dòng",
+      "Khối lượng lớn, đơn giản,",
+      "tốc độ/chi phí là ưu tiên?",
+      "Dòng nhanh nhất",
+      "(Haiku)",
+      "Dòng cân bằng (Sonnet)",
+      "việc hằng ngày",
+      "có",
+      "không",
+      "có",
+      "không"
+    ]
+  }
+}

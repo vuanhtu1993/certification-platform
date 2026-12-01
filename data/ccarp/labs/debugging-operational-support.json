@@ -1,0 +1,113 @@
+{
+  "cert": "ccarp",
+  "domain": 7,
+  "task": "7.3",
+  "status": "ready",
+  "slug": "debugging-operational-support",
+  "domainLabel": {
+    "en": "Developer Productivity & Operational Enablement",
+    "vi": "Năng suất lập trình viên và vận hành"
+  },
+  "objective": {
+    "en": "Operational support",
+    "vi": "Hỗ trợ vận hành"
+  },
+  "weight": "7%",
+  "title": {
+    "en": "Supporting debugging & operational issues",
+    "vi": "Hỗ trợ debug và xử lý sự cố vận hành"
+  },
+  "lead": {
+    "en": "During an incident is the worst possible time to be deciding what an agent is and isn't allowed to touch — that decision has to already be made, on file, before anything goes wrong.",
+    "vi": "Giữa lúc sự cố đang xảy ra là thời điểm tệ nhất để quyết định agent được đụng vào gì và không được đụng vào gì — quyết định đó phải có sẵn từ trước, ghi rõ trong cấu hình, trước khi có sự cố nào xảy ra."
+  },
+  "guideQuote": "Support debugging and operational issue resolution",
+  "mechanism": {
+    "en": [
+      {
+        "h": "Prepare operational tooling before the incident, not during it",
+        "p": "A read-only MCP connection to the log aggregator, a narrow read-only bash allowlist, and a hook that logs every command the session runs give an on-call engineer fast, automated log correlation exactly when they need speed most — while the session stays unable to change anything in production and leaves a full record of what it did."
+      },
+      {
+        "h": "Draft first, accountable human confirms",
+        "p": "A postmortem timeline reconstructed from chat logs, deploy history, and linked pull requests still needs the incident owner to review, correct, and sign off before it becomes the record of what happened — publishing a fully AI-drafted postmortem with no review risks unverified claims reaching the team as authoritative."
+      },
+      {
+        "h": "The same shape applies to bug triage",
+        "p": "A structured ticket drafted with reproduction steps, the likely affected component, a suggested severity, and a duplicate check against recent tickets still needs an engineer to confirm or edit it before it's filed — the duplicate check specifically is what keeps the tracker from filling with repeats."
+      },
+      {
+        "h": "None of this removes the human decision point",
+        "p": "It removes the manual drafting and reconstruction work in front of that decision, so the accountable person spends their time judging what's correct and what matters, not typing out a timeline or a ticket from scratch under time pressure."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Chuẩn bị công cụ vận hành từ trước, không phải giữa lúc sự cố",
+        "p": "Một kết nối MCP chỉ đọc tới hệ thống gom log, một allowlist lệnh bash hẹp, chỉ đọc, và một hook ghi lại mọi lệnh phiên đó chạy cho kỹ sư trực khả năng đối chiếu log nhanh, tự động đúng lúc họ cần tốc độ nhất — trong khi phiên đó vẫn không thể thay đổi bất cứ gì trong production và để lại đầy đủ bản ghi về những gì đã làm."
+      },
+      {
+        "h": "Soạn bản nháp trước, người chịu trách nhiệm xác nhận sau",
+        "p": "Một dòng thời gian postmortem dựng lại từ log chat, lịch sử deploy và các pull request liên quan vẫn cần người chịu trách nhiệm chính của sự cố review, sửa lại và ký xác nhận trước khi nó trở thành bản ghi chính thức — công bố thẳng một bản postmortem do AI soạn hoàn toàn không qua review có nguy cơ để những khẳng định chưa xác minh trở thành bản ghi thẩm quyền của đội."
+      },
+      {
+        "h": "Cùng hình dạng đó áp dụng cho việc phân loại bug",
+        "p": "Một ticket có cấu trúc được soạn với bước tái hiện lỗi, thành phần khả năng bị ảnh hưởng, mức độ nghiêm trọng đề xuất, và một bước kiểm tra trùng lặp với các ticket gần đây vẫn cần một kỹ sư xác nhận hoặc chỉnh sửa trước khi ghi ticket — riêng bước kiểm tra trùng lặp là thứ ngăn tracker chất đầy các báo cáo lặp lại."
+      },
+      {
+        "h": "Không điều nào trong số này bỏ đi điểm quyết định của con người",
+        "p": "Nó chỉ bỏ đi phần soạn thảo và dựng lại thủ công đứng trước quyết định đó, để người chịu trách nhiệm dành thời gian phán đoán điều gì đúng và điều gì quan trọng, thay vì tự gõ ra một dòng thời gian hay một ticket từ đầu trong lúc đang chịu áp lực thời gian."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "On-call log correlation, postmortems, and bug triage all follow the same shape: read-only tooling prepared ahead of time drafts a first pass from raw artifacts, and the accountable person reviews, corrects, and confirms it before it becomes the record.",
+      "vi": "Đối chiếu log khi trực, viết postmortem, và phân loại bug đều theo cùng một hình dạng: công cụ chỉ đọc được chuẩn bị từ trước soạn một bản nháp sơ bộ từ dữ liệu thô, và người chịu trách nhiệm review, sửa lại, xác nhận trước khi nó trở thành bản ghi chính thức."
+    },
+    "examples": [
+      {
+        "kind": "on-call",
+        "en": "Ahead of any incident: a read-only MCP connection to the log aggregator, a narrow read-only bash allowlist, and a hook logging every command — so a live outage gets fast, automated correlation without any risk of the session changing production.",
+        "vi": "Chuẩn bị từ trước khi có sự cố nào: một kết nối MCP chỉ đọc tới hệ thống gom log, một allowlist lệnh bash hẹp, chỉ đọc, và một hook ghi lại mọi lệnh — để một sự cố đang diễn ra được đối chiếu nhanh, tự động mà không có rủi ro phiên đó thay đổi production."
+      },
+      {
+        "kind": "triage",
+        "en": "Claude Code drafts a structured ticket — reproduction steps, affected component, suggested severity, plus a duplicate check against recent tickets — and the engineer confirms or edits it before it's actually filed.",
+        "vi": "Claude Code soạn một ticket có cấu trúc — bước tái hiện lỗi, thành phần bị ảnh hưởng, mức độ nghiêm trọng đề xuất, cộng một bước kiểm tra trùng lặp với ticket gần đây — rồi kỹ sư xác nhận hoặc chỉnh sửa trước khi ticket thực sự được ghi."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Prepared read-only tooling, then draft-and-confirm",
+        "vi": "Công cụ chỉ đọc chuẩn bị sẵn, rồi soạn nháp và xác nhận"
+      },
+      "code": "# Prepared ahead of any incident:\non_call_session = configure(\n    mcp=\"log_aggregator (read-only)\",\n    bash_allowlist=[\"grep\", \"tail\", \"kubectl get\", \"kubectl logs\"],\n    hook={\"PreToolUse\": \"audit_log.append\"},\n)\n# During: draft first, accountable person confirms after\nticket = claude_code.triage(bug_report)   # repro, component, severity\nticket.duplicate_check(recent_tickets)\nengineer.confirm_or_edit(ticket)          # then it gets filed"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 740 235\" role=\"img\" aria-label=\"Operational support work -- on-call log correlation, postmortems, bug triage -- follows the same shape: read-only tooling prepared in advance drafts a first pass from raw artifacts, and the accountable person reviews, corrects, and confirms it before it becomes the record or the filed ticket.\">\n<defs>\n<marker id=\"arw-debugging-operational-support\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n<marker id=\"arwA-debugging-operational-support\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" class=\"dg-hl-fill\"/></marker>\n</defs>\n<text x=\"370\" y=\"22\" text-anchor=\"middle\" class=\"dg-title\">OPERATIONAL SUPPORT: PREPARE, DRAFT, CONFIRM</text>\n<rect x=\"20\" y=\"140\" width=\"150\" height=\"44\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"95\" y=\"167\" text-anchor=\"middle\" class=\"dg-t\">Raw artifacts</text>\n<text x=\"95\" y=\"206\" text-anchor=\"middle\" class=\"dg-lbl\">logs, chat,</text>\n<text x=\"95\" y=\"220\" text-anchor=\"middle\" class=\"dg-lbl\">deploys, PRs</text>\n<path class=\"dg-arw\" d=\"M170,162 L206,162\" marker-end=\"url(#arw-debugging-operational-support)\"/>\n<rect x=\"210\" y=\"140\" width=\"150\" height=\"44\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"285\" y=\"167\" text-anchor=\"middle\" class=\"dg-t\">Read-only access</text>\n<text x=\"285\" y=\"206\" text-anchor=\"middle\" class=\"dg-lbl\">prepared ahead,</text>\n<text x=\"285\" y=\"220\" text-anchor=\"middle\" class=\"dg-lbl\">audit log on</text>\n<path class=\"dg-arw\" d=\"M360,162 L396,162\" marker-end=\"url(#arw-debugging-operational-support)\"/>\n<rect x=\"400\" y=\"140\" width=\"150\" height=\"44\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"475\" y=\"167\" text-anchor=\"middle\" class=\"dg-t\">Claude drafts</text>\n<text x=\"475\" y=\"206\" text-anchor=\"middle\" class=\"dg-lbl\">timeline / ticket /</text>\n<text x=\"475\" y=\"220\" text-anchor=\"middle\" class=\"dg-lbl\">fix, first pass</text>\n<path class=\"dg-arw\" d=\"M550,162 L586,162\" marker-end=\"url(#arw-debugging-operational-support)\"/>\n<text x=\"568\" y=\"150\" text-anchor=\"middle\" class=\"dg-lbl\">then</text>\n<rect x=\"590\" y=\"140\" width=\"130\" height=\"44\" rx=\"9\" class=\"dg-em\"/>\n<text x=\"655\" y=\"167\" text-anchor=\"middle\" class=\"dg-t\">Human confirms</text>\n<text x=\"655\" y=\"206\" text-anchor=\"middle\" class=\"dg-lbl\">reviews, signs off</text>\n<path class=\"dg-hl\" d=\"M650,140 C650,86 270,86 270,140\" marker-end=\"url(#arwA-debugging-operational-support)\"/>\n<text x=\"460\" y=\"74\" text-anchor=\"middle\" class=\"dg-lbl hl\">same shape every time: draft, then confirm</text>\n</svg>",
+  "questionIds": [
+    "ccarp-148",
+    "ccarp-149",
+    "ccarp-150"
+  ],
+  "dgvi": {
+    "aria": "Việc hỗ trợ vận hành — đối chiếu log khi trực, viết postmortem, phân loại bug — đều theo cùng một khuôn: công cụ chỉ đọc được chuẩn bị từ trước soạn một bản nháp đầu tiên từ dữ liệu thô, và người chịu trách nhiệm review, sửa lại, xác nhận trước khi nó trở thành bản ghi chính thức hoặc ticket được file.",
+    "t": [
+      "HỖ TRỢ VẬN HÀNH: CHUẨN BỊ, SOẠN NHÁP, XÁC NHẬN",
+      "Artifact thô",
+      "log, chat,",
+      "deploy, PR",
+      "Quyền chỉ đọc",
+      "chuẩn bị trước,",
+      "bật audit log",
+      "Claude soạn",
+      "timeline / ticket /",
+      "fix, bản đầu",
+      "rồi",
+      "Con người xác nhận",
+      "review, ký duyệt",
+      "cùng khuôn mỗi lần: soạn nháp, rồi xác nhận"
+    ]
+  }
+}

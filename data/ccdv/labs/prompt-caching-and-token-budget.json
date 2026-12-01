@@ -1,0 +1,115 @@
+{
+  "cert": "ccdv",
+  "domain": 5,
+  "task": "5.4",
+  "status": "ready",
+  "slug": "prompt-caching-and-token-budget",
+  "domainLabel": {
+    "en": "Model Selection and Optimization",
+    "vi": "Chọn model và tối ưu"
+  },
+  "objective": {
+    "en": "Cost & Tokens",
+    "vi": "Chi phí và token"
+  },
+  "weight": "2.8%",
+  "title": {
+    "en": "Prompt caching & token budgeting",
+    "vi": "Prompt caching và ngân sách token"
+  },
+  "lead": {
+    "en": "Most of the cost in a production Claude application comes from resending the same large, unchanging content on every call — prompt caching, right-sized max_tokens, and pruned tool output are the concrete levers the exam expects you to reach for before anything more drastic.",
+    "vi": "Phần lớn chi phí trong một ứng dụng Claude production đến từ việc gửi lại cùng một khối nội dung lớn, không đổi ở mỗi lần gọi — prompt caching, max_tokens đặt vừa đủ, và cắt gọt output của tool là những đòn bẩy cụ thể đề thi mong bạn nghĩ tới trước khi tính đến gì quyết liệt hơn."
+  },
+  "guideQuote": "Token budgeting and cost management techniques for Claude applications, including token usage tracking, cost modeling, and caching techniques (prompt caching, cache check-pointing) for cost optimization.",
+  "mechanism": {
+    "en": [
+      {
+        "h": "Caching only works on an identical, marked prefix",
+        "p": "A cache_control breakpoint marks where the stable part of a prompt ends. A later call only hits the cache if everything up to that breakpoint is byte-for-byte identical to a previous call — so the stable content has to come first, with anything that changes per request placed after the breakpoint, not before it."
+      },
+      {
+        "h": "A cache hit is billed far below processing that content fresh",
+        "p": "When a call's prefix matches what's already cached, that portion is billed at a much lower rate than reprocessing it from scratch. This is why resending a large system prompt, reference document, or tool definition set on every call is exactly the pattern caching is built to make cheap."
+      },
+      {
+        "h": "max_tokens and pruning both cap what you pay for, on opposite ends",
+        "p": "max_tokens sized to a call's actual expected output avoids paying for and waiting on headroom a response will never use; an oversized ceiling on every call buys nothing and adds timeout risk. On the input side, pruning or summarizing old tool output before carrying it forward stops accumulated raw payloads from inflating every subsequent call's token count."
+      },
+      {
+        "h": "Batch discount and measured usage close the loop",
+        "p": "Latency-tolerant, high-volume work that nobody is waiting on can move to the Message Batches API for a lower per-token rate. And because tokenization doesn't map to a fixed number of characters, the only reliable input to a cost model is the usage object's actual input, output, and cache token counts returned with every response — not a character-based estimate."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Caching chỉ hoạt động trên một tiền tố y hệt, có đánh dấu",
+        "p": "Một điểm cache_control đánh dấu chỗ phần ổn định của prompt kết thúc. Một lần gọi sau chỉ khớp cache nếu mọi thứ tính đến điểm đó giống hệt từng byte với một lần gọi trước — nên nội dung ổn định phải đứng trước, còn thứ đổi theo từng request phải đặt sau điểm đánh dấu, không phải trước nó."
+      },
+      {
+        "h": "Một lần khớp cache được tính phí thấp hơn nhiều so với xử lý mới",
+        "p": "Khi tiền tố của một lời gọi khớp với thứ đã cache, phần đó được tính phí ở mức thấp hơn nhiều so với xử lý lại từ đầu. Đây là lý do vì sao việc gửi lại một system prompt lớn, một tài liệu tham chiếu, hay một bộ định nghĩa tool ở mọi lần gọi đúng là kiểu tình huống caching được dựng ra để làm cho rẻ."
+      },
+      {
+        "h": "max_tokens và pruning cùng giới hạn thứ bạn phải trả, ở hai đầu khác nhau",
+        "p": "max_tokens đặt vừa đúng với output kỳ vọng thực tế của một lời gọi tránh phải trả tiền và chờ cho phần dư không bao giờ dùng tới; một trần quá cao ở mọi lời gọi không mang lại gì mà còn thêm rủi ro timeout. Ở phía đầu vào, cắt gọt hoặc tóm tắt output cũ của tool trước khi mang sang lượt sau ngăn các payload thô cộng dồn làm phình to số token của mọi lượt gọi tiếp theo."
+      },
+      {
+        "h": "Mức giảm giá batch và usage đo được khép kín vòng lặp",
+        "p": "Công việc chấp nhận chờ, khối lượng lớn mà không ai đang chờ có thể chuyển sang Message Batches API để hưởng mức giá mỗi token thấp hơn. Và vì việc tách token không ánh xạ theo một số ký tự cố định, đầu vào đáng tin cậy duy nhất cho một mô hình chi phí là số token đầu vào, đầu ra và cache thực tế mà usage object trả về cùng mỗi response — không phải một ước lượng theo ký tự."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "The same prompt is reordered so the stable block comes first and the cache_control breakpoint sits right after it, turning every later call's prefix into a cheap cache hit instead of a full reprocessing — while max_tokens and tool-output pruning keep the rest of the bill in check.",
+      "vi": "Cùng một prompt được sắp lại để khối nội dung ổn định đứng trước và điểm cache_control đặt ngay sau nó, biến tiền tố của mọi lời gọi sau thành một lần khớp cache rẻ thay vì xử lý lại toàn bộ — trong khi max_tokens và việc cắt gọt output của tool giữ phần còn lại của hoá đơn trong tầm kiểm soát."
+    },
+    "examples": [
+      {
+        "kind": "wrong order",
+        "en": "A support bot puts the customer's changing message first, followed by a large static block of documentation — the prefix never repeats, so the cache hit rate stays near zero no matter how often the documentation is reused.",
+        "vi": "Một support bot đặt tin nhắn luôn thay đổi của khách hàng lên trước, rồi mới tới khối tài liệu tĩnh lớn — tiền tố không bao giờ lặp lại, nên tỉ lệ khớp cache cứ gần bằng không dù tài liệu được tái sử dụng thường xuyên đến đâu."
+      },
+      {
+        "kind": "right order",
+        "en": "Reordering so the static documentation and tool definitions come first, with the cache_control breakpoint right after them and the customer's message last, lets that stable prefix repeat across every call and actually hit the cache.",
+        "vi": "Sắp lại để tài liệu tĩnh và định nghĩa tool đứng trước, điểm cache_control ngay sau đó, và tin nhắn khách hàng đứng cuối cùng, để đúng tiền tố ổn định đó lặp lại ở mọi lần gọi và thực sự khớp cache."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Ordering a prompt so it can actually be cached",
+        "vi": "Sắp prompt để có thể cache được thật"
+      },
+      "code": "messages = [{\n    \"role\": \"user\",\n    \"content\": [\n        {\"type\": \"text\", \"text\": STATIC_DOCS_AND_TOOLS,\n         \"cache_control\": {\"type\": \"ephemeral\"}},  # breakpoint here\n        {\"type\": \"text\", \"text\": customer_message},  # varies, comes last\n    ],\n}]\n# usage.cache_read_input_tokens > 0 on later calls -> cache is hitting"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 760 260\" role=\"img\" aria-label=\"A prompt with the varying customer message before the static block never hits the cache; reordering so the static documentation comes first, with the cache_control breakpoint right after it and the customer message last, lets later calls hit the cache and be billed low.\">\n<defs>\n<marker id=\"arw-prompt-caching-and-token-budget\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n</defs>\n<text x=\"30\" y=\"20\" class=\"dg-lbl\">wrong order</text>\n<rect x=\"20\" y=\"30\" width=\"190\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"115\" y=\"51\" text-anchor=\"middle\" class=\"dg-t\">Customer msg</text>\n<text x=\"115\" y=\"67\" text-anchor=\"middle\" class=\"dg-lbl\">varies every call</text>\n<rect x=\"250\" y=\"30\" width=\"190\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"345\" y=\"51\" text-anchor=\"middle\" class=\"dg-t\">Static docs</text>\n<text x=\"345\" y=\"67\" text-anchor=\"middle\" class=\"dg-lbl\">large, unchanging</text>\n<rect x=\"520\" y=\"30\" width=\"200\" height=\"50\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"620\" y=\"48\" text-anchor=\"middle\" class=\"dg-t\">Cache miss</text>\n<text x=\"620\" y=\"71\" text-anchor=\"middle\" class=\"dg-t\">every call</text>\n<text x=\"30\" y=\"160\" class=\"dg-lbl\">right order</text>\n<rect x=\"20\" y=\"170\" width=\"220\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"130\" y=\"191\" text-anchor=\"middle\" class=\"dg-t\">Static docs</text>\n<text x=\"130\" y=\"207\" text-anchor=\"middle\" class=\"dg-lbl\">+ cache_control breakpoint</text>\n<rect x=\"280\" y=\"170\" width=\"190\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"375\" y=\"191\" text-anchor=\"middle\" class=\"dg-t\">Customer msg</text>\n<text x=\"375\" y=\"207\" text-anchor=\"middle\" class=\"dg-lbl\">varies, comes last</text>\n<rect x=\"520\" y=\"170\" width=\"200\" height=\"50\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"620\" y=\"191\" text-anchor=\"middle\" class=\"dg-t\">Cache hit</text>\n<text x=\"620\" y=\"207\" text-anchor=\"middle\" class=\"dg-t\">billed low</text>\n<path class=\"dg-arw\" d=\"M210,55 L250,55\" marker-end=\"url(#arw-prompt-caching-and-token-budget)\"/>\n<path class=\"dg-arw\" d=\"M440,55 L520,55\" marker-end=\"url(#arw-prompt-caching-and-token-budget)\"/>\n<path class=\"dg-arw\" d=\"M240,195 L280,195\" marker-end=\"url(#arw-prompt-caching-and-token-budget)\"/>\n<path class=\"dg-arw\" d=\"M470,195 L520,195\" marker-end=\"url(#arw-prompt-caching-and-token-budget)\"/>\n</svg>",
+  "questionIds": [
+    "ccdv-094",
+    "ccdv-100",
+    "ccdv-101",
+    "ccdv-103",
+    "ccdv-104"
+  ],
+  "dgvi": {
+    "aria": "Một prompt để tin nhắn khách hàng thay đổi đứng trước khối nội dung tĩnh thì không bao giờ khớp cache; sắp lại để tài liệu tĩnh đứng trước, điểm cache_control đặt ngay sau nó, và tin nhắn khách hàng đứng cuối, giúp các lượt gọi sau khớp cache và được tính phí thấp.",
+    "t": [
+      "sai thứ tự",
+      "Tin nhắn KH",
+      "đổi mỗi lần gọi",
+      "Tài liệu tĩnh",
+      "lớn, không đổi",
+      "Trượt cache",
+      "mỗi lần gọi",
+      "đúng thứ tự",
+      "Tài liệu tĩnh",
+      "+ điểm cache_control",
+      "Tin nhắn KH",
+      "đổi, đứng cuối",
+      "Khớp cache",
+      "tính phí thấp"
+    ]
+  }
+}

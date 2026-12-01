@@ -1,0 +1,116 @@
+{
+  "cert": "ccarp",
+  "domain": 6,
+  "task": "6.1",
+  "status": "ready",
+  "slug": "structured-discovery",
+  "domainLabel": {
+    "en": "Stakeholder Communication & Lifecycle Management",
+    "vi": "Giao tiếp với bên liên quan và quản lý vòng đời"
+  },
+  "objective": {
+    "en": "Structured discovery",
+    "vi": "Discovery có cấu trúc"
+  },
+  "weight": "14%",
+  "title": {
+    "en": "Structured discovery & requirement gathering",
+    "vi": "Discovery và thu thập yêu cầu có cấu trúc"
+  },
+  "lead": {
+    "en": "Before an architecture can be right, the requirement it serves has to be real — and discovery means finding that requirement, not accepting the first sentence a stakeholder happens to say.",
+    "vi": "Trước khi một kiến trúc có thể đúng, yêu cầu nó phục vụ phải là yêu cầu thật — và discovery nghĩa là tìm ra yêu cầu đó, chứ không phải chấp nhận câu đầu tiên một stakeholder buột miệng nói ra."
+  },
+  "guideQuote": "Conduct structured discovery and requirement gathering",
+  "mechanism": {
+    "en": [
+      {
+        "h": "Walk through concrete cases, not abstract wishlists",
+        "p": "A vague request like 'build a chatbot' hides the real requirement behind whatever word the stakeholder reached for first. Walking through several real, historical cases end-to-end with the people who do the work surfaces the exceptions and edge cases a general description always omits."
+      },
+      {
+        "h": "Ask everyone the same structured questions",
+        "p": "When several groups describe the same underlying need in different vocabularies, a structured intake — the same concrete questions about tasks, current process, volume, success criteria, and constraints — put to every stakeholder produces answers you can actually compare and reconcile, instead of three incompatible wishlists."
+      },
+      {
+        "h": "Ask about constraints nobody volunteered",
+        "p": "Regulatory, security, and data-residency constraints are often assumed rather than stated, because stakeholders treat them as too obvious to mention. Asking about them explicitly, even when no one raised them, catches requirements that would otherwise surface only after design is already underway."
+      },
+      {
+        "h": "Write down the bottleneck, not the phrase used to describe it",
+        "p": "The output of discovery is the underlying problem plus the evidence that revealed it — not the stakeholder's original words. A requirement anchored to concrete evidence keeps the design aimed at the real pain point instead of a phrase that happened to come up first."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Đi qua các case thực tế, không phải wishlist trừu tượng",
+        "p": "Một yêu cầu mơ hồ kiểu 'làm một chatbot' giấu yêu cầu thật sau bất kỳ từ nào stakeholder buột miệng nói trước. Đi qua nhiều case thực tế, đã xảy ra trong lịch sử, từ đầu đến cuối cùng với chính những người đang làm công việc đó, làm lộ ra các ngoại lệ và edge case mà một mô tả chung luôn bỏ sót."
+      },
+      {
+        "h": "Hỏi mọi người cùng một bộ câu hỏi có cấu trúc",
+        "p": "Khi nhiều nhóm mô tả cùng một nhu cầu nền bằng những từ vựng khác nhau, một structured intake — cùng những câu hỏi cụ thể về tác vụ, quy trình hiện tại, khối lượng, tiêu chí thành công, và ràng buộc — áp dụng cho mọi stakeholder tạo ra câu trả lời thực sự so sánh và đối chiếu được, thay vì ba bản wishlist không khớp nhau."
+      },
+      {
+        "h": "Hỏi cả những ràng buộc không ai chủ động nói ra",
+        "p": "Ràng buộc về quy định, bảo mật, hay data residency thường bị coi là quá hiển nhiên nên không ai nhắc tới. Hỏi thẳng về chúng, ngay cả khi chưa ai nêu ra, bắt được đúng những yêu cầu lẽ ra chỉ lộ diện sau khi thiết kế đã bắt đầu."
+      },
+      {
+        "h": "Ghi lại nút thắt, không phải câu chữ dùng để mô tả nó",
+        "p": "Kết quả của discovery là vấn đề nền cộng với bằng chứng đã làm lộ ra nó — không phải nguyên văn câu nói của stakeholder. Một yêu cầu neo vào bằng chứng cụ thể giữ cho thiết kế bám đúng nút thắt thật, thay vì bám vào một cụm từ tình cờ được nói ra đầu tiên."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "A vague ask travels through the same discovery pipeline every time: a concrete walkthrough with the stakeholder, an explicit check for constraints nobody volunteered, and a written requirement anchored to the real bottleneck rather than the opening sentence.",
+      "vi": "Một yêu cầu mơ hồ luôn đi qua cùng một pipeline discovery: đi qua case thực tế cùng stakeholder, hỏi thẳng về các ràng buộc không ai chủ động nêu, và một yêu cầu được viết ra neo vào đúng nút thắt thật thay vì câu mở đầu."
+    },
+    "examples": [
+      {
+        "kind": "vague",
+        "en": "A stakeholder opens with 'we need a chatbot that answers any question about our product catalog.' Taken literally, this scopes an assistant with unlimited breadth.",
+        "vi": "Một stakeholder mở đầu bằng 'chúng tôi cần một chatbot trả lời được mọi câu hỏi về product catalog.' Hiểu theo nghĩa đen, câu này định phạm vi cho một trợ lý có độ rộng vô hạn."
+      },
+      {
+        "kind": "grounded",
+        "en": "Walking through 3 real cases with the same stakeholder reveals the actual bottleneck: support reps spend most of their time cross-referencing 3 spreadsheets to answer routine SKU availability questions — a narrow, well-defined requirement.",
+        "vi": "Đi qua 3 case thực tế cùng đúng stakeholder đó làm lộ ra nút thắt thật: nhân viên support dành phần lớn thời gian đối chiếu 3 bảng tính để trả lời các câu hỏi thường gặp về tình trạng còn hàng của SKU — một yêu cầu hẹp, đã được định nghĩa rõ."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "A structured intake, applied the same way to every stakeholder",
+        "vi": "Một structured intake, áp dụng như nhau cho mọi stakeholder"
+      },
+      "code": "# Same structured questions for every stakeholder/unit\nfor unit in stakeholders:\n    ask(unit, \"walk me through 3 real cases, step by step\")\n    ask(unit, \"what's the manual process today, time spent?\")\n    ask(unit, \"success criteria? constraints (data, compliance)?\")\n    log(unit, answers)\n\n# Reconcile across units before writing the requirement\nrequirement = reconcile(all_answers)  # bottleneck + evidence,\n                                       # not the vague opening ask"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 780 190\" role=\"img\" aria-label=\"A vague stakeholder ask moves through a concrete case walkthrough and a structured intake, then an explicit probe for unstated constraints, ending in a documented requirement anchored to the real bottleneck; if it is still vague, the loop repeats with more concrete cases.\">\n<defs>\n<marker id=\"arw-structured-discovery\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n<marker id=\"arwA-structured-discovery\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" class=\"dg-hl-fill\"/></marker>\n</defs>\n<text x=\"390\" y=\"22\" text-anchor=\"middle\" class=\"dg-title\">STRUCTURED DISCOVERY, STEP BY STEP</text>\n<rect x=\"20\" y=\"90\" width=\"150\" height=\"44\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"95\" y=\"117\" text-anchor=\"middle\" class=\"dg-t\">Vague ask</text>\n<text x=\"95\" y=\"156\" text-anchor=\"middle\" class=\"dg-lbl\">stakeholder's own</text>\n<text x=\"95\" y=\"170\" text-anchor=\"middle\" class=\"dg-lbl\">words</text>\n<path class=\"dg-arw\" d=\"M170,112 L196,112\" marker-end=\"url(#arw-structured-discovery)\"/>\n<rect x=\"200\" y=\"90\" width=\"190\" height=\"44\" rx=\"9\" class=\"dg-em\"/>\n<text x=\"295\" y=\"111\" text-anchor=\"middle\" class=\"dg-t\">Concrete case</text>\n<text x=\"295\" y=\"127\" text-anchor=\"middle\" class=\"dg-t\">walkthrough</text>\n<text x=\"295\" y=\"156\" text-anchor=\"middle\" class=\"dg-lbl\">same structured intake</text>\n<text x=\"295\" y=\"170\" text-anchor=\"middle\" class=\"dg-lbl\">for every stakeholder</text>\n<path class=\"dg-arw\" d=\"M390,112 L416,112\" marker-end=\"url(#arw-structured-discovery)\"/>\n<rect x=\"420\" y=\"90\" width=\"170\" height=\"44\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"505\" y=\"111\" text-anchor=\"middle\" class=\"dg-t\">Probe hidden</text>\n<text x=\"505\" y=\"127\" text-anchor=\"middle\" class=\"dg-t\">constraints</text>\n<text x=\"505\" y=\"156\" text-anchor=\"middle\" class=\"dg-lbl\">compliance, security,</text>\n<text x=\"505\" y=\"170\" text-anchor=\"middle\" class=\"dg-lbl\">data residency</text>\n<path class=\"dg-arw\" d=\"M590,112 L616,112\" marker-end=\"url(#arw-structured-discovery)\"/>\n<rect x=\"620\" y=\"90\" width=\"140\" height=\"44\" rx=\"9\" class=\"dg-em\"/>\n<text x=\"690\" y=\"111\" text-anchor=\"middle\" class=\"dg-t\">Documented</text>\n<text x=\"690\" y=\"127\" text-anchor=\"middle\" class=\"dg-t\">requirement</text>\n<text x=\"690\" y=\"156\" text-anchor=\"middle\" class=\"dg-lbl\">bottleneck + evidence</text>\n<path class=\"dg-hl\" d=\"M690,90 C690,50 295,50 295,90\" marker-end=\"url(#arwA-structured-discovery)\"/>\n<text x=\"490\" y=\"47\" text-anchor=\"middle\" class=\"dg-lbl hl\">still vague → repeat with concrete cases</text>\n</svg>",
+  "questionIds": [
+    "ccarp-119",
+    "ccarp-120",
+    "ccarp-121",
+    "ccarp-122"
+  ],
+  "dgvi": {
+    "aria": "Một yêu cầu mơ hồ từ stakeholder đi qua một walkthrough case thực tế và một bước intake có cấu trúc, rồi một câu hỏi thẳng về các ràng buộc không ai nêu ra, kết thúc bằng một yêu cầu được ghi lại và neo vào đúng nút thắt thật; nếu vẫn còn mơ hồ, vòng lặp lặp lại với các case cụ thể hơn.",
+    "t": [
+      "DISCOVERY CÓ CẤU TRÚC, TỪNG BƯỚC",
+      "Hỏi mơ hồ",
+      "lời của stakeholder",
+      "riêng",
+      "Case thực tế",
+      "walkthrough",
+      "cùng intake có cấu trúc",
+      "cho mọi stakeholder",
+      "Hỏi thẳng các",
+      "ràng buộc ẩn",
+      "compliance, security,",
+      "data residency",
+      "Đã ghi lại",
+      "thành yêu cầu",
+      "nút thắt + bằng chứng",
+      "vẫn mơ hồ → lặp lại với case cụ thể"
+    ]
+  }
+}

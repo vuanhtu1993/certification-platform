@@ -1,0 +1,115 @@
+{
+  "cert": "ccdv",
+  "domain": 5,
+  "task": "5.1",
+  "status": "ready",
+  "slug": "next-token-generation-basics",
+  "domainLabel": {
+    "en": "Model Selection and Optimization",
+    "vi": "Chọn model và tối ưu"
+  },
+  "objective": {
+    "en": "LLM Fundamentals",
+    "vi": "Nền tảng LLM"
+  },
+  "weight": "5.2%",
+  "title": {
+    "en": "Tokens & next-token generation",
+    "vi": "Token và sinh next-token"
+  },
+  "lead": {
+    "en": "Every other topic in this domain — which model to pick, how to control cost, how to read a response — rests on one mechanism: Claude generates a response one token at a time, and reading the signals that process leaves behind (stop_reason, the usage object) is the most basic skill the exam tests.",
+    "vi": "Mọi chủ đề khác trong domain này — chọn model nào, kiểm soát chi phí ra sao, đọc response thế nào — đều dựa trên đúng một cơ chế: Claude sinh ra câu trả lời từng token một, và đọc được các tín hiệu mà quá trình đó để lại (stop_reason, usage object) là kỹ năng nền tảng nhất mà đề thi kiểm tra."
+  },
+  "guideQuote": "Basic understanding of LLMs (tokens, context windows, sampling, non-determinism, next-token generation), model options (fast mode, extended thinking, adaptive thinking, effort levels), and fundamental prompting techniques (zero-shot, single-shot, multi-shot).",
+  "mechanism": {
+    "en": [
+      {
+        "h": "Claude generates one token at a time",
+        "p": "A token is a chunk of text — roughly a word or part of a word — and Claude predicts the single most likely next token given everything before it, appends it, and repeats. This next-token generation loop is the entire mechanism behind every response, long or short."
+      },
+      {
+        "h": "Two different signals tell you why it stopped",
+        "p": "stop_reason: end_turn means Claude reached a natural stopping point on its own. stop_reason: max_tokens means it hit the ceiling you set and was cut off mid-thought, whether or not it had actually finished — these are not interchangeable outcomes."
+      },
+      {
+        "h": "Streaming exposes the loop instead of hiding it",
+        "p": "Because tokens are produced one at a time, the API can send each one to the client as soon as it exists instead of holding the whole response until generation ends. That cuts the time before the user sees the first word (time to first token) without changing how long full generation actually takes."
+      },
+      {
+        "h": "Sampling means the same prompt can answer differently twice",
+        "p": "Picking the next token involves some randomness (non-determinism), so identical input is not guaranteed to produce an identical response. And the exact count of tokens actually used — input, output, and any cache activity — comes back in every response's usage object, not from a character-based guess."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Claude sinh ra từng token một",
+        "p": "Một token là một mẩu văn bản — đại khái là một từ hoặc một phần từ — và Claude dự đoán đúng một token có khả năng cao nhất tiếp theo dựa trên mọi thứ đã có trước đó, gắn nó vào, rồi lặp lại. Vòng lặp next-token generation này chính là toàn bộ cơ chế đứng sau mọi câu trả lời, dài hay ngắn."
+      },
+      {
+        "h": "Hai tín hiệu khác nhau cho biết vì sao nó dừng",
+        "p": "stop_reason: end_turn nghĩa là Claude tự đạt tới một điểm dừng tự nhiên. stop_reason: max_tokens nghĩa là nó chạm trần bạn đặt ra và bị cắt ngang, bất kể đã thực sự xong hay chưa — đây không phải hai kết quả có thể dùng thay cho nhau."
+      },
+      {
+        "h": "Streaming phơi bày vòng lặp thay vì giấu nó đi",
+        "p": "Vì token được sinh ra từng cái một, API có thể gửi mỗi token về client ngay khi nó tồn tại thay vì giữ cả phản hồi tới khi sinh xong. Điều đó giảm thời gian trước khi người dùng thấy chữ đầu tiên (time to first token) mà không đổi tổng thời gian sinh thực tế."
+      },
+      {
+        "h": "Sampling nghĩa là cùng một prompt có thể trả lời khác nhau hai lần",
+        "p": "Việc chọn token tiếp theo có một phần ngẫu nhiên (non-determinism), nên đầu vào giống hệt nhau không đảm bảo ra response giống hệt nhau. Và số token thực sự đã dùng — đầu vào, đầu ra, và bất kỳ hoạt động cache nào — được trả về trong usage object của mỗi response, không phải từ một phép đoán theo số ký tự."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "The same generation loop, traced once: input tokens go in, the model predicts one token at a time, each token can stream out immediately, and the loop ends only when stop_reason says so — either naturally or because max_tokens cut it short.",
+      "vi": "Cùng một vòng lặp sinh token, theo dõi một lượt: token đầu vào đi vào, model dự đoán từng token một, mỗi token có thể stream ra ngay lập tức, và vòng lặp chỉ kết thúc khi stop_reason báo — hoặc dừng tự nhiên, hoặc bị max_tokens cắt ngang."
+    },
+    "examples": [
+      {
+        "kind": "max_tokens",
+        "en": "A summarization endpoint intermittently returns text that stops mid-sentence. The response's stop_reason reads max_tokens on every truncated call — the model simply ran out of output budget before it finished, and the fix is raising max_tokens, not rewriting the prompt.",
+        "vi": "Một endpoint tóm tắt thỉnh thoảng trả về văn bản dừng giữa câu. stop_reason của response luôn là max_tokens ở những lần bị cắt — model đơn giản là hết ngân sách output trước khi xong, và cách sửa là tăng max_tokens, không phải viết lại prompt."
+      },
+      {
+        "kind": "usage object",
+        "en": "A team estimates cost by dividing character counts by an average-characters-per-token ratio, and the estimate keeps drifting from the real bill. Reading the input_tokens, output_tokens, and cache token counts Claude already returns in every response's usage object replaces the guess with the measured number.",
+        "vi": "Một nhóm ước lượng chi phí bằng cách chia số ký tự cho một tỉ lệ ký tự-trên-token trung bình, và ước lượng đó cứ lệch dần so với hoá đơn thật. Đọc input_tokens, output_tokens, và số token liên quan tới cache mà Claude đã trả sẵn trong usage object của mỗi response thay thế phép đoán bằng con số đo được thật."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Reading stop_reason and usage after a call",
+        "vi": "Đọc stop_reason và usage sau một lần gọi"
+      },
+      "code": "resp = client.messages.create(\n    model=MODEL, max_tokens=1024, messages=messages)\n\nif resp.stop_reason == \"max_tokens\":\n    # cut off before finishing -> raise the ceiling, don't guess why\n    resp = client.messages.create(\n        model=MODEL, max_tokens=4096, messages=messages)\n\n# usage is measured, not estimated from character counts\nprint(resp.usage.input_tokens, resp.usage.output_tokens)"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 760 300\" role=\"img\" aria-label=\"Prompt tokens feed a next-token prediction loop that can stream each token out immediately; the loop checks stop_reason each step, ending in a full response on end_turn or a truncated one on max_tokens.\">\n<defs>\n<marker id=\"arw-next-token-generation-basics\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n<marker id=\"arwA-next-token-generation-basics\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" class=\"dg-hl-fill\"/></marker>\n</defs>\n<rect x=\"40\" y=\"20\" width=\"190\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"135\" y=\"41\" text-anchor=\"middle\" class=\"dg-t\">Prompt tokens in</text>\n<text x=\"135\" y=\"57\" text-anchor=\"middle\" class=\"dg-lbl\">input to the model</text>\n<rect x=\"40\" y=\"110\" width=\"190\" height=\"60\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"135\" y=\"134\" text-anchor=\"middle\" class=\"dg-t\">Predict next</text>\n<text x=\"135\" y=\"150\" text-anchor=\"middle\" class=\"dg-t\">token</text>\n<rect x=\"40\" y=\"210\" width=\"190\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"135\" y=\"231\" text-anchor=\"middle\" class=\"dg-t\">Stream token</text>\n<text x=\"135\" y=\"247\" text-anchor=\"middle\" class=\"dg-t\">to client now</text>\n<rect x=\"300\" y=\"110\" width=\"170\" height=\"60\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"385\" y=\"134\" text-anchor=\"middle\" class=\"dg-t\">stop_reason</text>\n<text x=\"385\" y=\"150\" text-anchor=\"middle\" class=\"dg-t\">check</text>\n<rect x=\"540\" y=\"40\" width=\"190\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"635\" y=\"61\" text-anchor=\"middle\" class=\"dg-t\">end_turn:</text>\n<text x=\"635\" y=\"77\" text-anchor=\"middle\" class=\"dg-t\">full response</text>\n<rect x=\"540\" y=\"190\" width=\"190\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"635\" y=\"211\" text-anchor=\"middle\" class=\"dg-t\">max_tokens:</text>\n<text x=\"635\" y=\"227\" text-anchor=\"middle\" class=\"dg-t\">cut off mid-text</text>\n<path class=\"dg-arw\" d=\"M135,70 L135,110\" marker-end=\"url(#arw-next-token-generation-basics)\"/>\n<path class=\"dg-arw\" d=\"M135,170 L135,210\" marker-end=\"url(#arw-next-token-generation-basics)\"/>\n<path class=\"dg-arw\" d=\"M230,140 L300,140\" marker-end=\"url(#arw-next-token-generation-basics)\"/>\n<path class=\"dg-arw\" d=\"M470,122 L540,72\" marker-end=\"url(#arw-next-token-generation-basics)\"/>\n<text x=\"505\" y=\"68\" text-anchor=\"middle\" class=\"dg-lbl\">end_turn</text>\n<path class=\"dg-arw\" d=\"M470,158 L540,208\" marker-end=\"url(#arw-next-token-generation-basics)\"/>\n<text x=\"515\" y=\"150\" text-anchor=\"middle\" class=\"dg-lbl\">max_tokens</text>\n<path class=\"dg-hl\" d=\"M300,163 C 250,220 190,220 195,170\" marker-end=\"url(#arwA-next-token-generation-basics)\"/>\n<text x=\"245\" y=\"280\" text-anchor=\"middle\" class=\"dg-lbl hl\">not done: next token</text>\n</svg>",
+  "questionIds": [
+    "ccdv-091",
+    "ccdv-096",
+    "ccdv-098",
+    "ccdv-106"
+  ],
+  "dgvi": {
+    "aria": "Token của prompt đưa vào một vòng lặp dự đoán token kế tiếp có thể stream từng token ra ngay lập tức; vòng lặp kiểm tra stop_reason ở mỗi bước, kết thúc bằng một phản hồi đầy đủ khi end_turn hoặc bị cắt ngang khi max_tokens.",
+    "t": [
+      "Token prompt vào",
+      "đầu vào cho model",
+      "Dự đoán token",
+      "sau",
+      "Stream token",
+      "ra client ngay",
+      "stop_reason",
+      "kiểm",
+      "end_turn:",
+      "phản hồi đầy đủ",
+      "max_tokens:",
+      "cắt ngang giữa chừng",
+      "end_turn",
+      "max_tokens",
+      "chưa xong: token tiếp"
+    ]
+  }
+}

@@ -1,0 +1,111 @@
+{
+  "cert": "ccarp",
+  "domain": 1,
+  "task": "1.4",
+  "status": "ready",
+  "slug": "multi-agent-orchestration",
+  "domainLabel": {
+    "en": "Solution Design & Architecture",
+    "vi": "Thiết kế giải pháp và kiến trúc"
+  },
+  "objective": {
+    "en": "Multi-agent orchestration",
+    "vi": "Điều phối multi-agent"
+  },
+  "weight": "17%",
+  "title": {
+    "en": "Designing multi-agent systems & orchestration",
+    "vi": "Thiết kế hệ multi-agent và điều phối"
+  },
+  "lead": {
+    "en": "A coordinator that fans work out to subagents earns its parallelism from two decisions: where it draws the boundary between subagents, and what shape the data takes when it comes back.",
+    "vi": "Một coordinator chia việc song song cho các subagent chỉ thực sự đáng làm nhờ hai quyết định: ranh giới giữa các subagent được vạch ở đâu, và dữ liệu quay về mang hình dạng gì."
+  },
+  "guideQuote": "Design multi-agent systems and orchestration strategies",
+  "mechanism": {
+    "en": [
+      {
+        "h": "Split along a real boundary, not an arbitrary one",
+        "p": "Financial filings, litigation records, and news sentiment differ in format, refresh rate, and the tools needed to query them — that is a real boundary, and each domain earns its own subagent scoped to only its own tools. An equal split by page count or word count ignores what the content actually is and groups unrelated material into slices with no coherent scope."
+      },
+      {
+        "h": "Isolate context, but count its real cost",
+        "p": "Giving each subagent its own scoped context keeps one subagent's dead ends and irrelevant tool output out of another's reasoning. That isolation is not free: a shared account brief repeated into every subagent's context is paid for again and again, so the trade-off between repeated tokens and contamination-free reasoning has to be named, not assumed away in either direction."
+      },
+      {
+        "h": "Subagents report structured findings, not raw transcripts",
+        "p": "A coordinator handed every subagent's full search history and page fetches fills its context window before synthesis even starts, and still misses facts buried in the noise. Each subagent should return a compact record instead — the key facts, their source, and a confidence level — which is exactly what the coordinator needs to reconcile across subagents."
+      },
+      {
+        "h": "Reconcile before you answer, and decide subagents per request",
+        "p": "Because subagents worked independently, the coordinator needs an explicit step that compares their findings and resolves contradictions before writing the combined answer — skipping straight to concatenation lets an early but wrong finding through unchecked. And when a request's shape varies unpredictably, the coordinator should read that specific request first and decide which subagents to invoke, rather than running the same fixed set regardless of what is actually being asked."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Chia theo một ranh giới thật, không phải một ranh giới tùy tiện",
+        "p": "Báo cáo tài chính, hồ sơ tố tụng, và cảm nhận tin tức khác nhau về định dạng, nhịp cập nhật, và tool cần dùng để truy vấn — đó là một ranh giới thật, và mỗi miền xứng đáng có subagent riêng, chỉ giới hạn đúng tool của miền đó. Chia đều theo số trang hay số từ bỏ qua bản chất thật của nội dung và gộp những thứ không liên quan vào các lát cắt không có phạm vi rõ ràng."
+      },
+      {
+        "h": "Cách ly context, nhưng phải tính đúng cái giá của nó",
+        "p": "Cho mỗi subagent context riêng theo phạm vi của nó giữ cho những hướng đi vào ngõ cụt và kết quả tool không liên quan của một subagent không lọt vào suy luận của subagent khác. Cách ly đó không miễn phí: một đoạn tóm tắt tài khoản dùng chung bị lặp lại vào context của mọi subagent phải trả tiền lặp đi lặp lại, nên đánh đổi giữa token lặp lại và suy luận không nhiễm nhiễu phải được nêu tên, không được mặc định bỏ qua theo hướng nào."
+      },
+      {
+        "h": "Subagent báo cáo phát hiện có cấu trúc, không phải transcript thô",
+        "p": "Một coordinator được giao toàn bộ lịch sử tìm kiếm và mọi trang đã fetch của từng subagent sẽ đầy context trước khi bước tổng hợp kịp bắt đầu, và vẫn bỏ sót sự kiện chôn trong nhiễu. Mỗi subagent nên trả về một bản ghi gọn thay vào đó — các sự kiện chính, nguồn của chúng, và một mức độ tin cậy — đúng thứ coordinator cần để đối chiếu giữa các subagent."
+      },
+      {
+        "h": "Đối chiếu trước khi trả lời, và quyết định subagent theo từng yêu cầu",
+        "p": "Vì các subagent làm việc độc lập, coordinator cần một bước rõ ràng để đối chiếu phát hiện của chúng và xử lý mâu thuẫn trước khi viết câu trả lời gộp — bỏ qua bước này và ghép nối thẳng để lọt một phát hiện đến sớm nhưng sai mà không ai kiểm tra. Và khi hình dạng một yêu cầu biến động khó lường, coordinator nên đọc đúng yêu cầu cụ thể đó trước rồi mới quyết định gọi subagent nào, thay vì luôn chạy một tập cố định bất kể yêu cầu thực sự cần gì."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "The same due-diligence coordinator two ways: fed raw transcripts, its context fills before synthesis starts; fed structured {claim, source, confidence} records from isolated subagents, it reconciles cleanly and every fact stays traceable.",
+      "vi": "Cùng một coordinator thẩm định theo hai cách: được nạp transcript thô, context của nó đầy trước khi tổng hợp kịp bắt đầu; được nạp bản ghi có cấu trúc {claim, source, confidence} từ các subagent cách ly, nó đối chiếu gọn gàng và mọi sự kiện đều truy vết được."
+    },
+    "examples": [
+      {
+        "kind": "raw-transcript",
+        "en": "Four research subagents each forward their complete search history and every fetched page into the coordinator's context. After a handful of requests the window fills before synthesis starts, and the synthesis that does happen still misses facts that were sitting in the unread transcripts.",
+        "vi": "Bốn subagent nghiên cứu đều chuyển toàn bộ lịch sử tìm kiếm và mọi trang đã fetch vào context của coordinator. Sau vài yêu cầu, context đầy trước khi bước tổng hợp kịp bắt đầu, và bản tổng hợp tạo ra được vẫn bỏ sót những sự kiện nằm trong các transcript chưa ai đọc."
+      },
+      {
+        "kind": "structured-findings",
+        "en": "The same four subagents instead return {claim, source, confidence} records. The coordinator's context stays small regardless of how much exploring each subagent did, and every fact in the final answer can be traced back to where it came from.",
+        "vi": "Cũng bốn subagent đó nhưng trả về bản ghi {claim, source, confidence}. Context của coordinator vẫn nhỏ bất kể mỗi subagent đã khám phá bao nhiêu, và mọi sự kiện trong câu trả lời cuối đều truy vết được về nơi nó đến."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Fan-out by real boundary, fan-in with reconciliation",
+        "vi": "Fan-out theo ranh giới thật, fan-in kèm đối chiếu"
+      },
+      "code": "# Orchestrator reads the request, then decides which subagents to spawn\nneeded = decide_subagents(request)              # not a fixed set every time\n\nfor domain in needed:                           # split along real boundaries\n    Task(subagent_type=domain, prompt=scoped_prompt(domain, request))\n\n# Each subagent returns a structured finding, not a raw transcript\nfinding = {\"claim\": \"...\", \"source\": \"...\", \"confidence\": 0.8}\nanswer = reconcile(findings)                     # resolve contradictions first"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 760 300\" role=\"img\" aria-label=\"A coordinator reads the request and picks which subagents to spawn in the same turn; each subagent works its own domain in an isolated context and returns a structured claim-source-confidence finding; the coordinator reconciles contradictions before combining the answer.\">\n<defs>\n<marker id=\"arw-multi-agent-orchestration\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n</defs>\n<text x=\"380\" y=\"20\" text-anchor=\"middle\" class=\"dg-title\">MULTI-AGENT ORCHESTRATION: SPLIT, ISOLATE, RECONCILE</text>\n<rect x=\"260\" y=\"36\" width=\"240\" height=\"48\" rx=\"10\" class=\"dg-node\"/>\n<text x=\"380\" y=\"58\" text-anchor=\"middle\" class=\"dg-t\">Coordinator</text>\n<text x=\"380\" y=\"74\" text-anchor=\"middle\" class=\"dg-lbl\">picks subagents to spawn</text>\n<path class=\"dg-arw\" d=\"M340,84 C 260,110 190,130 140,150\" marker-end=\"url(#arw-multi-agent-orchestration)\"/>\n<path class=\"dg-arw\" d=\"M420,84 C 500,110 570,130 620,150\" marker-end=\"url(#arw-multi-agent-orchestration)\"/>\n<text x=\"380\" y=\"140\" text-anchor=\"middle\" class=\"dg-lbl\">same turn: parallel Task calls</text>\n<rect x=\"40\" y=\"150\" width=\"200\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"140\" y=\"172\" text-anchor=\"middle\" class=\"dg-t\">Subagent: filings</text>\n<text x=\"140\" y=\"188\" text-anchor=\"middle\" class=\"dg-lbl\">isolated, scoped tools</text>\n<rect x=\"520\" y=\"150\" width=\"200\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"620\" y=\"172\" text-anchor=\"middle\" class=\"dg-t\">Subagent: litigation</text>\n<text x=\"620\" y=\"188\" text-anchor=\"middle\" class=\"dg-lbl\">isolated, scoped tools</text>\n<path class=\"dg-arw\" d=\"M140,200 C 200,218 250,224 330,230\" marker-end=\"url(#arw-multi-agent-orchestration)\"/>\n<path class=\"dg-arw\" d=\"M620,200 C 560,218 500,224 430,230\" marker-end=\"url(#arw-multi-agent-orchestration)\"/>\n<text x=\"380\" y=\"216\" text-anchor=\"middle\" class=\"dg-lbl\">structured: claim + source + confidence</text>\n<rect x=\"280\" y=\"230\" width=\"200\" height=\"54\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"380\" y=\"252\" text-anchor=\"middle\" class=\"dg-t\">Reconcile &amp; combine</text>\n<text x=\"380\" y=\"270\" text-anchor=\"middle\" class=\"dg-t\">resolve contradictions</text>\n</svg>",
+  "questionIds": [
+    "ccarp-014",
+    "ccarp-017",
+    "ccarp-020",
+    "ccarp-023"
+  ],
+  "dgvi": {
+    "aria": "Một coordinator đọc yêu cầu và chọn những subagent nào cần sinh ra trong cùng một lượt; mỗi subagent làm việc trong miền riêng của nó ở một context cách ly và trả về một phát hiện có cấu trúc gồm claim-source-confidence; coordinator đối chiếu các mâu thuẫn trước khi gộp câu trả lời.",
+    "t": [
+      "ĐIỀU PHỐI ĐA AGENT: TÁCH, CÁCH LY, ĐỐI CHIẾU",
+      "Coordinator",
+      "chọn subagent để sinh",
+      "cùng lượt: các lệnh Task song song",
+      "Subagent: filings",
+      "tool cách ly, giới hạn",
+      "Subagent: litigation",
+      "tool cách ly, giới hạn",
+      "có cấu trúc: claim + source + confidence",
+      "Đối chiếu &amp; gộp",
+      "giải quyết mâu thuẫn"
+    ]
+  }
+}

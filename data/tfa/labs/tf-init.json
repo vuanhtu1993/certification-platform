@@ -1,0 +1,118 @@
+{
+  "cert": "tfa",
+  "domain": 3,
+  "task": "3.2",
+  "code": "3b",
+  "status": "ready",
+  "slug": "tf-init",
+  "domainLabel": {
+    "en": "Core Terraform workflow",
+    "vi": "Quy trình làm việc cốt lõi"
+  },
+  "objective": {
+    "en": "Initialize a Terraform working directory",
+    "vi": "Khởi tạo thư mục làm việc của Terraform"
+  },
+  "title": {
+    "en": "What terraform init prepares",
+    "vi": "Những gì terraform init chuẩn bị"
+  },
+  "lead": {
+    "en": "A freshly written or cloned configuration does not yet have the providers, modules or backend it refers to. `terraform init` fetches and sets them up, and it is safe to run again.",
+    "vi": "Một cấu hình mới viết hoặc mới clone chưa có sẵn provider, module hay backend mà nó nhắc tới. `terraform init` tải và thiết lập chúng, và chạy lại thì vẫn an toàn."
+  },
+  "guideQuote": "Initialize a Terraform working directory",
+  "mechanism": {
+    "en": [
+      {
+        "h": "A new directory knows nothing yet",
+        "p": "Your configuration names providers, may call modules and may declare where state is stored. None of that is on your disk after a clone. Terraform cannot plan until it has the pieces, so `terraform init` is the first command to run after writing or cloning a configuration."
+      },
+      {
+        "h": "What init does",
+        "p": "It initializes the backend named in the root module, installs the child modules from the `source` of each `module` block, and installs the provider plugins from the registry. It writes the dependency lock file `.terraform.lock.hcl`, which records the provider versions it selected, and a `.terraform` subdirectory that holds what it downloaded. It creates no infrastructure."
+      },
+      {
+        "h": "Rerunning and the common flags",
+        "p": "Init is always safe to run more than once and never deletes your configuration or state. Run it again after you add a module or change backend settings. `-upgrade` ignores the lock file and picks the newest versions the constraints allow. `-reconfigure` applies new backend settings without migrating state, `-migrate-state` copies state to the new backend, and `-backend=false` skips backend setup."
+      },
+      {
+        "h": "Easy to mix up",
+        "p": "The lock file covers providers only; modules are not locked. Commit the lock file so that everyone, including CI, uses the same provider versions. Init does not check your configuration (that is `validate`) and does not compare it with real objects (that is `plan`). Changing a resource argument or a variable value does not require another init."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Thư mục mới chưa biết gì",
+        "p": "Cấu hình của bạn nêu tên provider, có thể gọi module và có thể khai báo nơi lưu state. Sau khi clone, không thứ nào trong số đó có trên đĩa. Terraform không lập plan được khi chưa có các mảnh này, nên `terraform init` là lệnh đầu tiên cần chạy sau khi viết hoặc clone một cấu hình."
+      },
+      {
+        "h": "Init làm gì",
+        "p": "Nó khởi tạo backend nêu trong root module, cài các module con từ `source` của mỗi `module` block, và cài các provider plugin từ registry. Nó ghi file khóa phụ thuộc `.terraform.lock.hcl`, ghi lại các phiên bản provider đã chọn, và một thư mục con `.terraform` chứa những gì đã tải. Nó không tạo hạ tầng nào."
+      },
+      {
+        "h": "Chạy lại và các cờ hay gặp",
+        "p": "Init luôn an toàn khi chạy nhiều lần và không bao giờ xóa cấu hình hay state của bạn. Hãy chạy lại sau khi thêm module hoặc đổi thiết lập backend. `-upgrade` bỏ qua lock file và chọn các phiên bản mới nhất mà ràng buộc cho phép. `-reconfigure` áp dụng thiết lập backend mới mà không di chuyển state, `-migrate-state` sao chép state sang backend mới, còn `-backend=false` bỏ qua việc thiết lập backend."
+      },
+      {
+        "h": "Chỗ dễ nhầm",
+        "p": "Lock file chỉ bao gồm provider; module không bị khóa phiên bản. Hãy commit lock file để mọi người, kể cả CI, dùng cùng phiên bản provider. Init không kiểm tra cấu hình (đó là `validate`) và không so sánh với object thật (đó là `plan`). Đổi một đối số của resource hay giá trị của biến thì không cần init lại."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "Planning in a fresh clone stops at once because the providers are missing; running init first installs them and writes the lock file.",
+      "vi": "Lập plan trong một bản clone mới thì dừng ngay vì thiếu provider; chạy init trước sẽ cài chúng và ghi lock file."
+    },
+    "examples": [
+      {
+        "kind": "plan-first",
+        "en": "Clone the repository and run `terraform plan` straight away. → Terraform stops with an error because the required plugins are not installed, and it tells you to run `terraform init`.",
+        "vi": "Clone repo rồi chạy `terraform plan` ngay. → Terraform dừng với lỗi vì các plugin cần thiết chưa được cài, và nhắc bạn chạy `terraform init`."
+      },
+      {
+        "kind": "init-first",
+        "en": "Run `terraform init`, then `terraform plan`. → The provider is installed, `.terraform.lock.hcl` records its version, and the plan can run.",
+        "vi": "Chạy `terraform init`, rồi `terraform plan`. → Provider được cài, `.terraform.lock.hcl` ghi phiên bản của nó, và plan chạy được."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "The init command and the constraints it reads",
+        "vi": "Lệnh init và các ràng buộc nó đọc"
+      },
+      "code": "terraform init                   # backend, modules and providers; writes .terraform.lock.hcl\nterraform init -upgrade          # newest versions that the constraints allow\nterraform init -backend=false    # skip backend setup (for example before validate in CI)\nterraform init -reconfigure      # new backend settings, state is not migrated\nterraform init -migrate-state    # copy the existing state to the new backend\n\n# terraform.tf: the constraints that init resolves\nterraform {\n  required_version = \">= 1.12.0, < 2.0.0\"\n\n  required_providers {\n    aws = {\n      source  = \"hashicorp/aws\"\n      version = \"~> 6.0\"\n    }\n  }\n}"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 860 290\" role=\"img\" aria-label=\"terraform init reads the configuration and prepares the working directory: it installs providers into the .terraform directory, installs modules, initializes the backend, and writes the dependency lock file.\"><defs><marker id=\"arw-tf-init\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker></defs><text x=\"430\" y=\"24\" text-anchor=\"middle\" class=\"dg-title\">WHAT INIT PREPARES</text><rect x=\"20\" y=\"131\" width=\"210\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"125\" y=\"154\" text-anchor=\"middle\" class=\"dg-t\">Configuration</text><text x=\"125\" y=\"171\" text-anchor=\"middle\" class=\"dg-t\">providers, modules, backend</text><rect x=\"280\" y=\"131\" width=\"190\" height=\"56\" rx=\"9\" class=\"dg-em\"/><text x=\"375\" y=\"154\" text-anchor=\"middle\" class=\"dg-t\">terraform init</text><text x=\"375\" y=\"171\" text-anchor=\"middle\" class=\"dg-t\">prepares the directory</text><rect x=\"520\" y=\"44\" width=\"320\" height=\"50\" rx=\"9\" class=\"dg-node\"/><text x=\"680\" y=\"65\" text-anchor=\"middle\" class=\"dg-t\">Providers installed</text><text x=\"680\" y=\"82\" text-anchor=\"middle\" class=\"dg-t\">plugins go into the .terraform directory</text><rect x=\"520\" y=\"104\" width=\"320\" height=\"50\" rx=\"9\" class=\"dg-node\"/><text x=\"680\" y=\"125\" text-anchor=\"middle\" class=\"dg-t\">Modules installed</text><text x=\"680\" y=\"142\" text-anchor=\"middle\" class=\"dg-t\">source fetched for each module block</text><rect x=\"520\" y=\"164\" width=\"320\" height=\"50\" rx=\"9\" class=\"dg-node\"/><text x=\"680\" y=\"185\" text-anchor=\"middle\" class=\"dg-t\">Backend initialized</text><text x=\"680\" y=\"202\" text-anchor=\"middle\" class=\"dg-t\">where state will be stored</text><rect x=\"520\" y=\"224\" width=\"320\" height=\"50\" rx=\"9\" class=\"dg-node\"/><text x=\"680\" y=\"245\" text-anchor=\"middle\" class=\"dg-t\">Lock file written</text><text x=\"680\" y=\"262\" text-anchor=\"middle\" class=\"dg-t\">keeps the chosen provider versions</text><path class=\"dg-arw\" d=\"M230,159 L278,159\" marker-end=\"url(#arw-tf-init)\"/><path class=\"dg-arw\" d=\"M470,150 L518,69\" marker-end=\"url(#arw-tf-init)\"/><path class=\"dg-arw\" d=\"M470,155 L518,129\" marker-end=\"url(#arw-tf-init)\"/><path class=\"dg-arw\" d=\"M470,163 L518,189\" marker-end=\"url(#arw-tf-init)\"/><path class=\"dg-arw\" d=\"M470,170 L518,249\" marker-end=\"url(#arw-tf-init)\"/></svg>",
+  "dgvi": {
+    "aria": "terraform init đọc cấu hình và chuẩn bị thư mục làm việc: cài provider vào thư mục .terraform, cài module, khởi tạo backend và ghi file khóa phụ thuộc.",
+    "t": [
+      "INIT CHUẨN BỊ NHỮNG GÌ",
+      "Cấu hình",
+      "provider, module, backend",
+      "terraform init",
+      "chuẩn bị thư mục",
+      "Đã cài provider",
+      "plugin nằm trong thư mục .terraform",
+      "Đã cài module",
+      "tải mã nguồn cho mỗi module block",
+      "Đã thiết lập backend",
+      "nơi sẽ lưu state",
+      "Đã ghi lock file",
+      "giữ phiên bản provider đã chọn"
+    ]
+  },
+  "handson": "ans-01",
+  "handsonNote": {
+    "en": "Step 2 of the lab runs `terraform init`. Afterwards look in the lab folder for the new `.terraform` directory and the `.terraform.lock.hcl` file, and read `terraform.tf` to see the Terraform version constraint and the `~> 6.0` AWS provider constraint that init resolves.",
+    "vi": "Bước 2 của lab chạy `terraform init`. Sau đó hãy tìm trong thư mục lab thư mục `.terraform` và file `.terraform.lock.hcl` vừa xuất hiện, và đọc `terraform.tf` để thấy ràng buộc phiên bản Terraform và ràng buộc `~> 6.0` của provider AWS mà init xử lý."
+  },
+  "questionIds": [
+    "tfa-033",
+    "tfa-034",
+    "tfa-035",
+    "tfa-036"
+  ]
+}

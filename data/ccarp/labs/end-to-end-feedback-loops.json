@@ -1,0 +1,116 @@
+{
+  "cert": "ccarp",
+  "domain": 1,
+  "task": "1.2",
+  "status": "ready",
+  "slug": "end-to-end-feedback-loops",
+  "domainLabel": {
+    "en": "Solution Design & Architecture",
+    "vi": "Thiết kế giải pháp và kiến trúc"
+  },
+  "objective": {
+    "en": "End-to-end design",
+    "vi": "Thiết kế đầu-cuối"
+  },
+  "weight": "17%",
+  "title": {
+    "en": "Designing the input → processing → output → feedback loop",
+    "vi": "Thiết kế vòng input → xử lý → output → feedback"
+  },
+  "lead": {
+    "en": "An end-to-end architecture is more than \"call Claude and return the answer\" — it names four distinct stages, and the one candidates most often skip is the loop that closes it.",
+    "vi": "Một kiến trúc end-to-end không chỉ là \"gọi Claude rồi trả kết quả\" — nó gồm bốn khâu riêng biệt, và khâu ứng viên hay bỏ sót nhất chính là vòng khép kín nó lại."
+  },
+  "guideQuote": "Design end-to-end architectures (input → processing → output → feedback loops)",
+  "mechanism": {
+    "en": [
+      {
+        "h": "Input: normalize before anything downstream runs",
+        "p": "Requests arriving as email, chat, or a voice transcript need to be converted into one common structured representation before they reach shared classification-and-routing logic. Without this stage, every downstream step ends up reimplementing format-handling for each channel instead of receiving input it can process uniformly."
+      },
+      {
+        "h": "Processing: the feedback loop lives here",
+        "p": "Every tool result, success or error, has to return into the model's context before the next decision, so Claude reasons from what actually happened rather than from the original request in isolation. Generating the next action while ignoring what a tool just returned turns the loop into open-loop guessing that cannot react to failure."
+      },
+      {
+        "h": "Output: a checkpoint independent from generation",
+        "p": "High-stakes content gets a deterministic check against the source of truth — every dollar amount in a settlement letter verified against the claims record — before it reaches anyone, and this check has to be a separate, non-generative step, not Claude re-answering the same prompt a second time. Irreversible actions get a human checkpoint at the same boundary: pause before the credit tool executes, not a sample reviewed afterward."
+      },
+      {
+        "h": "Feedback: what the checkpoint decides has to re-enter the loop",
+        "p": "A failed check should route back into processing with a reason attached — retry, escalate, or ask for clarification — not vanish into a log nobody reads. An architecture where output only ever moves forward, never back into processing on failure, is not actually closed, whatever the diagram calls it."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Input: chuẩn hoá trước khi bất cứ thứ gì ở tầng dưới chạy",
+        "p": "Yêu cầu đến từ email, chat, hay bản chép lời cuộc gọi thoại cần được chuyển thành một biểu diễn có cấu trúc chung trước khi tới logic phân loại-và-định tuyến dùng chung. Thiếu khâu này, mỗi bước ở tầng dưới sẽ phải tự cài lại phần xử lý định dạng cho từng kênh thay vì nhận đầu vào đã chuẩn hoá, xử lý đồng nhất được."
+      },
+      {
+        "h": "Processing: vòng feedback nằm ở đây",
+        "p": "Mỗi kết quả tool, dù thành công hay lỗi, phải quay lại context của model trước quyết định tiếp theo, để Claude suy luận dựa trên điều thực sự vừa xảy ra thay vì chỉ dựa vào yêu cầu gốc một mình. Tạo hành động tiếp theo mà bỏ qua những gì tool vừa trả về biến vòng lặp thành đoán mù, không thể phản ứng khi có lỗi."
+      },
+      {
+        "h": "Output: một checkpoint độc lập với bước sinh nội dung",
+        "p": "Nội dung có rủi ro cao được kiểm tra xác định so với nguồn dữ liệu gốc — mọi số tiền trong một thư giải quyết bồi thường được đối chiếu với bản ghi claims — trước khi tới tay bất kỳ ai, và việc kiểm tra này phải là một bước riêng, không dựa vào việc sinh lại, không phải Claude tự trả lời lại cùng một prompt lần hai. Hành động không thể đảo ngược có checkpoint con người ở đúng ranh giới đó: tạm dừng trước khi tool hoàn tiền chạy, không phải xem lại một mẫu sau đó."
+      },
+      {
+        "h": "Feedback: điều checkpoint quyết định phải quay lại vòng lặp",
+        "p": "Một lần kiểm tra thất bại nên đi ngược lại vào processing kèm một lý do — thử lại, escalate, hoặc hỏi làm rõ — chứ không biến mất vào một log không ai đọc. Một kiến trúc mà output chỉ luôn đi tới, không bao giờ quay lại processing khi thất bại, thì không thực sự khép kín, dù sơ đồ có gọi nó là gì."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "The same settlement-letter generator with and without a closed loop: one ships whatever it drafted straight to the customer, the other adds a checkpoint that can send a flagged draft back into processing before anything is released.",
+      "vi": "Cùng một hệ sinh thư giải quyết bồi thường, có và không có vòng khép kín: một bên gửi thẳng bất cứ gì vừa soạn tới khách hàng, bên kia thêm một checkpoint có thể đẩy bản nháp bị gắn cờ quay lại processing trước khi bất cứ gì được phát hành."
+    },
+    "examples": [
+      {
+        "kind": "open-loop",
+        "en": "A settlement-letter generator drafts dollar amounts from a claims database and sends the letter straight to the customer. Nothing downstream of generation ever checks a figure against the source record, so a hallucinated amount reaches the customer with the same confidence as a correct one.",
+        "vi": "Một hệ sinh thư giải quyết bồi thường soạn số tiền từ database claims rồi gửi thẳng thư tới khách hàng. Không có gì ở tầng sau bước sinh nội dung từng đối chiếu một con số với bản ghi gốc, nên một số tiền bị hallucinate tới tay khách hàng với cùng mức độ chắc chắn như một số tiền đúng."
+      },
+      {
+        "kind": "closed-loop",
+        "en": "The same generator adds one stage: before release, every dollar amount in the draft is checked against the claims record by deterministic code. A mismatch routes the draft back to processing with the specific figure flagged, instead of either blocking silently or shipping unchecked.",
+        "vi": "Cùng hệ đó thêm một khâu: trước khi phát hành, mọi số tiền trong bản nháp được đối chiếu với bản ghi claims bằng code xác định. Một sai lệch sẽ đẩy bản nháp quay lại processing kèm đúng con số bị gắn cờ, thay vì chặn âm thầm hoặc phát hành mà không kiểm tra."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Closing the loop at the output checkpoint",
+        "vi": "Khép vòng lặp ngay tại checkpoint output"
+      },
+      "code": "draft = generate_letter(claim_id)                # processing\nfor amount in extract_amounts(draft):\n    truth = claims_db.lookup(claim_id, amount.field)\n    if amount.value != truth:\n        return reprocess(draft, flag=amount)      # feedback: back to processing\nrelease_to_customer(draft)                        # output, only after checkpoint"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 800 230\" role=\"img\" aria-label=\"Input is normalized before reaching processing; processing runs the agentic loop and passes a candidate to an output checkpoint that validates against the source of truth; a passing draft is released, a failing one loops back into processing with a reason attached.\">\n<defs>\n<marker id=\"arw-end-to-end-feedback-loops\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n<marker id=\"arwA-end-to-end-feedback-loops\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" class=\"dg-hl-fill\"/></marker>\n</defs>\n<text x=\"400\" y=\"22\" text-anchor=\"middle\" class=\"dg-title\">INPUT → PROCESSING → OUTPUT → FEEDBACK</text>\n<rect x=\"15\" y=\"110\" width=\"140\" height=\"44\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"85\" y=\"137\" text-anchor=\"middle\" class=\"dg-t\">Input</text>\n<text x=\"85\" y=\"174\" text-anchor=\"middle\" class=\"dg-lbl\">normalize channels</text>\n<text x=\"85\" y=\"188\" text-anchor=\"middle\" class=\"dg-lbl\">(email, chat, voice)</text>\n<path class=\"dg-arw\" d=\"M155,132 L164,132\" marker-end=\"url(#arw-end-to-end-feedback-loops)\"/>\n<rect x=\"164\" y=\"110\" width=\"170\" height=\"44\" rx=\"9\" class=\"dg-em\"/>\n<text x=\"249\" y=\"137\" text-anchor=\"middle\" class=\"dg-t\">Processing</text>\n<text x=\"249\" y=\"166\" text-anchor=\"middle\" class=\"dg-lbl\">agent loop: tool_result</text>\n<text x=\"249\" y=\"180\" text-anchor=\"middle\" class=\"dg-lbl\">feeds back each turn</text>\n<path class=\"dg-arw\" d=\"M334,132 L434,132\" marker-end=\"url(#arw-end-to-end-feedback-loops)\"/>\n<text x=\"384\" y=\"120\" text-anchor=\"middle\" class=\"dg-lbl\">candidate</text>\n<rect x=\"434\" y=\"110\" width=\"150\" height=\"44\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"509\" y=\"137\" text-anchor=\"middle\" class=\"dg-t\">Output checkpoint</text>\n<text x=\"509\" y=\"174\" text-anchor=\"middle\" class=\"dg-lbl\">validate against</text>\n<text x=\"509\" y=\"188\" text-anchor=\"middle\" class=\"dg-lbl\">source of truth</text>\n<path class=\"dg-arw\" d=\"M584,132 L640,132\" marker-end=\"url(#arw-end-to-end-feedback-loops)\"/>\n<text x=\"612\" y=\"120\" text-anchor=\"middle\" class=\"dg-lbl\">passes</text>\n<rect x=\"640\" y=\"110\" width=\"150\" height=\"44\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"715\" y=\"137\" text-anchor=\"middle\" class=\"dg-t\">Release</text>\n<text x=\"715\" y=\"166\" text-anchor=\"middle\" class=\"dg-lbl\">reaches the</text>\n<text x=\"715\" y=\"180\" text-anchor=\"middle\" class=\"dg-lbl\">user/customer</text>\n<path class=\"dg-hl\" d=\"M509,110 C509,62 249,62 249,110\" marker-end=\"url(#arwA-end-to-end-feedback-loops)\"/>\n<text x=\"379\" y=\"48\" text-anchor=\"middle\" class=\"dg-lbl hl\">fails validation: retry with reason, not discarded</text>\n</svg>",
+  "questionIds": [
+    "ccarp-003",
+    "ccarp-006",
+    "ccarp-008",
+    "ccarp-011"
+  ],
+  "dgvi": {
+    "aria": "Input được chuẩn hóa trước khi vào processing; processing chạy agentic loop và đưa một bản ứng viên tới một output checkpoint kiểm tra đối chiếu với nguồn sự thật; một bản đạt được phát hành, một bản không đạt quay lại processing kèm lý do.",
+    "t": [
+      "INPUT → PROCESSING → OUTPUT → FEEDBACK",
+      "Input",
+      "chuẩn hóa kênh",
+      "(email, chat, voice)",
+      "Processing",
+      "agent loop: tool_result",
+      "quay lại mỗi lượt",
+      "bản ứng viên",
+      "Output checkpoint",
+      "kiểm đối chiếu",
+      "nguồn sự thật",
+      "đạt",
+      "Phát hành",
+      "tới tay",
+      "user/customer",
+      "không đạt: thử lại kèm lý do, không bị bỏ"
+    ]
+  }
+}

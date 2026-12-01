@@ -1,0 +1,111 @@
+{
+  "cert": "ccarp",
+  "domain": 5,
+  "task": "5.5",
+  "status": "ready",
+  "slug": "ethical-ai-considerations",
+  "domainLabel": {
+    "en": "Governance, Safety & Risk Management",
+    "vi": "Quản trị, an toàn và quản lý rủi ro"
+  },
+  "objective": {
+    "en": "Bias & transparency",
+    "vi": "Thiên lệch và minh bạch"
+  },
+  "weight": "14%",
+  "title": {
+    "en": "Ethical AI: bias, fairness, transparency",
+    "vi": "AI có đạo đức: thiên lệch, công bằng, minh bạch"
+  },
+  "lead": {
+    "en": "A model can be accurate on average and still be unfair to a subgroup, and it can sound confident while explaining nothing checkable — bias and transparency are two separate things to test for, not one.",
+    "vi": "Một model có thể chính xác trên trung bình mà vẫn bất công với một nhóm nhỏ, và có thể nghe tự tin trong khi không giải thích được gì kiểm chứng nổi — thiên lệch và minh bạch là hai điều riêng biệt cần kiểm tra, không phải một."
+  },
+  "guideQuote": "Address ethical AI considerations (bias, fairness, transparency)",
+  "mechanism": {
+    "en": [
+      {
+        "h": "Bias often hides behind a proxy variable",
+        "p": "A feature that correlates with a protected characteristic — a university, a zip code — can drive a scoring disparity without the protected characteristic ever appearing as an input. Finding it takes a disaggregated evaluation that measures outcomes per subgroup, not a system-prompt line asking the model to 'be fair,' and not hiding the demographic breakdown that made the pattern visible in the first place."
+      },
+      {
+        "h": "Transparency means a factor-level, checkable rationale",
+        "p": "An explanation is only as useful as what it lets a reviewer verify: tying a decision to the specific inputs that actually produced it — income-to-debt ratio, payment history — gives someone something to check. A bare score, a self-reported confidence percentage, or a generic 'an AI system was involved' disclaimer gives them nothing to check against."
+      },
+      {
+        "h": "Grounded beats merely fluent",
+        "p": "A rationale that cites the actual retrieved passage behind a decision lets a reviewer open the source and confirm it; a longer free-text chain-of-thought explanation with no citations is not more transparent just because it's more detailed — nothing ties that narrative to what the model actually used, or guarantees it's faithful to the real reasoning."
+      },
+      {
+        "h": "Fairness doesn't travel with the model",
+        "p": "A fairness result measured on one population's demographic makeup says nothing about a different one, even with the exact same model, prompt, and threshold unchanged. Extending a system to a new population calls for its own fairness evaluation first, with the tested population, known limitations, and intended-use boundary documented in a model or system card."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Thiên lệch thường ẩn sau một biến đại diện",
+        "p": "Một đặc trưng tương quan với một đặc điểm được bảo vệ — một trường đại học, một mã vùng — có thể gây ra chênh lệch điểm số mà đặc điểm được bảo vệ đó chưa từng xuất hiện như một đầu vào. Tìm ra nó cần một đánh giá tách nhóm đo kết quả theo từng nhóm nhỏ, không phải một dòng trong system prompt yêu cầu model 'hãy công bằng', và không phải che đi bảng phân tách nhân khẩu học vốn là thứ khiến khuôn mẫu đó lộ ra ngay từ đầu."
+      },
+      {
+        "h": "Minh bạch nghĩa là một giải thích theo từng yếu tố, kiểm chứng được",
+        "p": "Một lời giải thích chỉ hữu ích bằng đúng những gì nó cho phép người xem xét kiểm chứng: gắn một quyết định với những đầu vào cụ thể thực sự tạo ra nó — tỉ lệ thu nhập trên nợ, lịch sử thanh toán — cho ai đó một thứ để kiểm tra. Một điểm số trần trụi, một phần trăm độ tự tin do model tự báo cáo, hay một lời miễn trừ chung chung 'có AI tham gia' không cho họ gì để đối chiếu cả."
+      },
+      {
+        "h": "Có căn cứ hơn hẳn chỉ trôi chảy",
+        "p": "Một lời giải thích trích dẫn đúng đoạn nguồn đã truy hồi đứng sau một quyết định cho phép người xem xét mở nguồn ra và xác nhận; một lời giải thích dạng chuỗi suy luận tự do dài hơn mà không trích dẫn không hề minh bạch hơn chỉ vì nó chi tiết hơn — không có gì gắn câu chuyện đó với thứ model thực sự đã dùng, hay đảm bảo nó trung thực với suy luận thật."
+      },
+      {
+        "h": "Công bằng không tự động đi theo model",
+        "p": "Một kết quả công bằng đo trên cơ cấu nhân khẩu học của một quần thể không nói lên được gì về một quần thể khác, dù đúng cùng model, cùng prompt, cùng ngưỡng không đổi. Mở rộng một hệ thống sang một quần thể mới đòi hỏi một đợt đánh giá công bằng riêng trước, với quần thể đã kiểm thử, các giới hạn đã biết, và ranh giới sử dụng dự kiến được ghi lại trong một model/system card."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "A résumé screener that scores certain zip codes lower gets checked the right way: outcomes measured per subgroup instead of on average, a rationale tied to the actual factors (not a confidence number), and a re-run of both before the same model goes anywhere near a population it wasn't tested on.",
+      "vi": "Một bộ sàng lọc hồ sơ ứng viên chấm điểm thấp hơn cho một số mã vùng nhất định được kiểm tra đúng cách: đo kết quả theo từng nhóm nhỏ thay vì chỉ nhìn trung bình, một giải thích gắn với đúng các yếu tố thực sự (không phải một con số độ tự tin), và chạy lại cả hai trước khi cùng model đó chạm tới một quần thể chưa từng được kiểm thử."
+    },
+    "examples": [
+      {
+        "kind": "proxy-bias",
+        "en": "Scores correlate with university and zip code, which correlate with a protected group. A disaggregated evaluation that measures outcomes per subgroup — not a system-prompt line asking the model to 'be fair' — is what actually surfaces which input is acting as the proxy.",
+        "vi": "Điểm số tương quan với trường đại học và mã vùng, những thứ tương quan với một nhóm được bảo vệ. Một đánh giá tách nhóm đo kết quả theo từng nhóm nhỏ — không phải một dòng trong system prompt yêu cầu model 'hãy công bằng' — mới thực sự cho thấy đầu vào nào đang đóng vai trò biến đại diện."
+      },
+      {
+        "kind": "grounded-explanation",
+        "en": "A benefits-denial assistant that cites the exact handbook passage behind its decision gives an appeals reviewer something to open and check; a longer free-text explanation with no citation just gives them more prose to read, with nothing tying it to what the model actually used.",
+        "vi": "Một trợ lý từ chối trợ cấp trích dẫn đúng đoạn cẩm nang đứng sau quyết định của nó cho người xét khiếu nại một thứ để mở ra và kiểm chứng; một lời giải thích tự do dài hơn mà không trích dẫn chỉ cho họ nhiều văn bản hơn để đọc, không có gì gắn nó với thứ model thực sự đã dùng."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Measure per subgroup, explain with a citation",
+        "vi": "Đo theo từng nhóm, giải thích kèm trích dẫn"
+      },
+      "code": "# Bias: measure per subgroup, don't trust a prompt instruction alone\nfor group in protected_subgroups:\n    outcomes[group] = evaluate(model, dataset.filter(group))\nflag_if_disparity(outcomes)              # trace which feature is the proxy\n\n# Transparency: cite the actual source, don't just report confidence\nanswer = claude(system=CITE_SOURCES_PROMPT, context=retrieved_passages)\n# answer must reference passage IDs a reviewer can open and check\n\n# Fairness doesn't travel: re-test before a new population\nif population != tested_population:\n    require_new_fairness_evaluation()"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 740 235\" role=\"img\" aria-label=\"A model decision feeds a disaggregated evaluation measured per subgroup rather than in aggregate, which feeds a factor-level cited rationale tying the outcome to checkable source content, which feeds a model or system card documenting the tested population, with a loop back to re-running the evaluation whenever the model or the target population changes.\">\n<defs>\n<marker id=\"arw-ethical-ai-considerations\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n<marker id=\"arwA-ethical-ai-considerations\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" class=\"dg-hl-fill\"/></marker>\n</defs>\n<text x=\"370\" y=\"22\" text-anchor=\"middle\" class=\"dg-title\">MEASURE, EXPLAIN, RE-TEST</text>\n<rect x=\"20\" y=\"140\" width=\"140\" height=\"44\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"90\" y=\"158\" text-anchor=\"middle\" class=\"dg-t\">Model</text>\n<text x=\"90\" y=\"174\" text-anchor=\"middle\" class=\"dg-t\">decision</text>\n<path class=\"dg-arw\" d=\"M160,162 L200,162\" marker-end=\"url(#arw-ethical-ai-considerations)\"/>\n<rect x=\"200\" y=\"140\" width=\"170\" height=\"44\" rx=\"9\" class=\"dg-em\"/>\n<text x=\"285\" y=\"158\" text-anchor=\"middle\" class=\"dg-t\">Disaggregated</text>\n<text x=\"285\" y=\"174\" text-anchor=\"middle\" class=\"dg-t\">eval per subgroup</text>\n<path class=\"dg-arw\" d=\"M370,162 L390,162\" marker-end=\"url(#arw-ethical-ai-considerations)\"/>\n<rect x=\"390\" y=\"140\" width=\"190\" height=\"44\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"485\" y=\"156\" text-anchor=\"middle\" class=\"dg-t\">Factor-level</text>\n<text x=\"485\" y=\"176\" text-anchor=\"middle\" class=\"dg-t\">rationale (cited)</text>\n<path class=\"dg-arw\" d=\"M580,162 L590,162\" marker-end=\"url(#arw-ethical-ai-considerations)\"/>\n<rect x=\"590\" y=\"140\" width=\"130\" height=\"44\" rx=\"9\" class=\"dg-em\"/>\n<text x=\"655\" y=\"158\" text-anchor=\"middle\" class=\"dg-t\">System card</text>\n<text x=\"655\" y=\"174\" text-anchor=\"middle\" class=\"dg-t\">+ re-test</text>\n<path class=\"dg-hl\" d=\"M650,140 C650,86 285,86 285,140\" marker-end=\"url(#arwA-ethical-ai-considerations)\"/>\n<text x=\"460\" y=\"74\" text-anchor=\"middle\" class=\"dg-lbl hl\">new population: re-run the eval</text>\n</svg>",
+  "questionIds": [
+    "ccarp-114",
+    "ccarp-115",
+    "ccarp-116",
+    "ccarp-117",
+    "ccarp-118"
+  ],
+  "dgvi": {
+    "aria": "Một quyết định của model đưa vào một đánh giá tách theo nhóm nhỏ thay vì gộp chung, đánh giá này đưa vào một lý do theo yếu tố có trích dẫn gắn kết quả với nội dung nguồn kiểm chứng được, đưa vào một model card hoặc system card ghi lại quần thể đã được kiểm thử, với một vòng lặp quay lại chạy lại đánh giá mỗi khi model hoặc quần thể mục tiêu thay đổi.",
+    "t": [
+      "ĐO, GIẢI THÍCH, KIỂM LẠI",
+      "Model",
+      "quyết định",
+      "Đánh giá tách",
+      "theo từng nhóm nhỏ",
+      "Lý do theo",
+      "yếu tố (trích dẫn)",
+      "System card",
+      "+ kiểm lại",
+      "quần thể mới: chạy lại đánh giá"
+    ]
+  }
+}

@@ -1,0 +1,111 @@
+{
+  "cert": "ccao",
+  "domain": 2,
+  "task": "2.3",
+  "status": "ready",
+  "slug": "fact-checking-technique",
+  "domainLabel": {
+    "en": "Output Evaluation and Validation",
+    "vi": "Đánh giá và kiểm chứng đầu ra"
+  },
+  "objective": {
+    "en": "Fact-checking technique",
+    "vi": "Kỹ thuật kiểm chứng"
+  },
+  "weight": "21%",
+  "title": {
+    "en": "Fact-checking techniques you can actually use",
+    "vi": "Kỹ thuật kiểm chứng bạn tự làm được"
+  },
+  "lead": {
+    "en": "\"Trust but verify\" is easy to say — this is what it looks like as a concrete step, for someone with no developer tools.",
+    "vi": "\"Cứ tin nhưng phải kiểm\" nói thì dễ — đây là việc đó cụ thể ra sao, cho người không có công cụ lập trình."
+  },
+  "guideQuote": "Apply fact-checking and validation techniques",
+  "mechanism": {
+    "en": [
+      {
+        "h": "Ask Claude to quote its source, every time",
+        "p": "For any number, date, or clause that matters, ask Claude to quote the exact sentence it came from, right next to the claim. This turns an unverifiable paragraph into something you can check in seconds — you're confirming a quoted line, not re-reading the whole source yourself."
+      },
+      {
+        "h": "If it can't be quoted, don't treat it as confirmed",
+        "p": "When Claude can't point to a supporting sentence, or the quoted sentence doesn't actually say what the claim says, that's the signal to write \"not confirmed\" rather than let the number stand. A confident restatement is not the same as a source."
+      },
+      {
+        "h": "For anything with real stakes, check an outside source",
+        "p": "A claim traced back to your own document is only as reliable as that document. For a claim going into a public post, a negotiation, or anything you'll be held to, cross-check it against an outside, authoritative source — an official site, a published report — not just Claude's own restatement of your material."
+      },
+      {
+        "h": "When two answers disagree, don't just pick one",
+        "p": "If a colleague got a different answer to the same factual question, that disagreement is itself a signal, not something to resolve by guessing which one sounds more confident. Trace both answers back to a source, or ask Claude to check both a specific document and general knowledge and flag where they conflict."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Yêu cầu Claude trích nguồn, mọi lần",
+        "p": "Với mọi con số, ngày tháng, điều khoản quan trọng, yêu cầu Claude trích nguyên câu nó lấy ra từ đâu, đặt ngay cạnh khẳng định đó. Việc này biến một đoạn văn không kiểm chứng được thành thứ bạn kiểm trong vài giây — bạn chỉ cần đối chiếu đúng câu được trích, không phải đọc lại cả tài liệu gốc."
+      },
+      {
+        "h": "Không trích được thì đừng coi là đã xác nhận",
+        "p": "Khi Claude không chỉ ra được câu nào hỗ trợ, hoặc câu được trích thực ra không nói đúng như khẳng định, đó là tín hiệu để ghi \"chưa xác nhận\" thay vì để con số đó đứng yên. Việc nhắc lại một cách tự tin không phải là nguồn."
+      },
+      {
+        "h": "Việc gì có hậu quả thật thì kiểm thêm nguồn ngoài",
+        "p": "Một khẳng định lần về đúng tài liệu của bạn chỉ đáng tin bằng chính tài liệu đó. Với khẳng định sẽ đưa vào bài đăng công khai, một cuộc đàm phán, hay bất cứ gì bạn phải chịu trách nhiệm, hãy đối chiếu với một nguồn có thẩm quyền bên ngoài — trang chính thức, báo cáo đã công bố — chứ không chỉ dựa vào việc Claude tự diễn lại tài liệu của bạn."
+      },
+      {
+        "h": "Hai câu trả lời khác nhau thì đừng chọn đại một",
+        "p": "Nếu một đồng nghiệp nhận được câu trả lời khác cho cùng một câu hỏi dữ kiện, sự khác biệt đó tự nó là một tín hiệu, không phải thứ để giải quyết bằng cách đoán câu nào nghe tự tin hơn. Hãy lần cả hai câu trả lời về nguồn, hoặc yêu cầu Claude kiểm cả một tài liệu cụ thể lẫn kiến thức chung và chỉ ra chỗ nào chúng mâu thuẫn."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "A statistic headed for a public blog post needs more than Claude's own confidence — it needs a source you can point to if someone asks. Asking for a citation up front makes that check part of the draft instead of an afterthought.",
+      "vi": "Một số liệu sắp đưa vào bài đăng công khai cần nhiều hơn sự tự tin của Claude — nó cần một nguồn bạn có thể chỉ ra nếu ai đó hỏi lại. Yêu cầu trích nguồn ngay từ đầu biến việc kiểm tra thành một phần của bản nháp, thay vì việc làm thêm sau."
+    },
+    "examples": [
+      {
+        "kind": "take it as given",
+        "en": "\"Include a statistic about industry adoption rates.\" → a specific-sounding number appears, with nothing to check it against.",
+        "vi": "\"Thêm một số liệu về tỷ lệ áp dụng trong ngành.\" → một con số nghe rất cụ thể xuất hiện, không có gì để đối chiếu."
+      },
+      {
+        "kind": "trace it first",
+        "en": "Same request, plus: \"Name the source and year for this statistic. If you're not certain of a real source, say so instead of stating a number.\" → the number now comes with something to verify, or an honest gap instead of a guess.",
+        "vi": "Cùng yêu cầu đó, thêm: \"Nêu rõ nguồn và năm của số liệu này. Nếu không chắc có nguồn thật, hãy nói vậy thay vì nêu một con số.\" → con số giờ đi kèm thứ để kiểm chứng, hoặc một lỗ hổng được nói thẳng thay vì một cú đoán."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Asking for a source before using a statistic",
+        "vi": "Yêu cầu nêu nguồn trước khi dùng một số liệu"
+      },
+      "code": "Task: Write two sentences for our blog citing an industry adoption\nrate for AI writing tools.\n\nBefore you answer: name the specific source and year for this\nfigure. If you're not certain of a real, checkable source for this\nnumber, say \"I don't have a verified source for this\" instead of\nstating a figure — I'll look it up myself rather than publish a\nguess."
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 760 330\" role=\"img\" aria-label=\"A claim in the output is checked for whether a real source actually says it; if yes it can be used with the citation, if not it is treated as unverified and checked against an outside source.\"><defs><marker id=\"arw-fact-checking-technique\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker></defs><text x=\"380\" y=\"24\" text-anchor=\"middle\" class=\"dg-title\">TRACE THE CLAIM BEFORE YOU USE IT</text><g class=\"dg-shift\" transform=\"translate(0,30)\"><rect x=\"290\" y=\"16\" width=\"180\" height=\"42\" rx=\"9\" class=\"dg-node\"/><text x=\"380\" y=\"42\" text-anchor=\"middle\" class=\"dg-t\">A claim in the output</text><path class=\"dg-arw\" d=\"M380,58 L380,88\" marker-end=\"url(#arw-fact-checking-technique)\"/><rect x=\"230\" y=\"90\" width=\"300\" height=\"90\" rx=\"12\" class=\"dg-em\"/><text x=\"380\" y=\"128\" text-anchor=\"middle\" class=\"dg-t\">Does a real source actually</text><text x=\"380\" y=\"146\" text-anchor=\"middle\" class=\"dg-t\">say this — can Claude quote it?</text><path class=\"dg-arw\" d=\"M300,180 C260,205 210,210 170,220\" marker-end=\"url(#arw-fact-checking-technique)\"/><text x=\"195\" y=\"195\" text-anchor=\"middle\" class=\"dg-lbl\">yes</text><rect x=\"30\" y=\"222\" width=\"300\" height=\"62\" rx=\"10\" class=\"dg-node\"/><text x=\"180\" y=\"245\" text-anchor=\"middle\" class=\"dg-t\">Yes — use the claim,</text><text x=\"180\" y=\"263\" text-anchor=\"middle\" class=\"dg-t\">keep the citation alongside it</text><path class=\"dg-arw\" d=\"M460,180 C500,205 550,210 590,220\" marker-end=\"url(#arw-fact-checking-technique)\"/><text x=\"555\" y=\"195\" text-anchor=\"middle\" class=\"dg-lbl\">no</text><rect x=\"430\" y=\"222\" width=\"310\" height=\"62\" rx=\"10\" class=\"dg-node\"/><text x=\"585\" y=\"245\" text-anchor=\"middle\" class=\"dg-t\">No — mark it unverified;</text><text x=\"585\" y=\"263\" text-anchor=\"middle\" class=\"dg-t\">check an outside, authoritative source</text></g>\n</svg>",
+  "questionIds": [
+    "ccao-028",
+    "ccao-031",
+    "ccao-033",
+    "ccao-034",
+    "ccao-036"
+  ],
+  "dgvi": {
+    "aria": "Một khẳng định trong đầu ra được kiểm tra xem có nguồn thật sự nói vậy không; nếu có thì có thể dùng kèm trích dẫn, nếu không thì được coi là chưa xác minh và kiểm tra với một nguồn bên ngoài.",
+    "t": [
+      "TRUY VẾT KHẲNG ĐỊNH TRƯỚC KHI DÙNG",
+      "Một khẳng định trong đầu ra",
+      "Có nguồn thật sự",
+      "nói vậy — Claude trích được không?",
+      "có",
+      "Có — dùng khẳng định,",
+      "giữ trích dẫn kèm theo",
+      "không",
+      "Không — đánh dấu chưa xác minh;",
+      "kiểm nguồn bên ngoài, có thẩm quyền"
+    ]
+  }
+}

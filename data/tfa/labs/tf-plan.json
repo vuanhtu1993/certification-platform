@@ -1,0 +1,119 @@
+{
+  "cert": "tfa",
+  "domain": 3,
+  "task": "3.4",
+  "code": "3d",
+  "status": "ready",
+  "slug": "tf-plan",
+  "domainLabel": {
+    "en": "Core Terraform workflow",
+    "vi": "Quy trình làm việc cốt lõi"
+  },
+  "objective": {
+    "en": "Generate and review an execution plan for Terraform",
+    "vi": "Tạo và xem xét execution plan cho Terraform"
+  },
+  "title": {
+    "en": "Reading a plan before anything changes",
+    "vi": "Đọc plan trước khi có gì thay đổi"
+  },
+  "lead": {
+    "en": "`terraform plan` compares your configuration with the state and the real objects and lists what it would do, without doing it. Reading the symbols in that list is the skill the exam checks.",
+    "vi": "`terraform plan` so sánh cấu hình với state và các object thật rồi liệt kê điều nó sẽ làm, mà không làm. Đọc được các ký hiệu trong danh sách đó là kỹ năng mà đề kiểm tra."
+  },
+  "guideQuote": "Generate and review an execution plan for Terraform",
+  "mechanism": {
+    "en": [
+      {
+        "h": "Look before you change",
+        "p": "Changing infrastructure without seeing the effect first is risky: one edit can replace a database. Terraform separates deciding from doing. The plan is the decision: a list of actions that you can read, discuss and approve."
+      },
+      {
+        "h": "What plan does and how to read it",
+        "p": "Plan reads the current state of the existing remote objects to update Terraform's view of them (a refresh), compares the configuration with the prior state, and proposes the actions that would make the remote objects match the configuration. It does not carry them out. In the output, `+` is create, `-` is destroy, `~` is update in place, and `-/+` is replace: destroy the object and create a new one."
+      },
+      {
+        "h": "Options the exam likes",
+        "p": "`-out=FILE` saves the plan so that `terraform apply FILE` applies exactly that plan. A saved plan holds the full configuration and variable values, sensitive data in cleartext included, so never commit it. `-destroy` and `-refresh-only` are planning modes: the second only brings the state and root module outputs in line with changes made outside Terraform. `-replace=ADDRESS` forces one object to be replaced, `-var` and `-var-file` set variables, and `-detailed-exitcode` returns 0 for no changes, 1 for an error and 2 for changes."
+      },
+      {
+        "h": "Easy to mix up",
+        "p": "Plan changes no infrastructure, yet it normally holds the state lock while it runs. A plan without `-out` is speculative: good for review, but not something you apply later. `-target` limits a plan to chosen resources and is meant for exceptional cases, since it can leave drift undetected. Always read the `-/+` lines: a replacement can destroy data that the old object held."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Xem trước khi thay đổi",
+        "p": "Đổi hạ tầng mà chưa thấy tác động là rủi ro: một lần sửa có thể thay thế cả một cơ sở dữ liệu. Terraform tách việc quyết định khỏi việc thực hiện. Plan là phần quyết định: một danh sách hành động mà bạn đọc, thảo luận và duyệt."
+      },
+      {
+        "h": "Plan làm gì và cách đọc",
+        "p": "Plan đọc trạng thái hiện tại của các object từ xa đã có để cập nhật cách Terraform nhìn chúng (refresh), so sánh cấu hình với state trước đó, rồi đề xuất các hành động để object từ xa khớp với cấu hình. Nó không thực hiện chúng. Trong kết quả, `+` là tạo, `-` là xóa, `~` là sửa tại chỗ, và `-/+` là thay thế: xóa object rồi tạo một object mới."
+      },
+      {
+        "h": "Các tùy chọn đề hay hỏi",
+        "p": "`-out=FILE` lưu plan để `terraform apply FILE` apply đúng plan đó. Plan đã lưu chứa toàn bộ cấu hình và giá trị biến, kể cả dữ liệu nhạy cảm ở dạng văn bản thường, nên đừng bao giờ commit nó. `-destroy` và `-refresh-only` là các chế độ lập plan: chế độ sau chỉ đưa state và output của root module khớp với thay đổi ngoài Terraform. `-replace=ADDRESS` buộc thay thế một object, `-var` và `-var-file` gán biến, còn `-detailed-exitcode` trả về 0 khi không có thay đổi, 1 khi lỗi và 2 khi có thay đổi."
+      },
+      {
+        "h": "Chỗ dễ nhầm",
+        "p": "Plan không đổi hạ tầng nào, nhưng thông thường nó giữ khóa state trong lúc chạy. Plan không có `-out` là speculative: tốt cho review nhưng không phải thứ để apply sau. `-target` giới hạn plan ở vài resource được chọn và dành cho trường hợp đặc biệt, vì có thể để drift không bị phát hiện. Luôn đọc kỹ các dòng `-/+`: thay thế có thể xóa dữ liệu mà object cũ đang giữ."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "Skimming only the last line of a plan hides which objects are replaced; reading each symbol shows exactly what will be destroyed.",
+      "vi": "Chỉ lướt dòng cuối của plan thì không thấy object nào bị thay thế; đọc từng ký hiệu mới thấy chính xác thứ gì sẽ bị xóa."
+    },
+    "examples": [
+      {
+        "kind": "skim-summary",
+        "en": "Read only `Plan: 1 to add, 1 to destroy` and approve. → You miss that one object is marked `-/+`, so the old one is destroyed, together with any data inside it.",
+        "vi": "Chỉ đọc dòng `Plan: 1 to add, 1 to destroy` rồi duyệt. → Bạn bỏ sót việc một object được đánh dấu `-/+`, nên object cũ bị xóa, cùng mọi dữ liệu bên trong."
+      },
+      {
+        "kind": "read-symbols",
+        "en": "Read each resource line and its symbol, and find the argument that forces the replacement. → You can change the code to an in-place update, or approve the replacement knowingly.",
+        "vi": "Đọc từng dòng resource cùng ký hiệu của nó, và tìm đối số buộc phải thay thế. → Bạn có thể sửa code để thành cập nhật tại chỗ, hoặc duyệt việc thay thế một cách có chủ đích."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Plan commands and how to read the output",
+        "vi": "Các lệnh plan và cách đọc kết quả"
+      },
+      "code": "terraform plan -out=tfplan                  # propose changes and save them\nterraform show tfplan                       # read the saved plan again\nterraform plan -refresh-only                # only sync state with changes made outside Terraform\nterraform plan -destroy                     # preview a destroy\nterraform plan -replace=aws_instance.test   # force one object to be recreated\nterraform plan -detailed-exitcode           # exit code 0: no changes, 1: error, 2: changes\n\n# how a line in the output starts:\n#   + create             a new object\n#   ~ update in-place    same object, changed attributes\n#   - destroy            the object is removed\n#   -/+ replace          destroy, then create"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 860 250\" role=\"img\" aria-label=\"terraform plan compares the configuration, the state and the real objects. It proposes changes marked plus for create, tilde for update in place, minus for destroy and minus slash plus for replace, and changes nothing. With the out flag it also writes a saved plan file.\"><defs><marker id=\"arw-tf-plan\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker></defs><text x=\"430\" y=\"24\" text-anchor=\"middle\" class=\"dg-title\">WHAT PLAN COMPARES AND PROPOSES</text><rect x=\"20\" y=\"44\" width=\"200\" height=\"50\" rx=\"9\" class=\"dg-node\"/><text x=\"120\" y=\"65\" text-anchor=\"middle\" class=\"dg-t\">Configuration</text><text x=\"120\" y=\"82\" text-anchor=\"middle\" class=\"dg-t\">what you want</text><rect x=\"20\" y=\"114\" width=\"200\" height=\"50\" rx=\"9\" class=\"dg-node\"/><text x=\"120\" y=\"135\" text-anchor=\"middle\" class=\"dg-t\">State</text><text x=\"120\" y=\"152\" text-anchor=\"middle\" class=\"dg-t\">what Terraform recorded</text><rect x=\"20\" y=\"184\" width=\"200\" height=\"50\" rx=\"9\" class=\"dg-node\"/><text x=\"120\" y=\"205\" text-anchor=\"middle\" class=\"dg-t\">Real objects</text><text x=\"120\" y=\"222\" text-anchor=\"middle\" class=\"dg-t\">read during refresh</text><rect x=\"320\" y=\"104\" width=\"200\" height=\"70\" rx=\"9\" class=\"dg-em\"/><text x=\"420\" y=\"134\" text-anchor=\"middle\" class=\"dg-t\">terraform plan</text><text x=\"420\" y=\"152\" text-anchor=\"middle\" class=\"dg-t\">proposes, changes nothing</text><rect x=\"580\" y=\"44\" width=\"260\" height=\"74\" rx=\"9\" class=\"dg-node\"/><text x=\"710\" y=\"66\" text-anchor=\"middle\" class=\"dg-t\">Proposed changes</text><text x=\"710\" y=\"84\" text-anchor=\"middle\" class=\"dg-t\">+ create, ~ update in place</text><text x=\"710\" y=\"102\" text-anchor=\"middle\" class=\"dg-t\">- destroy, -/+ replace</text><rect x=\"580\" y=\"150\" width=\"260\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"710\" y=\"173\" text-anchor=\"middle\" class=\"dg-t\">Saved plan file</text><text x=\"710\" y=\"190\" text-anchor=\"middle\" class=\"dg-t\">written only with -out</text><path class=\"dg-arw\" d=\"M220,69 L318,122\" marker-end=\"url(#arw-tf-plan)\"/><path class=\"dg-arw\" d=\"M220,139 L318,139\" marker-end=\"url(#arw-tf-plan)\"/><path class=\"dg-arw\" d=\"M220,209 L318,156\" marker-end=\"url(#arw-tf-plan)\"/><path class=\"dg-arw\" d=\"M520,125 L578,81\" marker-end=\"url(#arw-tf-plan)\"/><path class=\"dg-arw\" d=\"M520,153 L578,178\" marker-end=\"url(#arw-tf-plan)\"/></svg>",
+  "dgvi": {
+    "aria": "terraform plan so sánh cấu hình, state và các object thật. Nó đề xuất các thay đổi đánh dấu dấu cộng cho tạo, dấu ngã cho sửa tại chỗ, dấu trừ cho xóa và dấu trừ gạch chéo cộng cho thay thế, và không đổi gì. Với cờ out, nó còn ghi ra một file plan đã lưu.",
+    "t": [
+      "PLAN SO SÁNH VÀ ĐỀ XUẤT GÌ",
+      "Cấu hình",
+      "điều bạn muốn",
+      "State",
+      "điều Terraform đã ghi",
+      "Object thật",
+      "đọc khi refresh",
+      "terraform plan",
+      "đề xuất, chưa đổi gì",
+      "Thay đổi đề xuất",
+      "+ tạo, ~ sửa tại chỗ",
+      "- xóa, -/+ thay thế",
+      "File plan đã lưu",
+      "chỉ có khi dùng -out"
+    ]
+  },
+  "handson": "ans-01",
+  "handsonNote": {
+    "en": "Step 3 of the lab runs `terraform plan -out=tfplan` and should end with `Plan: 18 to add, 0 to change, 0 to destroy`; on a first run every resource line starts with `+`. After step 4, when the objects exist, try the README's break-it items: change the subnet `Name` tag and plan to see `~` with `1 to change`, then change `cidr_block` and plan, without applying, to see `-/+`. Put each edit back before moving on.",
+    "vi": "Bước 3 của lab chạy `terraform plan -out=tfplan` và phải kết thúc bằng `Plan: 18 to add, 0 to change, 0 to destroy`; ở lần chạy đầu, mọi dòng resource bắt đầu bằng `+`. Sau bước 4, khi các object đã tồn tại, hãy thử các mục gây lỗi trong README: đổi tag `Name` của subnet rồi plan để thấy `~` với `1 to change`, sau đó đổi `cidr_block` rồi plan, không apply, để thấy `-/+`. Sửa lại từng thay đổi trước khi đi tiếp."
+  },
+  "questionIds": [
+    "tfa-041",
+    "tfa-042",
+    "tfa-043",
+    "tfa-044"
+  ]
+}

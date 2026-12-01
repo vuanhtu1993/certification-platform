@@ -1,0 +1,114 @@
+{
+  "cert": "ccdv",
+  "domain": 8,
+  "task": "8.2",
+  "status": "ready",
+  "slug": "mcp",
+  "domainLabel": {
+    "en": "Tools and MCPs",
+    "vi": "Tool và MCP"
+  },
+  "objective": {
+    "en": "MCP Server Development",
+    "vi": "Phát triển MCP server"
+  },
+  "weight": "2.1%",
+  "title": {
+    "en": "MCP architecture",
+    "vi": "Kiến trúc MCP"
+  },
+  "lead": {
+    "en": "Before MCP, every team wrote its own one-off glue code to connect Claude to an internal system; MCP turns that glue into a reusable server any Claude app can plug into.",
+    "vi": "Trước MCP, mỗi team tự viết code kết nối riêng lẻ để nối Claude với một hệ thống nội bộ; MCP biến đoạn code đó thành một server dùng lại được, ứng dụng Claude nào cũng có thể cắm vào."
+  },
+  "guideQuote": "MCP server development practices, including server authoring, deployment, integration with Claude applications, MCP resources, tools, and prompts, and communication patterns (stdio, sockets, client vs. server).",
+  "mechanism": {
+    "en": [
+      {
+        "h": "The problem before MCP",
+        "p": "Before the Model Context Protocol, if three different Claude applications all needed to query the same internal ticketing system, each one wrote and maintained its own custom tool for it — three copies of the same integration logic, drifting apart over time. MCP standardizes that integration once, as a separate program other applications can simply connect to."
+      },
+      {
+        "h": "Client and server, not one program",
+        "p": "A host application — Claude Code, Claude Desktop, or your own backend — contains an MCP client. The client opens a connection to one or more MCP servers, which are separate programs, often built and maintained by a different team, that expose capabilities through the protocol rather than being baked into the host itself."
+      },
+      {
+        "h": "Two transports, matched to where the server lives",
+        "p": "A local MCP server runs as a subprocess on your own machine and talks to its client over stdio — standard input and output, no network involved. A server hosted elsewhere for many users to share instead uses the Streamable HTTP transport, reachable over the network by multiple clients at once."
+      },
+      {
+        "h": "What a server actually exposes",
+        "p": "Whichever transport it uses, an MCP server can expose three kinds of capability: tools (functions Claude can call, like the custom tools you'd write by hand), resources (addressable, typically read-only context such as a file the host fetches and adds to the conversation), and prompts (reusable, often user-triggered templates, such as one surfaced as a slash command). A single server is free to expose all three at once."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Vấn đề trước khi có MCP",
+        "p": "Trước Model Context Protocol, nếu ba ứng dụng Claude khác nhau đều cần truy vấn cùng một hệ thống ticketing nội bộ, mỗi ứng dụng tự viết và tự bảo trì một custom tool riêng cho việc đó — ba bản sao của cùng một logic tích hợp, dần lệch nhau theo thời gian. MCP chuẩn hoá việc tích hợp đó một lần duy nhất, thành một chương trình riêng mà ứng dụng khác chỉ cần kết nối vào."
+      },
+      {
+        "h": "Client và server, không phải một chương trình",
+        "p": "Một ứng dụng host — Claude Code, Claude Desktop, hay backend của riêng bạn — chứa một MCP client. Client này mở kết nối tới một hoặc nhiều MCP server, vốn là những chương trình riêng biệt, thường do một team khác xây và bảo trì, cấp năng lực qua giao thức thay vì được nhúng cứng vào chính host."
+      },
+      {
+        "h": "Hai transport, khớp với nơi server sống",
+        "p": "Một MCP server local chạy như một subprocess ngay trên máy bạn và nói chuyện với client của nó qua stdio — standard input/output, không liên quan tới mạng. Một server được host ở nơi khác cho nhiều người dùng chung thì dùng transport Streamable HTTP, truy cập được qua mạng bởi nhiều client cùng lúc."
+      },
+      {
+        "h": "Một server thực sự cấp ra những gì",
+        "p": "Dù dùng transport nào, một MCP server có thể cấp ba loại năng lực: tools (hàm Claude có thể gọi, giống custom tool bạn tự viết tay), resources (dữ liệu ngữ cảnh có địa chỉ, thường chỉ đọc, như một file mà host lấy về và đưa vào hội thoại), và prompts (mẫu tin nhắn dựng sẵn, tái dùng được, thường do người dùng kích hoạt, như khi được cấp ra dưới dạng slash command). Một server hoàn toàn có thể cấp cả ba cùng lúc."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "The diagram shows the same client fanning out over two transports — stdio for a server on your own machine, Streamable HTTP for one shared over the network — and both kinds of server converging on the same three capability types the protocol defines.",
+      "vi": "Sơ đồ cho thấy cùng một client toả ra qua hai transport — stdio cho server ngay trên máy bạn, Streamable HTTP cho server dùng chung qua mạng — và cả hai loại server đều hội tụ về đúng ba loại năng lực mà giao thức định nghĩa."
+    },
+    "examples": [
+      {
+        "kind": "local server",
+        "en": "An MCP server that reads and edits files on your laptop for Claude Code runs as a subprocess your editor starts directly — stdio, no network, no separate deployment.",
+        "vi": "Một MCP server đọc và sửa file trên laptop của bạn cho Claude Code chạy như một subprocess do chính editor khởi động trực tiếp — stdio, không mạng, không cần triển khai riêng."
+      },
+      {
+        "kind": "remote server",
+        "en": "A company-wide MCP server exposing the internal ticketing system runs once on shared infrastructure over Streamable HTTP, so every Claude app in the company connects to the same instance instead of reimplementing it.",
+        "vi": "Một MCP server dùng chung toàn công ty, cấp quyền truy cập hệ thống ticketing nội bộ, chạy đúng một lần trên hạ tầng dùng chung qua Streamable HTTP, để mọi ứng dụng Claude trong công ty nối vào cùng một instance thay vì viết lại."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Connecting to an MCP server, in pseudocode",
+        "vi": "Kết nối tới một MCP server, dạng mã giả"
+      },
+      "code": "# Local server: your host launches it as a subprocess\nclient.connect(transport=\"stdio\", command=[\"python\", \"ticket_server.py\"])\n\n# Remote server: your host reaches it over the network\nclient.connect(transport=\"http\", url=\"https://mcp.company.com/tickets\")\n\ntools = client.list_tools()          # same call, either transport\nresult = client.call_tool(\"get_ticket\", {\"id\": \"T-4821\"})"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 760 320\" role=\"img\" aria-label=\"An MCP client inside a host application, such as Claude Code or Claude Desktop, connects over stdio to a local server or over Streamable HTTP to a remote server; either kind of server can expose tools, resources, and prompts through the same protocol.\">\n<defs>\n<marker id=\"arw-mcp\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n</defs>\n<text x=\"380\" y=\"20\" text-anchor=\"middle\" class=\"dg-title\">MODEL CONTEXT PROTOCOL</text>\n\n<rect x=\"30\" y=\"140\" width=\"190\" height=\"60\" rx=\"10\" class=\"dg-node\"/>\n<text x=\"125\" y=\"164\" text-anchor=\"middle\" class=\"dg-t\">Host app</text>\n<text x=\"125\" y=\"181\" text-anchor=\"middle\" class=\"dg-t\">→ MCP client</text>\n\n<rect x=\"370\" y=\"40\" width=\"190\" height=\"60\" rx=\"10\" class=\"dg-node\"/>\n<text x=\"465\" y=\"64\" text-anchor=\"middle\" class=\"dg-t\">Local MCP server</text>\n<text x=\"465\" y=\"81\" text-anchor=\"middle\" class=\"dg-t\">stdio · subprocess</text>\n\n<rect x=\"370\" y=\"240\" width=\"190\" height=\"60\" rx=\"10\" class=\"dg-node\"/>\n<text x=\"465\" y=\"264\" text-anchor=\"middle\" class=\"dg-t\">Remote MCP server</text>\n<text x=\"465\" y=\"281\" text-anchor=\"middle\" class=\"dg-t\">Streamable HTTP</text>\n\n<rect x=\"610\" y=\"135\" width=\"140\" height=\"75\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"680\" y=\"160\" text-anchor=\"middle\" class=\"dg-t\">tools</text>\n<text x=\"680\" y=\"178\" text-anchor=\"middle\" class=\"dg-t\">resources</text>\n<text x=\"680\" y=\"196\" text-anchor=\"middle\" class=\"dg-t\">prompts</text>\n\n<path class=\"dg-arw\" d=\"M220,168 L370,72\" marker-end=\"url(#arw-mcp)\"/>\n<text x=\"300\" y=\"134\" class=\"dg-lbl\">stdio</text>\n\n<path class=\"dg-arw\" d=\"M220,172 L370,268\" marker-end=\"url(#arw-mcp)\"/>\n<text x=\"300\" y=\"215\" class=\"dg-lbl\">Streamable HTTP</text>\n\n<path class=\"dg-arw\" d=\"M560,70 L610,160\" marker-end=\"url(#arw-mcp)\"/>\n<path class=\"dg-arw\" d=\"M560,270 L610,185\" marker-end=\"url(#arw-mcp)\"/>\n<text x=\"548\" y=\"150\" text-anchor=\"middle\" class=\"dg-lbl\">exposes</text>\n</svg>",
+  "questionIds": [
+    "ccdv-142",
+    "ccdv-143",
+    "ccdv-144",
+    "ccdv-146",
+    "ccdv-148"
+  ],
+  "dgvi": {
+    "aria": "Một MCP client bên trong một ứng dụng host, như Claude Code hay Claude Desktop, kết nối qua stdio tới một server cục bộ hoặc qua Streamable HTTP tới một server từ xa; cả hai loại server đều có thể cung cấp tools, resources và prompts qua cùng một giao thức.",
+    "t": [
+      "MODEL CONTEXT PROTOCOL",
+      "Host app",
+      "→ MCP client",
+      "MCP server cục bộ",
+      "stdio · subprocess",
+      "MCP server từ xa",
+      "Streamable HTTP",
+      "tools",
+      "resources",
+      "prompts",
+      "stdio",
+      "Streamable HTTP",
+      "cung cấp"
+    ]
+  }
+}

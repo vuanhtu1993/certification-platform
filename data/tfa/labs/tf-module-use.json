@@ -1,0 +1,116 @@
+{
+  "cert": "tfa",
+  "domain": 5,
+  "task": "5.3",
+  "code": "5c",
+  "status": "ready",
+  "slug": "tf-module-use",
+  "domainLabel": {
+    "en": "Terraform modules",
+    "vi": "Module Terraform"
+  },
+  "objective": {
+    "en": "Use modules in configuration",
+    "vi": "Dùng module trong cấu hình"
+  },
+  "title": {
+    "en": "Calling a module once or many times",
+    "vi": "Gọi một module một lần hay nhiều lần"
+  },
+  "lead": {
+    "en": "A `module` block calls a module: you give it a source, set its inputs as arguments and read its outputs, and `for_each` or `count` can call it many times.",
+    "vi": "Một `module` block gọi một module: bạn đưa cho nó một source, gán đầu vào bằng đối số và đọc output của nó; `for_each` hoặc `count` có thể gọi nó nhiều lần."
+  },
+  "guideQuote": "Use modules in configuration",
+  "mechanism": {
+    "en": [
+      {
+        "h": "The same group of resources, needed again and again",
+        "p": "A VPC with its subnets and route table is a group of resources you may need for several networks. Copying the blocks means that a fix in one copy is forgotten in the others. A module packages the group once, and each `module` block is one call with its own local name and its own inputs."
+      },
+      {
+        "h": "Add the block, init, then use the results",
+        "p": "Write `module \"NAME\" { source = ... }` and give the inputs as arguments. Run `terraform init` so the module is installed, then `plan` and `apply` as usual. The resources inside appear with the module in their address, such as `module.spoke[\"app\"].aws_vpc.main`, and you read outputs with `module.NAME.OUTPUT`."
+      },
+      {
+        "h": "Meta-arguments and providers",
+        "p": "A module block accepts `count`, `for_each`, `providers` and `depends_on`; `count` and `for_each` cannot be combined. With `for_each` you pick an instance by key, `module.spoke[\"app\"].vpc_id`. A child module inherits the default (non-aliased) provider configuration of its parent. Aliased configurations are never inherited: pass them with `providers = { aws = aws.dc }`. Reusable modules should not contain `provider` blocks; those belong in the root module."
+      },
+      {
+        "h": "Easy to mix up",
+        "p": "Adding a module block to a configuration that was already initialized makes `plan` ask you to run `init` again, even for a local folder. `count` gives numeric indexes and `for_each` gives keys, so `module.spoke[0]` and `module.spoke[\"app\"]` are not interchangeable. A module with its own `provider` blocks cannot be used with `count`, `for_each` or `depends_on`. And a module that only wraps a single resource type adds little: the documentation recommends modules for groups of resources that belong together."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Cùng một nhóm resource, cần đi cần lại",
+        "p": "Một VPC cùng các subnet và route table là nhóm resource bạn có thể cần cho nhiều mạng. Chép các block nghĩa là sửa lỗi ở một bản thì quên ở các bản khác. Module gói nhóm đó một lần, và mỗi `module` block là một lần gọi với tên cục bộ và đầu vào riêng."
+      },
+      {
+        "h": "Thêm block, init, rồi dùng kết quả",
+        "p": "Viết `module \"NAME\" { source = ... }` và đưa các đầu vào bằng đối số. Chạy `terraform init` để module được cài, rồi `plan` và `apply` như thường. Các resource bên trong hiện ra kèm module trong địa chỉ, như `module.spoke[\"app\"].aws_vpc.main`, và bạn đọc output bằng `module.NAME.OUTPUT`."
+      },
+      {
+        "h": "Meta-argument và provider",
+        "p": "Module block nhận `count`, `for_each`, `providers` và `depends_on`; `count` và `for_each` không dùng chung được. Với `for_each`, bạn chọn một bản theo khóa, `module.spoke[\"app\"].vpc_id`. Module con kế thừa cấu hình provider mặc định (không alias) của module cha. Cấu hình có alias thì không bao giờ được kế thừa: hãy truyền bằng `providers = { aws = aws.dc }`. Module dùng lại không nên chứa `provider` block; chúng thuộc về module gốc."
+      },
+      {
+        "h": "Chỗ dễ nhầm",
+        "p": "Thêm một module block vào cấu hình đã khởi tạo thì `plan` yêu cầu chạy lại `init`, kể cả với thư mục cục bộ. `count` cho chỉ số số còn `for_each` cho khóa, nên `module.spoke[0]` và `module.spoke[\"app\"]` không thay cho nhau. Module có `provider` block riêng không dùng được với `count`, `for_each` hay `depends_on`. Và module chỉ bọc một loại resource thì ít giá trị: tài liệu khuyên dùng module cho nhóm resource đi cùng nhau."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "Two copies of the same blocks drift apart; one module called twice keeps both networks in step.",
+      "vi": "Hai bản chép của cùng các block sẽ lệch nhau; một module gọi hai lần giữ cả hai mạng đồng bộ."
+    },
+    "examples": [
+      {
+        "kind": "copy-paste",
+        "en": "Copy the VPC, subnet and route table blocks once for `app` and once for `db`. Later, fix a setting in the `app` copy only. → The two networks differ, and nobody notices until something breaks.",
+        "vi": "Chép các block VPC, subnet và route table một bản cho `app` và một bản cho `db`. Sau đó chỉ sửa một thiết lập ở bản `app`. → Hai mạng khác nhau, và không ai biết cho đến khi có sự cố."
+      },
+      {
+        "kind": "module-call",
+        "en": "Write the group once as a module and call it with `for_each` over a map with the keys `app` and `db`. → One fix in the module reaches both instances, and each is read by key.",
+        "vi": "Viết nhóm đó một lần thành module và gọi bằng `for_each` trên một map có hai khóa `app` và `db`. → Một lần sửa trong module đến được cả hai bản, và mỗi bản được đọc theo khóa."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "One module, called once per map key",
+        "vi": "Một module, gọi một lần cho mỗi khóa của map"
+      },
+      "code": "variable \"spokes\" {\n  type = map(object({ cidr = string }))\n  default = {\n    app = { cidr = \"10.202.0.0/16\" }\n    db  = { cidr = \"10.203.0.0/16\" }\n  }\n}\n\nmodule \"spoke\" {\n  source   = \"./modules/spoke_vpc\"\n  for_each = var.spokes\n\n  name = \"demo-${each.key}\"\n  cidr = each.value.cidr\n}\n\n# one instance per key: select it by key\noutput \"app_vpc_id\" {\n  value = module.spoke[\"app\"].vpc_id\n}\n\n# an aliased provider is not inherited: pass it down\nmodule \"dc_side\" {\n  source    = \"./modules/dc\"\n  providers = { aws = aws.dc }\n}\n\n# state address of a resource inside an instance:\n#   module.spoke[\"app\"].aws_vpc.main"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 860 290\" role=\"img\" aria-label=\"One module block with for_each creates one instance of the module per key of a map: an app instance and a db instance. Each instance exposes outputs that the root reads as module dot spoke, key in brackets, dot output name. Both instances inherit the default aws provider configuration instead of defining their own.\"><defs><marker id=\"arw-tf-module-use\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker></defs><text x=\"430\" y=\"24\" text-anchor=\"middle\" class=\"dg-title\">ONE MODULE, MANY CALLS</text><rect x=\"20\" y=\"100\" width=\"200\" height=\"60\" rx=\"9\" class=\"dg-em\"/><text x=\"120\" y=\"124\" text-anchor=\"middle\" class=\"dg-t\">module block</text><text x=\"120\" y=\"141\" text-anchor=\"middle\" class=\"dg-t\">for_each = var.spokes</text><rect x=\"330\" y=\"50\" width=\"220\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"440\" y=\"73\" text-anchor=\"middle\" class=\"dg-t\">instance app</text><text x=\"440\" y=\"90\" text-anchor=\"middle\" class=\"dg-t\">module.spoke[\"app\"]</text><rect x=\"330\" y=\"150\" width=\"220\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"440\" y=\"173\" text-anchor=\"middle\" class=\"dg-t\">instance db</text><text x=\"440\" y=\"190\" text-anchor=\"middle\" class=\"dg-t\">module.spoke[\"db\"]</text><rect x=\"640\" y=\"100\" width=\"200\" height=\"60\" rx=\"9\" class=\"dg-node\"/><text x=\"740\" y=\"124\" text-anchor=\"middle\" class=\"dg-t\">outputs</text><text x=\"740\" y=\"141\" text-anchor=\"middle\" class=\"dg-t\">module.spoke[KEY].vpc_id</text><rect x=\"330\" y=\"230\" width=\"220\" height=\"44\" rx=\"9\" class=\"dg-node\"/><text x=\"440\" y=\"249\" text-anchor=\"middle\" class=\"dg-t\">default aws provider</text><text x=\"440\" y=\"265\" text-anchor=\"middle\" class=\"dg-t\">inherited, not redefined</text><path class=\"dg-arw\" marker-end=\"url(#arw-tf-module-use)\" d=\"M220,120 L328,80\"/><path class=\"dg-arw\" marker-end=\"url(#arw-tf-module-use)\" d=\"M220,140 L328,178\"/><path class=\"dg-arw\" marker-end=\"url(#arw-tf-module-use)\" d=\"M550,80 L638,120\"/><path class=\"dg-arw\" marker-end=\"url(#arw-tf-module-use)\" d=\"M550,178 L638,140\"/><path class=\"dg-arw\" marker-end=\"url(#arw-tf-module-use)\" d=\"M440,230 L440,208\"/></svg>",
+  "dgvi": {
+    "aria": "Một module block có for_each tạo một bản của module cho mỗi khóa của map: một bản app và một bản db. Mỗi bản công khai các output mà module gốc đọc bằng module.spoke, khóa trong ngoặc vuông, rồi tên output. Cả hai bản kế thừa cấu hình provider aws mặc định thay vì tự định nghĩa.",
+    "t": [
+      "MỘT MODULE, NHIỀU LẦN GỌI",
+      "module block",
+      "for_each = var.spokes",
+      "bản app",
+      "module.spoke[\"app\"]",
+      "bản db",
+      "module.spoke[\"db\"]",
+      "output",
+      "module.spoke[KHÓA].vpc_id",
+      "provider aws mặc định",
+      "kế thừa, không khai báo lại"
+    ]
+  },
+  "handson": "ans-02",
+  "handsonNote": {
+    "en": "In the lab, `network.tf` calls the local module `./modules/spoke_vpc` with `for_each = var.spokes`, which gives an `app` instance and a `db` instance, and step 2 of the lab, with `terraform init`, is what installs it. Look at how `tgw.tf` and `compute.tf` select an instance by key with `module.spoke[each.key]`, and at `depends_on = [module.spoke, ...]` in `compute.tf`, where a whole module is a dependency. After the apply, an extra read-only command that is not in the lab steps, `terraform state list`, shows addresses such as `module.spoke[\"app\"].aws_vpc.main` (PowerShell needs the inner quotes escaped).",
+    "vi": "Trong lab, `network.tf` gọi module cục bộ `./modules/spoke_vpc` với `for_each = var.spokes`, cho ra một bản `app` và một bản `db`, và bước 2 của lab, với `terraform init`, là bước cài module đó. Hãy xem `tgw.tf` và `compute.tf` chọn một bản theo khóa bằng `module.spoke[each.key]`, và `depends_on = [module.spoke, ...]` trong `compute.tf`, nơi cả một module là một phụ thuộc. Sau khi apply, một lệnh chỉ đọc không có trong các bước của lab, `terraform state list`, hiện các địa chỉ như `module.spoke[\"app\"].aws_vpc.main` (PowerShell cần thoát dấu nháy bên trong)."
+  },
+  "questionIds": [
+    "tfa-099",
+    "tfa-100",
+    "tfa-101",
+    "tfa-102"
+  ]
+}

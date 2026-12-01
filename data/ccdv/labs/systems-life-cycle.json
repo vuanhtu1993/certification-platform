@@ -1,0 +1,112 @@
+{
+  "cert": "ccdv",
+  "domain": 2,
+  "task": "2.2",
+  "status": "ready",
+  "slug": "systems-life-cycle",
+  "domainLabel": {
+    "en": "Applications and Integration",
+    "vi": "Ứng dụng và tích hợp"
+  },
+  "objective": {
+    "en": "Systems Life Cycle",
+    "vi": "Vòng đời hệ thống"
+  },
+  "weight": "2.8%",
+  "title": {
+    "en": "Systems life cycle for a Claude application",
+    "vi": "Vòng đời hệ thống của một ứng dụng Claude"
+  },
+  "lead": {
+    "en": "A Claude application's story doesn't end at launch — the exam expects you to place any team activity, from a requirements workshop to revoking an old API key, into the right phase of the system's life cycle.",
+    "vi": "Câu chuyện của một ứng dụng Claude không kết thúc ở lúc launch — đề thi mong bạn xếp đúng mọi hoạt động của team, từ một buổi workshop thu thập yêu cầu tới việc thu hồi một API key cũ, vào đúng giai đoạn trong vòng đời hệ thống."
+  },
+  "guideQuote": "Systems life cycle management concepts and frameworks used to develop, implement, operate, and maintain IT systems.",
+  "mechanism": {
+    "en": [
+      {
+        "h": "Develop and build/test come before any real user",
+        "p": "This is where the prompt gets written and iterated on, and where a test suite or evaluation set first proves the system's behavior — all of it happens before the application takes its first real request."
+      },
+      {
+        "h": "Deploy/implement moves a tested change in gradually, not all at once",
+        "p": "A revised prompt or agent version goes out to a small, controlled share of live traffic first — 5% for a week, say — and only reaches 100% after its outcomes have been compared against the version it's replacing. That staged rollout is what deploy/implement looks like."
+      },
+      {
+        "h": "Operate and maintain are two different, ongoing jobs",
+        "p": "Operate is watching: tracking latency, cost per conversation, and output quality continuously once the system is live, so drift shows up while it's still small. Maintain is acting on what operate found — a tested, regression-checked patch to the prompt or a deliberate move to a newer model version, not an unplanned edit."
+      },
+      {
+        "h": "Retire closes the system out, on purpose",
+        "p": "When a system has no remaining active users, retiring it means revoking its credentials, archiving its prompt and configuration history, confirming nothing still depends on it, and formally decommissioning the deployment — leaving an audit trail instead of just letting it quietly stop being called."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Develop và build/test diễn ra trước khi có người dùng thật nào",
+        "p": "Đây là lúc prompt được viết và chỉnh sửa, và là lúc một bộ test hoặc evaluation lần đầu chứng minh được hành vi của hệ thống — tất cả xảy ra trước khi ứng dụng nhận request thật đầu tiên."
+      },
+      {
+        "h": "Deploy/implement đưa một thay đổi đã kiểm thử vào dần dần, không phải một lần",
+        "p": "Một prompt hay một phiên bản agent đã sửa được đưa ra trước cho một phần traffic thật nhỏ, có kiểm soát — chẳng hạn 5% trong một tuần — và chỉ đạt 100% sau khi kết quả của nó đã được so sánh với phiên bản nó đang thay thế. Đó chính là hình ảnh của staged rollout trong deploy/implement."
+      },
+      {
+        "h": "Operate và maintain là hai công việc khác nhau, đều diễn ra liên tục",
+        "p": "Operate là quan sát: theo dõi liên tục latency, cost mỗi cuộc hội thoại, và chất lượng output một khi hệ thống đã chạy thật, để sự trôi dạt lộ ra khi nó còn nhỏ. Maintain là hành động dựa trên những gì operate phát hiện — một bản vá đã kiểm thử, đã regression-test cho prompt, hoặc một lần chuyển sang phiên bản model mới có chủ đích, không phải một chỉnh sửa tuỳ hứng."
+      },
+      {
+        "h": "Retire đóng hệ thống lại, một cách có chủ đích",
+        "p": "Khi một hệ thống không còn người dùng nào đang hoạt động, khai tử nó nghĩa là thu hồi credential, lưu trữ lịch sử prompt và cấu hình, xác nhận không còn gì phụ thuộc vào nó, và chính thức decommission deployment — để lại một dấu vết audit thay vì chỉ lặng lẽ ngừng gọi nó."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "The same system, followed end to end: built and tested before anyone depends on it, rolled out a slice of traffic at a time, watched and patched while it runs, and finally closed out on purpose instead of just abandoned.",
+      "vi": "Cùng một hệ thống, theo dõi từ đầu đến cuối: được xây và test trước khi ai phụ thuộc vào nó, rollout từng phần traffic một, được theo dõi và vá trong lúc chạy, và cuối cùng đóng lại có chủ đích thay vì bị bỏ mặc."
+    },
+    "examples": [
+      {
+        "kind": "missed",
+        "en": "A support agent's team considers the project finished once it passes its pre-launch test suite, with no dashboard tracking cost afterward. Six months later, cost per conversation has tripled and nobody notices until a budget review — because the operate phase's continuous monitoring was never set up.",
+        "vi": "Team của một support agent coi dự án đã xong ngay khi nó vượt qua bộ test trước launch, không có dashboard nào theo dõi chi phí sau đó. Sáu tháng sau, chi phí mỗi cuộc hội thoại tăng gấp ba mà không ai nhận ra cho tới một buổi review ngân sách — vì việc giám sát liên tục của giai đoạn operate chưa từng được thiết lập."
+      },
+      {
+        "kind": "closed",
+        "en": "An old ticket-triage agent with no remaining users gets its API credentials revoked, its prompt and configuration history archived, a confirmed check that no other system still calls it, and a formal decommission — a clean retire instead of a system quietly left running for no one.",
+        "vi": "Một agent phân loại ticket cũ không còn người dùng nào được thu hồi API credential, lưu trữ lịch sử prompt và cấu hình, xác nhận không còn hệ thống nào khác gọi tới nó, và chính thức decommission — một lần retire sạch sẽ thay vì một hệ thống lặng lẽ chạy tiếp mà chẳng phục vụ ai."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "One system's life cycle, in pseudocode markers",
+        "vi": "Vòng đời một hệ thống, dạng mã giả đánh dấu từng giai đoạn"
+      },
+      "code": "# develop -> build/test: prove behavior before real users\nrun(eval_suite, agent_v1)\n\n# deploy/implement: staged rollout, not a big-bang cutover\nroute(5%, agent_v2); compare(agent_v1, agent_v2, days=7)\nroute(100%, agent_v2)\n\n# operate: continuous, not one-time\ntrack(latency, cost_per_conversation, output_quality)\n\n# maintain: a controlled response to what operate found\npatch(system_prompt, fix=edge_case); regression_test(); rollout()\n\n# retire: close it out, don't just stop calling it\nrevoke(api_credentials); archive(prompt_history); decommission()"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 800 280\" role=\"img\" aria-label=\"Build/test flows into a staged deploy rollout, which flows into an operate phase that continuously monitors the system; operate and maintain loop against each other as monitoring triggers tested patches, and both eventually feed into a deliberate retire step.\">\n<defs>\n<marker id=\"arw-systems-life-cycle\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n<marker id=\"arwA-systems-life-cycle\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" class=\"dg-hl-fill\"/></marker>\n</defs>\n<rect x=\"10\" y=\"120\" width=\"185\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"102\" y=\"141\" text-anchor=\"middle\" class=\"dg-t\">Build / test</text>\n<text x=\"102\" y=\"157\" text-anchor=\"middle\" class=\"dg-lbl\">prove behavior first</text>\n<rect x=\"205\" y=\"120\" width=\"165\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"287\" y=\"141\" text-anchor=\"middle\" class=\"dg-t\">Deploy: staged</text>\n<text x=\"287\" y=\"157\" text-anchor=\"middle\" class=\"dg-lbl\">rollout, 5% → 100%</text>\n<rect x=\"435\" y=\"40\" width=\"165\" height=\"60\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"517\" y=\"64\" text-anchor=\"middle\" class=\"dg-t\">Operate</text>\n<text x=\"517\" y=\"80\" text-anchor=\"middle\" class=\"dg-lbl\">continuous monitoring</text>\n<rect x=\"435\" y=\"200\" width=\"195\" height=\"60\" rx=\"10\" class=\"dg-node\"/>\n<text x=\"532\" y=\"224\" text-anchor=\"middle\" class=\"dg-t\">Maintain</text>\n<text x=\"532\" y=\"240\" text-anchor=\"middle\" class=\"dg-lbl\">tested, controlled patch</text>\n<rect x=\"650\" y=\"120\" width=\"140\" height=\"60\" rx=\"10\" class=\"dg-node\"/>\n<text x=\"720\" y=\"144\" text-anchor=\"middle\" class=\"dg-t\">Retire</text>\n<text x=\"720\" y=\"160\" text-anchor=\"middle\" class=\"dg-lbl\">revoke, archive</text>\n<path class=\"dg-arw\" d=\"M195,145 L205,145\" marker-end=\"url(#arw-systems-life-cycle)\"/>\n<path class=\"dg-arw\" d=\"M235,120 L235,70 L435,70\" marker-end=\"url(#arw-systems-life-cycle)\"/>\n<path class=\"dg-arw\" d=\"M260,170 L260,210 L435,210\" marker-end=\"url(#arw-systems-life-cycle)\"/>\n<path class=\"dg-hl\" d=\"M435,215 L400,215 L400,85 L435,85\" marker-end=\"url(#arwA-systems-life-cycle)\"/>\n<text x=\"392\" y=\"108\" text-anchor=\"end\" class=\"dg-lbl hl\">loop: patch, re-watch</text>\n<path class=\"dg-arw\" d=\"M600,70 L720,70 L720,120\" marker-end=\"url(#arw-systems-life-cycle)\"/>\n<path class=\"dg-arw\" d=\"M630,230 L720,230 L720,180\" marker-end=\"url(#arw-systems-life-cycle)\"/>\n<text x=\"660\" y=\"58\" text-anchor=\"middle\" class=\"dg-lbl\">no users left</text>\n</svg>",
+  "questionIds": [
+    "ccdv-067",
+    "ccdv-068",
+    "ccdv-069",
+    "ccdv-070"
+  ],
+  "dgvi": {
+    "aria": "Build/test chảy vào một rollout deploy theo giai đoạn, chảy tiếp vào một pha operate liên tục theo dõi hệ thống; operate và maintain lặp qua lại với nhau khi monitoring kích hoạt các bản vá đã kiểm thử, và cả hai cuối cùng đổ vào một bước retire có chủ đích.",
+    "t": [
+      "Build / test",
+      "chứng minh hành vi trước",
+      "Deploy: dần dần",
+      "rollout, 5% → 100%",
+      "Operate",
+      "theo dõi liên tục",
+      "Maintain",
+      "vá đã kiểm thử, có kiểm soát",
+      "Retire",
+      "thu hồi, lưu trữ",
+      "lặp: vá, theo dõi lại",
+      "hết người dùng"
+    ]
+  }
+}

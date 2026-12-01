@@ -1,0 +1,118 @@
+{
+  "cert": "ccdv",
+  "domain": 2,
+  "task": "2.4",
+  "status": "ready",
+  "slug": "software-engineering-foundations",
+  "domainLabel": {
+    "en": "Applications and Integration",
+    "vi": "Ứng dụng và tích hợp"
+  },
+  "objective": {
+    "en": "Software Engineering Foundations",
+    "vi": "Nền tảng kỹ thuật phần mềm"
+  },
+  "weight": "7.4%",
+  "title": {
+    "en": "Software engineering foundations behind a Claude app",
+    "vi": "Nền tảng kỹ thuật phần mềm đứng sau một ứng dụng Claude"
+  },
+  "lead": {
+    "en": "None of this is Claude-specific — it's the ordinary software engineering discipline every Claude integration sits on top of, and the exam checks that foundation directly, not just how you prompt the model.",
+    "vi": "Không có gì trong đây là đặc thù của Claude — đây là kỷ luật kỹ thuật phần mềm thông thường mà mọi tích hợp Claude đứng trên đó, và đề thi kiểm tra trực tiếp nền tảng này, không chỉ cách bạn prompt model."
+  },
+  "guideQuote": "Core software engineering principles and practices, including REST APIs, JSON, asynchronous programming, version control, SDLC integration, code review, and small- and large-scale refactoring.",
+  "mechanism": {
+    "en": [
+      {
+        "h": "A retry needs an idempotency key, not just a retry",
+        "p": "A REST call that has a side effect — charging a card, creating a shipping label — is not automatically safe to send twice. When a response is lost to a timeout, the first attempt may have already succeeded; attaching a client-generated idempotency key lets the receiving API recognize a retry of the same operation and return the original result instead of repeating the side effect."
+      },
+      {
+        "h": "Validate JSON at the boundary, before business logic touches it",
+        "p": "JSON only guarantees a fixed set of syntactic types — a field your code expects as a number can still arrive as the string \"null\". Checking the parsed response against an expected shape right where it enters your system, and rejecting or flagging what doesn't match, stops a malformed field from silently propagating into logic that assumes it's already valid."
+      },
+      {
+        "h": "Independent calls belong in parallel, not in a queue",
+        "p": "When three REST calls don't depend on each other's results, issuing them as concurrent, non-blocking requests and waiting for all three cuts the total wait to roughly the slowest single call, instead of paying the sum of all three latencies one after another."
+      },
+      {
+        "h": "Small commits, focused review, and tests before refactoring — the same discipline, three places",
+        "p": "Short-lived branches merged frequently through a reviewed pull request keep a codebase's history readable and conflicts small; a reviewer's attention is worth the most on logic and error handling, since a linter already enforces style. And before any large-scale refactor — splitting a bloated module apart without changing what it does — a test suite that already exercises its current behavior is the only reliable way to confirm nothing broke."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Thử lại (retry) cần một idempotency key, không chỉ đơn giản là gọi lại",
+        "p": "Một lời gọi REST có tác dụng phụ — trừ tiền thẻ, tạo nhãn vận chuyển — không tự nhiên an toàn khi gửi hai lần. Khi một phản hồi bị mất vì timeout, lần gọi đầu có thể đã thành công; gắn một idempotency key do client sinh ra giúp API phía nhận nhận diện đây là lần thử lại của cùng một thao tác và trả về đúng kết quả cũ thay vì lặp lại tác dụng phụ."
+      },
+      {
+        "h": "Validate JSON ngay tại ranh giới, trước khi business logic chạm vào nó",
+        "p": "JSON chỉ đảm bảo một tập kiểu cố định về mặt cú pháp — một trường code của bạn mong đợi là số vẫn có thể đến dưới dạng chuỗi \"null\". Kiểm tra dữ liệu đã parse theo đúng hình dạng mong đợi ngay tại nơi nó vào hệ thống, rồi từ chối hoặc gắn cờ những gì không khớp, ngăn một trường sai định dạng âm thầm lan vào logic vốn mặc định dữ liệu đã hợp lệ."
+      },
+      {
+        "h": "Các lời gọi độc lập nên chạy song song, không phải xếp hàng",
+        "p": "Khi ba lời gọi REST không phụ thuộc kết quả của nhau, phát chúng thành các request đồng thời, không chặn, rồi chờ cả ba hoàn tất giảm tổng thời gian chờ xuống xấp xỉ độ trễ của lời gọi chậm nhất, thay vì phải trả tổng độ trễ của cả ba lần lượt."
+      },
+      {
+        "h": "Commit nhỏ, review tập trung, và test trước khi refactor — cùng một kỷ luật, ba nơi khác nhau",
+        "p": "Các nhánh ngắn hạn được merge thường xuyên qua một pull request có review giữ cho lịch sử codebase dễ đọc và xung đột nhỏ; sự chú ý của một reviewer đáng giá nhất khi dồn vào logic và xử lý lỗi, vì style đã có linter tự lo. Và trước bất kỳ đợt refactor quy mô lớn nào — tách một module phình to mà không đổi việc nó làm — một bộ test đã kiểm tra hành vi hiện tại là cách duy nhất đáng tin để xác nhận không có gì bị hỏng."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "The same request path, traced through three engineering habits at once: the incoming payload gets validated before logic touches it, independent downstream calls fire concurrently instead of one after another, and the side-effecting one carries an idempotency key so a lost response never turns into a duplicate.",
+      "vi": "Cùng một đường đi của request, theo dõi qua ba thói quen kỹ thuật cùng lúc: dữ liệu đến được validate trước khi logic chạm vào, các lời gọi downstream độc lập chạy đồng thời thay vì lần lượt, và lời gọi có tác dụng phụ mang theo idempotency key để một phản hồi bị mất không bao giờ biến thành một lần lặp."
+    },
+    "examples": [
+      {
+        "kind": "unsafe-retry",
+        "en": "A payment call times out and gets retried with the exact same request. The first attempt had actually succeeded before the response was lost, so the customer is charged twice — nothing in the request let the payment API recognize this as a repeat of what it already processed.",
+        "vi": "Một lời gọi thanh toán bị timeout và được thử lại với đúng request cũ. Lần gọi đầu thực ra đã thành công trước khi phản hồi bị mất, nên khách bị trừ tiền hai lần — không có gì trong request giúp API thanh toán nhận ra đây là lặp lại của cái nó đã xử lý rồi."
+      },
+      {
+        "kind": "concurrent-calls",
+        "en": "A backend calling a pricing, an inventory, and a shipping-estimate service one after another pays the sum of all three latencies on every request; issuing the three as concurrent, non-blocking calls and waiting for all of them drops the wait to roughly the slowest one alone.",
+        "vi": "Một backend gọi lần lượt dịch vụ giá, dịch vụ tồn kho, và dịch vụ ước tính vận chuyển phải trả tổng độ trễ của cả ba ở mỗi request; phát cả ba thành lời gọi đồng thời, không chặn, rồi chờ tất cả, giảm thời gian chờ xuống xấp xỉ chỉ còn cái chậm nhất."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Idempotent retry, concurrent calls, validated input",
+        "vi": "Retry idempotent, gọi song song, input đã validate"
+      },
+      "code": "# Validate the payload shape before logic touches it\ndata = parse(response); validate(data, schema=ExpectedShape)\n\n# Independent calls -> concurrent, not sequential\nprice, stock, ship = await gather(\n    get_price(sku), get_stock(sku), get_shipping_estimate(sku))\n\n# Side-effecting call -> idempotency key makes a retry safe\nresp = post(\"/charge\", body=charge,\n            headers={\"Idempotency-Key\": charge.id})\n# a retry with the same key returns the original result, not a new charge"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 800 220\" role=\"img\" aria-label=\"A request is validated against its JSON schema, then fans out into three concurrent read calls and one charge call carrying an idempotency key, before both converge into a single assembled response.\">\n<defs>\n<marker id=\"arw-software-engineering-foundations\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n</defs>\n<rect x=\"10\" y=\"90\" width=\"150\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"85\" y=\"111\" text-anchor=\"middle\" class=\"dg-t\">Request arrives</text>\n<text x=\"85\" y=\"127\" text-anchor=\"middle\" class=\"dg-lbl\">payload from client</text>\n<rect x=\"190\" y=\"90\" width=\"172\" height=\"50\" rx=\"9\" class=\"dg-em\"/>\n<text x=\"276\" y=\"111\" text-anchor=\"middle\" class=\"dg-t\">Validate JSON shape</text>\n<text x=\"276\" y=\"127\" text-anchor=\"middle\" class=\"dg-lbl\">reject/flag mismatch</text>\n<rect x=\"392\" y=\"30\" width=\"195\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"489\" y=\"51\" text-anchor=\"middle\" class=\"dg-t\">3 reads: concurrent</text>\n<text x=\"489\" y=\"67\" text-anchor=\"middle\" class=\"dg-lbl\">price + stock + shipping</text>\n<rect x=\"392\" y=\"140\" width=\"190\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"487\" y=\"161\" text-anchor=\"middle\" class=\"dg-t\">Charge: idempotency key</text>\n<text x=\"487\" y=\"177\" text-anchor=\"middle\" class=\"dg-lbl\">safe to retry</text>\n<rect x=\"617\" y=\"90\" width=\"170\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"702\" y=\"111\" text-anchor=\"middle\" class=\"dg-t\">Assemble &amp; respond</text>\n<text x=\"702\" y=\"127\" text-anchor=\"middle\" class=\"dg-lbl\">to the client</text>\n<path class=\"dg-arw\" d=\"M160,115 L190,115\" marker-end=\"url(#arw-software-engineering-foundations)\"/>\n<path class=\"dg-arw\" d=\"M362,105 L392,60\" marker-end=\"url(#arw-software-engineering-foundations)\"/>\n<text x=\"312\" y=\"72\" text-anchor=\"middle\" class=\"dg-lbl\">independent, async</text>\n<path class=\"dg-arw\" d=\"M362,125 L392,165\" marker-end=\"url(#arw-software-engineering-foundations)\"/>\n<text x=\"340\" y=\"152\" text-anchor=\"end\" class=\"dg-lbl\">side-effecting</text>\n<path class=\"dg-arw\" d=\"M587,60 L617,105\" marker-end=\"url(#arw-software-engineering-foundations)\"/>\n<path class=\"dg-arw\" d=\"M582,165 L617,125\" marker-end=\"url(#arw-software-engineering-foundations)\"/>\n</svg>",
+  "questionIds": [
+    "ccdv-036",
+    "ccdv-037",
+    "ccdv-038",
+    "ccdv-039",
+    "ccdv-040",
+    "ccdv-041",
+    "ccdv-042",
+    "ccdv-043",
+    "ccdv-044",
+    "ccdv-045"
+  ],
+  "dgvi": {
+    "aria": "Một request được validate theo JSON schema, rồi rẽ nhánh thành ba lời gọi đọc chạy đồng thời và một lời gọi charge mang theo idempotency key, trước khi cả hai hội tụ lại thành một response được ghép hoàn chỉnh.",
+    "t": [
+      "Request tới",
+      "payload từ client",
+      "Validate JSON shape",
+      "reject/gắn cờ nếu lệch",
+      "3 lượt đọc: đồng thời",
+      "price + stock + shipping",
+      "Charge: idempotency key",
+      "an toàn để retry",
+      "Ghép &amp; phản hồi",
+      "tới client",
+      "độc lập, async",
+      "có side effect"
+    ]
+  }
+}

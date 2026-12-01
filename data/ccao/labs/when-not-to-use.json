@@ -1,0 +1,113 @@
+{
+  "cert": "ccao",
+  "domain": 6,
+  "task": "6.1",
+  "status": "ready",
+  "slug": "when-not-to-use",
+  "domainLabel": {
+    "en": "Governance, Risk, and Responsible Use",
+    "vi": "Quản trị, rủi ro và sử dụng có trách nhiệm"
+  },
+  "objective": {
+    "en": "Responsible use",
+    "vi": "Dùng có trách nhiệm"
+  },
+  "weight": "15%",
+  "title": {
+    "en": "When not to use Claude",
+    "vi": "Khi nào không nên dùng Claude"
+  },
+  "lead": {
+    "en": "Knowing when to hand a task to Claude is only half the skill — knowing when to keep it with a person is the other half.",
+    "vi": "Biết khi nào nên giao việc cho Claude mới là một nửa kỹ năng — nửa còn lại là biết khi nào phải giữ việc đó lại cho con người."
+  },
+  "guideQuote": "Identify appropriate and inappropriate use cases",
+  "mechanism": {
+    "en": [
+      {
+        "h": "Ask what kind of judgment the task really needs",
+        "p": "Some tasks are drafting and organizing — summarizing, brainstorming, reformatting — and Claude is a strong fit for these. Others require licensed professional judgment (legal, medical, financial) or make a binding decision that affects someone's job, health, or rights. When a task falls in the second group, that judgment has to come from a qualified person, not from Claude's output."
+      },
+      {
+        "h": "Use Claude to prepare the decision, not to make it",
+        "p": "Even for a task Claude shouldn't decide, it can still help around the edges: flagging clauses in a contract worth a closer look, drafting talking points, organizing performance data for review. The pattern that keeps this appropriate is routing the actual call — sign this contract, let this person go, treat this symptom — to the person or professional responsible, and never presenting Claude's draft as that final call."
+      },
+      {
+        "h": "Recognize the specific risk of high-stakes, personal decisions",
+        "p": "Delegating a decision about a real person's livelihood, health, or rights to a model's output carries a specific risk: the input data can be incomplete or already carry bias, and a model can't be held accountable the way the person who authorized the decision can. Ranking employees for layoffs from performance data, or treating a general answer as a substitute for a doctor's diagnosis, are both examples of handing over a call that has to stay with a person."
+      },
+      {
+        "h": "When you're unsure, keep a person in the loop and check policy",
+        "p": "If it isn't obvious whether a use case is appropriate — a new kind of request, data you haven't handled before — the safe move is to check your organization's AI usage policy or ask before proceeding, not to decide alone. Following that governance standard, rather than a personal workaround, is what responsible use means in practice."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Tự hỏi tác vụ này thật sự cần loại phán đoán nào",
+        "p": "Một số tác vụ là soạn thảo và sắp xếp — tóm tắt, brainstorm, định dạng lại — và Claude rất hợp cho việc này. Một số khác cần phán đoán chuyên môn có giấy phép (pháp lý, y tế, tài chính) hoặc tạo ra một quyết định ràng buộc ảnh hưởng đến việc làm, sức khỏe hay quyền lợi của ai đó. Khi tác vụ rơi vào nhóm thứ hai, phán đoán đó phải đến từ một người có chuyên môn, không phải từ đầu ra của Claude."
+      },
+      {
+        "h": "Dùng Claude để chuẩn bị cho quyết định, không phải để ra quyết định",
+        "p": "Ngay cả với một việc Claude không nên tự quyết, nó vẫn có thể giúp ở phần rìa: chỉ ra điều khoản hợp đồng đáng xem kỹ hơn, soạn gợi ý để trao đổi, sắp xếp dữ liệu hiệu suất để người khác xem xét. Điều giữ cho cách dùng này phù hợp là chuyển đúng quyết định thật — có ký hợp đồng không, có cho ai đó nghỉ việc không, có nên điều trị triệu chứng này không — cho người hoặc chuyên gia chịu trách nhiệm, và không bao giờ trình bày bản nháp của Claude như thể đó là quyết định cuối."
+      },
+      {
+        "h": "Nhận diện rủi ro riêng của quyết định hệ trọng, liên quan đến con người",
+        "p": "Giao một quyết định ảnh hưởng đến kế sinh nhai, sức khỏe hay quyền lợi của một người thật cho đầu ra của model mang một rủi ro riêng: dữ liệu đầu vào có thể thiếu sót hoặc đã mang sẵn thiên kiến, và model không thể chịu trách nhiệm theo cách người đã cho phép quyết định đó phải chịu. Xếp hạng nhân viên để sa thải dựa trên dữ liệu hiệu suất, hay coi một câu trả lời chung chung thay cho chẩn đoán của bác sĩ, đều là ví dụ giao phó một quyết định lẽ ra phải ở lại với con người."
+      },
+      {
+        "h": "Khi chưa chắc, giữ người trong vòng quyết định và kiểm tra chính sách",
+        "p": "Nếu không rõ một cách dùng có phù hợp hay không — một loại yêu cầu mới, dữ liệu bạn chưa từng xử lý — cách an toàn là kiểm tra chính sách sử dụng AI của tổ chức hoặc hỏi trước khi làm, thay vì tự quyết một mình. Tuân theo chuẩn quản trị đó, thay vì tự tìm cách lách, mới là ý nghĩa thực sự của việc dùng có trách nhiệm."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "The same task can be phrased two ways: one hands Claude the final call, the other keeps Claude in a supporting role and routes the actual decision to a person. The difference is one instruction — what Claude is and isn't allowed to conclude.",
+      "vi": "Cùng một việc có thể diễn đạt theo hai cách: một cách giao luôn cho Claude quyết định cuối, cách kia giữ Claude ở vai trò hỗ trợ và chuyển đúng quyết định thật cho con người. Khác biệt chỉ nằm ở một chỉ dẫn — Claude được và không được kết luận điều gì."
+    },
+    "examples": [
+      {
+        "kind": "hands off the decision",
+        "en": "\"Review this contract draft and tell me whether to sign it.\" → asks Claude for the actual legal call.",
+        "vi": "\"Xem bản nháp hợp đồng này và cho tôi biết có nên ký không.\" → nhờ Claude đưa ra quyết định pháp lý thật sự."
+      },
+      {
+        "kind": "keeps a person in the loop",
+        "en": "\"Flag any clauses that look one-sided or unusual, with the reason. Don't tell me whether to sign — that's for our legal counsel to decide.\" → Claude prepares, a person decides.",
+        "vi": "\"Chỉ ra điều khoản nào có vẻ thiên lệch hoặc bất thường, kèm lý do. Đừng nói tôi có nên ký hay không — việc đó để bộ phận pháp lý quyết.\" → Claude chuẩn bị, con người quyết định."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "A prompt that keeps the decision with a person",
+        "vi": "Một prompt giữ quyết định lại cho con người"
+      },
+      "code": "Task: Read the vendor contract draft below and flag any clauses that\nlook one-sided or unusual — for example unequal termination rights\nor uncapped liability. For each one, name the clause and explain\nwhy it's worth a closer look.\n\nDo not draft a final legal opinion and don't tell me whether to\nsign. Legal counsel makes that call — your job is only to flag\nwhat they should look at."
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 760 330\" role=\"img\" aria-label=\"A task passes through a gate asking whether it is a binding decision about a person or requires licensed judgment; if not, Claude can complete it directly, and if so, a professional stays in the loop while Claude only drafts or flags.\"><defs><marker id=\"arw-when-not-to-use\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker></defs><text x=\"380\" y=\"24\" text-anchor=\"middle\" class=\"dg-title\">DECIDE WHO SHOULD DECIDE</text><g class=\"dg-shift\" transform=\"translate(0,30)\"><rect x=\"290\" y=\"16\" width=\"180\" height=\"42\" rx=\"9\" class=\"dg-node\"/><text x=\"380\" y=\"42\" text-anchor=\"middle\" class=\"dg-t\">A task comes in</text><path class=\"dg-arw\" d=\"M380,58 L380,88\" marker-end=\"url(#arw-when-not-to-use)\"/><rect x=\"230\" y=\"90\" width=\"300\" height=\"90\" rx=\"12\" class=\"dg-em\"/><text x=\"380\" y=\"128\" text-anchor=\"middle\" class=\"dg-t\">Binding decision about a person, or</text><text x=\"380\" y=\"146\" text-anchor=\"middle\" class=\"dg-t\">licensed judgment (legal/medical/HR)?</text><path class=\"dg-arw\" d=\"M300,180 C260,205 210,210 170,220\" marker-end=\"url(#arw-when-not-to-use)\"/><text x=\"195\" y=\"195\" text-anchor=\"middle\" class=\"dg-lbl\">no</text><rect x=\"30\" y=\"222\" width=\"300\" height=\"62\" rx=\"10\" class=\"dg-node\"/><text x=\"180\" y=\"245\" text-anchor=\"middle\" class=\"dg-t\">No — Claude can complete it directly</text><text x=\"180\" y=\"263\" text-anchor=\"middle\" class=\"dg-t\">(review scaled to stakes)</text><path class=\"dg-arw\" d=\"M460,180 C500,205 550,210 590,220\" marker-end=\"url(#arw-when-not-to-use)\"/><text x=\"555\" y=\"195\" text-anchor=\"middle\" class=\"dg-lbl\">yes</text><rect x=\"430\" y=\"222\" width=\"310\" height=\"62\" rx=\"10\" class=\"dg-node\"/><text x=\"585\" y=\"245\" text-anchor=\"middle\" class=\"dg-t\">Yes — keep a professional in the loop;</text><text x=\"585\" y=\"263\" text-anchor=\"middle\" class=\"dg-t\">Claude only drafts, flags, or summarizes</text></g>\n</svg>",
+  "questionIds": [
+    "ccao-114",
+    "ccao-115",
+    "ccao-116",
+    "ccao-134",
+    "ccao-117",
+    "ccao-118",
+    "ccao-119"
+  ],
+  "dgvi": {
+    "aria": "Một tác vụ đi qua một cổng hỏi rằng đây có phải là quyết định ràng buộc về một người hay đòi hỏi phán đoán có chứng chỉ hành nghề hay không; nếu không, Claude có thể hoàn thành trực tiếp, và nếu có, một chuyên gia vẫn ở trong vòng lặp trong khi Claude chỉ soạn nháp hoặc gắn cờ.",
+    "t": [
+      "QUYẾT AI LÀ NGƯỜI QUYẾT ĐỊNH",
+      "Một việc đến",
+      "Quyết định ràng buộc về một người, hoặc",
+      "phán đoán chuyên môn (pháp lý/y tế/HR)?",
+      "không",
+      "Không — Claude có thể làm luôn",
+      "(review theo mức rủi ro)",
+      "có",
+      "Có — giữ chuyên gia trong vòng lặp;",
+      "Claude chỉ soạn nháp, gắn cờ, hoặc tóm tắt"
+    ]
+  }
+}

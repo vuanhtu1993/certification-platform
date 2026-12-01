@@ -1,0 +1,111 @@
+{
+  "cert": "ccao",
+  "domain": 6,
+  "task": "6.2",
+  "status": "ready",
+  "slug": "data-sensitivity-before-sharing",
+  "domainLabel": {
+    "en": "Governance, Risk, and Responsible Use",
+    "vi": "Quản trị, rủi ro và sử dụng có trách nhiệm"
+  },
+  "objective": {
+    "en": "Data sensitivity",
+    "vi": "Nhạy cảm dữ liệu"
+  },
+  "weight": "15%",
+  "title": {
+    "en": "Before you paste it in",
+    "vi": "Trước khi dán vào"
+  },
+  "lead": {
+    "en": "The moment real risk happens is when sensitive data gets shared with Claude in the first place — not when the reply comes back, and not after the fact.",
+    "vi": "Thời điểm rủi ro thật sự xảy ra là lúc dữ liệu nhạy cảm được đưa vào Claude ngay từ đầu — không phải lúc câu trả lời hiện ra, và cũng không phải sau đó."
+  },
+  "guideQuote": "Apply data sensitivity, regulatory, and privacy considerations",
+  "mechanism": {
+    "en": [
+      {
+        "h": "Ask what the task actually needs, not what's easiest to paste",
+        "p": "A task like summarizing compensation trends by department doesn't need each employee's national ID number; a mail-merge email template doesn't need the real contact list, only placeholder fields like [First Name]. Strip out identifiers the task doesn't need before sharing anything, instead of sharing the whole file because it's convenient."
+      },
+      {
+        "h": "Instructing Claude to be careful doesn't undo an exposure that already happened",
+        "p": "Asking Claude not to retain data, or to phrase a reply carefully so sensitive details don't show up, controls what the output looks like — it does nothing about what was already shared the moment the file or text was pasted in. The exposure happens at sharing, not at output."
+      },
+      {
+        "h": "\"Internal only\" or \"already closed\" doesn't lift a real obligation",
+        "p": "A regulated identifier is still regulated whether the analysis is internal; a client's confidentiality doesn't expire because the case is closed. Where a genuine obligation applies, de-identifying — replacing names and specifics with a fictional stand-in, or masking IDs — is what actually satisfies it, not a label on how the output will be used."
+      },
+      {
+        "h": "When unsure of the data class, check before uploading, not after",
+        "p": "For a data class you haven't handled before — health details in a complaint, records collected under a foreign regulation — checking whether it falls under a sensitive-data policy, or whether it must move through an approved channel, comes before anything is shared, not as a reaction if someone later raises a concern."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Tự hỏi tác vụ thật sự cần gì, không phải cái gì tiện dán nhất",
+        "p": "Một tác vụ như tóm tắt xu hướng lương theo phòng ban không cần số CMND/CCCD của từng nhân viên; một mẫu email mail-merge không cần danh sách liên hệ thật, chỉ cần các trường giữ chỗ như [First Name]. Bỏ những thông tin định danh mà tác vụ không cần trước khi chia sẻ bất cứ gì, thay vì chia sẻ nguyên file vì tiện."
+      },
+      {
+        "h": "Dặn Claude cẩn thận không xoá được một lần lộ đã xảy ra",
+        "p": "Dặn Claude đừng ghi nhớ dữ liệu, hay diễn đạt câu trả lời cẩn thận để chi tiết nhạy cảm không lộ ra, chỉ kiểm soát đầu ra trông ra sao — nó không xoá được việc dữ liệu đã bị chia sẻ ngay lúc file hay đoạn văn bản được dán vào. Việc lộ dữ liệu xảy ra lúc chia sẻ, không phải lúc có đầu ra."
+      },
+      {
+        "h": "\"Chỉ dùng nội bộ\" hay \"đã đóng rồi\" không xoá một nghĩa vụ thật",
+        "p": "Một thông tin định danh bị quản lý vẫn bị quản lý dù việc phân tích chỉ dùng nội bộ; nghĩa vụ bảo mật với khách hàng không hết hạn chỉ vì vụ việc đã đóng. Nơi có nghĩa vụ thật sự, ẩn danh hoá — thay tên và chi tiết bằng một cái tên hư cấu, hoặc che số định danh — mới thật sự đáp ứng được nghĩa vụ đó, không phải một nhãn về việc đầu ra sẽ được dùng thế nào."
+      },
+      {
+        "h": "Chưa chắc loại dữ liệu là gì thì kiểm tra trước khi tải lên, không phải sau",
+        "p": "Với một loại dữ liệu bạn chưa từng xử lý — chi tiết sức khỏe trong một khiếu nại, hồ sơ thu thập theo quy định nước ngoài — kiểm tra xem nó có thuộc chính sách dữ liệu nhạy cảm hay không, hay có phải đi qua một kênh đã được phê duyệt hay không, cần làm trước khi chia sẻ bất cứ gì, không phải phản ứng khi có ai đó sau này lên tiếng."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "The same mail-merge task is handled two ways: the real spreadsheet of names, emails, and phone numbers goes in directly, or the template is drafted with placeholder fields and the real data never touches the chat at all.",
+      "vi": "Cùng một tác vụ mail-merge được xử lý theo hai cách: bảng tính thật chứa tên, email, số điện thoại được đưa thẳng vào, hoặc mẫu email được soạn bằng các trường giữ chỗ và dữ liệu thật không bao giờ chạm vào chat."
+    },
+    "examples": [
+      {
+        "kind": "exposed",
+        "en": "The full customer spreadsheet — real names, emails, phone numbers — gets uploaded so Claude can \"see who the email is going to,\" for a task that only needed the wording of the template.",
+        "vi": "Cả bảng tính khách hàng đầy đủ — tên, email, số điện thoại thật — được tải lên để Claude \"biết email này gửi cho ai\", cho một tác vụ chỉ cần phần chữ của mẫu email."
+      },
+      {
+        "kind": "minimized",
+        "en": "The template is drafted with [First Name] and [Product] as placeholders. The real contact list is merged in later, by a separate step that never needs to go through Claude at all.",
+        "vi": "Mẫu email được soạn với [First Name] và [Product] làm chỗ giữ. Danh sách liên hệ thật được ghép vào sau, bằng một bước riêng hoàn toàn không cần đi qua Claude."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Sharing only what the task needs",
+        "vi": "Chỉ chia sẻ đúng thứ tác vụ cần"
+      },
+      "code": "# Task: draft a mail-merge email template\n# Needed: wording, tone, structure\n# NOT needed: real names, emails, phone numbers\n\nDraft a launch-announcement email using these\nplaceholders: [First Name], [Product Name].\nFriendly tone, under 150 words.\n\n# The real contact list gets merged in later,\n# by a separate step -- never pasted into this chat."
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 760 330\" role=\"img\" aria-label=\"Data about to be shared with Claude is checked for whether the task actually needs that specific identifier; if not it is stripped or replaced with a placeholder, and if so it is checked against policy and shared only through an approved or de-identified channel.\"><defs><marker id=\"arw-data-sensitivity-before-sharing\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker></defs><text x=\"380\" y=\"24\" text-anchor=\"middle\" class=\"dg-title\">SHARE ONLY WHAT THE TASK NEEDS</text><g class=\"dg-shift\" transform=\"translate(0,30)\"><rect x=\"270\" y=\"16\" width=\"220\" height=\"42\" rx=\"9\" class=\"dg-node\"/><text x=\"380\" y=\"42\" text-anchor=\"middle\" class=\"dg-t\">Data about to be shared</text><path class=\"dg-arw\" d=\"M380,58 L380,88\" marker-end=\"url(#arw-data-sensitivity-before-sharing)\"/><rect x=\"210\" y=\"90\" width=\"340\" height=\"90\" rx=\"12\" class=\"dg-em\"/><text x=\"380\" y=\"128\" text-anchor=\"middle\" class=\"dg-t\">Does the task actually need</text><text x=\"380\" y=\"146\" text-anchor=\"middle\" class=\"dg-t\">this specific identifier?</text><path class=\"dg-arw\" d=\"M280,180 C240,205 190,210 150,220\" marker-end=\"url(#arw-data-sensitivity-before-sharing)\"/><text x=\"175\" y=\"200\" text-anchor=\"middle\" class=\"dg-lbl\">no</text><rect x=\"30\" y=\"222\" width=\"300\" height=\"62\" rx=\"10\" class=\"dg-node\"/><text x=\"180\" y=\"245\" text-anchor=\"middle\" class=\"dg-t\">No — strip it, or use</text><text x=\"180\" y=\"263\" text-anchor=\"middle\" class=\"dg-t\">a placeholder field instead</text><path class=\"dg-arw\" d=\"M480,180 C520,205 560,210 600,220\" marker-end=\"url(#arw-data-sensitivity-before-sharing)\"/><text x=\"570\" y=\"199\" text-anchor=\"middle\" class=\"dg-lbl\">yes</text><rect x=\"430\" y=\"222\" width=\"310\" height=\"62\" rx=\"10\" class=\"dg-node\"/><text x=\"585\" y=\"245\" text-anchor=\"middle\" class=\"dg-t\">Yes — check policy, use an</text><text x=\"585\" y=\"263\" text-anchor=\"middle\" class=\"dg-t\">approved or de-identified channel</text></g>\n</svg>",
+  "questionIds": [
+    "ccao-120",
+    "ccao-121",
+    "ccao-122",
+    "ccao-123",
+    "ccao-124"
+  ],
+  "dgvi": {
+    "aria": "Dữ liệu sắp được chia sẻ với Claude được kiểm tra xem tác vụ có thực sự cần đúng định danh cụ thể đó hay không; nếu không thì bỏ nó hoặc thay bằng một trường giữ chỗ, và nếu có thì kiểm tra theo policy rồi chỉ chia sẻ qua một kênh đã được duyệt hoặc đã ẩn danh.",
+    "t": [
+      "CHỈ CHIA SẺ ĐÚNG THỨ TÁC VỤ CẦN",
+      "Dữ liệu sắp được chia sẻ",
+      "Tác vụ có thực sự cần",
+      "đúng định danh này không?",
+      "không",
+      "Không — bỏ nó, hoặc dùng",
+      "một trường giữ chỗ thay thế",
+      "có",
+      "Có — kiểm tra policy, dùng",
+      "kênh đã duyệt hoặc ẩn danh"
+    ]
+  }
+}

@@ -1,0 +1,117 @@
+{
+  "cert": "tfa",
+  "domain": 4,
+  "task": "4.3",
+  "code": "4c",
+  "status": "ready",
+  "slug": "tf-variables-outputs",
+  "domainLabel": {
+    "en": "Terraform configuration",
+    "vi": "Cấu hình Terraform"
+  },
+  "objective": {
+    "en": "Use variables and outputs",
+    "vi": "Dùng variable và output"
+  },
+  "title": {
+    "en": "Parameters going in and results coming out",
+    "vi": "Tham số đi vào và kết quả đi ra"
+  },
+  "lead": {
+    "en": "Input variables turn the parts that change into parameters, and outputs expose the results; together they are the interface of a configuration or module.",
+    "vi": "Input variable biến những phần hay thay đổi thành tham số, và output đưa kết quả ra ngoài; cùng nhau chúng là giao diện của một cấu hình hay module."
+  },
+  "guideQuote": "Use variables and outputs",
+  "mechanism": {
+    "en": [
+      {
+        "h": "Why variables and outputs",
+        "p": "Hard-coded values make a configuration work in only one place. Input variables turn what changes, such as a Region or an instance size, into parameters. Outputs expose the results that you or another module need. Together they are the interface of a configuration."
+      },
+      {
+        "h": "Input variables",
+        "p": "A `variable` block can have `type`, `default`, `description`, `validation`, `sensitive` and `nullable`. A variable with no `default` is required, and Terraform prompts for it when you run interactively. You read it as `var.NAME`. Values can come from `-var`, `-var-file`, `terraform.tfvars`, `*.auto.tfvars` files, `TF_VAR_NAME` environment variables, or an HCP Terraform workspace."
+      },
+      {
+        "h": "Precedence and outputs",
+        "p": "When a variable is set in several ways, the later source wins. From lowest to highest: the `default`, environment variables, `terraform.tfvars`, `terraform.tfvars.json`, `*.auto.tfvars` files in lexical order, and then `-var` and `-var-file`. An `output` block has a required `value` and optional `description`, `sensitive` and `depends_on`. Outputs print after apply, and they are how a child module hands values to its parent, who reads `module.NAME.OUTPUT`."
+      },
+      {
+        "h": "Easy to mix up",
+        "p": "A variable is an input, a local value is a name for an expression inside one module, and an output is a result. `sensitive = true` hides a value in CLI output, but the state still holds it, and a root output that uses a sensitive value must be marked sensitive too. `-var-file` has to be passed, while `terraform.tfvars` and `*.auto.tfvars` are loaded on their own."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Vì sao cần variable và output",
+        "p": "Giá trị gõ cứng khiến cấu hình chỉ chạy được ở một nơi. Input variable biến những gì hay đổi, như Region hay cỡ instance, thành tham số. Output đưa ra kết quả mà bạn hoặc module khác cần. Cùng nhau chúng là giao diện của một cấu hình."
+      },
+      {
+        "h": "Input variable",
+        "p": "Một `variable` block có thể có `type`, `default`, `description`, `validation`, `sensitive` và `nullable`. Biến không có `default` là bắt buộc, và Terraform hỏi nhập khi bạn chạy tương tác. Bạn đọc nó bằng `var.NAME`. Giá trị có thể đến từ `-var`, `-var-file`, `terraform.tfvars`, các file `*.auto.tfvars`, biến môi trường `TF_VAR_NAME`, hoặc một workspace của HCP Terraform."
+      },
+      {
+        "h": "Thứ tự ưu tiên và output",
+        "p": "Khi một biến được đặt bằng nhiều cách, nguồn đến sau thắng. Từ thấp đến cao: `default`, biến môi trường, `terraform.tfvars`, `terraform.tfvars.json`, các file `*.auto.tfvars` theo thứ tự chữ cái, rồi `-var` và `-var-file`. `output` block có `value` bắt buộc và các argument tùy chọn `description`, `sensitive`, `depends_on`. Output được in sau khi apply, và là cách child module đưa giá trị cho module cha, nơi cha đọc `module.NAME.OUTPUT`."
+      },
+      {
+        "h": "Chỗ dễ nhầm",
+        "p": "Variable là đầu vào, local value là tên cho một biểu thức bên trong một module, còn output là kết quả. `sensitive = true` ẩn giá trị trong đầu ra CLI, nhưng state vẫn giữ nó, và output ở root dùng giá trị nhạy cảm cũng phải đánh dấu sensitive. `-var-file` phải được truyền vào, còn `terraform.tfvars` và `*.auto.tfvars` thì tự được nạp."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "A value typed into many places must be edited in each of them; a variable is declared once and its value is chosen when you run.",
+      "vi": "Giá trị gõ ở nhiều nơi phải sửa ở từng nơi; variable khai báo một lần và giá trị được chọn khi bạn chạy."
+    },
+    "examples": [
+      {
+        "kind": "hard-coded",
+        "en": "Write `us-east-1` directly in several blocks. → Moving the setup to another Region means finding and editing every copy.",
+        "vi": "Gõ thẳng `us-east-1` ở nhiều block. → Chuyển sang Region khác nghĩa là phải tìm và sửa từng bản."
+      },
+      {
+        "kind": "variable",
+        "en": "Declare `variable \"region\"`, read it as `var.region`, and pass `-var region=eu-west-1` for one run. → One line changes, and the command-line value wins over the file and the default.",
+        "vi": "Khai báo `variable \"region\"`, đọc bằng `var.region`, và truyền `-var region=eu-west-1` cho một lần chạy. → Chỉ đổi một dòng, và giá trị trên dòng lệnh thắng file và default."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Inputs, a sensitive input, and an output",
+        "vi": "Đầu vào, một đầu vào nhạy cảm và một output"
+      },
+      "code": "variable \"region\" {\n  type        = string\n  description = \"AWS Region for the demo\"\n  default     = \"us-east-1\"\n}\n\nvariable \"db_password\" {\n  type      = string\n  sensitive = true     # hidden in CLI output, but still stored in state\n}\n\noutput \"chosen_region\" {\n  description = \"The Region used in this run\"\n  value       = var.region\n}\n\n# Where a value can come from, lowest priority first:\n#   default in the variable block\n#   environment:         TF_VAR_region=eu-west-1\n#   terraform.tfvars:    region = \"us-west-2\"\n#   *.auto.tfvars files\n#   command line:        terraform apply -var region=ap-northeast-1"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 860 240\" role=\"img\" aria-label=\"Values are supplied by -var, variable files or TF_VAR_ environment variables. A variable block reads them as var.region. Resources use var.region. An output block passes a value to the command line or the parent module. Precedence runs from default, environment, tfvars and auto.tfvars up to -var.\"><defs><marker id=\"arw-tf-variables-outputs\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker></defs><text x=\"430\" y=\"24\" text-anchor=\"middle\" class=\"dg-title\">VALUES IN, VALUES OUT</text><rect x=\"20\" y=\"70\" width=\"180\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"110\" y=\"93\" text-anchor=\"middle\" class=\"dg-t\">Values supplied</text><text x=\"110\" y=\"110\" text-anchor=\"middle\" class=\"dg-t\">-var, tfvars, TF_VAR_</text><rect x=\"230\" y=\"70\" width=\"180\" height=\"56\" rx=\"9\" class=\"dg-em\"/><text x=\"320\" y=\"93\" text-anchor=\"middle\" class=\"dg-t\">variable block</text><text x=\"320\" y=\"110\" text-anchor=\"middle\" class=\"dg-t\">read as var.region</text><rect x=\"440\" y=\"70\" width=\"180\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"530\" y=\"93\" text-anchor=\"middle\" class=\"dg-t\">Resources</text><text x=\"530\" y=\"110\" text-anchor=\"middle\" class=\"dg-t\">use var.region</text><rect x=\"650\" y=\"70\" width=\"190\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"745\" y=\"93\" text-anchor=\"middle\" class=\"dg-t\">output block</text><text x=\"745\" y=\"110\" text-anchor=\"middle\" class=\"dg-t\">value to CLI or parent</text><path class=\"dg-arw\" d=\"M200,98 L228,98\" marker-end=\"url(#arw-tf-variables-outputs)\"/><path class=\"dg-arw\" d=\"M410,98 L438,98\" marker-end=\"url(#arw-tf-variables-outputs)\"/><path class=\"dg-arw\" d=\"M620,98 L648,98\" marker-end=\"url(#arw-tf-variables-outputs)\"/><rect x=\"230\" y=\"170\" width=\"400\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"430\" y=\"193\" text-anchor=\"middle\" class=\"dg-t\">Precedence, lowest to highest</text><text x=\"430\" y=\"210\" text-anchor=\"middle\" class=\"dg-t\">default, env, tfvars, auto.tfvars, -var</text><path class=\"dg-arw\" d=\"M320,126 L320,168\" marker-end=\"url(#arw-tf-variables-outputs)\"/></svg>",
+  "dgvi": {
+    "aria": "Giá trị được cấp bằng -var, file biến hoặc biến môi trường TF_VAR_. Một variable block đọc chúng thành var.region. Các resource dùng var.region. Một output block đưa giá trị ra dòng lệnh hoặc module cha. Thứ tự ưu tiên đi từ default, env, tfvars và auto.tfvars lên tới -var.",
+    "t": [
+      "GIÁ TRỊ VÀO, GIÁ TRỊ RA",
+      "Giá trị được cấp",
+      "-var, tfvars, TF_VAR_",
+      "variable block",
+      "đọc bằng var.region",
+      "Resource",
+      "dùng var.region",
+      "output block",
+      "ra CLI hoặc module cha",
+      "Thứ tự ưu tiên, thấp đến cao",
+      "default, env, tfvars, auto.tfvars, -var"
+    ]
+  },
+  "handson": "ans-01",
+  "handsonNote": {
+    "en": "Read `variables.tf` for the `variable` blocks (`region`, `owner`, `vpc_cidr` with a default) and `terraform.tfvars` for where their values come from, then `outputs.tf` for the four `output` blocks. The `terraform output` in the inspect-state step prints those four outputs. Do not edit `terraform.tfvars` for this exercise.",
+    "vi": "Đọc `variables.tf` để thấy các `variable` block (`region`, `owner`, và `vpc_cidr` có default) và `terraform.tfvars` để thấy giá trị của chúng đến từ đâu, rồi đọc `outputs.tf` để thấy bốn `output` block. Lệnh `terraform output` ở bước xem state in ra bốn output đó. Đừng sửa `terraform.tfvars` cho bài tập này."
+  },
+  "questionIds": [
+    "tfa-065",
+    "tfa-066",
+    "tfa-067",
+    "tfa-068",
+    "tfa-069"
+  ]
+}

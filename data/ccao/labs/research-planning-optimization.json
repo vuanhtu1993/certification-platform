@@ -1,0 +1,112 @@
+{
+  "cert": "ccao",
+  "domain": 4,
+  "task": "4.2",
+  "status": "ready",
+  "slug": "research-planning-optimization",
+  "domainLabel": {
+    "en": "Workflow Integration and Solution Design",
+    "vi": "Tích hợp quy trình và thiết kế giải pháp"
+  },
+  "objective": {
+    "en": "Research & planning",
+    "vi": "Nghiên cứu & lập kế hoạch"
+  },
+  "weight": "16%",
+  "title": {
+    "en": "Research, plan, and cut the fat",
+    "vi": "Nghiên cứu, lập kế hoạch, và cắt phần dư thừa"
+  },
+  "lead": {
+    "en": "Three different jobs — comparing vendors, planning a rollout, finding a bottleneck — all live or die on the same thing: whether Claude is working from real material.",
+    "vi": "Ba việc khác nhau — so sánh nhà cung cấp, lập kế hoạch triển khai, tìm điểm nghẽn — đều sống hay chết nhờ đúng một thứ: Claude có đang làm việc trên tư liệu thật hay không."
+  },
+  "guideQuote": "Leverage Claude for research, planning, and process optimization",
+  "mechanism": {
+    "en": [
+      {
+        "h": "Research means real material, not general knowledge",
+        "p": "For comparing vendors or options, paste in the actual pricing pages and documentation and ask Claude to organize the comparison around the criteria that matter for this decision. Asking Claude to rely on its own general knowledge of the market, or to estimate figures instead of gathering real ones, risks outdated or fabricated numbers standing in for this vendor's actual offer."
+      },
+      {
+        "h": "Planning means giving Claude the actual scope",
+        "p": "For a rollout or project plan, supply the real content, the people or departments involved, and the deadline, and ask for a phased plan with milestones, owners, and communication points to review. Asking Claude to predict outcomes — like which department will resist — with no information about those departments invites a guess dressed up as a plan."
+      },
+      {
+        "h": "Process optimization means describing where it actually breaks",
+        "p": "To speed up a recurring process, walk Claude through the real steps, current turnaround times, and specifically where things get stuck, then ask what could be reordered, combined, or given clearer criteria. Asking for a new process from just a category name, with no real steps described, produces suggestions untethered from this team's actual bottleneck."
+      },
+      {
+        "h": "Plan and draft — don't hand over the decision",
+        "p": "In all three cases, Claude's output is something you review and adjust, not something that goes out automatically: a plan needs the lead's sign-off, a research comparison still needs leadership to pick, and an optimization proposal gets piloted before it's adopted."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Nghiên cứu nghĩa là tư liệu thật, không phải kiến thức chung",
+        "p": "Để so sánh nhà cung cấp hay các lựa chọn, dán vào trang giá và tài liệu thật rồi nhờ Claude tổ chức so sánh theo đúng tiêu chí quan trọng cho quyết định này. Nhờ Claude dựa vào kiến thức chung của nó về thị trường, hoặc ước lượng số liệu thay vì thu thập số thật, có nguy cơ để thông tin lỗi thời hoặc bịa ra đứng thay cho đề xuất thật của nhà cung cấp đó."
+      },
+      {
+        "h": "Lập kế hoạch nghĩa là cho Claude biết đúng phạm vi thật",
+        "p": "Với một kế hoạch triển khai hay dự án, cung cấp nội dung thật, những người hoặc phòng ban liên quan, và hạn chót, rồi nhờ soạn một kế hoạch theo giai đoạn có mốc, người phụ trách, và điểm cần trao đổi để bạn xem lại. Nhờ Claude đoán kết quả — như phòng ban nào sẽ phản đối — mà không cung cấp thông tin gì về các phòng ban đó là mời một phỏng đoán khoác áo kế hoạch."
+      },
+      {
+        "h": "Tối ưu quy trình nghĩa là mô tả đúng chỗ nó thật sự hỏng",
+        "p": "Để tăng tốc một quy trình lặp lại, trình bày cho Claude các bước thật, thời gian xử lý hiện tại, và cụ thể chỗ nào đang bị kẹt, rồi hỏi bước nào có thể sắp lại, gộp, hoặc cho tiêu chí rõ hơn. Nhờ đề xuất một quy trình mới chỉ từ tên một loại quy trình, không mô tả bước thật nào, cho ra gợi ý không bám vào điểm nghẽn thật của đội."
+      },
+      {
+        "h": "Lập kế hoạch và phác thảo — đừng giao hẳn quyết định",
+        "p": "Cả ba việc trên, đầu ra của Claude là thứ bạn xem lại và chỉnh, không phải thứ tự động được gửi đi: một kế hoạch cần trưởng nhóm ký duyệt, một bảng so sánh nghiên cứu vẫn cần lãnh đạo chọn, và một đề xuất tối ưu cần thử nghiệm trước khi áp dụng."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "The same optimization request can produce a guessed target or a fix aimed at the real cause, depending on whether Claude sees the actual steps and where they get stuck.",
+      "vi": "Cùng một yêu cầu tối ưu có thể ra một mốc bị đoán mò hoặc một cách sửa nhắm đúng nguyên nhân thật, tuỳ vào việc Claude có được thấy các bước thật và chỗ bị kẹt hay không."
+    },
+    "examples": [
+      {
+        "kind": "guessed",
+        "en": "\"How long should our content-approval process take?\" — with no steps described, Claude can only offer a generic industry number, disconnected from why this team's process is actually slow.",
+        "vi": "\"Quy trình duyệt nội dung của tụi mình nên mất bao lâu?\" — không mô tả bước nào, Claude chỉ đưa ra được một con số ngành chung chung, không liên quan đến lý do thật khiến quy trình của đội này chậm."
+      },
+      {
+        "kind": "grounded",
+        "en": "\"Here are our 5 approval steps and turnaround times; drafts wait 4 days for legal sign-off specifically. Suggest which steps could be reordered, combined, or given clearer criteria to cut that wait.\" — Claude targets the actual bottleneck.",
+        "vi": "\"Đây là 5 bước duyệt và thời gian xử lý của tụi mình; bản nháp chờ 4 ngày riêng cho khâu pháp lý ký duyệt. Gợi ý bước nào có thể sắp lại, gộp, hoặc cho tiêu chí rõ hơn để cắt thời gian chờ đó.\" — Claude nhắm đúng điểm nghẽn thật."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Grounding a process-optimization request",
+        "vi": "Đặt nền cho một yêu cầu tối ưu quy trình"
+      },
+      "code": "Context: Our monthly content-approval process has 5 steps.\nSteps 1-4 (draft, internal review, edits, formatting) each take\nunder a day. Step 5, legal sign-off, takes 4 days on average and\nis the only step that ever misses its deadline.\n\nTask: Suggest where steps could be reordered, combined, or given\nclearer approval criteria to shorten the legal-review wait\nspecifically. Don't touch the other 4 steps — they're not the\nproblem."
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 740 250\" role=\"img\" aria-label=\"Real steps and turnaround times feed Claude's analysis of where a process actually gets stuck, producing a targeted fix, while a category name alone produces a generic, disconnected suggestion.\"><defs><marker id=\"arw-research-planning-optimization\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker></defs><text x=\"370\" y=\"24\" text-anchor=\"middle\" class=\"dg-title\">REAL MATERIAL IN, TARGETED FIX OUT</text><rect x=\"30\" y=\"55\" width=\"200\" height=\"50\" rx=\"9\" class=\"dg-node\"/><text x=\"130\" y=\"77\" text-anchor=\"middle\" class=\"dg-t\">Category name only</text><text x=\"130\" y=\"93\" text-anchor=\"middle\" class=\"dg-lbl\">\"content approval\"</text><rect x=\"30\" y=\"145\" width=\"200\" height=\"60\" rx=\"9\" class=\"dg-em\"/><text x=\"130\" y=\"169\" text-anchor=\"middle\" class=\"dg-t\">Steps + turnaround</text><text x=\"130\" y=\"185\" text-anchor=\"middle\" class=\"dg-t\">+ where it's stuck</text><rect x=\"300\" y=\"100\" width=\"170\" height=\"60\" rx=\"10\" class=\"dg-em\"/><text x=\"385\" y=\"124\" text-anchor=\"middle\" class=\"dg-t\">Claude finds</text><text x=\"385\" y=\"140\" text-anchor=\"middle\" class=\"dg-t\">the bottleneck</text><rect x=\"540\" y=\"55\" width=\"180\" height=\"50\" rx=\"9\" class=\"dg-node\"/><text x=\"630\" y=\"77\" text-anchor=\"middle\" class=\"dg-t\">Generic suggestion</text><text x=\"630\" y=\"93\" text-anchor=\"middle\" class=\"dg-lbl\">not grounded</text><rect x=\"530\" y=\"145\" width=\"200\" height=\"60\" rx=\"9\" class=\"dg-node\"/><text x=\"630\" y=\"169\" text-anchor=\"middle\" class=\"dg-t\">Targeted fix</text><text x=\"630\" y=\"185\" text-anchor=\"middle\" class=\"dg-lbl\">reorder, combine, clarify</text><path class=\"dg-arw\" d=\"M230,80 L298,120\" marker-end=\"url(#arw-research-planning-optimization)\"/><path class=\"dg-arw\" d=\"M230,175 L298,150\" marker-end=\"url(#arw-research-planning-optimization)\"/><path class=\"dg-arw\" d=\"M470,115 L538,80\" marker-end=\"url(#arw-research-planning-optimization)\"/><path class=\"dg-arw\" d=\"M470,150 L528,175\" marker-end=\"url(#arw-research-planning-optimization)\"/></svg>",
+  "questionIds": [
+    "ccao-076",
+    "ccao-077",
+    "ccao-078",
+    "ccao-079",
+    "ccao-088"
+  ],
+  "dgvi": {
+    "aria": "Các bước thật và thời gian xử lý thật đưa vào phân tích của Claude về chỗ một quy trình thực sự bị kẹt, tạo ra một cách sửa nhắm đúng chỗ, trong khi chỉ một tên category thôi thì tạo ra một gợi ý chung chung, không gắn với thực tế.",
+    "t": [
+      "DỮ LIỆU THẬT VÀO, CÁCH SỬA ĐÚNG CHỖ RA",
+      "Chỉ tên category",
+      "\"content approval\"",
+      "Các bước + turnaround",
+      "+ chỗ bị kẹt",
+      "Claude tìm ra",
+      "nút thắt cổ chai",
+      "Gợi ý chung chung",
+      "không có căn cứ",
+      "Cách sửa đúng",
+      "sắp lại, gộp, làm rõ"
+    ]
+  }
+}

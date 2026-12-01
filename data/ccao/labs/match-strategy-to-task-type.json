@@ -1,0 +1,115 @@
+{
+  "cert": "ccao",
+  "domain": 1,
+  "task": "1.4",
+  "status": "ready",
+  "slug": "match-strategy-to-task-type",
+  "domainLabel": {
+    "en": "Prompting and Task Execution",
+    "vi": "Viết prompt và thực thi tác vụ"
+  },
+  "objective": {
+    "en": "Task-type strategy",
+    "vi": "Chiến lược theo loại tác vụ"
+  },
+  "weight": "14%",
+  "title": {
+    "en": "Brainstorm, analyze, draft, research — four different shapes",
+    "vi": "Brainstorm, phân tích, soạn thảo, tra cứu — bốn hình dạng khác nhau"
+  },
+  "lead": {
+    "en": "The same well-written prompt can be exactly right for one kind of task and exactly wrong for another — because what makes an answer good is different each time.",
+    "vi": "Cùng một prompt viết tốt có thể đúng hoàn toàn cho loại tác vụ này và sai hoàn toàn cho loại khác — vì điều làm nên một câu trả lời tốt thay đổi theo từng loại."
+  },
+  "guideQuote": "Adapt prompting strategies based on task type (analysis, research, drafting, brainstorming)",
+  "mechanism": {
+    "en": [
+      {
+        "h": "\"Good\" means something different for each task type",
+        "p": "A good brainstorming result is a wide range of options; a good analysis is a comparison you can check step by step; a good draft fits a specific reader; a good research answer has claims you can trace to a source. Using the same prompt shape for all four — one polite, detailed ask — ignores that each one is judged on a different standard."
+      },
+      {
+        "h": "Brainstorming: go wide before you narrow",
+        "p": "For an open-ended request like ideas for a team offsite, ask for a wide, unfiltered list first, then narrow down together. Asking for \"the single best idea\" up front skips the coverage that's the whole point of brainstorming at that stage."
+      },
+      {
+        "h": "Analysis: name the comparison criteria",
+        "p": "For a task like comparing two vendor proposals, ask Claude to lay out the comparison criteria explicitly and evaluate each option against them. That turns a general, hard-to-check opinion of \"which one's better\" into an evaluation you can check criterion by criterion."
+      },
+      {
+        "h": "Research and drafting pull in opposite directions",
+        "p": "A research task, like summarizing current public information, needs sourced or verifiable figures with low-confidence claims flagged, because accuracy is what's at stake. A drafting task, like a client email, needs the audience, tone, and key points spelled out, because fit for a specific reader is what's at stake — leaving those for Claude to invent produces a generic result, the opposite problem from an unsourced research claim."
+      }
+    ],
+    "vi": [
+      {
+        "h": "\"Tốt\" mang nghĩa khác nhau cho mỗi loại tác vụ",
+        "p": "Một kết quả brainstorm tốt là một dải ý tưởng rộng; một phân tích tốt là một so sánh kiểm được từng bước; một bản nháp tốt hợp với đúng người đọc; một câu trả lời tra cứu tốt có khẳng định lần ra được nguồn. Dùng cùng một khuôn prompt cho cả bốn — một yêu cầu lịch sự, chi tiết duy nhất — bỏ qua việc mỗi loại được đánh giá theo một chuẩn khác nhau."
+      },
+      {
+        "h": "Brainstorm: mở rộng trước, thu hẹp sau",
+        "p": "Với một yêu cầu mở như ý tưởng cho một buổi offsite của team, hãy xin một danh sách rộng, chưa lọc trước, rồi mới thu hẹp lại cùng nhau sau. Xin ngay \"ý tưởng tốt nhất duy nhất\" từ đầu bỏ lỡ đúng độ bao quát vốn là mục đích của giai đoạn brainstorm."
+      },
+      {
+        "h": "Phân tích: nêu rõ tiêu chí so sánh",
+        "p": "Với một việc như so sánh hai đề xuất nhà cung cấp, yêu cầu Claude nêu rõ các tiêu chí so sánh và đánh giá từng lựa chọn theo các tiêu chí đó. Điều này biến một nhận định chung chung, khó kiểm kiểu \"cái nào tốt hơn\" thành một đánh giá kiểm được từng tiêu chí."
+      },
+      {
+        "h": "Tra cứu và soạn thảo kéo về hai hướng ngược nhau",
+        "p": "Một tác vụ tra cứu, như tổng hợp thông tin công khai hiện tại, cần số liệu có nguồn hoặc kiểm chứng được, kèm nêu rõ khẳng định nào chưa chắc, vì độ chính xác là điều đang bị đặt cược. Một tác vụ soạn thảo, như một email cho khách hàng, cần nêu rõ đối tượng đọc, giọng điệu, ý chính, vì sự phù hợp với đúng người đọc mới là điều đang bị đặt cược — để mặc Claude tự bịa những thứ đó ra cho một kết quả chung chung, ngược lại với vấn đề của một khẳng định tra cứu không có nguồn."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "The same project can need two prompting shapes back to back: wide and unfiltered for the brainstorming step, then sourced and checkable once a topic is picked and the work turns factual.",
+      "vi": "Cùng một dự án có thể cần hai hình dạng prompt nối tiếp nhau: rộng, chưa lọc cho bước brainstorm, rồi có nguồn, kiểm được một khi chủ đề đã chốt và việc chuyển sang tra cứu sự thật."
+    },
+    "examples": [
+      {
+        "kind": "brainstorming",
+        "en": "\"Give me a wide range of possible webinar topics and speakers — don't narrow it down yet.\" → coverage first, useful even if most ideas get dropped later.",
+        "vi": "\"Cho tôi một dải rộng các chủ đề và diễn giả webinar khả dĩ — chưa cần thu hẹp vội.\" → bao quát trước, có ích ngay cả khi phần lớn ý tưởng sẽ bị loại sau."
+      },
+      {
+        "kind": "research",
+        "en": "\"Now that we've picked the topic: find current statistics on it, and for each figure, note where it comes from or flag it if you're not confident.\" → a fact-checkable answer instead of a confident guess.",
+        "vi": "\"Giờ đã chốt chủ đề: tìm số liệu hiện tại về nó, và với mỗi con số, nêu rõ nguồn hoặc gắn cờ nếu chưa chắc.\" → một câu trả lời kiểm chứng được thay vì một lời đoán nghe tự tin."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Two prompts, two shapes, same project",
+        "vi": "Hai prompt, hai hình dạng, cùng một dự án"
+      },
+      "code": "# Step 1 — brainstorm (go wide)\nGive me 15 possible topics for our team offsite webinar.\nDon't rank them yet — I want range, not one best answer.\n\n# Step 2 — research (go accurate), after a topic is picked\nFor [chosen topic], find 3-5 current statistics. For each one,\nsay where it comes from. If you're not confident in a number,\nsay so instead of stating it as fact."
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 820 300\" role=\"img\" aria-label=\"A task passes through a gate asking what kind of work it is; brainstorming routes to a wide, unfiltered list, analysis to named comparison criteria, drafting to audience and tone specifics, and research to sourced, checkable figures.\"><defs><marker id=\"arw-match-strategy-to-task-type\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker></defs><text x=\"410\" y=\"20\" text-anchor=\"middle\" class=\"dg-title\">WHAT KIND OF TASK IS THIS?</text><rect x=\"330\" y=\"40\" width=\"160\" height=\"50\" rx=\"10\" class=\"dg-em\"/><text x=\"410\" y=\"62\" text-anchor=\"middle\" class=\"dg-t\">What kind of</text><text x=\"410\" y=\"78\" text-anchor=\"middle\" class=\"dg-t\">task is this?</text><rect x=\"20\" y=\"160\" width=\"180\" height=\"80\" rx=\"9\" class=\"dg-node\"/><text x=\"110\" y=\"185\" text-anchor=\"middle\" class=\"dg-t\">Brainstorm</text><text x=\"110\" y=\"203\" text-anchor=\"middle\" class=\"dg-t\">wide list first,</text><text x=\"110\" y=\"219\" text-anchor=\"middle\" class=\"dg-t\">narrow later</text><rect x=\"220\" y=\"160\" width=\"180\" height=\"80\" rx=\"9\" class=\"dg-node\"/><text x=\"310\" y=\"185\" text-anchor=\"middle\" class=\"dg-t\">Analyze</text><text x=\"310\" y=\"203\" text-anchor=\"middle\" class=\"dg-t\">name the</text><text x=\"310\" y=\"219\" text-anchor=\"middle\" class=\"dg-t\">comparison criteria</text><rect x=\"420\" y=\"160\" width=\"180\" height=\"80\" rx=\"9\" class=\"dg-node\"/><text x=\"510\" y=\"185\" text-anchor=\"middle\" class=\"dg-t\">Draft</text><text x=\"510\" y=\"203\" text-anchor=\"middle\" class=\"dg-t\">specify audience,</text><text x=\"510\" y=\"219\" text-anchor=\"middle\" class=\"dg-t\">tone, format</text><rect x=\"620\" y=\"160\" width=\"180\" height=\"80\" rx=\"9\" class=\"dg-node\"/><text x=\"710\" y=\"185\" text-anchor=\"middle\" class=\"dg-t\">Research</text><text x=\"710\" y=\"203\" text-anchor=\"middle\" class=\"dg-t\">ask for sourced,</text><text x=\"710\" y=\"219\" text-anchor=\"middle\" class=\"dg-t\">checkable figures</text><path class=\"dg-arw\" d=\"M410,90 C410,120 110,130 110,158\" marker-end=\"url(#arw-match-strategy-to-task-type)\"/><path class=\"dg-arw\" d=\"M410,90 C410,115 310,130 310,158\" marker-end=\"url(#arw-match-strategy-to-task-type)\"/><path class=\"dg-arw\" d=\"M410,90 C410,115 510,130 510,158\" marker-end=\"url(#arw-match-strategy-to-task-type)\"/><path class=\"dg-arw\" d=\"M410,90 C410,120 710,130 710,158\" marker-end=\"url(#arw-match-strategy-to-task-type)\"/></svg>",
+  "questionIds": [
+    "ccao-007",
+    "ccao-008",
+    "ccao-019",
+    "ccao-020"
+  ],
+  "dgvi": {
+    "aria": "Một tác vụ đi qua một cổng hỏi đây là loại việc gì; brainstorm dẫn tới một danh sách rộng, chưa lọc; analysis dẫn tới các tiêu chí so sánh được nêu tên; draft dẫn tới các chi tiết cụ thể về đối tượng và giọng điệu; và research dẫn tới các con số có nguồn, kiểm được.",
+    "t": [
+      "ĐÂY LÀ LOẠI VIỆC GÌ?",
+      "Đây là loại",
+      "việc gì?",
+      "Brainstorm",
+      "danh sách rộng trước,",
+      "thu hẹp sau",
+      "Phân tích",
+      "nêu tên",
+      "tiêu chí so sánh",
+      "Soạn",
+      "nêu rõ đối tượng,",
+      "giọng, format",
+      "Research",
+      "yêu cầu có nguồn,",
+      "số liệu kiểm được"
+    ]
+  }
+}

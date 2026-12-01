@@ -1,0 +1,222 @@
+{
+  "cert": "ccarf",
+  "domain": 3,
+  "status": "ready",
+  "task": "3.3",
+  "slug": "path-specific-rules",
+  "domainLabel": {
+    "en": "Claude Code Configuration & Workflows",
+    "vi": "Cấu hình và quy trình Claude Code"
+  },
+  "objective": {
+    "en": "Path Scoping",
+    "vi": "Khoanh vùng theo path"
+  },
+  "weight": "20%",
+  "title": {
+    "en": "Apply path-specific rules for conditional convention loading",
+    "vi": "Áp dụng rule theo đường dẫn để nạp quy ước có điều kiện"
+  },
+  "lead": {
+    "en": "Your Terraform conventions belong under `terraform/`, while UI tests live beside components in several packages. Which file access should bring each convention into context? Write two project rules and predict what Claude will load for four paths.",
+    "vi": "Quy ước Terraform dành cho các file dưới `terraform/`, còn test giao diện nằm cạnh component ở nhiều package. Khi Claude truy cập một file, quy ước nào cần được nạp? Hãy viết hai rule cho dự án và dự đoán kết quả với bốn đường dẫn."
+  },
+  "guideQuote": ".claude/rules/ files with YAML frontmatter paths fields containing glob patterns for conditional rule activation. How path-scoped rules load only when editing matching files, reducing irrelevant context and token usage. The advantage of glob-pattern rules over directory-level CLAUDE.md files for conventions that span multiple directories (e.g., test files spread throughout a codebase).",
+  "examScope": {
+    "knowledge": {
+      "en": [
+        ".claude/rules/ files with YAML frontmatter paths fields containing glob patterns for conditional rule activation",
+        "How path-scoped rules load only when editing matching files, reducing irrelevant context and token usage",
+        "The advantage of glob-pattern rules over directory-level CLAUDE.md files for conventions that span multiple directories (e.g., test files spread throughout a codebase)"
+      ],
+      "vi": [
+        "Các file trong .claude/rules/ có trường YAML frontmatter paths chứa mẫu glob để kích hoạt rule có điều kiện",
+        "Cách rule theo đường dẫn chỉ được nạp khi chỉnh sửa các file khớp mẫu, giúp giảm ngữ cảnh thừa và lượng token tiêu thụ",
+        "Ưu điểm của rule dùng mẫu glob so với các file CLAUDE.md cấp thư mục đối với quy ước trải rộng nhiều thư mục (ví dụ: các file test nằm rải rác khắp codebase)"
+      ]
+    },
+    "skills": {
+      "en": [
+        "Creating .claude/rules/ files with YAML frontmatter path scoping (e.g., paths: [\"terraform/**/*\"]) so rules load only when editing matching files",
+        "Using glob patterns in path-specific rules to apply conventions to files by type regardless of directory location (e.g., **/*.test.tsx for all test files)",
+        "Choosing path-specific rules over subdirectory CLAUDE.md files when conventions must apply to files spread across the codebase"
+      ],
+      "vi": [
+        "Tạo file trong .claude/rules/ với phạm vi đường dẫn trong YAML frontmatter (ví dụ: paths: [\"terraform/**/*\"]) để rule chỉ nạp khi sửa file khớp mẫu",
+        "Dùng mẫu glob trong rule theo đường dẫn để áp dụng quy ước theo loại file bất kể vị trí thư mục (ví dụ: **/*.test.tsx cho toàn bộ file test)",
+        "Chọn rule theo đường dẫn thay cho CLAUDE.md ở thư mục con khi quy ước cần áp dụng cho các file nằm rải rác khắp codebase"
+      ]
+    }
+  },
+  "mechanism": {
+    "en": [
+      {
+        "h": "Baseline startup loading: unscoped `.claude/rules/*.md` vs conditional rules",
+        "p": "Save the Markdown below as `.claude/rules/summary.md`. With project settings enabled, a project rule without a `paths` field loads at session start. The team wants a change summary for every task, so this scope fits. Placing the Terraform module or test-query conventions here would also add them to a session devoted entirely to editing a React component.",
+        "syntax": "markdown",
+        "code": "# Change summaries\nList the files changed in the final summary.\nInclude the test command you ran."
+      },
+      {
+        "h": "Scope directory conventions with YAML `paths` (`terraform/**/*`)",
+        "p": "Save `.claude/rules/terraform.md` with the frontmatter on its first line. The `paths` field holds a list of globs. For a project rule, Claude resolves each glob from the directory containing `.claude`. Here `terraform/**/*` selects files at any depth under the project’s `terraform/` directory. The same pattern would miss a module stored under `services/billing/infra/`.",
+        "syntax": "markdown",
+        "code": "---\npaths: [\"terraform/**/*\"]\n---\nGive each module input a description."
+      },
+      {
+        "h": "Match cross-directory conventions with filename globs (`**/*.test.tsx`) instead of duplicating `CLAUDE.md`",
+        "p": "A test convention follows the filename when tests live beside components. Put the rule below in `.claude/rules/testing.md`. The glob `**/*.test.tsx` matches a test in `packages/ui/` and another in `apps/web/`. Copying the convention into both subdirectories’ `CLAUDE.md` files would also expose it during component work and give the team two copies to maintain.",
+        "syntax": "markdown",
+        "code": "---\npaths: [\"**/*.test.tsx\"]\n---\nQuery interactive elements by accessible role and name."
+      },
+      {
+        "h": "Verify when file access triggers conditional rule loading",
+        "p": "Treat each row as the first file Claude accesses in a fresh session. Predict which scoped rule loads, then compare with the table. The exam describes editing a file. Claude Code checks the path on `Read`, `Write`, or `Edit`, and on a Bash read such as `head` on one file. A dash means neither scoped rule loads for that access.",
+        "syntax": "text",
+        "code": "Path                          Scoped rule\nterraform/network/main.tf     terraform.md\npackages/ui/Button.test.tsx   testing.md\napps/web/Login.test.tsx       testing.md\npackages/ui/Button.tsx        —"
+      }
+    ],
+    "vi": [
+      {
+        "h": "Phân biệt nạp lúc khởi động (rule không gắn `paths`) với rule có điều kiện",
+        "p": "Lưu đoạn Markdown dưới đây vào `.claude/rules/summary.md`. Khi bật cấu hình dự án, Claude nạp rule không có trường `paths` ngay từ đầu phiên. Nhóm muốn nhận bản tóm tắt sau mọi tác vụ, nên quy ước này phù hợp ở đây. Nếu viết cả quy ước Terraform hoặc quy ước test vào file, phiên chỉ sửa một React component cũng phải nạp chúng.",
+        "syntax": "markdown",
+        "code": "# Change summaries\nList the files changed in the final summary.\nInclude the test command you ran."
+      },
+      {
+        "h": "Giới hạn quy ước theo thư mục bằng YAML `paths` (`terraform/**/*`)",
+        "p": "Tạo `.claude/rules/terraform.md` với frontmatter bắt đầu ngay ở dòng đầu. Trường `paths` chứa danh sách glob. Với rule của dự án, Claude tính đường dẫn từ thư mục chứa `.claude`. Mẫu `terraform/**/*` khớp với file ở mọi độ sâu bên dưới `terraform/` của dự án. Một module nằm trong `services/billing/infra/` sẽ nằm ngoài phạm vi này.",
+        "syntax": "markdown",
+        "code": "---\npaths: [\"terraform/**/*\"]\n---\nGive each module input a description."
+      },
+      {
+        "h": "Dùng chung quy ước xuyên thư mục bằng glob (`**/*.test.tsx`) thay vì nhân bản `CLAUDE.md`",
+        "p": "Khi test nằm cạnh component, tên file cho biết nơi cần áp dụng quy ước test. Hãy lưu rule sau vào `.claude/rules/testing.md`. Glob `**/*.test.tsx` khớp cả test trong `packages/ui/` lẫn test trong `apps/web/`. Nếu sao chép quy ước vào `CLAUDE.md` của cả hai thư mục, Claude sẽ nạp nó cả khi làm việc với component và nhóm phải bảo trì hai bản.",
+        "syntax": "markdown",
+        "code": "---\npaths: [\"**/*.test.tsx\"]\n---\nQuery interactive elements by accessible role and name."
+      },
+      {
+        "h": "Xác định thao tác truy cập file nào sẽ kích hoạt nạp rule theo đường dẫn",
+        "p": "Mỗi dòng ứng với file đầu tiên Claude truy cập trong một phiên mới. Hãy đoán rule nào được nạp rồi đối chiếu với bảng. Đề thi mô tả thao tác sửa file. Claude Code xét đường dẫn khi dùng `Read`, `Write`, `Edit` hoặc lệnh Bash được tính là đọc, chẳng hạn `head` trên một file. Dấu gạch ngang nghĩa là lần truy cập đó không kích hoạt rule nào trong hai rule theo đường dẫn.",
+        "syntax": "text",
+        "code": "Đường dẫn                     Rule theo đường dẫn\nterraform/network/main.tf     terraform.md\npackages/ui/Button.test.tsx   testing.md\napps/web/Login.test.tsx       testing.md\npackages/ui/Button.tsx        —"
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "Follow the first access in a fresh session. A match brings the rule’s Markdown into context. Each subsequent access can trigger another rule.",
+      "vi": "Hãy theo dõi lần truy cập đầu tiên trong một phiên mới. Khi đường dẫn khớp glob, Claude nạp phần Markdown của rule vào context. Lần truy cập sau có thể kích hoạt thêm một rule."
+    },
+    "examples": [
+      {
+        "kind": "unscoped-rule",
+        "en": "A frontend developer asks Claude to read `packages/ui/Button.tsx`. The infrastructure rule has no frontmatter, so its module-input convention was already in context at launch. Which line would let this project reserve that instruction for its `terraform/` tree?",
+        "vi": "Một lập trình viên frontend yêu cầu Claude đọc `packages/ui/Button.tsx`. Rule hạ tầng thiếu frontmatter nên quy ước về đầu vào của module đã có trong context từ đầu phiên. Cần thêm dòng nào để quy ước chỉ được nạp khi làm việc trong cây `terraform/`?"
+      },
+      {
+        "kind": "directory-glob",
+        "en": "Put `paths: [\"terraform/**/*\"]` between the opening and closing `---` lines of `terraform.md`. Reading `terraform/network/main.tf` now triggers the rule. In a fresh session, reading only `packages/ui/Button.tsx` leaves the infrastructure convention out of context.",
+        "vi": "Đặt `paths: [\"terraform/**/*\"]` giữa hai dòng `---` ở đầu `terraform.md`. Khi Claude đọc `terraform/network/main.tf`, rule sẽ được nạp. Nếu một phiên mới chỉ đọc `packages/ui/Button.tsx`, quy ước hạ tầng sẽ không chiếm chỗ trong context."
+      },
+      {
+        "kind": "duplicated-convention",
+        "en": "The UI and web teams each paste a test query convention into their local `CLAUDE.md`. A third team adds its first test beside a new component and misses the convention. Where could the teams maintain one copy that also covers the new test?",
+        "vi": "Nhóm UI và nhóm web đều chép quy ước truy vấn phần tử khi test vào `CLAUDE.md` của thư mục mình. Nhóm thứ ba thêm test đầu tiên bên cạnh một component mới và bỏ sót quy ước. Các nhóm có thể lưu một bản chung ở đâu để test mới cũng được áp dụng?"
+      },
+      {
+        "kind": "filename-glob",
+        "en": "Use `.claude/rules/testing.md` with `**/*.test.tsx`. Both `Button.test.tsx` and `Login.test.tsx` match, as will the new component’s test if its filename ends in `.test.tsx`. Change the query convention in that one rule file.",
+        "vi": "Dùng `.claude/rules/testing.md` với `**/*.test.tsx`. Cả `Button.test.tsx` lẫn `Login.test.tsx` đều khớp. Test của component mới cũng khớp nếu tên có đuôi `.test.tsx`. Nhóm chỉ cần sửa quy ước truy vấn ở một file rule."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Create both rules and check the four paths locally with Python 3",
+        "vi": "Tạo hai rule và kiểm tra bốn đường dẫn trên máy bằng Python 3"
+      },
+      "syntax": "python",
+      "code": "from json import dumps\nfrom pathlib import Path\nfrom tempfile import TemporaryDirectory\n\npaths = (\n    \"terraform/network/main.tf\",\n    \"packages/ui/Button.test.tsx\",\n    \"apps/web/Login.test.tsx\",\n    \"packages/ui/Button.tsx\",\n)\nrules = {\n    \"terraform.md\": (\"terraform/**/*\", \"Give each module input a description.\"),\n    \"testing.md\": (\"**/*.test.tsx\", \"Query interactive elements by accessible role and name.\"),\n}\nwith TemporaryDirectory() as project:\n    root = Path(project)\n    rule_dir = root / \".claude/rules\"\n    rule_dir.mkdir(parents=True)\n    for path in paths:\n        target = root / path\n        target.parent.mkdir(parents=True, exist_ok=True)\n        target.touch()\n\n    matches = {path: [] for path in paths}\n    for name, (glob, instruction) in rules.items():\n        frontmatter = f\"---\\npaths: {dumps([glob])}\\n---\\n\"\n        (rule_dir / name).write_text(frontmatter + instruction + \"\\n\")\n        # Resolve these two example globs from the project root.\n        for target in root.glob(glob):\n            if target.is_file():\n                matches[target.relative_to(root).as_posix()].append(name)\n    for path, names in matches.items():\n        print(f\"{path:<28}  {', '.join(names) or '—'}\")"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 740 260\" role=\"img\" aria-label=\"On the first file access in a fresh session, a matching project rule loads into context. An unrelated path does not trigger that rule.\">\n<defs>\n<marker id=\"arw-path-specific-rules\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n<marker id=\"arwA-path-specific-rules\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" class=\"dg-hl-fill\"/></marker>\n</defs>\n<rect x=\"20\" y=\"105\" width=\"170\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"105\" y=\"126\" text-anchor=\"middle\" class=\"dg-t\">Claude accesses file</text>\n<text x=\"105\" y=\"142\" text-anchor=\"middle\" class=\"dg-lbl\">e.g. main.tf</text>\n<rect x=\"250\" y=\"90\" width=\"210\" height=\"80\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"355\" y=\"118\" text-anchor=\"middle\" class=\"dg-t\">Matches a rule's</text>\n<text x=\"355\" y=\"136\" text-anchor=\"middle\" class=\"dg-t\">paths glob?</text>\n<text x=\"355\" y=\"156\" text-anchor=\"middle\" class=\"dg-lbl\">project-relative path</text>\n<rect x=\"490\" y=\"20\" width=\"232\" height=\"54\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"606\" y=\"42\" text-anchor=\"middle\" class=\"dg-t\">Rule loaded</text>\n<text x=\"606\" y=\"58\" text-anchor=\"middle\" class=\"dg-lbl\">Markdown enters context</text>\n<rect x=\"540\" y=\"186\" width=\"180\" height=\"54\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"630\" y=\"208\" text-anchor=\"middle\" class=\"dg-t\">No rule load</text>\n<text x=\"630\" y=\"224\" text-anchor=\"middle\" class=\"dg-lbl\">for this access</text>\n<path class=\"dg-arw\" d=\"M190,130 L250,130\" marker-end=\"url(#arw-path-specific-rules)\"/>\n<path class=\"dg-hl\" d=\"M460,110 C 470,90 480,65 490,47\" marker-end=\"url(#arwA-path-specific-rules)\"/>\n<text x=\"450\" y=\"75\" text-anchor=\"end\" class=\"dg-lbl hl\">matching path</text>\n<path class=\"dg-arw\" d=\"M460,155 C 500,180 510,200 540,213\" marker-end=\"url(#arw-path-specific-rules)\"/>\n<text x=\"450\" y=\"185\" text-anchor=\"end\" class=\"dg-lbl\">unrelated path</text>\n</svg>",
+  "questionIds": [
+    "cca1-033",
+    "cca2-032",
+    "cca2-033"
+  ],
+  "dgvi": {
+    "aria": "Khi Claude truy cập file đầu tiên trong phiên mới, rule có glob khớp đường dẫn sẽ được nạp vào context. Đường dẫn ngoài glob không kích hoạt rule đó.",
+    "t": [
+      "Claude truy cập file",
+      "ví dụ main.tf",
+      "Đường dẫn khớp",
+      "glob của rule?",
+      "tính từ gốc dự án",
+      "Nạp rule",
+      "Markdown vào context",
+      "Không kích hoạt",
+      "ở lần truy cập này",
+      "đường dẫn khớp",
+      "đường dẫn ngoài glob"
+    ]
+  },
+  "refs": [
+    {
+      "t": {
+        "en": "How Claude remembers your project — path-specific rules",
+        "vi": "Cách Claude ghi nhớ dự án — rule theo đường dẫn"
+      },
+      "u": "https://code.claude.com/docs/en/memory",
+      "doc": "code.claude.com/docs/en/memory.md#L104-L145"
+    }
+  ],
+  "coverage": [
+    {
+      "id": "K1",
+      "where": [
+        "mechanism.0",
+        "mechanism.1"
+      ]
+    },
+    {
+      "id": "K2",
+      "where": [
+        "mechanism.0",
+        "mechanism.3",
+        "demo.examples.1"
+      ]
+    },
+    {
+      "id": "K3",
+      "where": [
+        "mechanism.2",
+        "demo.examples.2",
+        "demo.examples.3"
+      ]
+    },
+    {
+      "id": "S1",
+      "where": [
+        "mechanism.1",
+        "demo.examples.1",
+        "demo.prompt"
+      ]
+    },
+    {
+      "id": "S2",
+      "where": [
+        "mechanism.2",
+        "mechanism.3",
+        "demo.prompt"
+      ]
+    },
+    {
+      "id": "S3",
+      "where": [
+        "mechanism.2",
+        "demo.examples.2",
+        "demo.examples.3"
+      ]
+    }
+  ]
+}

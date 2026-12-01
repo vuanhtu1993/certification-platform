@@ -1,0 +1,110 @@
+{
+  "cert": "ccao",
+  "domain": 2,
+  "task": "2.6",
+  "status": "ready",
+  "slug": "choosing-output-format",
+  "domainLabel": {
+    "en": "Output Evaluation and Validation",
+    "vi": "Đánh giá và kiểm chứng đầu ra"
+  },
+  "objective": {
+    "en": "Choosing output format",
+    "vi": "Chọn định dạng đầu ra"
+  },
+  "weight": "21%",
+  "title": {
+    "en": "Picking the right output format",
+    "vi": "Chọn đúng định dạng đầu ra"
+  },
+  "lead": {
+    "en": "The same good content can still be the wrong deliverable, if it's shaped for a use it isn't going to get.",
+    "vi": "Cùng một nội dung tốt vẫn có thể là sai định dạng, nếu nó được đóng gói cho một cách dùng mà nó sẽ không nhận được."
+  },
+  "guideQuote": "Organize and curate information and select appropriate output formats (artifacts, inline, structured data)",
+  "mechanism": {
+    "en": [
+      {
+        "h": "Ask what happens to this output next",
+        "p": "The right format follows from what you'll actually do with the result: read it once in the conversation, keep coming back to edit or reuse it, or feed it into another tool like a spreadsheet. Deciding that first, before Claude even drafts, is what picking a format actually means."
+      },
+      {
+        "h": "Inline reply: for a one-off, read-once answer",
+        "p": "A plain chat reply fits an answer you'll read once and won't need again in this exact form — a quick note, a one-time summary, an answer embedded in the conversation where it was asked."
+      },
+      {
+        "h": "Artifact: for content that gets reused or referenced",
+        "p": "An artifact is a separate, standalone document Claude can produce and update in place — the right choice for a template several people will copy, or a multi-section report a team will consult over time. Keeping it as its own document makes it easy to find and update later, instead of buried partway down a chat."
+      },
+      {
+        "h": "Structured data: for anything headed into another tool",
+        "p": "When the next step is pasting results into a spreadsheet or another tool to sort or filter, ask for the output as a plain table or list — not prose that has to be manually reformatted first. Matching the format to that next step, rather than to how the output reads, is what makes it usable immediately."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Hỏi đầu ra này sẽ được dùng tiếp thế nào",
+        "p": "Định dạng đúng đến từ việc bạn thực sự sẽ làm gì với kết quả: đọc một lần trong hội thoại, quay lại chỉnh sửa hoặc dùng lại nhiều lần, hay đưa vào công cụ khác như bảng tính. Xác định điều này trước, trước cả khi Claude bắt đầu soạn, mới là ý nghĩa thật của việc chọn định dạng."
+      },
+      {
+        "h": "Trả lời trực tiếp trong chat: cho câu trả lời đọc một lần",
+        "p": "Một câu trả lời trực tiếp trong hội thoại hợp cho thứ bạn đọc một lần và không cần lại đúng dạng đó nữa — một ghi chú nhanh, một bản tóm tắt một lần, một câu trả lời gắn liền với chỗ được hỏi."
+      },
+      {
+        "h": "Artifact: cho nội dung sẽ được dùng lại hoặc tham chiếu",
+        "p": "Artifact là một tài liệu riêng, độc lập mà Claude tạo ra và có thể cập nhật tại chỗ — lựa chọn đúng cho một mẫu (template) nhiều người sẽ sao chép, hay một báo cáo nhiều phần mà cả nhóm sẽ tham khảo lâu dài. Giữ nó như một tài liệu riêng giúp dễ tìm lại và cập nhật sau này, thay vì chìm giữa một đoạn chat."
+      },
+      {
+        "h": "Dữ liệu có cấu trúc: cho thứ sắp đưa vào công cụ khác",
+        "p": "Khi bước tiếp theo là dán kết quả vào bảng tính hay công cụ khác để sắp xếp, lọc, hãy yêu cầu đầu ra là một bảng hoặc danh sách thuần, không phải văn xuôi phải định dạng lại thủ công trước. Khớp định dạng với bước tiếp theo đó, thay vì với việc đọc có xuôi hay không, mới là thứ khiến nó dùng được ngay."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "An email template meant to be copied and reused for months is easy to lose track of as a chat reply, but easy to find and update as its own document. The content can be identical — what changes is whether it's built to be found again.",
+      "vi": "Một mẫu email sẽ được sao chép, dùng lại trong nhiều tháng rất dễ thất lạc nếu chỉ là một câu trả lời trong chat, nhưng dễ tìm lại và cập nhật nếu là một tài liệu riêng. Nội dung có thể giống hệt nhau — cái khác là nó có được đóng gói để tìm lại được hay không."
+    },
+    "examples": [
+      {
+        "kind": "buried in chat",
+        "en": "A reusable email template that several colleagues will copy and personalize for months is delivered as a plain chat reply — useful once, then hard to find again three weeks later.",
+        "vi": "Một mẫu email nhiều đồng nghiệp sẽ sao chép và cá nhân hoá trong nhiều tháng được trả về dưới dạng một câu trả lời chat thuần — hữu ích một lần, rồi khó tìm lại sau ba tuần."
+      },
+      {
+        "kind": "kept as its own document",
+        "en": "Same template, asked for as a standalone document colleagues can open, copy from, and Claude can update in place the next time the template needs a change.",
+        "vi": "Cùng mẫu đó, được yêu cầu là một tài liệu riêng để đồng nghiệp mở, sao chép, và Claude cập nhật tại chỗ lần sau khi mẫu cần chỉnh."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Asking for a reusable template, not a one-off reply",
+        "vi": "Yêu cầu một mẫu dùng lại, không phải câu trả lời một lần"
+      },
+      "code": "Task: Draft an email template our support team will copy and\npersonalize repeatedly over the next few months, for customers\nasking about a delayed shipment.\n\nGive me this as a standalone document I can reopen and update\nlater, with placeholders in [brackets] for the order number and\nnew delivery date — not just a reply here in the chat."
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 780 290\" role=\"img\" aria-label=\"What happens to the output next decides its format: read once in chat becomes an inline reply, reused or edited over time becomes an artifact, and headed into a spreadsheet or tool becomes structured data.\"><defs><marker id=\"arw-choosing-output-format\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker></defs><text x=\"390\" y=\"24\" text-anchor=\"middle\" class=\"dg-title\">WHAT HAPPENS TO THIS OUTPUT NEXT?</text><g class=\"dg-shift\" transform=\"translate(0,30)\"><rect x=\"290\" y=\"20\" width=\"200\" height=\"60\" rx=\"12\" class=\"dg-em\"/><text x=\"390\" y=\"45\" text-anchor=\"middle\" class=\"dg-t\">What happens to this</text><text x=\"390\" y=\"61\" text-anchor=\"middle\" class=\"dg-t\">output next?</text><rect x=\"30\" y=\"140\" width=\"220\" height=\"80\" rx=\"10\" class=\"dg-node\"/><text x=\"140\" y=\"172\" text-anchor=\"middle\" class=\"dg-t\">Read once, in chat</text><text x=\"140\" y=\"190\" text-anchor=\"middle\" class=\"dg-t\">→ inline reply</text><rect x=\"280\" y=\"140\" width=\"220\" height=\"80\" rx=\"10\" class=\"dg-node\"/><text x=\"390\" y=\"172\" text-anchor=\"middle\" class=\"dg-t\">Reused / edited later</text><text x=\"390\" y=\"190\" text-anchor=\"middle\" class=\"dg-t\">→ artifact</text><rect x=\"530\" y=\"140\" width=\"220\" height=\"80\" rx=\"10\" class=\"dg-node\"/><text x=\"640\" y=\"172\" text-anchor=\"middle\" class=\"dg-t\">Goes to a spreadsheet/tool</text><text x=\"640\" y=\"190\" text-anchor=\"middle\" class=\"dg-t\">→ structured data (table)</text><path class=\"dg-arw\" d=\"M390,80 C390,110 140,110 140,138\" marker-end=\"url(#arw-choosing-output-format)\"/><path class=\"dg-arw\" d=\"M390,80 L390,138\" marker-end=\"url(#arw-choosing-output-format)\"/><path class=\"dg-arw\" d=\"M390,80 C390,110 640,110 640,138\" marker-end=\"url(#arw-choosing-output-format)\"/></g>\n</svg>",
+  "questionIds": [
+    "ccao-049",
+    "ccao-050",
+    "ccao-051",
+    "ccao-052",
+    "ccao-053"
+  ],
+  "dgvi": {
+    "aria": "Điều sẽ xảy ra tiếp theo với đầu ra quyết định định dạng của nó: đọc một lần trong chat thì thành một câu trả lời inline, được dùng lại hoặc chỉnh sửa theo thời gian thì thành một artifact, và đi vào một spreadsheet hay tool thì thành dữ liệu có cấu trúc.",
+    "t": [
+      "TIẾP THEO ĐẦU RA NÀY SẼ RA SAO?",
+      "Điều gì sẽ xảy ra",
+      "với đầu ra này?",
+      "Đọc một lần, trong chat",
+      "→ trả lời inline",
+      "Dùng lại / chỉnh sau",
+      "→ artifact",
+      "Đi vào spreadsheet/tool",
+      "→ dữ liệu có cấu trúc (bảng)"
+    ]
+  }
+}

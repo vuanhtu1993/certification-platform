@@ -1,0 +1,374 @@
+{
+  "cert": "ccarf",
+  "domain": 1,
+  "status": "ready",
+  "task": "1.2",
+  "slug": "agentic-architecture",
+  "domainLabel": {
+    "en": "Agentic Architecture & Orchestration",
+    "vi": "Kiến trúc agent và điều phối"
+  },
+  "objective": {
+    "en": "Orchestration",
+    "vi": "Điều phối"
+  },
+  "weight": "27%",
+  "title": {
+    "en": "Agentic architecture",
+    "vi": "Kiến trúc agent"
+  },
+  "lead": {
+    "en": "The architectural spine of Domain 1 (27%) — how a central hub coordinator decomposes broad requests, routes work across isolated subagents, catches narrow splits early, and loops on synthesis until coverage is complete.",
+    "vi": "Xương sống kiến trúc của Domain 1 (27%) — cách một coordinator trung tâm (hub) phân rã yêu cầu rộng, định tuyến công việc qua các subagent cô lập, phát hiện sớm phân rã quá hẹp, và lặp lại bước synthesis cho tới khi độ phủ hoàn chỉnh."
+  },
+  "guideQuote": "Hub-and-spoke architecture where a coordinator agent manages all inter-subagent communication, error handling, and information routing. How subagents operate with isolated context—they do not inherit the coordinator's conversation history automatically. The role of the coordinator in task decomposition, delegation, result aggregation, and deciding which subagents to invoke based on query complexity. Risks of overly narrow task decomposition by the coordinator, leading to incomplete coverage of broad research topics.",
+  "examScope": {
+    "knowledge": {
+      "en": [
+        "Hub-and-spoke architecture where a coordinator agent manages all inter-subagent communication, error handling, and information routing",
+        "How subagents operate with isolated context—they do not inherit the coordinator's conversation history automatically",
+        "The role of the coordinator in task decomposition, delegation, result aggregation, and deciding which subagents to invoke based on query complexity",
+        "Risks of overly narrow task decomposition by the coordinator, leading to incomplete coverage of broad research topics"
+      ],
+      "vi": [
+        "Kiến trúc hub-and-spoke, trong đó một agent coordinator quản lý toàn bộ giao tiếp giữa các subagent, xử lý lỗi và điều phối luồng thông tin",
+        "Cách các subagent vận hành với ngữ cảnh cô lập (isolated context)—chúng không tự động kế thừa lịch sử hội thoại của coordinator",
+        "Vai trò của coordinator trong việc phân rã tác vụ, ủy quyền (delegation), tổng hợp kết quả và quyết định nên gọi subagent nào dựa trên độ phức tạp của truy vấn",
+        "Rủi ro khi coordinator phân rã tác vụ quá hẹp, dẫn đến việc bao phủ không đầy đủ các chủ đề nghiên cứu rộng"
+      ]
+    },
+    "skills": {
+      "en": [
+        "Designing coordinator agents that analyze query requirements and dynamically select which subagents to invoke rather than always routing through the full pipeline",
+        "Partitioning research scope across subagents to minimize duplication (e.g., assigning distinct subtopics or source types to each agent)",
+        "Implementing iterative refinement loops where the coordinator evaluates synthesis output for gaps, re-delegates to search and analysis subagents with targeted queries, and re-invokes synthesis until coverage is sufficient",
+        "Routing all subagent communication through the coordinator for observability, consistent error handling, and controlled information flow"
+      ],
+      "vi": [
+        "Thiết kế các agent coordinator biết phân tích yêu cầu truy vấn và lựa chọn động subagent cần gọi thay vì luôn đẩy qua toàn bộ pipeline",
+        "Phân chia phạm vi nghiên cứu giữa các subagent để giảm thiểu trùng lặp (ví dụ: giao các chủ đề phụ hoặc loại nguồn dữ liệu riêng biệt cho từng agent)",
+        "Triển khai vòng lặp tinh chỉnh liên tục (iterative refinement), nơi coordinator đánh giá đầu ra tổng hợp để tìm khoảng trống, ủy quyền lại cho các subagent tìm kiếm và phân tích với truy vấn có mục tiêu, rồi gọi lại bước tổng hợp cho đến khi độ bao phủ đạt yêu cầu",
+        "Định tuyến toàn bộ giao tiếp giữa các subagent thông qua coordinator để đảm bảo khả năng quan sát (observability), xử lý lỗi nhất quán và kiểm soát luồng thông tin"
+      ]
+    }
+  },
+  "mechanism": {
+    "en": [
+      {
+        "h": "Hub-and-spoke routing for observability and error control",
+        "p": "A hub-and-spoke architecture is an orchestration topology where one central coordinator owns all inter-subagent communication, error handling, and information routing rather than letting workers coordinate directly. Omitting `Agent` and `SendMessage` via worker `tools` or `disallowedTools` prevents spokes from spawning sibling chains or receiving a sibling roster, preserving observability and controlled flow. Trade-off: central routing simplifies `ResultMessage` error recovery, at the cost of coordinator round-trip latency and token overhead.",
+        "syntax": "python",
+        "code": "SUBAGENTS = {\n    \"web-search\": AgentDefinition(\n        description=\"Search web sources for one assigned scope.\",\n        prompt=\"Return source-tagged findings to the coordinator.\",\n        tools=[\"WebSearch\", \"WebFetch\"],\n        disallowedTools=[\"Agent\", \"SendMessage\"],  # block spoke-to-spoke routing\n    ),\n}\noptions = ClaudeAgentOptions(allowed_tools=[\"Agent\", \"Read\"], agents=SUBAGENTS)"
+      },
+      {
+        "h": "Isolated subagent context and scope partitioning",
+        "p": "Subagent context isolation means each worker spawned via `Agent` (`Task` alias in older specs) starts with a fresh context window containing zero parent conversation history, read files, or sibling results. Because only its prompt and config load at startup (`omitClaudeMd: true` in subagent markdown or `--agents` JSON excludes user/project `CLAUDE.md`), the coordinator must pass every constraint explicitly and partition distinct subtopics or source types. Failure mode: overlapping scopes duplicate searches, while omitted constraints blind workers.",
+        "syntax": "markdown",
+        "code": "---\nname: eu-mica-search\ndescription: Search EU MiCA regulatory filings only\ntools: WebSearch, WebFetch\ndisallowedTools: Agent, SendMessage\nomitClaudeMd: true\n---\n# No parent history or user/project CLAUDE.md loads here.\n# Coordinator prompt passes explicit scope: \"EU MiCA only; exclude US SEC.\""
+      },
+      {
+        "h": "Dynamic subagent selection vs. fixed pipelines",
+        "p": "Dynamic subagent selection is coordinator-driven routing where the coordinator analyzes query complexity upfront, invokes only relevant specialists, and aggregates their outputs. Instead of forcing every request through a fixed `web-search -> doc-analysis -> synthesis` pipeline, it routes local PDF summaries strictly to `doc-analysis` and answers simple lookups via direct `Read` or `Grep` calls per `claude-prompting-best-practices.md`. Trade-off: dynamic routing cuts wasted search tokens and latency, whereas a fixed pipeline wastes ~20K tokens on unneeded stages.",
+        "syntax": "python",
+        "code": "COORDINATOR_RULES = \"\"\"Analyze query complexity before spawning subagents:\n- Local files only (e.g., \"summarize 3 PDFs\") -> call doc-analysis; skip web-search.\n- Simple symbol/path lookup -> answer directly with Read/Grep (avoid overuse).\n- Broad multi-source query -> invoke needed specialists and aggregate outputs.\"\"\"\n# Avoid fixed pipeline [web-search -> doc-analysis -> synthesis] on local tasks\noptions = ClaudeAgentOptions(\n    system_prompt=COORDINATOR_RULES,\n    allowed_tools=[\"Agent\", \"Read\", \"Grep\", \"Glob\"],  # keep direct Read/Grep active\n    agents=SUBAGENTS,\n)"
+      },
+      {
+        "h": "Risk of overly narrow task decomposition",
+        "p": "Overly narrow task decomposition is an upstream coordinator failure in which the initial split covers only one subset of a broad topic, leaving entire domains unexplored. Splitting \"impact of AI on creative industries\" into only visual-art tasks (`digital art`, `graphic design`, `photography`) lets every worker finish cleanly while omitting `music`, `writing`, and `film`, because downstream `synthesis` aggregates only findings it receives. Failure mode: silent scope omission despite 100% worker success — enumerate orthogonal domain dimensions upfront.",
+        "syntax": "python",
+        "code": "# BAD (K4 narrow split): every worker succeeds yet music, writing, and film are omitted\nnarrow = [\"AI in digital art\", \"AI in graphic design\", \"AI in photography\"]\n# GOOD: enumerate orthogonal dimensions so downstream synthesis receives full domain data\nbroad = [\n    \"visual arts (digital art, design, photography)\",\n    \"music and audio production\",\n    \"writing and publishing\",\n    \"film and animation\",\n]"
+      },
+      {
+        "h": "Iterative refinement loops after synthesis",
+        "p": "An iterative refinement loop is a post-synthesis feedback cycle where the coordinator evaluates the merged draft against coverage criteria and triggers targeted follow-ups when gaps appear. When reviewing the `synthesis` output reveals thin or missing dimensions (e.g., deep US coverage, one EU sentence, no Asia), the coordinator re-delegates targeted queries to `web-search` and `doc-analysis` (or resumes an existing worker via `SendMessage`) and re-invokes `synthesis`. Trade-off: looping fixes uneven coverage that surfaces only after merging, bounded by `max_turns`.",
+        "syntax": "python",
+        "code": "for _ in range(max_refinement_rounds):  # bound loop to prevent runaway turns\n    draft = await run_synthesis(findings)\n    gaps = find_coverage_gaps(draft, required_regions=[\"US\", \"EU\", \"Asia\"])\n    if not gaps:\n        break  # coverage criteria satisfied; return final report\n    # Re-delegate only missing/thin regions (e.g., EU details, Asia rules)\n    targeted = await delegate_search_and_analysis(gaps)  # or resume via SendMessage\n    findings.extend(targeted)"
+      }
+    ],
+    "vi": [
+      {
+        "h": "Định tuyến hub-and-spoke để đảm bảo observability và kiểm soát lỗi",
+        "p": "Kiến trúc hub-and-spoke là mô hình điều phối trong đó một coordinator trung tâm nắm toàn bộ giao tiếp giữa các subagent, error handling và định tuyến thông tin thay vì để các worker tự gọi nhau. Loại bỏ `Agent` và `SendMessage` qua `tools` hoặc `disallowedTools` ngăn các spoke tự sinh nhánh anh em hoặc nhận danh sách sibling roster, giữ vững observability và luồng thông tin có kiểm soát. Đánh đổi (trade-off): định tuyến tập trung giúp khôi phục lỗi `ResultMessage` dễ hơn, nhưng tăng độ trễ vòng khứ hồi và chi phí token qua coordinator.",
+        "syntax": "python",
+        "code": "SUBAGENTS = {\n    \"web-search\": AgentDefinition(\n        description=\"Search web sources for one assigned scope.\",\n        prompt=\"Return source-tagged findings to the coordinator.\",\n        tools=[\"WebSearch\", \"WebFetch\"],\n        disallowedTools=[\"Agent\", \"SendMessage\"],  # chặn spoke tự nhắn hoặc spawn chéo\n    ),\n}\noptions = ClaudeAgentOptions(allowed_tools=[\"Agent\", \"Read\"], agents=SUBAGENTS)"
+      },
+      {
+        "h": "Context window cô lập của subagent và phân chia phạm vi (scope partitioning)",
+        "p": "Cô lập ngữ cảnh subagent (context isolation) nghĩa là mỗi worker được khởi chạy qua `Agent` (alias `Task` trong tài liệu cũ) bắt đầu với một context window mới tinh, không có conversation history của cha, file đã đọc hay kết quả từ subagent anh em. Vì lúc khởi động chỉ có prompt riêng và cấu hình được nạp (`omitClaudeMd: true` trong file markdown hoặc JSON `--agents` còn loại bỏ cả `CLAUDE.md` user/project), coordinator phải truyền tường minh mọi ràng buộc và chia tách các subtopic hoặc loại nguồn riêng biệt. Lỗi thường gặp: phạm vi chồng chéo gây tìm kiếm trùng lặp, còn thiếu ngữ cảnh làm worker mù ràng buộc.",
+        "syntax": "markdown",
+        "code": "---\nname: eu-mica-search\ndescription: Search EU MiCA regulatory filings only\ntools: WebSearch, WebFetch\ndisallowedTools: Agent, SendMessage\nomitClaudeMd: true\n---\n# Không nạp lịch sử của cha hay CLAUDE.md user/project tại đây.\n# Prompt từ coordinator truyền tường minh phạm vi: \"EU MiCA only; exclude US SEC.\""
+      },
+      {
+        "h": "Chọn subagent động (dynamic selection) vs. pipeline cố định",
+        "p": "Chọn subagent động (dynamic subagent selection) là cơ chế định tuyến do coordinator dẫn dắt: phân tích độ phức tạp truy vấn ngay từ đầu, chỉ gọi các chuyên gia liên quan và tổng hợp kết quả. Thay vì đẩy mọi yêu cầu qua pipeline cố định `web-search -> doc-analysis -> synthesis`, nó chỉ định tuyến tác vụ tóm tắt PDF nội bộ tới `doc-analysis` và trả lời tra cứu đơn giản bằng lệnh `Read` hoặc `Grep` trực tiếp theo `claude-prompting-best-practices.md`. Đánh đổi: định tuyến động cắt giảm token tìm kiếm thừa và độ trễ, còn pipeline cố định đốt khoảng 20K token vào các chặng không cần thiết.",
+        "syntax": "python",
+        "code": "COORDINATOR_RULES = \"\"\"Analyze query complexity before spawning subagents:\n- Local files only (e.g., \"summarize 3 PDFs\") -> call doc-analysis; skip web-search.\n- Simple symbol/path lookup -> answer directly with Read/Grep (avoid overuse).\n- Broad multi-source query -> invoke needed specialists and aggregate outputs.\"\"\"\n# Tránh pipeline cố định [web-search -> doc-analysis -> synthesis] cho tác vụ nội bộ\noptions = ClaudeAgentOptions(\n    system_prompt=COORDINATOR_RULES,\n    allowed_tools=[\"Agent\", \"Read\", \"Grep\", \"Glob\"],  # giữ quyền dùng Read/Grep trực tiếp\n    agents=SUBAGENTS,\n)"
+      },
+      {
+        "h": "Rủi ro phân rã nhiệm vụ quá hẹp (overly narrow task decomposition)",
+        "p": "Phân rã nhiệm vụ quá hẹp (overly narrow task decomposition) là lỗi thượng nguồn tại coordinator khi phép tách ban đầu chỉ bao phủ một phần nhỏ của chủ đề rộng, bỏ ngỏ toàn bộ các mảng còn lại. Tách \"tác động của AI đến các ngành công nghiệp sáng tạo\" chỉ thành các tác vụ nghệ thuật thị giác (`digital art`, `graphic design`, `photography`) khiến mọi worker đều thành công nhưng bỏ sót hoàn toàn `music`, `writing` và `film`, vì bước `synthesis` ở hạ nguồn chỉ gộp dữ liệu nó nhận được. Lỗi thường gặp: sót phạm vi âm thầm dù worker báo thành công 100% — hãy liệt kê đủ các chiều trực giao ngay từ đầu.",
+        "syntax": "python",
+        "code": "# SAI (K4 phân rã hẹp): mọi worker thành công nhưng bỏ sót music, writing và film\nnarrow = [\"AI in digital art\", \"AI in graphic design\", \"AI in photography\"]\n# ĐÚNG: liệt kê đủ các chiều trực giao để bước synthesis nhận trọn dữ liệu miền\nbroad = [\n    \"visual arts (digital art, design, photography)\",\n    \"music and audio production\",\n    \"writing and publishing\",\n    \"film and animation\",\n]"
+      },
+      {
+        "h": "Vòng lặp tinh chỉnh (iterative refinement loop) sau bước synthesis",
+        "p": "Vòng lặp tinh chỉnh (iterative refinement loop) là chu trình phản hồi hậu tổng hợp, nơi coordinator đối chiếu bản nháp đã gộp với tiêu chí độ phủ và kích hoạt truy vấn bổ sung khi phát hiện thiếu hụt. Nếu kiểm tra kết quả `synthesis` lộ ra mảng bị mỏng hoặc thiếu (ví dụ phần Hoa Kỳ sâu, EU chỉ có một câu, vắng châu Á), coordinator giao lại truy vấn nhắm đích cho `web-search` và `doc-analysis` (hoặc khôi phục worker cũ qua `SendMessage`) rồi gọi lại `synthesis`. Đánh đổi: vòng lặp vá được độ phủ lệch chỉ lộ ra sau khi gộp, với chi phí thêm lượt chạy được chặn bởi `max_turns`.",
+        "syntax": "python",
+        "code": "for _ in range(max_refinement_rounds):  # chặn số vòng để tránh lặp vô hạn\n    draft = await run_synthesis(findings)\n    gaps = find_coverage_gaps(draft, required_regions=[\"US\", \"EU\", \"Asia\"])\n    if not gaps:\n        break  # đạt tiêu chí độ phủ; trả về báo cáo cuối\n    # Chỉ giao lại những vùng thiếu/mỏng (ví dụ chi tiết EU, quy định châu Á)\n    targeted = await delegate_search_and_analysis(gaps)  # hoặc resume qua SendMessage\n    findings.extend(targeted)"
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "A coordinator inspects each request, runs only the needed subagents with partitioned scope and explicit context, catches overly narrow splits, and loops through synthesis until coverage criteria pass.",
+      "vi": "Coordinator phân tích từng yêu cầu, chỉ chạy các subagent cần thiết với phạm vi đã phân chia và ngữ cảnh tường minh, phát hiện phân rã quá hẹp, rồi lặp qua bước synthesis cho tới khi đạt tiêu chí độ phủ."
+    },
+    "docFigures": [
+      {
+        "src": "https://res.cloudinary.com/dv3vzmogk/image/upload/v1796012092/aha-mind/docs-crawler/code.claude.com/subagents-vs-agent-teams-light_jxtezf.png",
+        "alt": "Diagram comparing subagent and agent team architectures. Subagents are spawned by the main agent, do work, and report results back. Agent teams coordinate through a shared task list, with teammates communicating directly with each other.",
+        "caption": {
+          "en": "Official Anthropic architecture comparison: standard subagents follow a hub-and-spoke topology (spawned by the main coordinator, working in isolated contexts, and reporting results back through the hub), unlike agent teams where teammates share a task list and message one another directly.",
+          "vi": "So sánh kiến trúc chính thức từ Anthropic: subagent chuẩn theo mô hình hub-and-spoke (do coordinator chính khởi chạy, làm việc trong context cô lập và báo cáo kết quả về lại hub), khác với agent team nơi các teammate dùng chung danh sách tác vụ và nhắn tin trực tiếp cho nhau."
+        },
+        "doc": "code.claude.com/docs/en/agent-teams.md#L24"
+      }
+    ],
+    "examples": [
+      {
+        "kind": "fixed-pipeline",
+        "en": "A coordinator forces \"Summarize the three PDFs in this folder\" through its full four-stage pipeline (`web-search` -> `doc-analysis` -> `synthesis` -> `report`). The `web-search` subagent burns ~20K tokens fetching unrelated articles nothing cites and nearly doubles end-to-end latency.",
+        "vi": "Một coordinator ép yêu cầu \"Tóm tắt ba file PDF trong thư mục này\" đi qua trọn pipeline bốn chặng (`web-search` -> `doc-analysis` -> `synthesis` -> `report`). Subagent `web-search` đốt khoảng 20K token tìm các bài viết không ai trích dẫn và làm độ trễ end-to-end gần như tăng gấp đôi."
+      },
+      {
+        "kind": "dynamic-scoped",
+        "en": "The coordinator analyzes query complexity first: for local PDFs it invokes only `doc-analysis` and skips `web-search`; for a direct lookup it answers with `Grep` without spawning any subagent. When broad research is needed, it partitions distinct subtopics and source types (EU MiCA filings vs. US SEC releases) across parallel workers with self-contained prompts.",
+        "vi": "Coordinator phân tích độ phức tạp truy vấn trước: với PDF nội bộ, nó chỉ gọi `doc-analysis` và bỏ qua `web-search`; với tra cứu đơn giản, nó dùng trực tiếp `Grep` mà không spawn subagent. Khi cần nghiên cứu rộng, nó chia các subtopic và loại nguồn tách biệt (hồ sơ MiCA của EU vs. thông cáo SEC của Mỹ) cho các worker song song kèm prompt tự đủ thông tin."
+      },
+      {
+        "kind": "narrow-split",
+        "en": "On \"impact of AI on creative industries\", the coordinator narrows decomposition to `digital art`, `graphic design`, and `photography`, then exits after one synthesis pass. Every subagent completes cleanly, yet music, writing, and film are completely absent — and because subagents run in isolated context without sibling visibility, none flags the omission.",
+        "vi": "Với chủ đề \"tác động của AI đến các ngành công nghiệp sáng tạo\", coordinator thu hẹp phân rã còn `digital art`, `graphic design` và `photography`, rồi dừng sau một lượt synthesis. Mọi subagent đều hoàn thành trơn tru, nhưng âm nhạc, viết lách và điện ảnh hoàn toàn vắng bóng — và vì subagent chạy trong context cô lập không thấy việc của nhau, không worker nào tự phát hiện thiếu sót."
+      },
+      {
+        "kind": "refinement-loop",
+        "en": "On \"regulatory outlook for stablecoins\", the coordinator checks the synthesis draft against coverage criteria and spots that the US is detailed while the EU has one sentence and Asia is missing. Rather than re-running the whole pipeline, it routes targeted follow-up queries to `web-search` and `doc-analysis`, preserves conflicting regulator figures with source tags, and re-invokes `synthesis` until coverage passes.",
+        "vi": "Với chủ đề \"triển vọng pháp lý đối với stablecoin\", coordinator đối chiếu bản nháp synthesis với tiêu chí độ phủ và phát hiện phần Hoa Kỳ rất sâu trong khi EU chỉ có một câu còn châu Á bị bỏ sót. Thay vì chạy lại toàn bộ pipeline, nó định tuyến truy vấn bổ sung nhắm đúng chỗ thiếu tới `web-search` và `doc-analysis`, giữ nguyên các số liệu khác biệt kèm nhãn nguồn, rồi gọi lại `synthesis` cho tới khi đạt tiêu chí độ phủ."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Hub-and-spoke coordinator with dynamic selection & refinement loop (Python Agent SDK)",
+        "vi": "Coordinator hub-and-spoke với chọn subagent động & vòng lặp tinh chỉnh (Python Agent SDK)"
+      },
+      "syntax": "python",
+      "code": "import asyncio\nfrom claude_agent_sdk import AgentDefinition, ClaudeAgentOptions, query\n\nCOORDINATOR_PROMPT = \"\"\"You are a hub-and-spoke research coordinator.\n1. Analyze query requirements first: skip web-search for local-only tasks;\n   handle simple direct file lookups yourself instead of spawning subagents.\n2. Decompose broad topics across all relevant domains (avoid narrow splits).\n3. Partition scope by distinct subtopic/source type to avoid duplicate work.\n4. Subagents have isolated context: pass every needed constraint in each prompt.\n5. After synthesis returns, evaluate coverage against all required dimensions;\n   if gaps remain, re-delegate targeted queries and re-invoke synthesis.\"\"\"\n\n# Spokes omit Agent and SendMessage so all routing and errors pass through the hub\nSUBAGENTS = {\n    \"web-search\": AgentDefinition(\n        description=\"Search public web sources for one assigned subtopic and source scope.\",\n        prompt=\"Search only your assigned subtopic/source type. Return source-tagged claims.\",\n        tools=[\"WebSearch\", \"WebFetch\"],\n        disallowedTools=[\"Agent\", \"SendMessage\"],\n        model=\"haiku\",\n        maxTurns=8,\n    ),\n    \"doc-analysis\": AgentDefinition(\n        description=\"Analyze local documents and return structured findings with citations.\",\n        prompt=\"Read assigned files only and return claim, source, and section citations.\",\n        tools=[\"Read\", \"Grep\", \"Glob\"],\n        disallowedTools=[\"Agent\", \"SendMessage\"],\n        model=\"sonnet\",\n        maxTurns=8,\n    ),\n    \"synthesis\": AgentDefinition(\n        description=\"Combine partitioned findings into one draft and preserve conflicting sources.\",\n        prompt=\"Synthesize only the findings passed to you; preserve conflicting figures with sources.\",\n        tools=[\"Read\"],\n        disallowedTools=[\"Agent\", \"SendMessage\"],\n        model=\"inherit\",\n        maxTurns=4,\n    ),\n}\n\n\nasync def run_coordinator(user_query: str) -> str:\n    options = ClaudeAgentOptions(\n        system_prompt=COORDINATOR_PROMPT,\n        # Agent tool enables subagent spawning (\"Task\" alias also accepted for compatibility)\n        allowed_tools=[\"Agent\", \"Read\", \"Grep\", \"Glob\"],\n        agents=SUBAGENTS,\n        max_turns=20,\n    )\n    async for msg in query(prompt=user_query, options=options):\n        # ResultMessage carries subtype, is_error, result, errors, and terminal_reason\n        subtype = getattr(msg, \"subtype\", None)\n        if subtype in {\n            \"success\",\n            \"error_during_execution\",\n            \"error_max_turns\",\n            \"error_max_budget_usd\",\n            \"error_max_structured_output_retries\",\n        }:\n            if getattr(msg, \"is_error\", False):\n                raise RuntimeError(\n                    f\"Coordinator failed ({msg.terminal_reason}): {msg.errors or msg.result}\"\n                )\n            return msg.result or \"\"\n    raise RuntimeError(\"Query stream ended without a ResultMessage\")\n\n\nif __name__ == \"__main__\":\n    print(asyncio.run(run_coordinator(\"Compare EU, US, and Asia stablecoin regulations\")))"
+    },
+    "extraPrompts": [
+      {
+        "title": {
+          "en": "Claude Code subagent files: main hub allowlist & isolated spoke (.claude/agents/)",
+          "vi": "File subagent trong Claude Code: allowlist của hub & spoke cô lập (.claude/agents/)"
+        },
+        "syntax": "markdown",
+        "code": "<!-- .claude/agents/research-coordinator.md (run as hub via: claude --agent research-coordinator) -->\n---\nname: research-coordinator\ndescription: Hub coordinator that decomposes broad requests, selects needed subagents, and runs coverage refinement loops\ntools: Agent(web-search, doc-analysis, synthesis), Read, Grep, Glob\nmodel: sonnet\n---\nDecompose requests across all relevant dimensions before delegating.\nInvoke only subagents the query requires; handle simple lookups directly with Read/Grep.\nPartition subtopics/source types so workers do not duplicate queries, and include full needed context in every prompt.\nEvaluate synthesis output against coverage criteria; if gaps appear, re-delegate targeted queries and re-run synthesis.\n\n<!-- .claude/agents/web-search.md (isolated spoke: no Agent/SendMessage, no parent history) -->\n---\nname: web-search\ndescription: Searches external web sources for one assigned subtopic and returns source-tagged claims\ntools: WebSearch, WebFetch\ndisallowedTools: Agent, SendMessage\nmodel: haiku\nmaxTurns: 8\nomitClaudeMd: true\n---\nYou receive only this system prompt and the coordinator's delegation message (no parent history or CLAUDE.md).\nSearch strictly within your assigned subtopic and source scope, and return structured claims with URLs and dates."
+      }
+    ]
+  },
+  "coverage": [
+    {
+      "id": "K1",
+      "where": [
+        "mechanism.0",
+        "demo.examples.3",
+        "demo.prompt",
+        "demo.extraPrompts.0"
+      ]
+    },
+    {
+      "id": "K2",
+      "where": [
+        "mechanism.1",
+        "demo.examples.2",
+        "demo.prompt",
+        "demo.extraPrompts.0"
+      ]
+    },
+    {
+      "id": "K3",
+      "where": [
+        "mechanism.2",
+        "demo.examples.0",
+        "demo.examples.1",
+        "demo.prompt"
+      ]
+    },
+    {
+      "id": "K4",
+      "where": [
+        "mechanism.3",
+        "demo.examples.2",
+        "demo.prompt",
+        "demo.extraPrompts.0"
+      ]
+    },
+    {
+      "id": "S1",
+      "where": [
+        "mechanism.2",
+        "demo.examples.0",
+        "demo.examples.1",
+        "demo.prompt",
+        "demo.extraPrompts.0"
+      ]
+    },
+    {
+      "id": "S2",
+      "where": [
+        "mechanism.1",
+        "demo.examples.1",
+        "demo.prompt",
+        "demo.extraPrompts.0"
+      ]
+    },
+    {
+      "id": "S3",
+      "where": [
+        "mechanism.4",
+        "demo.examples.3",
+        "demo.prompt",
+        "demo.extraPrompts.0"
+      ]
+    },
+    {
+      "id": "S4",
+      "where": [
+        "mechanism.0",
+        "demo.examples.3",
+        "demo.prompt",
+        "demo.extraPrompts.0"
+      ]
+    }
+  ],
+  "refs": [
+    {
+      "t": {
+        "en": "Subagents — Write subagent files & YAML frontmatter reference",
+        "vi": "Subagents — Tạo file subagent & tham chiếu YAML frontmatter"
+      },
+      "u": "https://code.claude.com/docs/en/sub-agents",
+      "doc": "code.claude.com/docs/en/sub-agents.md#L123-L165"
+    },
+    {
+      "t": {
+        "en": "Subagents — Restrict which subagents can be spawned (Agent allowlist)",
+        "vi": "Subagents — Giới hạn subagent được phép spawn (Agent allowlist)"
+      },
+      "u": "https://code.claude.com/docs/en/sub-agents",
+      "doc": "code.claude.com/docs/en/sub-agents.md#L303-L310"
+    },
+    {
+      "t": {
+        "en": "Subagents — Common patterns: isolate high-volume, parallel research & chaining",
+        "vi": "Subagents — Mẫu phổ biến: cô lập dữ liệu lớn, nghiên cứu song song & nối chuỗi"
+      },
+      "u": "https://code.claude.com/docs/en/sub-agents",
+      "doc": "code.claude.com/docs/en/sub-agents.md#L533-L550"
+    },
+    {
+      "t": {
+        "en": "Subagents — Choose subagents vs. main, isolated context & resuming",
+        "vi": "Subagents — Chọn subagent vs. luồng chính, context cô lập & khôi phục"
+      },
+      "u": "https://code.claude.com/docs/en/sub-agents",
+      "doc": "code.claude.com/docs/en/sub-agents.md#L551-L628"
+    },
+    {
+      "t": {
+        "en": "Agent teams — Compare with subagents (official hub-and-spoke diagram)",
+        "vi": "Agent teams — So sánh với subagent (sơ đồ hub-and-spoke chính thức)"
+      },
+      "u": "https://code.claude.com/docs/en/agent-teams",
+      "doc": "code.claude.com/docs/en/agent-teams.md#L20-L37"
+    },
+    {
+      "t": {
+        "en": "Agent SDK Subagents — What subagents inherit (isolated context & SendMessage roster)",
+        "vi": "Agent SDK Subagents — Những gì subagent kế thừa (context cô lập & SendMessage roster)"
+      },
+      "u": "https://code.claude.com/docs/en/agent-sdk/subagents",
+      "doc": "code.claude.com/docs/en/agent-sdk/subagents.md#L67-L78"
+    },
+    {
+      "t": {
+        "en": "Prompting best practices — Subagent orchestration & avoiding overuse",
+        "vi": "Prompting best practices — Điều phối subagent & tránh lạm dụng"
+      },
+      "u": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices",
+      "doc": "platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices.md#L283-L294"
+    },
+    {
+      "t": {
+        "en": "Python Agent SDK — query() async iterator entry point",
+        "vi": "Python Agent SDK — Hàm khởi chạy query() trả về async iterator"
+      },
+      "u": "https://code.claude.com/docs/en/agent-sdk/python",
+      "doc": "code.claude.com/docs/en/agent-sdk/python.md#L33-L50"
+    },
+    {
+      "t": {
+        "en": "Python Agent SDK — ClaudeAgentOptions (agents, allowed_tools, max_turns)",
+        "vi": "Python Agent SDK — ClaudeAgentOptions (agents, allowed_tools, max_turns)"
+      },
+      "u": "https://code.claude.com/docs/en/agent-sdk/python",
+      "doc": "code.claude.com/docs/en/agent-sdk/python.md#L317-L371"
+    },
+    {
+      "t": {
+        "en": "Python Agent SDK — AgentDefinition schema",
+        "vi": "Python Agent SDK — Schema AgentDefinition"
+      },
+      "u": "https://code.claude.com/docs/en/agent-sdk/python",
+      "doc": "code.claude.com/docs/en/agent-sdk/python.md#L456-L475"
+    },
+    {
+      "t": {
+        "en": "Python Agent SDK — ResultMessage error & terminal_reason fields",
+        "vi": "Python Agent SDK — Các trường lỗi & terminal_reason của ResultMessage"
+      },
+      "u": "https://code.claude.com/docs/en/agent-sdk/python",
+      "doc": "code.claude.com/docs/en/agent-sdk/python.md#L697-L718"
+    },
+    {
+      "t": {
+        "en": "Python Agent SDK — Agent tool & Task backward-compatibility alias",
+        "vi": "Python Agent SDK — Tool Agent & alias tương thích ngược Task"
+      },
+      "u": "https://code.claude.com/docs/en/agent-sdk/python",
+      "doc": "code.claude.com/docs/en/agent-sdk/python.md#L1076-L1092"
+    }
+  ],
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 740 340\" role=\"img\" aria-label=\"A coordinator delegates self-contained prompts to search, analysis and synthesis subagents, collects their results, merges them into a report, and re-delegates to fill any coverage gap it finds.\">\n<defs>\n<marker id=\"arw-agentic-architecture\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n<marker id=\"arwA-agentic-architecture\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" class=\"dg-hl-fill\"/></marker>\n</defs>\n<rect x=\"290\" y=\"14\" width=\"160\" height=\"44\" rx=\"10\" class=\"dg-node\"/>\n<text x=\"370\" y=\"32\" text-anchor=\"middle\" class=\"dg-t\">COORDINATOR</text>\n<text x=\"370\" y=\"48\" text-anchor=\"middle\" class=\"dg-lbl\">hub-and-spoke</text>\n<rect x=\"30\" y=\"136\" width=\"150\" height=\"40\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"105\" y=\"160\" text-anchor=\"middle\" class=\"dg-t\">Search subagent</text>\n<rect x=\"295\" y=\"136\" width=\"150\" height=\"40\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"370\" y=\"160\" text-anchor=\"middle\" class=\"dg-t\">Analysis subagent</text>\n<rect x=\"560\" y=\"136\" width=\"150\" height=\"40\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"635\" y=\"160\" text-anchor=\"middle\" class=\"dg-t\">Synthesis subagent</text>\n<rect x=\"560\" y=\"284\" width=\"150\" height=\"40\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"635\" y=\"308\" text-anchor=\"middle\" class=\"dg-t\">Final report</text>\n<path class=\"dg-arw\" d=\"M330,58 L110,136\" marker-end=\"url(#arw-agentic-architecture)\"/>\n<path class=\"dg-arw\" d=\"M360,58 L360,136\" marker-end=\"url(#arw-agentic-architecture)\"/>\n<path class=\"dg-arw\" d=\"M410,58 L630,136\" marker-end=\"url(#arw-agentic-architecture)\"/>\n<text x=\"250\" y=\"130\" text-anchor=\"middle\" class=\"dg-lbl\">delegate + prompt</text>\n<path class=\"dg-arw\" d=\"M130,136 L350,58\" marker-end=\"url(#arw-agentic-architecture)\"/>\n<path class=\"dg-arw\" d=\"M380,136 L380,58\" marker-end=\"url(#arw-agentic-architecture)\"/>\n<path class=\"dg-arw\" d=\"M610,136 L430,58\" marker-end=\"url(#arw-agentic-architecture)\"/>\n<text x=\"470\" y=\"130\" text-anchor=\"middle\" class=\"dg-lbl\">result</text>\n<path class=\"dg-hl\" d=\"M450,45 L730,45 L730,304 L710,304\" marker-end=\"url(#arwA-agentic-architecture)\"/>\n<text x=\"724\" y=\"195\" text-anchor=\"end\" class=\"dg-lbl hl\">merge &amp;</text>\n<text x=\"724\" y=\"209\" text-anchor=\"end\" class=\"dg-lbl hl\">check coverage</text>\n<path class=\"dg-arw\" style=\"stroke-dasharray:4 5\" d=\"M560,300 L480,300 L480,160 L445,160\" marker-end=\"url(#arw-agentic-architecture)\"/>\n<text x=\"486\" y=\"220\" text-anchor=\"start\" class=\"dg-lbl\">gap found →</text>\n<text x=\"486\" y=\"234\" text-anchor=\"start\" class=\"dg-lbl\">re-delegate</text>\n</svg>",
+  "questionIds": [
+    "cca2-003",
+    "cca2-004",
+    "cca1-016"
+  ],
+  "dgvi": {
+    "aria": "Một coordinator giao các prompt tự đủ thông tin cho các subagent tìm kiếm, phân tích và tổng hợp, thu thập kết quả của chúng, gộp lại thành một báo cáo, và giao lại việc khi phát hiện khoảng trống về độ bao phủ.",
+    "t": [
+      "COORDINATOR",
+      "hub-and-spoke",
+      "Subagent tìm kiếm",
+      "Subagent phân tích",
+      "Subagent tổng hợp",
+      "Báo cáo cuối",
+      "giao việc + prompt",
+      "kết quả",
+      "gộp &amp;",
+      "kiểm độ bao phủ",
+      "thấy thiếu →",
+      "giao lại"
+    ]
+  }
+}

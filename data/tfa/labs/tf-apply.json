@@ -1,0 +1,124 @@
+{
+  "cert": "tfa",
+  "domain": 3,
+  "task": "3.5",
+  "code": "3e",
+  "status": "ready",
+  "slug": "tf-apply",
+  "domainLabel": {
+    "en": "Core Terraform workflow",
+    "vi": "Quy trình làm việc cốt lõi"
+  },
+  "objective": {
+    "en": "Apply changes to infrastructure with Terraform",
+    "vi": "Áp dụng thay đổi lên hạ tầng bằng Terraform"
+  },
+  "title": {
+    "en": "From an approved plan to real infrastructure",
+    "vi": "Từ một plan đã duyệt đến hạ tầng thật"
+  },
+  "lead": {
+    "en": "`terraform apply` carries out a plan. Run by itself it makes a fresh plan and asks you to approve it; given a saved plan file it applies that plan without asking.",
+    "vi": "`terraform apply` thực hiện một plan. Chạy riêng thì nó tạo một plan mới và hỏi bạn duyệt; được đưa một file plan đã lưu thì nó apply plan đó mà không hỏi."
+  },
+  "guideQuote": "Apply changes to infrastructure with Terraform",
+  "mechanism": {
+    "en": [
+      {
+        "h": "Plan proposes, apply does",
+        "p": "Nothing in the cloud has changed until apply runs. Apply is the stage that creates, updates and destroys real objects and then records the result in the state. Because it acts on real infrastructure, it asks for approval by default."
+      },
+      {
+        "h": "Two ways to run it",
+        "p": "Without a saved plan, Terraform creates a plan as if you had run `terraform plan`, shows it, asks for approval and then applies. All planning modes and options, such as `-replace`, `-var` and `-destroy`, are available. With a saved plan, as in `terraform apply tfplan`, it applies that plan without prompting, because passing the file counts as approval; you cannot add planning options, since the file already holds those decisions."
+      },
+      {
+        "h": "Approval and failures",
+        "p": "`-auto-approve` skips the prompt, destructive operations included, and is ignored when a saved plan is given. `-input=false` only turns prompts off; Terraform then assumes you did not approve, and the run fails. If an apply hits an error, Terraform logs it, updates the state with the changes made so far, releases the lock and exits. There is no rollback: fix the cause and apply again. `-parallelism=n` limits concurrent operations and defaults to 10."
+      },
+      {
+        "h": "Easy to mix up",
+        "p": "A saved plan skips the prompt, so review it first with `terraform show`. It is also tied to the state it was made against: applying one plan invalidates other plans made from the same state, so make a new plan when things have changed. Saved plans can hold sensitive values in cleartext, so do not commit them. Use `-auto-approve` in automation only when something else has already reviewed the plan."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Plan đề xuất, apply thực hiện",
+        "p": "Chưa có gì trên cloud thay đổi cho đến khi apply chạy. Apply là giai đoạn tạo, sửa và xóa các object thật rồi ghi kết quả vào state. Vì nó tác động lên hạ tầng thật, mặc định nó hỏi duyệt."
+      },
+      {
+        "h": "Hai cách chạy",
+        "p": "Khi không có plan đã lưu, Terraform tạo một plan như khi bạn chạy `terraform plan`, hiển thị nó, hỏi duyệt rồi mới apply. Mọi chế độ và tùy chọn lập plan, như `-replace`, `-var` và `-destroy`, đều dùng được. Với plan đã lưu, như `terraform apply tfplan`, nó apply plan đó mà không hỏi, vì việc truyền file đã tính là sự duyệt; bạn không thêm được tùy chọn lập plan, vì file đã chứa các quyết định đó."
+      },
+      {
+        "h": "Duyệt và khi lỗi",
+        "p": "`-auto-approve` bỏ qua bước hỏi, kể cả với thao tác xóa, và bị bỏ qua khi đã đưa plan đã lưu. `-input=false` chỉ tắt việc hỏi; khi đó Terraform coi như bạn chưa duyệt, và lần chạy lỗi. Nếu apply gặp lỗi, Terraform ghi log, cập nhật state với những thay đổi đã làm được, nhả khóa rồi thoát. Không có rollback: hãy sửa nguyên nhân rồi apply lại. `-parallelism=n` giới hạn số thao tác chạy đồng thời và mặc định là 10."
+      },
+      {
+        "h": "Chỗ dễ nhầm",
+        "p": "Plan đã lưu bỏ qua bước hỏi, nên hãy xem nó trước bằng `terraform show`. Nó cũng gắn với state mà nó được tạo ra từ đó: apply một plan làm các plan khác tạo từ cùng state ấy mất hiệu lực, nên hãy tạo plan mới khi mọi thứ đã đổi. Plan đã lưu có thể chứa giá trị nhạy cảm ở dạng văn bản thường, nên đừng commit chúng. Chỉ dùng `-auto-approve` trong tự động hóa khi đã có thứ khác review plan."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "Applying straight after an edit hides what will happen; saving a plan, reading it and applying that exact file keeps the result predictable.",
+      "vi": "Apply thẳng sau khi sửa thì không rõ điều gì sẽ xảy ra; lưu plan, đọc nó rồi apply đúng file đó giữ cho kết quả dự đoán được."
+    },
+    "examples": [
+      {
+        "kind": "auto-approve-blind",
+        "en": "Run `terraform apply -auto-approve` on your laptop right after editing. → No prompt appears, so any replacement or deletion in the plan happens without you reading it.",
+        "vi": "Chạy `terraform apply -auto-approve` trên laptop ngay sau khi sửa. → Không có câu hỏi nào hiện ra, nên mọi việc thay thế hay xóa trong plan xảy ra mà bạn chưa đọc."
+      },
+      {
+        "kind": "saved-plan",
+        "en": "Run `terraform plan -out=tfplan`, read it with `terraform show tfplan`, then `terraform apply tfplan`. → Exactly the plan you reviewed is applied, with no prompt needed.",
+        "vi": "Chạy `terraform plan -out=tfplan`, đọc bằng `terraform show tfplan`, rồi `terraform apply tfplan`. → Đúng plan bạn đã xem được apply, và không cần bước hỏi."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Ways to run apply",
+        "vi": "Các cách chạy apply"
+      },
+      "code": "terraform apply                              # makes a new plan, asks you to type yes\nterraform apply -auto-approve                # new plan, no prompt (use with great care)\nterraform apply -replace=aws_instance.test   # new plan that recreates one instance\n\nterraform plan -out=tfplan\nterraform show tfplan                        # read what will happen\nterraform apply tfplan                       # applies the saved plan, no prompt\n\nterraform apply -input=false                 # prompts off, so Terraform treats it as not approved and fails"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 860 226\" role=\"img\" aria-label=\"Without a plan file, apply makes a new plan, asks for approval and then makes the changes. With a saved plan file, apply reads the plan from the file and makes the changes with no prompt, because the file counts as approval.\"><defs><marker id=\"arw-tf-apply\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker></defs><text x=\"430\" y=\"24\" text-anchor=\"middle\" class=\"dg-title\">TWO WAYS TO RUN APPLY</text><text x=\"20\" y=\"46\" text-anchor=\"start\" class=\"dg-lbl\">WITHOUT A PLAN FILE</text><rect x=\"20\" y=\"54\" width=\"170\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"105\" y=\"77\" text-anchor=\"middle\" class=\"dg-t\">terraform apply</text><text x=\"105\" y=\"94\" text-anchor=\"middle\" class=\"dg-t\">no plan file</text><rect x=\"240\" y=\"54\" width=\"170\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"325\" y=\"77\" text-anchor=\"middle\" class=\"dg-t\">New plan made</text><text x=\"325\" y=\"94\" text-anchor=\"middle\" class=\"dg-t\">as if you ran plan</text><rect x=\"460\" y=\"54\" width=\"170\" height=\"56\" rx=\"9\" class=\"dg-em\"/><text x=\"545\" y=\"77\" text-anchor=\"middle\" class=\"dg-t\">Approval prompt</text><text x=\"545\" y=\"94\" text-anchor=\"middle\" class=\"dg-t\">you type yes</text><rect x=\"680\" y=\"54\" width=\"170\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"765\" y=\"77\" text-anchor=\"middle\" class=\"dg-t\">Changes made</text><text x=\"765\" y=\"94\" text-anchor=\"middle\" class=\"dg-t\">state is updated</text><path class=\"dg-arw\" d=\"M190,82 L238,82\" marker-end=\"url(#arw-tf-apply)\"/><path class=\"dg-arw\" d=\"M410,82 L458,82\" marker-end=\"url(#arw-tf-apply)\"/><path class=\"dg-arw\" d=\"M630,82 L678,82\" marker-end=\"url(#arw-tf-apply)\"/><text x=\"20\" y=\"142\" text-anchor=\"start\" class=\"dg-lbl\">WITH A SAVED PLAN</text><rect x=\"20\" y=\"150\" width=\"170\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"105\" y=\"173\" text-anchor=\"middle\" class=\"dg-t\">apply tfplan</text><text x=\"105\" y=\"190\" text-anchor=\"middle\" class=\"dg-t\">saved plan file</text><rect x=\"240\" y=\"150\" width=\"170\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"325\" y=\"173\" text-anchor=\"middle\" class=\"dg-t\">Plan read from file</text><text x=\"325\" y=\"190\" text-anchor=\"middle\" class=\"dg-t\">no new plan made</text><rect x=\"460\" y=\"150\" width=\"170\" height=\"56\" rx=\"9\" class=\"dg-em\"/><text x=\"545\" y=\"173\" text-anchor=\"middle\" class=\"dg-t\">No prompt</text><text x=\"545\" y=\"190\" text-anchor=\"middle\" class=\"dg-t\">file is the approval</text><rect x=\"680\" y=\"150\" width=\"170\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"765\" y=\"173\" text-anchor=\"middle\" class=\"dg-t\">Changes made</text><text x=\"765\" y=\"190\" text-anchor=\"middle\" class=\"dg-t\">state is updated</text><path class=\"dg-arw\" d=\"M190,178 L238,178\" marker-end=\"url(#arw-tf-apply)\"/><path class=\"dg-arw\" d=\"M410,178 L458,178\" marker-end=\"url(#arw-tf-apply)\"/><path class=\"dg-arw\" d=\"M630,178 L678,178\" marker-end=\"url(#arw-tf-apply)\"/></svg>",
+  "dgvi": {
+    "aria": "Khi không có file plan, apply tạo plan mới, hỏi duyệt rồi thực hiện thay đổi. Khi có file plan đã lưu, apply đọc plan từ file và thực hiện thay đổi mà không hỏi, vì file đã tính là sự duyệt.",
+    "t": [
+      "HAI CÁCH CHẠY APPLY",
+      "KHÔNG CÓ FILE PLAN",
+      "terraform apply",
+      "không có file plan",
+      "Tạo plan mới",
+      "như khi chạy plan",
+      "Hỏi duyệt",
+      "bạn gõ yes",
+      "Thực hiện thay đổi",
+      "state được cập nhật",
+      "CÓ PLAN ĐÃ LƯU",
+      "apply tfplan",
+      "file plan đã lưu",
+      "Đọc plan từ file",
+      "không lập plan mới",
+      "Không hỏi",
+      "file là sự duyệt",
+      "Thực hiện thay đổi",
+      "state được cập nhật"
+    ]
+  },
+  "handson": "ans-01",
+  "handsonNote": {
+    "en": "Step 4 of the lab runs `terraform apply tfplan`: it uses the plan saved in step 3 and does not ask you to type yes. It takes a few minutes, mostly for the interface endpoints, and ends with `Apply complete! Resources: 18 added.` The lab costs money while it exists, so run the Teardown when you are done.",
+    "vi": "Bước 4 của lab chạy `terraform apply tfplan`: nó dùng plan đã lưu ở bước 3 và không bảo bạn gõ yes. Việc này mất vài phút, chủ yếu do các interface endpoint, và kết thúc bằng `Apply complete! Resources: 18 added.` Lab tốn tiền khi còn tồn tại, nên hãy chạy phần Teardown khi xong."
+  },
+  "questionIds": [
+    "tfa-045",
+    "tfa-046",
+    "tfa-047",
+    "tfa-048"
+  ]
+}

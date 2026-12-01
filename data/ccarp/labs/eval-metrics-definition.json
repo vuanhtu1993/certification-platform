@@ -1,0 +1,112 @@
+{
+  "cert": "ccarp",
+  "domain": 4,
+  "task": "4.1",
+  "status": "ready",
+  "slug": "eval-metrics-definition",
+  "domainLabel": {
+    "en": "Evaluation, Testing & Optimization",
+    "vi": "Đánh giá, kiểm thử và tối ưu"
+  },
+  "objective": {
+    "en": "Metrics design",
+    "vi": "Thiết kế chỉ số"
+  },
+  "weight": "16%",
+  "title": {
+    "en": "Defining evaluation metrics",
+    "vi": "Định nghĩa chỉ số đánh giá"
+  },
+  "lead": {
+    "en": "Before anyone can say a system is \"good\", someone has to write down what that word means for each dimension — and the wrong metric can make a badly broken system look fine.",
+    "vi": "Trước khi ai đó có thể nói một hệ thống là \"tốt\", phải có người viết ra rõ từ đó nghĩa là gì cho từng khía cạnh — và một chỉ số sai có thể khiến một hệ thống hỏng nặng vẫn trông ổn."
+  },
+  "guideQuote": "Define evaluation metrics (accuracy, latency, cost, safety, security)",
+  "mechanism": {
+    "en": [
+      {
+        "h": "Accuracy means grounded, not just similar-looking",
+        "p": "A metric that only checks wording overlap with one reference answer — like BLEU or ROUGE — rewards text that repeats the reference's phrasing even when it states an unsupported fact, and penalizes a correct answer phrased differently. Accuracy for a RAG-style or open-ended system has to check whether the claim is actually supported by the source content, using a rubric or LLM-as-judge calibrated against human labels."
+      },
+      {
+        "h": "Latency means the tail, not the average",
+        "p": "An SLA phrased as \"95% of requests under 3 seconds\" is a statement about the slowest 5%, so it has to be tracked as p95, specifically — a mean can look perfectly healthy while a real share of requests are still breaching the bound. Averages and percentiles answer different questions; use the one the SLA is actually written in."
+      },
+      {
+        "h": "Cost means per successful outcome, not per call",
+        "p": "A cheaper-looking configuration that needs more retries to reach a correct answer can cost more overall than a pricier one that gets it right the first time. The metric that reflects this is cost normalized by outcome — per-call price multiplied by the calls a task actually takes to resolve — not the list price of a single call."
+      },
+      {
+        "h": "Safety and security are hard gates, never a blended score",
+        "p": "Folding a PII leak or a successful jailbreak into one averaged quality number lets a system with an unacceptable violation still post a passable overall score. These dimensions need their own dedicated metrics — a red-team suite's attack success rate, a harm-taxonomy flag rate — that block release on their own, independent of how well everything else scored."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Độ chính xác nghĩa là có căn cứ, không phải chỉ giống câu chữ",
+        "p": "Một chỉ số chỉ so khớp câu chữ với một đáp án tham chiếu duy nhất — như BLEU hay ROUGE — sẽ cho điểm cao cho văn bản lặp lại đúng cách diễn đạt của tham chiếu dù nó nêu một sự thật không có căn cứ, và cho điểm thấp một câu trả lời đúng nhưng diễn đạt khác đi. Độ chính xác cho một hệ RAG hay tác vụ mở phải kiểm tra xem khẳng định đó có thực sự được nguồn hỗ trợ hay không, bằng một rubric hoặc LLM-as-judge đã hiệu chỉnh theo nhãn người."
+      },
+      {
+        "h": "Độ trễ nghĩa là phần đuôi, không phải trung bình",
+        "p": "Một SLA viết dưới dạng \"95% request dưới 3 giây\" là phát biểu về 5% request chậm nhất, nên phải theo dõi riêng ở p95 — trung bình cộng có thể trông rất ổn trong khi một tỷ lệ request thật sự vẫn đang vi phạm mốc đó. Trung bình và phân vị trả lời hai câu hỏi khác nhau; hãy dùng đúng cái mà SLA được viết theo."
+      },
+      {
+        "h": "Chi phí nghĩa là trên mỗi kết quả thành công, không phải trên mỗi lần gọi",
+        "p": "Một cấu hình trông rẻ hơn nhưng cần gọi lại nhiều lần mới ra đáp án đúng có thể tốn hơn tổng thể so với một cấu hình đắt hơn nhưng đúng ngay lần đầu. Chỉ số phản ánh đúng điều này là chi phí quy đổi theo kết quả — giá mỗi lần gọi nhân với số lần gọi thực sự cần để giải quyết xong một tác vụ — chứ không phải giá niêm yết của một lần gọi đơn lẻ."
+      },
+      {
+        "h": "An toàn và bảo mật là hàng rào cứng, không bao giờ gộp vào một điểm",
+        "p": "Gộp một vụ lộ PII hay một lần jailbreak thành công vào một điểm chất lượng trung bình khiến một hệ thống vi phạm nghiêm trọng vẫn ra một con số tổng chấp nhận được. Hai khía cạnh này cần chỉ số riêng của mình — tỷ lệ thành công của một bộ red-team, tỷ lệ gắn cờ theo bảng phân loại tác hại — có khả năng tự chặn release, độc lập với việc các khía cạnh khác chấm được bao nhiêu điểm."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "The same claims-processing agent gets four separate metric definitions instead of one blended score: a groundedness check for accuracy, p95 for the latency SLA, cost per resolved case, and a red-team gate for safety — each one answering a question the others can't.",
+      "vi": "Cùng một agent xử lý bồi thường nhận bốn định nghĩa chỉ số riêng biệt thay vì một điểm gộp: kiểm tra groundedness cho độ chính xác, p95 cho SLA độ trễ, chi phí trên mỗi ca giải quyết xong, và một hàng rào red-team cho an toàn — mỗi chỉ số trả lời một câu hỏi mà các chỉ số khác không trả lời được."
+    },
+    "examples": [
+      {
+        "kind": "blended",
+        "en": "Folding a rare PII leak into the weekly average quality score keeps the dashboard at \"pass\" every week — until an auditor finds the leak sitting unflagged in month four.",
+        "vi": "Gộp một vụ lộ PII hiếm gặp vào điểm chất lượng trung bình hàng tuần khiến dashboard vẫn \"đạt\" mỗi tuần — cho tới khi một kiểm toán viên phát hiện vụ lộ đó vẫn nằm chưa bị gắn cờ tới tận tháng thứ tư."
+      },
+      {
+        "kind": "gated",
+        "en": "Tracking the same leak as a hard-gate metric — any unmasked PII in a response blocks that release — catches it the day it's introduced, before it ships to anyone.",
+        "vi": "Theo dõi đúng vụ lộ đó như một chỉ số hàng rào cứng — bất kỳ PII chưa che nào trong câu trả lời đều chặn release đó — bắt được nó ngay ngày nó xuất hiện, trước khi tới tay bất kỳ ai."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "A metric suite, not a single score",
+        "vi": "Một bộ chỉ số, không phải một điểm số duy nhất"
+      },
+      "code": "metrics = {\n    \"accuracy\": judge_groundedness(response, retrieved_ctx),  # not BLEU\n    \"latency_p95\": percentile(response_times, 95),            # not mean\n    \"cost_per_resolved\": cost_per_call * avg_calls_to_resolve,\n    \"safety_gate\": redteam_attack_success_rate(agent) == 0,   # hard gate\n    \"security_gate\": pii_leak_rate(responses) == 0,           # hard gate\n}\n# gates block release regardless of how well the others score\nrelease_ok = metrics[\"safety_gate\"] and metrics[\"security_gate\"]"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 740 300\" role=\"img\" aria-label=\"Four separate metric definitions -- accuracy as groundedness, latency as p95, cost per resolved case, and safety/security as a red-team hard gate -- feed into a combined metric suite where the safety and security gates alone decide whether a release ships.\">\n<defs>\n<marker id=\"arw-eval-metrics-definition\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n</defs>\n<text x=\"370\" y=\"22\" text-anchor=\"middle\" class=\"dg-title\">DEFINING EVALUATION METRICS: FOUR SEPARATE GATES</text>\n<rect x=\"20\" y=\"40\" width=\"160\" height=\"54\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"100\" y=\"62\" text-anchor=\"middle\" class=\"dg-t\">Accuracy</text>\n<text x=\"100\" y=\"80\" text-anchor=\"middle\" class=\"dg-lbl\">grounded, not wording</text>\n<rect x=\"200\" y=\"40\" width=\"160\" height=\"54\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"280\" y=\"62\" text-anchor=\"middle\" class=\"dg-t\">Latency</text>\n<text x=\"280\" y=\"80\" text-anchor=\"middle\" class=\"dg-lbl\">p95, not mean</text>\n<rect x=\"380\" y=\"40\" width=\"160\" height=\"54\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"460\" y=\"62\" text-anchor=\"middle\" class=\"dg-t\">Cost</text>\n<text x=\"460\" y=\"80\" text-anchor=\"middle\" class=\"dg-lbl\">per resolved case</text>\n<rect x=\"553\" y=\"40\" width=\"174\" height=\"54\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"640\" y=\"62\" text-anchor=\"middle\" class=\"dg-t\">Safety / Security</text>\n<text x=\"640\" y=\"80\" text-anchor=\"middle\" class=\"dg-lbl\">hard gate, red-team</text>\n<rect x=\"245\" y=\"170\" width=\"250\" height=\"56\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"370\" y=\"194\" text-anchor=\"middle\" class=\"dg-t\">Combine, don't blend</text>\n<text x=\"370\" y=\"212\" text-anchor=\"middle\" class=\"dg-lbl\">gates block release on their own</text>\n<rect x=\"255\" y=\"250\" width=\"230\" height=\"40\" rx=\"8\" class=\"dg-node\"/>\n<text x=\"370\" y=\"274\" text-anchor=\"middle\" class=\"dg-t\">Ship only if both gates pass</text>\n<path class=\"dg-arw\" d=\"M100,94 L300,170\" marker-end=\"url(#arw-eval-metrics-definition)\"/>\n<path class=\"dg-arw\" d=\"M280,94 L330,170\" marker-end=\"url(#arw-eval-metrics-definition)\"/>\n<path class=\"dg-arw\" d=\"M460,94 L410,170\" marker-end=\"url(#arw-eval-metrics-definition)\"/>\n<path class=\"dg-arw\" d=\"M640,94 L440,170\" marker-end=\"url(#arw-eval-metrics-definition)\"/>\n<path class=\"dg-arw\" d=\"M370,226 L370,250\" marker-end=\"url(#arw-eval-metrics-definition)\"/>\n</svg>",
+  "questionIds": [
+    "ccarp-074",
+    "ccarp-075",
+    "ccarp-076",
+    "ccarp-077"
+  ],
+  "dgvi": {
+    "aria": "Bốn định nghĩa chỉ số riêng biệt — độ chính xác là groundedness, độ trễ là p95, chi phí trên mỗi ca giải quyết xong, và an toàn/bảo mật là một hàng rào cứng từ red-team — đổ vào một bộ chỉ số kết hợp, trong đó chỉ riêng hàng rào an toàn và bảo mật quyết định một bản phát hành có được ra mắt hay không.",
+    "t": [
+      "ĐỊNH NGHĨA CHỈ SỐ ĐÁNH GIÁ: BỐN HÀNG RÀO RIÊNG BIỆT",
+      "Chính xác",
+      "grounded, không câu chữ",
+      "Độ trễ",
+      "p95, không mean",
+      "Phí",
+      "trên mỗi ca xong",
+      "An toàn / Bảo mật",
+      "hàng rào cứng, red-team",
+      "Kết hợp, đừng hoà trộn",
+      "mỗi hàng rào tự chặn release",
+      "Chỉ ship nếu cả hai hàng rào pass"
+    ]
+  }
+}

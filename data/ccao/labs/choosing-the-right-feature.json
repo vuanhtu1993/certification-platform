@@ -1,0 +1,116 @@
+{
+  "cert": "ccao",
+  "domain": 3,
+  "task": "3.1",
+  "status": "ready",
+  "slug": "choosing-the-right-feature",
+  "domainLabel": {
+    "en": "Product and Model Selection",
+    "vi": "Chọn sản phẩm và model"
+  },
+  "objective": {
+    "en": "Choosing a product feature",
+    "vi": "Chọn tính năng phù hợp"
+  },
+  "weight": "12%",
+  "title": {
+    "en": "Chat, Project, Artifact, or research mode",
+    "vi": "Chat, Project, Artifact, hay research mode"
+  },
+  "lead": {
+    "en": "Four features solve four different problems — using the wrong one doesn't break anything, it just makes you redo work the right feature would have saved you.",
+    "vi": "Bốn tính năng giải quyết bốn vấn đề khác nhau — dùng nhầm tính năng không làm hỏng gì cả, nó chỉ khiến bạn làm lại đúng phần việc mà tính năng đúng đã có thể giúp bạn khỏi làm."
+  },
+  "guideQuote": "Select appropriate Claude product features (Projects, research mode, chat, artifacts)",
+  "mechanism": {
+    "en": [
+      {
+        "h": "Four features, four different jobs",
+        "p": "Plain chat is for a self-contained question with no reuse planned. A Project holds instructions and knowledge sources that persist across every new conversation started inside it. An Artifact is a standalone piece of content — a document, table, or app — that sits in its own pane next to the chat instead of buried inside a reply. Research mode gathers and synthesizes current information from multiple outside sources, with sources indicated."
+      },
+      {
+        "h": "The reuse test: chat vs Project",
+        "p": "Ask whether the same reference material or instructions will be needed again in future, separate conversations. A compliance team running the same quarterly review with the same manual and checklist benefits from a Project, so nobody re-uploads or re-explains it each time. A single quick question with no follow-up doesn't need that setup."
+      },
+      {
+        "h": "The output-shape test: chat vs Artifact",
+        "p": "Ask whether the deliverable is something you'll keep revising as its own document, table, or app, separate from the back-and-forth of the conversation. A two-page draft you want to keep editing belongs in an Artifact, where it's a standalone, updatable piece of content; a fact inside a chat reply has to be found by scrolling back through messages."
+      },
+      {
+        "h": "The freshness test: knowledge source vs research mode",
+        "p": "A Project's knowledge source is a fixed set of documents you added — it doesn't refresh itself with new information over time. When the actual need is \"what do current public sources say right now\" about a fast-moving topic, research mode is built for that open-ended, current-information gathering; a knowledge source is not."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Bốn tính năng, bốn việc khác nhau",
+        "p": "Chat thường dùng cho một câu hỏi gói gọn, không có kế hoạch dùng lại. Project lưu instructions và knowledge source, tồn tại xuyên suốt mọi cuộc hội thoại mới mở bên trong nó. Artifact là một nội dung độc lập — tài liệu, bảng, hay một app nhỏ — nằm trong khung riêng của nó, cạnh cuộc chat, thay vì chôn trong một tin nhắn trả lời. Research mode thu thập và tổng hợp thông tin hiện tại từ nhiều nguồn bên ngoài, kèm chỉ rõ nguồn."
+      },
+      {
+        "h": "Phép thử dùng lại: chat hay Project",
+        "p": "Tự hỏi cùng một tài liệu tham chiếu hay bộ instructions có cần dùng lại ở các cuộc hội thoại tương lai, riêng biệt hay không. Một nhóm compliance làm cùng một việc rà soát mỗi quý với cùng tài liệu và checklist thì được lợi từ một Project, để không ai phải upload hay giải thích lại mỗi lần. Một câu hỏi nhanh, không có gì tiếp theo thì không cần thiết lập đó."
+      },
+      {
+        "h": "Phép thử hình dạng đầu ra: chat hay Artifact",
+        "p": "Tự hỏi thứ cần làm ra có phải là thứ bạn sẽ tiếp tục chỉnh sửa như một tài liệu, bảng, hay app riêng, tách khỏi luồng qua lại của cuộc hội thoại hay không. Một bản nháp hai trang muốn tiếp tục sửa thuộc về một Artifact, nơi nó là một nội dung độc lập, chỉnh sửa được; một dữ kiện nằm trong tin nhắn chat thì phải cuộn lại mới tìm được."
+      },
+      {
+        "h": "Phép thử độ mới: knowledge source hay research mode",
+        "p": "Knowledge source của một Project là một tập tài liệu cố định do bạn thêm vào — nó không tự cập nhật thông tin mới theo thời gian. Khi nhu cầu thật là \"các nguồn công khai hiện đang nói gì\" về một chủ đề biến động nhanh, research mode mới là thứ được xây cho việc thu thập thông tin mở, cập nhật đó; knowledge source thì không."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "The same recurring need — a manual and a checklist reused every quarter — sets up once in a Project instead of being re-explained in a new chat every time. Something needed only once, tonight, doesn't earn that setup.",
+      "vi": "Cùng một nhu cầu lặp lại — một tài liệu và một checklist dùng lại mỗi quý — chỉ cần thiết lập một lần trong một Project, thay vì giải thích lại mỗi lần trong một đoạn chat mới. Thứ chỉ cần một lần, ngay tối nay, thì không đáng để thiết lập vậy."
+    },
+    "examples": [
+      {
+        "kind": "one-off chat",
+        "en": "\"Suggest a restaurant near this address for tonight.\" → a single, self-contained question; a plain chat answers it with nothing left to set up.",
+        "vi": "\"Gợi ý một nhà hàng gần địa chỉ này cho tối nay.\" → một câu hỏi đơn lẻ, gói gọn; một đoạn chat thường là đủ, không cần thiết lập gì thêm."
+      },
+      {
+        "kind": "Project",
+        "en": "A support team wants every conversation about one product line to reference the same troubleshooting guide, without re-uploading it. → the guide goes into a Project's knowledge source once, and every new conversation in it starts already knowing it.",
+        "vi": "Một nhóm hỗ trợ muốn mọi cuộc hội thoại về một dòng sản phẩm đều tham chiếu cùng một tài liệu troubleshooting, mà không phải upload lại. → tài liệu đó vào knowledge source của một Project một lần, và mọi cuộc hội thoại mới trong đó đã biết sẵn nó."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "What a Project's instructions hold, once, for every future chat",
+        "vi": "Những gì instructions của một Project giữ sẵn, một lần, cho mọi chat sau"
+      },
+      "code": "Project instructions:\n\nYou're supporting the compliance team's quarterly policy review.\nAlways work from the policy manual in this Project's knowledge\nsource — don't rely on outside general knowledge for policy\nspecifics. Follow the standard review checklist (attached) for\nevery document: flag any clause that conflicts with the manual,\nand note the section it came from."
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 820 300\" role=\"img\" aria-label=\"A need passes through a gate asking what is actually required; a one-off question routes to chat, recurring instructions and files route to a Project, a document to keep revising routes to an Artifact, and current information from outside sources routes to research mode.\"><defs><marker id=\"arw-choosing-the-right-feature\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker></defs><text x=\"410\" y=\"20\" text-anchor=\"middle\" class=\"dg-title\">WHAT DO YOU ACTUALLY NEED?</text><rect x=\"330\" y=\"40\" width=\"160\" height=\"50\" rx=\"10\" class=\"dg-em\"/><text x=\"410\" y=\"62\" text-anchor=\"middle\" class=\"dg-t\">What do you</text><text x=\"410\" y=\"78\" text-anchor=\"middle\" class=\"dg-t\">actually need?</text><rect x=\"20\" y=\"160\" width=\"180\" height=\"80\" rx=\"9\" class=\"dg-node\"/><text x=\"110\" y=\"185\" text-anchor=\"middle\" class=\"dg-t\">Chat</text><text x=\"110\" y=\"203\" text-anchor=\"middle\" class=\"dg-t\">one-off question,</text><text x=\"110\" y=\"219\" text-anchor=\"middle\" class=\"dg-t\">no reuse</text><rect x=\"220\" y=\"160\" width=\"180\" height=\"80\" rx=\"9\" class=\"dg-node\"/><text x=\"310\" y=\"185\" text-anchor=\"middle\" class=\"dg-t\">Project</text><text x=\"310\" y=\"203\" text-anchor=\"middle\" class=\"dg-t\">same instructions/files,</text><text x=\"310\" y=\"219\" text-anchor=\"middle\" class=\"dg-t\">reused later</text><rect x=\"420\" y=\"160\" width=\"180\" height=\"80\" rx=\"9\" class=\"dg-node\"/><text x=\"510\" y=\"185\" text-anchor=\"middle\" class=\"dg-t\">Artifact</text><text x=\"510\" y=\"203\" text-anchor=\"middle\" class=\"dg-t\">a document/table</text><text x=\"510\" y=\"219\" text-anchor=\"middle\" class=\"dg-t\">you keep revising</text><rect x=\"620\" y=\"160\" width=\"180\" height=\"80\" rx=\"9\" class=\"dg-node\"/><text x=\"710\" y=\"185\" text-anchor=\"middle\" class=\"dg-t\">Research mode</text><text x=\"710\" y=\"203\" text-anchor=\"middle\" class=\"dg-t\">current info from</text><text x=\"710\" y=\"219\" text-anchor=\"middle\" class=\"dg-t\">outside sources</text><path class=\"dg-arw\" d=\"M410,90 C410,120 110,130 110,158\" marker-end=\"url(#arw-choosing-the-right-feature)\"/><path class=\"dg-arw\" d=\"M410,90 C410,115 310,130 310,158\" marker-end=\"url(#arw-choosing-the-right-feature)\"/><path class=\"dg-arw\" d=\"M410,90 C410,115 510,130 510,158\" marker-end=\"url(#arw-choosing-the-right-feature)\"/><path class=\"dg-arw\" d=\"M410,90 C410,120 710,130 710,158\" marker-end=\"url(#arw-choosing-the-right-feature)\"/></svg>",
+  "questionIds": [
+    "ccao-054",
+    "ccao-055",
+    "ccao-056",
+    "ccao-057",
+    "ccao-058"
+  ],
+  "dgvi": {
+    "aria": "Một nhu cầu đi qua một cổng hỏi thực sự cần gì; một câu hỏi một lần thì đi vào chat, hướng dẫn và file dùng lặp lại thì đi vào một Project, một tài liệu cần chỉnh sửa tiếp thì đi vào một Artifact, và thông tin hiện hành từ nguồn bên ngoài thì đi vào research mode.",
+    "t": [
+      "BẠN THỰC SỰ CẦN GÌ?",
+      "Bạn thực sự",
+      "cần gì?",
+      "Chat",
+      "câu hỏi một lần,",
+      "không dùng lại",
+      "Project",
+      "cùng instructions/file,",
+      "dùng lại về sau",
+      "Artifact",
+      "một tài liệu/bảng",
+      "bạn cứ chỉnh sửa mãi",
+      "Research mode",
+      "thông tin mới nhất",
+      "từ nguồn bên ngoài"
+    ]
+  }
+}

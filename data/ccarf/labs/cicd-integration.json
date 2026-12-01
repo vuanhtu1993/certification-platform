@@ -1,0 +1,312 @@
+{
+  "cert": "ccarf",
+  "domain": 3,
+  "status": "ready",
+  "task": "3.6",
+  "slug": "cicd-integration",
+  "domainLabel": {
+    "en": "Claude Code Configuration & Workflows",
+    "vi": "Cấu hình và quy trình Claude Code"
+  },
+  "objective": {
+    "en": "CI/CD",
+    "vi": "CI/CD"
+  },
+  "weight": "20%",
+  "title": {
+    "en": "Integrate Claude Code into CI/CD pipelines",
+    "vi": "Tích hợp Claude Code vào pipeline CI/CD"
+  },
+  "lead": {
+    "en": "A developer pushes a second commit that fixes one delivery fee and breaks another. Decide what a fresh CI review should receive, which findings belong on the new diff, and which one still needs a pull request comment.",
+    "vi": "Một lập trình viên đẩy commit thứ hai, sửa được một lỗi tính phí giao hàng nhưng lại gây ra lỗi khác. Hãy chọn dữ liệu cho phiên review mới trong CI, xác định lỗi nào còn trên diff và lỗi nào cần thêm comment vào pull request."
+  },
+  "guideQuote": "The -p (or --print) flag for running Claude Code in non-interactive mode in automated pipelines. --output-format json and --json-schema CLI flags for enforcing structured output in CI contexts. CLAUDE.md as the mechanism for providing project context (testing standards, fixture conventions, review criteria) to CI-invoked Claude Code. Session context isolation: why the same Claude session that generated code is less effective at reviewing its own changes compared to an independent review instance.",
+  "examScope": {
+    "knowledge": {
+      "en": [
+        "The -p (or --print) flag for running Claude Code in non-interactive mode in automated pipelines",
+        "--output-format json and --json-schema CLI flags for enforcing structured output in CI contexts",
+        "CLAUDE.md as the mechanism for providing project context (testing standards, fixture conventions, review criteria) to CI-invoked Claude Code",
+        "Session context isolation: why the same Claude session that generated code is less effective at reviewing its own changes compared to an independent review instance"
+      ],
+      "vi": [
+        "Cờ -p (hoặc --print) để chạy Claude Code ở chế độ không tương tác trong các pipeline tự động",
+        "Các cờ CLI --output-format json và --json-schema để ép đầu ra có cấu trúc trong ngữ cảnh CI",
+        "CLAUDE.md đóng vai trò cơ chế cung cấp ngữ cảnh dự án (tiêu chuẩn kiểm thử, quy ước fixture, tiêu chí review) cho Claude Code khi được gọi từ CI",
+        "Cô lập ngữ cảnh phiên (session context isolation): lý do phiên Claude vừa sinh code sẽ review thay đổi của chính mình kém hiệu quả hơn so với một phiên bản review độc lập"
+      ]
+    },
+    "skills": {
+      "en": [
+        "Running Claude Code in CI with the -p flag to prevent interactive input hangs",
+        "Using --output-format json with --json-schema to produce machine-parseable structured findings for automated posting as inline PR comments",
+        "Including prior review findings in context when re-running reviews after new commits, instructing Claude to report only new or still-unaddressed issues to avoid duplicate comments",
+        "Providing existing test files in context so test generation avoids suggesting duplicate scenarios already covered by the test suite",
+        "Documenting testing standards, valuable test criteria, and available fixtures in CLAUDE.md to improve test generation quality and reduce low-value test output"
+      ],
+      "vi": [
+        "Chạy Claude Code trong CI với cờ -p để tránh bị treo chờ nhập liệu tương tác",
+        "Kết hợp --output-format json và --json-schema để tạo các phát hiện (finding) có cấu trúc cho máy đọc, phục vụ đăng tự động thành inline comment trên PR",
+        "Đưa các phát hiện từ lần review trước vào ngữ cảnh khi chạy lại review sau commit mới, đồng thời chỉ dẫn Claude chỉ báo lỗi mới hoặc lỗi chưa được xử lý để tránh trùng lặp comment",
+        "Cung cấp các file test hiện có trong ngữ cảnh để bước sinh test tránh đề xuất lại những kịch bản đã được bộ test bao phủ",
+        "Ghi rõ tiêu chuẩn kiểm thử, tiêu chí test giá trị và các fixture sẵn có trong CLAUDE.md nhằm nâng cao chất lượng sinh test và giảm các test ít giá trị"
+      ]
+    }
+  },
+  "mechanism": {
+    "en": [
+      {
+        "h": "Run non-interactive CI/CD jobs with `claude -p` (`--print`)",
+        "p": "A CI runner needs a command that reads its input, prints a result and exits. Use `-p` or `--print` and give it the diff on standard input. Check the exit status before reading the output file. An authentication failure, for example, can leave error text on standard output where the next step expects review data.",
+        "syntax": "bash",
+        "code": "set -e\nclaude -p \"Review the changed delivery fees.\" \\\n  < current-diff.json > review.txt"
+      },
+      {
+        "h": "Enforce machine-readable findings with `--output-format json` and `--json-schema`",
+        "p": "With `--output-format json`, the CLI returns a JSON envelope. Add `--json-schema` and pass the schema itself to get typed findings in `structured_output`. A run can end with this field absent. Require a list, validate every finding and check its path and line against the current diff before preparing any inline comments. An empty list is a valid review.",
+        "syntax": "bash",
+        "code": "claude -p \"Review this diff using stable issue IDs.\" \\\n  --output-format json --json-schema \"$(cat schema.json)\" \\\n  < review-input.txt > review.json"
+      },
+      {
+        "h": "Provide project standards in `CLAUDE.md` and existing tests to guide CI test generation",
+        "p": "Commit the testing standards to the root `CLAUDE.md`. A normal print-mode run discovers it in the project. The `--bare` flag skips automatic discovery of this file. Supply the existing test and shared factory with the implementation. The suite already checks free delivery at 6000 cents. Which boundary case could expose a fee error using the same factory?",
+        "syntax": "markdown",
+        "code": "# Delivery tests\nUse unittest and the shared make_order factory from fixtures.py.\nAssert the charged fee in cents at a business boundary or failure case.\nEmpty orders and pickups are free. Other orders below 5000 cents cost 500 cents; orders at or above 5000 cents ship free.\nRead test_fees.py before proposing another case."
+      },
+      {
+        "h": "Isolate review sessions from generator context to avoid self-review bias",
+        "p": "A second invocation can review the changed code against the written criteria without inheriting the author’s explanation. Resuming the writing session with `--resume` makes its earlier assumptions available to the reviewer. In the exam scenario this can lead it to overlook the same boundary twice. Pass the current diff, criteria and prior review findings explicitly to the fresh call.",
+        "syntax": "bash",
+        "code": "cat criteria.txt current-diff.json prior.json > review-input.txt\n# Start a separate conversation for the review.\nclaude -p \"Check the diff against the criteria and prior findings.\" \\\n  < review-input.txt"
+      },
+      {
+        "h": "Track prior findings across commits to report only new or unresolved issues",
+        "p": "For the exam’s repeat-review scenario, ask for new and still-unresolved issues. Keep the same issue ID when a line moves. Check the code to establish which earlier defect was fixed. For each active finding, look up its ID among the comments already published on this PR. An unresolved issue can remain in the report without creating another comment.",
+        "syntax": "json",
+        "code": "{\n  \"active\": [[\"free-threshold\", \"unresolved\"], [\"pickup-fee\", \"new\"]],\n  \"comments_to_create\": [\n    {\"path\":\"fees.py\",\"line\":6,\"side\":\"RIGHT\",\"body\":\"Pickup still costs 500 cents.\"}\n  ]\n}"
+      }
+    ],
+    "vi": [
+      {
+        "h": "Chạy Claude Code không tương tác trong CI/CD bằng `claude -p` (`--print`)",
+        "p": "Runner CI cần một lệnh đọc đầu vào, in kết quả rồi thoát. Dùng `-p` hoặc `--print` và truyền diff qua stdin. Kiểm tra mã thoát trước khi đọc file kết quả. Chẳng hạn, khi xác thực thất bại, CLI có thể ghi thông báo lỗi vào stdout, đúng nơi bước sau sẽ đọc dữ liệu review.",
+        "syntax": "bash",
+        "code": "set -e\nclaude -p \"Review the changed delivery fees.\" \\\n  < current-diff.json > review.txt"
+      },
+      {
+        "h": "Ép đầu ra đọc bằng máy qua `--output-format json` và `--json-schema`",
+        "p": "Với `--output-format json`, CLI trả một JSON envelope. Thêm `--json-schema` và truyền nội dung schema để lấy finding đúng kiểu từ `structured_output`. Field này có thể vắng mặt khi lượt chạy kết thúc. Hãy kiểm tra kiểu danh sách, từng finding và tọa độ path/line trên diff hiện tại trước khi tạo comment. Danh sách rỗng là kết quả hợp lệ.",
+        "syntax": "bash",
+        "code": "claude -p \"Review this diff using stable issue IDs.\" \\\n  --output-format json --json-schema \"$(cat schema.json)\" \\\n  < review-input.txt > review.json"
+      },
+      {
+        "h": "Cung cấp chuẩn dự án qua `CLAUDE.md` và bộ test hiện có để sinh test hữu ích",
+        "p": "Commit chuẩn test vào `CLAUDE.md` ở thư mục gốc. Khi chạy print mode thông thường trong dự án, Claude tự tìm file này. Cờ `--bare` bỏ qua bước tự nạp đó. Truyền cho Claude cả mã nguồn, test hiện có và factory dùng chung. Bộ test đã kiểm tra miễn phí giao hàng ở mức 6000 cent. Ca biên nào dùng cùng factory có thể phát hiện lỗi tính phí?",
+        "syntax": "markdown",
+        "code": "# Delivery tests\nUse unittest and the shared make_order factory from fixtures.py.\nAssert the charged fee in cents at a business boundary or failure case.\nEmpty orders and pickups are free. Other orders below 5000 cents cost 500 cents; orders at or above 5000 cents ship free.\nRead test_fees.py before proposing another case."
+      },
+      {
+        "h": "Tách phiên review độc lập khỏi ngữ cảnh sinh code để tránh thiên kiến tự xác nhận",
+        "p": "Một phiên mới có thể đối chiếu code với tiêu chí đã viết mà không mang theo lời giải thích của tác giả. Nếu dùng `--resume` để mở lại phiên viết code thì người review vẫn thấy các giả định cũ. Trong tình huống đề thi, cả hai lượt có thể cùng bỏ sót một ca biên. Hãy truyền diff, tiêu chí và finding trước đó cho phiên mới.",
+        "syntax": "bash",
+        "code": "cat criteria.txt current-diff.json prior.json > review-input.txt\n# Start a separate conversation for the review.\nclaude -p \"Check the diff against the criteria and prior findings.\" \\\n  < review-input.txt"
+      },
+      {
+        "h": "Đối soát finding qua từng commit để chỉ báo lỗi mới hoặc chưa được sửa",
+        "p": "Trong tình huống review lại của đề thi, yêu cầu báo lỗi mới và lỗi còn tồn tại. Giữ nguyên ID khi dòng code đổi vị trí. Đọc code để xác định lỗi cũ nào đã được sửa. Với mỗi finding còn hiệu lực, tra ID trong danh sách comment đã đăng trên PR. Lỗi chưa sửa vẫn có tên trong báo cáo dù không cần thêm comment.",
+        "syntax": "json",
+        "code": "{\n  \"active\": [[\"free-threshold\", \"unresolved\"], [\"pickup-fee\", \"new\"]],\n  \"comments_to_create\": [\n    {\"path\":\"fees.py\",\"line\":6,\"side\":\"RIGHT\",\"body\":\"Pickup still costs 500 cents.\"}\n  ]\n}"
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "Run each Bash block separately with Python 3. In the first, lines 2–3 fix the empty-order fee. Predict which of the two active findings needs a comment, then replay the review. In the second, pick an uncovered delivery case before running its test. The final assertion is expected to fail. Both blocks default to offline fixtures.",
+      "vi": "Chạy riêng từng khối Bash với Python 3. Trong khối đầu, dòng 2–3 sửa lỗi tính phí đơn rỗng. Hãy đoán finding nào trong hai lỗi còn lại cần comment, rồi chạy lại review. Trong khối thứ hai, chọn một ca giao hàng còn thiếu trước khi chạy test. Assertion cuối sẽ phát hiện lỗi. Cả hai khối mặc định dùng fixture cục bộ."
+    },
+    "examples": [
+      {
+        "kind": "text result",
+        "en": "A job reads `result` and searches for the first number. The sentence “At 5000 cents on line 4” would point the comment at line 5000.",
+        "vi": "Job đọc `result` và lấy số đầu tiên tìm thấy. Với câu “At 5000 cents on line 4”, comment sẽ trỏ nhầm đến dòng 5000."
+      },
+      {
+        "kind": "structured output",
+        "en": "Check that the finding for the free-delivery threshold names `fees.py` and integer line 4 in the current diff. If the line is missing or the message is empty, stop before producing the comment list.",
+        "vi": "Kiểm tra finding về ngưỡng miễn phí có path `fees.py` và số nguyên 4 đúng với dòng trên diff hiện tại. Nếu thiếu dòng hoặc thông báo rỗng, dừng trước khi xuất danh sách comment."
+      },
+      {
+        "kind": "duplicate test",
+        "en": "The suite already checks a 6000-cent order. A generated test for 7000 exercises the same branch and also passes when the comparison incorrectly uses `>`.",
+        "vi": "Bộ test đã có đơn hàng 6000 cent. Test mới với 7000 đi qua cùng một nhánh và cũng cho kết quả đạt dù phép so sánh dùng sai toán tử `>`."
+      },
+      {
+        "kind": "boundary test",
+        "en": "Use the shared factory for exactly 5000 cents. The existing test stays green while this one fails with an actual fee of 500 cents and an expected fee of zero.",
+        "vi": "Dùng factory chung để tạo đơn hàng đúng 5000 cent. Test cũ vẫn đạt, còn test mới phát hiện phí thực tế bằng 500 cent trong khi phí mong đợi bằng 0."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Replay a PR review and inspect the inline comments",
+        "vi": "Chạy lại review PR và kiểm tra comment trên từng dòng"
+      },
+      "syntax": "bash",
+      "code": "set -eu\ncd \"$(mktemp -d)\"\n# A normalized PR diff fixture lists only changed lines on the new side.\ncat > current-diff.json <<'JSON'\n{\"fees.py\":{\n  \"2\":\"    if not order['items']:\",\n  \"3\":\"        return 0\",\n  \"4\":\"    if order['total'] > 5000:\",\n  \"5\":\"        return 0\",\n  \"6\":\"    return 500 if order['pickup'] else 500\"\n}}\nJSON\ncat > prior.json <<'JSON'\n{\"empty-fee\":\"An empty order should cost zero.\",\n \"free-threshold\":\"Delivery should be free at 5000 cents.\"}\nJSON\ncat > schema.json <<'JSON'\n{\"type\":\"object\",\"properties\":{\"findings\":{\"type\":\"array\",\"items\":{\n  \"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\"},\"path\":{\"type\":\"string\"},\n  \"line\":{\"type\":\"integer\"},\"message\":{\"type\":\"string\"}},\n  \"required\":[\"id\",\"path\",\"line\",\"message\"],\"additionalProperties\":false}}},\n \"required\":[\"findings\"],\"additionalProperties\":false}\nJSON\ncat > criteria.txt <<'TXT'\nEmpty orders, pickups and orders totaling at least 5000 cents ship free.\nReturn only new or still-unresolved issues on current changed lines.\nReuse each prior issue's ID across line moves. Give each new issue a unique ID.\nTXT\nif [ \"${LIVE_REVIEW:-0}\" = 1 ]; then\n  # A new session receives the current evidence and prior IDs.\n  cat criteria.txt current-diff.json prior.json > review-input.txt\n  claude -p \"Review the supplied diff against the criteria and prior findings.\" \\\n    --output-format json --json-schema \"$(cat schema.json)\" \\\n    < review-input.txt > review.json\nelse\n  cat > review.json <<'JSON'\n{\"structured_output\":{\"findings\":[\n  {\"id\":\"free-threshold\",\"path\":\"fees.py\",\"line\":4,\"message\":\"5000 cents still incurs a fee.\"},\n  {\"id\":\"pickup-fee\",\"path\":\"fees.py\",\"line\":6,\"message\":\"Pickup still costs 500 cents.\"}\n]}}\nJSON\nfi\n# These IDs already have comments on this PR, including the now-fixed empty order.\nprintf '%s\\n' '[\"empty-fee\",\"free-threshold\"]' > posted.json\ncat > comments.py <<'PY'\nimport json\nfrom pathlib import Path\n\ndef load(name):\n    return json.loads(Path(name).read_text())\n\ndiff, prior, posted = load(\"current-diff.json\"), load(\"prior.json\"), set(load(\"posted.json\"))\nenvelope = load(\"review.json\")\npayload = envelope.get(\"structured_output\") if isinstance(envelope, dict) else None\nif not isinstance(payload, dict) or not isinstance(payload.get(\"findings\"), list):\n    raise SystemExit(\"Missing structured findings; review incomplete\")\n\nactive, comments, seen = [], [], set()\nfor finding in payload[\"findings\"]:\n    if not isinstance(finding, dict) or set(finding) != {\"id\", \"path\", \"line\", \"message\"}:\n        raise SystemExit(\"Invalid finding fields\")\n    key, path, line, body = (finding[k] for k in (\"id\", \"path\", \"line\", \"message\"))\n    if not all(isinstance(s, str) and s.strip() for s in (key, path, body)):\n        raise SystemExit(\"Expected nonempty id, path and message\")\n    if type(line) is not int or line < 1 or str(line) not in diff.get(path, {}):\n        raise SystemExit(\"Finding is outside the current diff\")\n    if key in seen:\n        raise SystemExit(\"Repeated issue ID in review\")\n    seen.add(key)\n    active.append([key, \"unresolved\" if key in prior else \"new\"])\n    if key not in posted:\n        comments.append({\"path\": path, \"line\": line, \"body\": body, \"side\": \"RIGHT\"})\n\nprint(json.dumps({\"active\": active, \"comments_to_create\": comments}, indent=2))\n# Simulate successful publication only after validating the complete response.\nPath(\"posted.json\").write_text(json.dumps(sorted(posted | seen)))\nPY\npython3 comments.py\npython3 comments.py  # Same review and PR state: zero additional comments."
+    },
+    "extraPrompts": [
+      {
+        "title": {
+          "en": "Choose a missing fee test and run it",
+          "vi": "Chọn ca tính phí còn thiếu rồi chạy test"
+        },
+        "syntax": "bash",
+        "code": "set -eu\ncd \"$(mktemp -d)\"\ncat > CLAUDE.md <<'MD'\n# Delivery tests\nUse unittest and the shared make_order factory from fixtures.py.\nAssert the charged fee in cents at a business boundary or failure case.\nEmpty orders and pickups are free. Other orders below 5000 cents cost 500 cents; orders at or above 5000 cents ship free.\nRead test_fees.py before proposing another case.\nMD\ncat > fixtures.py <<'PY'\ndef make_order(total):\n    return {\"items\": [\"book\"], \"pickup\": False, \"total\": total}\nPY\ncat > fees.py <<'PY'\ndef fee(order):\n    if not order[\"items\"]:\n        return 0\n    if order[\"total\"] > 5000:\n        return 0\n    return 500 if order[\"pickup\"] else 500\nPY\ncat > test_fees.py <<'PY'\nimport unittest\nfrom fees import fee\nfrom fixtures import make_order\n\nclass DeliveryTests(unittest.TestCase):\n    def test_above_threshold(self):\n        self.assertEqual(fee(make_order(6000)), 0)\nPY\npython3 -m unittest test_fees\n# Which case tests a different decision: 7000 cents or exactly 5000?\nif [ \"${LIVE_GENERATION:-0}\" = 1 ]; then\n  cat fees.py fixtures.py test_fees.py > test-context.txt\n  claude -p \"Read the supplied code and tests. Propose one missing boundary case following CLAUDE.md.\" \\\n    < test-context.txt\nfi\ncat > test_boundary.py <<'PY'\nfrom unittest import TestCase\nfrom fees import fee\nfrom fixtures import make_order\n\nclass BoundaryTests(TestCase):\n    def test_exact_threshold(self):\n        self.assertEqual(fee(make_order(5000)), 0)\nPY\n# The old test passes. The new test should expose the 500-cent overcharge.\npython3 -m unittest test_fees test_boundary"
+      }
+    ]
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 760 260\" role=\"img\" aria-label=\"CI reads project instructions and the current diff, validates structured findings, and checks which issues already have PR comments. Resuming the writer shares its context. A fresh review receives the diff and criteria.\">\n<defs>\n<marker id=\"arw-cicd-integration\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n<marker id=\"arwA-cicd-integration\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" class=\"dg-hl-fill\"/></marker>\n</defs>\n<rect x=\"20\" y=\"20\" width=\"150\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"95\" y=\"42\" text-anchor=\"middle\" class=\"dg-t\">CI pipeline</text>\n<text x=\"95\" y=\"58\" text-anchor=\"middle\" class=\"dg-lbl\">claude -p ...</text>\n<rect x=\"220\" y=\"20\" width=\"160\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"300\" y=\"42\" text-anchor=\"middle\" class=\"dg-t\">CLAUDE.md</text>\n<text x=\"300\" y=\"58\" text-anchor=\"middle\" class=\"dg-lbl\">standards + fixtures</text>\n<rect x=\"430\" y=\"20\" width=\"180\" height=\"50\" rx=\"9\" class=\"dg-em\"/>\n<text x=\"520\" y=\"42\" text-anchor=\"middle\" class=\"dg-t\">--json-schema</text>\n<text x=\"520\" y=\"58\" text-anchor=\"middle\" class=\"dg-lbl\">one object / finding</text>\n<rect x=\"650\" y=\"20\" width=\"90\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"695\" y=\"42\" text-anchor=\"middle\" class=\"dg-t\">PR</text>\n<text x=\"695\" y=\"58\" text-anchor=\"middle\" class=\"dg-lbl\">comments</text>\n<rect x=\"270\" y=\"130\" width=\"200\" height=\"54\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"370\" y=\"152\" text-anchor=\"middle\" class=\"dg-t\">Review: --resume or</text>\n<text x=\"370\" y=\"168\" text-anchor=\"middle\" class=\"dg-t\">independent invocation?</text>\n<rect x=\"60\" y=\"220\" width=\"200\" height=\"30\" rx=\"8\" class=\"dg-node\"/>\n<text x=\"160\" y=\"240\" text-anchor=\"middle\" class=\"dg-t\">Shares writer history</text>\n<rect x=\"480\" y=\"220\" width=\"220\" height=\"30\" rx=\"8\" class=\"dg-node\"/>\n<text x=\"590\" y=\"240\" text-anchor=\"middle\" class=\"dg-t\">Independent review</text>\n<path class=\"dg-arw\" d=\"M170,45 L220,45\" marker-end=\"url(#arw-cicd-integration)\"/>\n<path class=\"dg-arw\" d=\"M380,45 L430,45\" marker-end=\"url(#arw-cicd-integration)\"/>\n<path class=\"dg-arw\" d=\"M610,45 L650,45\" marker-end=\"url(#arw-cicd-integration)\"/>\n<path class=\"dg-arw\" d=\"M260,164 C 200,190 190,205 165,220\" marker-end=\"url(#arw-cicd-integration)\"/>\n<text x=\"185\" y=\"175\" text-anchor=\"middle\" class=\"dg-lbl\">--resume</text>\n<path class=\"dg-hl\" d=\"M470,164 C 530,190 550,205 585,220\" marker-end=\"url(#arwA-cicd-integration)\"/>\n<text x=\"575\" y=\"205\" text-anchor=\"start\" class=\"dg-lbl hl\">diff + criteria</text>\n</svg>",
+  "questionIds": [
+    "cca1-046",
+    "cca2-038",
+    "cca2-039"
+  ],
+  "dgvi": {
+    "aria": "CI đọc hướng dẫn dự án và diff, kiểm tra finding có cấu trúc rồi đối chiếu comment đã đăng trên PR. Khi resume, phiên review thấy ngữ cảnh của phiên viết code. Phiên mới nhận diff và tiêu chí riêng.",
+    "t": [
+      "CI pipeline",
+      "claude -p ...",
+      "CLAUDE.md",
+      "chuẩn test + fixture",
+      "--json-schema",
+      "một object / finding",
+      "PR",
+      "comment",
+      "Review: --resume hay",
+      "lượt gọi độc lập?",
+      "Dùng lại ngữ cảnh cũ",
+      "Review độc lập",
+      "--resume",
+      "diff + tiêu chí"
+    ]
+  },
+  "coverage": [
+    {
+      "id": "K1",
+      "where": [
+        "mechanism.0",
+        "demo.prompt"
+      ]
+    },
+    {
+      "id": "K2",
+      "where": [
+        "mechanism.1",
+        "demo.prompt"
+      ]
+    },
+    {
+      "id": "K3",
+      "where": [
+        "mechanism.2",
+        "demo.extraPrompts.0"
+      ]
+    },
+    {
+      "id": "K4",
+      "where": [
+        "mechanism.3",
+        "demo.prompt"
+      ]
+    },
+    {
+      "id": "S1",
+      "where": [
+        "mechanism.0",
+        "demo.prompt"
+      ]
+    },
+    {
+      "id": "S2",
+      "where": [
+        "mechanism.1",
+        "demo.examples.1",
+        "demo.prompt"
+      ]
+    },
+    {
+      "id": "S3",
+      "where": [
+        "mechanism.4",
+        "demo.prompt"
+      ]
+    },
+    {
+      "id": "S4",
+      "where": [
+        "mechanism.2",
+        "demo.examples.2",
+        "demo.examples.3",
+        "demo.extraPrompts.0"
+      ]
+    },
+    {
+      "id": "S5",
+      "where": [
+        "mechanism.2",
+        "demo.extraPrompts.0"
+      ]
+    }
+  ],
+  "refs": [
+    {
+      "t": {
+        "en": "Print mode, exit status and project instructions",
+        "vi": "Print mode, mã thoát và hướng dẫn dự án"
+      },
+      "u": "https://code.claude.com/docs/en/headless",
+      "doc": "code.claude.com/docs/en/headless.md#L11-L25"
+    },
+    {
+      "t": {
+        "en": "Supply a diff and extract structured findings",
+        "vi": "Truyền diff và đọc finding có cấu trúc"
+      },
+      "u": "https://code.claude.com/docs/en/headless",
+      "doc": "code.claude.com/docs/en/headless.md#L94-L110"
+    },
+    {
+      "t": {
+        "en": "Resume a previous conversation",
+        "vi": "Tiếp tục một hội thoại trước đó"
+      },
+      "u": "https://code.claude.com/docs/en/headless",
+      "doc": "code.claude.com/docs/en/headless.md#L231-L237"
+    },
+    {
+      "t": {
+        "en": "Inline review comments on a pull request",
+        "vi": "Comment review trên từng dòng của pull request"
+      },
+      "u": "https://code.claude.com/docs/en/github-actions",
+      "doc": "code.claude.com/docs/en/github-actions.md#L39-L44"
+    },
+    {
+      "t": {
+        "en": "Define project review standards in CLAUDE.md",
+        "vi": "Ghi chuẩn review của dự án vào CLAUDE.md"
+      },
+      "u": "https://code.claude.com/docs/en/github-actions",
+      "doc": "code.claude.com/docs/en/github-actions.md#L162-L164"
+    },
+    {
+      "t": {
+        "en": "Independent review in a second session",
+        "vi": "Review độc lập trong phiên thứ hai"
+      },
+      "u": "https://code.claude.com/docs/en/best-practices",
+      "doc": "code.claude.com/docs/en/best-practices.md#L343-L354"
+    }
+  ]
+}

@@ -1,0 +1,121 @@
+{
+  "cert": "ccdv",
+  "domain": 4,
+  "task": "4.1",
+  "status": "ready",
+  "slug": "debugging-error-handling",
+  "domainLabel": {
+    "en": "Eval, Testing, and Debugging",
+    "vi": "Đánh giá, kiểm thử và gỡ lỗi"
+  },
+  "objective": {
+    "en": "Debugging and Error Handling",
+    "vi": "Gỡ lỗi và xử lý lỗi"
+  },
+  "weight": "2.6%",
+  "title": {
+    "en": "Debugging and error handling",
+    "vi": "Gỡ lỗi và xử lý lỗi"
+  },
+  "lead": {
+    "en": "The smallest domain on the whole exam (2.6%), but the one that decides whether a broken agent fails loud and recoverable, or fails silent and expensive.",
+    "vi": "Domain nhỏ nhất trong toàn bộ đề thi (2.6%), nhưng lại là domain quyết định một agent hỏng sẽ thất bại ồn ào và phục hồi được, hay thất bại âm thầm và tốn kém."
+  },
+  "guideQuote": "Debugging and error handling techniques for Claude applications, including error type identification, recovery strategy selection, trace analysis to identify failure modes, and problem origin isolation between the integration layer and model output.",
+  "mechanism": {
+    "en": [
+      {
+        "h": "Classify the failure before you react",
+        "p": "Not every failure calls for the same response. A transient error, such as a rate limit or a brief network blip, will often succeed if retried after a short delay. A validation error means the same input will fail again identically, so retrying is pointless until the input changes. A business-rule violation, like a refund above an approval threshold, is not a technical failure at all — it needs a human's judgment, not a retry."
+      },
+      {
+        "h": "Match the recovery strategy to the type",
+        "p": "Once a failure is classified, the recovery follows directly: bounded, automatic retry with backoff for transient errors; surfacing the problem back to the caller or the model, without repeating the identical call, for validation errors; and routing to a human approver for business-rule violations. Retrying every failure the same way, or escalating every failure to a person, both throw away information the classification already gave you."
+      },
+      {
+        "h": "Trace analysis: find where it first went wrong",
+        "p": "A failure's visible symptom and its root cause are often several steps apart. Reading the ordered trace, every tool call, tool result, and model turn, from the beginning, and diffing it against a known-good trace from a similar successful run, is how you find the earliest point where the two runs diverge, instead of guessing from the final broken output alone."
+      },
+      {
+        "h": "Integration layer or model: where does the fault live?",
+        "p": "When output breaks a contract that did not change, such as a field arriving as a string instead of the array a schema still asks for, the artifact that settles it is the raw, unparsed model response for that request. If the raw response already violates what was actually asked for, the fault is in what the model produced; if the raw response is well-formed and only breaks after your code touches it, the fault is in the integration layer."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Phân loại lỗi trước khi phản ứng",
+        "p": "Không phải lỗi nào cũng cần cùng một cách xử lý. Một lỗi tạm thời, như bị giới hạn tần suất hay trục trặc mạng thoáng qua, thường sẽ thành công nếu thử lại sau một khoảng chờ ngắn. Một lỗi validation nghĩa là cùng đầu vào sẽ lại thất bại y hệt, nên thử lại vô ích cho tới khi đầu vào thay đổi. Một vi phạm business rule, như yêu cầu hoàn tiền vượt ngưỡng duyệt, hoàn toàn không phải lỗi kỹ thuật — nó cần phán đoán của con người, không phải một lần thử lại."
+      },
+      {
+        "h": "Khớp chiến lược khắc phục với loại lỗi",
+        "p": "Một khi lỗi đã được phân loại, cách khắc phục suy ra trực tiếp: thử lại có giới hạn kèm backoff cho lỗi tạm thời; báo lại vấn đề cho bên gọi hoặc cho model, không lặp lại y hệt lời gọi, cho lỗi validation; và chuyển cho một người duyệt cho vi phạm business rule. Thử lại mọi loại lỗi theo cùng một cách, hay đẩy mọi lỗi cho con người, cả hai đều bỏ phí thông tin mà bước phân loại đã cho biết."
+      },
+      {
+        "h": "Trace analysis: tìm đúng chỗ bắt đầu sai",
+        "p": "Triệu chứng thấy được của một lỗi và nguyên nhân gốc của nó thường cách nhau nhiều bước. Đọc trace theo đúng thứ tự — mọi lời gọi tool, kết quả tool, và lượt model — từ đầu, rồi diff nó với một trace tốt từ một lượt chạy thành công tương tự, là cách tìm ra điểm lệch sớm nhất giữa hai lượt chạy, thay vì chỉ đoán từ output hỏng cuối cùng."
+      },
+      {
+        "h": "Integration layer hay model: lỗi nằm ở đâu?",
+        "p": "Khi output vi phạm một hợp đồng vốn không hề đổi, chẳng hạn một trường đến dưới dạng chuỗi thay vì mảng mà schema vẫn yêu cầu, thứ giải quyết được câu hỏi này là response thô, chưa qua xử lý của model cho request đó. Nếu response thô đã vi phạm đúng những gì được yêu cầu, lỗi nằm ở những gì model tạo ra; nếu response thô đúng định dạng và chỉ hỏng sau khi code của bạn chạm vào, lỗi nằm ở integration layer."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "A failure is classified as transient, a validation problem, or a business-rule violation, each routed to its matching recovery strategy; separately, checking whether the raw model response already matches the expected schema isolates whether the fault sits in the model's output or in the integration layer that parses it.",
+      "vi": "Một lỗi được phân loại là tạm thời, lỗi validation, hay vi phạm business rule, mỗi loại được dẫn tới đúng chiến lược khắc phục của nó; tách riêng, kiểm tra response thô của model có khớp schema mong đợi hay không giúp tách được lỗi nằm ở output của model hay ở integration layer đang parse nó."
+    },
+    "examples": [
+      {
+        "kind": "classify-recovery",
+        "en": "A payment provider returns HTTP 429: a transient rate limit, so the agent retries after a backoff delay. Separately, a refund request above the approval threshold is not a technical failure at all — it is routed straight to a human approver instead of being retried.",
+        "vi": "Nhà cung cấp thanh toán trả về HTTP 429: một lỗi rate-limit tạm thời, nên agent thử lại sau một khoảng chờ backoff. Tách riêng, một yêu cầu hoàn tiền vượt ngưỡng duyệt hoàn toàn không phải lỗi kỹ thuật — nó được chuyển thẳng cho một người duyệt thay vì bị thử lại."
+      },
+      {
+        "kind": "origin-isolation",
+        "en": "A parser expects a summary field as a JSON array; after a prompt redeploy it starts arriving as a comma-separated string, though the schema sent never changed. Checking the raw, unparsed response for a failing case shows whether Claude's own output already breaks the requested shape, or whether the parser is what mishandles an otherwise well-formed response.",
+        "vi": "Một parser kỳ vọng trường summary là mảng JSON; sau khi redeploy một prompt mới, trường này bắt đầu đến dưới dạng chuỗi phân tách dấu phẩy, dù schema gửi đi chưa hề đổi. Kiểm tra response thô, chưa qua xử lý cho một ca lỗi cho thấy chính output của Claude đã vi phạm định dạng yêu cầu, hay parser mới là thứ xử lý sai một response vốn đúng định dạng."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Classify, recover, then isolate the layer",
+        "vi": "Phân loại, khắc phục, rồi tách lớp gây lỗi"
+      },
+      "code": "# 1. Classify, then match the recovery strategy\nif error.status == 429:                 # transient\n    retry_with_backoff(call)\nelif error.type == \"validation\":         # same input fails again\n    return ask_model_or_caller_to_fix(error)\nelif error.type == \"business_rule\":      # needs judgment, not a retry\n    escalate_to_human(order_id, amount)\n\n# 2. Integration layer or model? Check the boundary artifact\nraw = last_raw_model_response(request)\nif not matches_schema(raw, schema):\n    log(\"fault: model output\")\nelse:\n    log(\"fault: integration layer (parser)\")"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 780 450\" role=\"img\" aria-label=\"A failure is classified as transient, a validation problem, or a business-rule violation, each routed to its matching recovery strategy; separately, checking whether the raw model response already matches the expected schema isolates whether the fault sits in the model's output or in the integration layer that parses it.\">\n<defs>\n<marker id=\"arw-debugging-error-handling\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n</defs>\n<text x=\"390\" y=\"18\" text-anchor=\"middle\" class=\"dg-title\">CLASSIFY THE FAILURE, THEN FIND ITS LAYER</text>\n\n<rect x=\"290\" y=\"30\" width=\"200\" height=\"60\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"390\" y=\"54\" text-anchor=\"middle\" class=\"dg-t\">What kind of</text>\n<text x=\"390\" y=\"71\" text-anchor=\"middle\" class=\"dg-t\">failure is this?</text>\n\n<rect x=\"40\" y=\"140\" width=\"190\" height=\"60\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"135\" y=\"164\" text-anchor=\"middle\" class=\"dg-t\">Transient</text>\n<text x=\"135\" y=\"181\" text-anchor=\"middle\" class=\"dg-t\">retry with backoff</text>\n\n<rect x=\"295\" y=\"140\" width=\"190\" height=\"60\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"390\" y=\"164\" text-anchor=\"middle\" class=\"dg-t\">Validation</text>\n<text x=\"390\" y=\"181\" text-anchor=\"middle\" class=\"dg-t\">surface, do not repeat</text>\n\n<rect x=\"550\" y=\"140\" width=\"190\" height=\"60\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"645\" y=\"164\" text-anchor=\"middle\" class=\"dg-t\">Business-rule</text>\n<text x=\"645\" y=\"181\" text-anchor=\"middle\" class=\"dg-t\">escalate to human</text>\n\n<rect x=\"290\" y=\"260\" width=\"200\" height=\"60\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"390\" y=\"284\" text-anchor=\"middle\" class=\"dg-t\">Raw response</text>\n<text x=\"390\" y=\"301\" text-anchor=\"middle\" class=\"dg-t\">match the schema?</text>\n\n<rect x=\"40\" y=\"360\" width=\"290\" height=\"60\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"185\" y=\"384\" text-anchor=\"middle\" class=\"dg-t\">Matches: fault is in</text>\n<text x=\"185\" y=\"401\" text-anchor=\"middle\" class=\"dg-t\">the integration layer</text>\n\n<rect x=\"450\" y=\"360\" width=\"290\" height=\"60\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"595\" y=\"384\" text-anchor=\"middle\" class=\"dg-t\">Violates it: fault is</text>\n<text x=\"595\" y=\"401\" text-anchor=\"middle\" class=\"dg-t\">in the model's output</text>\n\n<path class=\"dg-arw\" d=\"M340,90 L135,140\" marker-end=\"url(#arw-debugging-error-handling)\"/>\n<text x=\"205\" y=\"105\" text-anchor=\"middle\" class=\"dg-lbl\">transient</text>\n\n<path class=\"dg-arw\" d=\"M390,90 L390,140\" marker-end=\"url(#arw-debugging-error-handling)\"/>\n<text x=\"400\" y=\"120\" class=\"dg-lbl\">validation</text>\n\n<path class=\"dg-arw\" d=\"M440,90 L645,140\" marker-end=\"url(#arw-debugging-error-handling)\"/>\n<text x=\"590\" y=\"105\" text-anchor=\"middle\" class=\"dg-lbl\">business rule</text>\n\n<path class=\"dg-arw\" d=\"M390,200 L390,260\" marker-end=\"url(#arw-debugging-error-handling)\"/>\n<text x=\"400\" y=\"232\" class=\"dg-lbl\">isolate the fault</text>\n\n<path class=\"dg-arw\" d=\"M340,320 L185,360\" marker-end=\"url(#arw-debugging-error-handling)\"/>\n<text x=\"220\" y=\"331\" text-anchor=\"middle\" class=\"dg-lbl\">schema OK</text>\n\n<path class=\"dg-arw\" d=\"M440,320 L595,360\" marker-end=\"url(#arw-debugging-error-handling)\"/>\n<text x=\"560\" y=\"331\" text-anchor=\"middle\" class=\"dg-lbl\">schema broken</text>\n</svg>",
+  "questionIds": [
+    "ccdv-078",
+    "ccdv-079",
+    "ccdv-080",
+    "ccdv-081"
+  ],
+  "dgvi": {
+    "aria": "Một lỗi được phân loại là tạm thời, lỗi validation, hay vi phạm business rule, mỗi loại được dẫn tới đúng chiến lược khắc phục của nó; tách riêng, việc kiểm tra response thô của model có khớp schema mong đợi hay không giúp xác định lỗi nằm ở output của model hay ở integration layer đang parse nó.",
+    "t": [
+      "PHÂN LOẠI LỖI, RỒI TÌM ĐÚNG LAYER",
+      "Đây là loại",
+      "lỗi gì?",
+      "Tạm thời",
+      "retry có backoff",
+      "Validation",
+      "báo ra, đừng lặp lại",
+      "Business-rule",
+      "escalate cho người",
+      "Response thô",
+      "khớp schema?",
+      "Khớp: lỗi nằm ở",
+      "integration layer",
+      "Vi phạm: lỗi nằm",
+      "ở output của model",
+      "tạm thời",
+      "validation",
+      "business rule",
+      "khoanh vùng lỗi",
+      "schema OK",
+      "schema hỏng"
+    ]
+  }
+}

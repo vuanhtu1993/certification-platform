@@ -1,0 +1,117 @@
+{
+  "cert": "ccarp",
+  "domain": 2,
+  "task": "2.4",
+  "status": "ready",
+  "slug": "context-window-budgeting",
+  "domainLabel": {
+    "en": "Claude Models, Prompting & Context Engineering",
+    "vi": "Model Claude, prompting và context engineering"
+  },
+  "objective": {
+    "en": "Context & token budget",
+    "vi": "Ngân sách context/token"
+  },
+  "weight": "13%",
+  "title": {
+    "en": "Managing the context window & token budget",
+    "vi": "Quản lý context window và ngân sách token"
+  },
+  "lead": {
+    "en": "A long-running agent's context doesn't grow because the task got bigger — it grows because nothing ever gets thrown away, until an architect decides what's actually worth keeping.",
+    "vi": "Context của một agent chạy phiên dài không phình to vì tác vụ lớn hơn — nó phình to vì chẳng có gì từng bị bỏ đi, cho tới khi một kiến trúc sư quyết định thứ gì thực sự đáng giữ lại."
+  },
+  "guideQuote": "Optimize context windows and manage token usage",
+  "mechanism": {
+    "en": [
+      {
+        "h": "Compact the history, don't just cap it",
+        "p": "By turn 40 of a long agentic session, most of the accumulated transcript is no longer relevant, even though the task itself hasn't grown. Periodic compaction replaces older turns with a condensed summary of key decisions, file state, and open follow-ups, keeping usage bounded regardless of session length — discarding the oldest messages blindly risks losing a decision a later turn still needs."
+      },
+      {
+        "h": "Filter at the source, not with an instruction",
+        "p": "When a tool returns 200 fields and the agent only ever reads three, the fix is changing the tool to return just the fields relevant to the request, not telling the agent in the prompt to ignore what it doesn't need. Telling it to ignore fields still puts all 200 into context on every call — the tokens are spent whether or not the model attends to them."
+      },
+      {
+        "h": "Keep working notes instead of re-inserting full content",
+        "p": "A coding agent that re-reads large files it already read, or keeps every shell command's raw output verbatim, is paying repeatedly for content it has already seen. A compact working note — path plus a brief summary — and a truncated log (exit status, key lines, any error) preserve what's operationally relevant while dropping the bulk of the noise."
+      },
+      {
+        "h": "Set an explicit budget and check it proactively",
+        "p": "Reserve separate shares for retrieved material, conversation history, and output, and track usage with the token-counting endpoint before a request is sent, trimming the most compressible part — usually history — as a session nears its share. The same discipline applies to subagents: a coordinator should construct a scoped brief per subagent, not forward its own entire transcript."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Nén lịch sử, đừng chỉ giới hạn số lượt",
+        "p": "Tới lượt thứ 40 của một phiên agentic dài, phần lớn transcript đã tích luỹ không còn liên quan, dù bản thân tác vụ không hề mở rộng. Nén định kỳ (compaction) thay các lượt cũ bằng một bản tóm tắt các quyết định chính, trạng thái file và việc còn dang dở, giữ lượng dùng luôn có giới hạn bất kể phiên dài bao lâu — xoá mù quáng các tin nhắn cũ nhất có nguy cơ mất một quyết định lượt sau vẫn cần."
+      },
+      {
+        "h": "Lọc ngay tại nguồn, đừng chỉ ra chỉ dẫn",
+        "p": "Khi một tool trả về 200 trường mà agent chỉ đọc đúng ba, cách sửa là đổi tool để chỉ trả về những trường liên quan tới request, không phải bảo agent trong prompt hãy bỏ qua phần không cần. Bảo bỏ qua vẫn đưa nguyên 200 trường vào context ở mỗi lần gọi — token vẫn bị tốn dù model có để ý tới chúng hay không."
+      },
+      {
+        "h": "Giữ ghi chú làm việc thay vì chèn lại toàn văn",
+        "p": "Một coding agent đọc lại các file lớn đã đọc trước đó, hoặc giữ nguyên output thô của mọi lệnh shell, đang phải trả tiền lặp lại cho nội dung đã từng thấy. Một ghi chú làm việc gọn (đường dẫn kèm tóm tắt ngắn) và một log đã rút gọn (trạng thái, dòng chính, lỗi nếu có) giữ được tín hiệu thực sự cần cho vận hành trong khi bỏ đi phần lớn nhiễu."
+      },
+      {
+        "h": "Đặt ngân sách tường minh và kiểm tra chủ động",
+        "p": "Dành riêng phần cho tài liệu truy hồi, lịch sử hội thoại và output, theo dõi bằng token-counting endpoint trước khi gửi request, cắt bớt phần dễ nén nhất — thường là lịch sử — khi phiên tiến sát phần của nó. Kỷ luật này cũng áp dụng cho subagent: coordinator nên soạn một bản tóm tắt phạm vi riêng cho mỗi subagent, không chuyển nguyên transcript của chính mình."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "An agent session at turn 40, most of its context stale tool chatter: three fixes work together — periodic compaction, tool results filtered at the source, and a proactive budget check that trims before the window is full, not after a request fails.",
+      "vi": "Một phiên agent ở lượt 40, phần lớn context là chuyện phiếm của tool đã cũ: ba cách sửa cùng phối hợp — nén định kỳ, kết quả tool được lọc ngay tại nguồn, và một lượt kiểm tra ngân sách chủ động cắt bớt trước khi context đầy, không phải sau khi request thất bại."
+    },
+    "examples": [
+      {
+        "kind": "compaction",
+        "en": "A coding agent's 40-turn transcript of file reads and shell output gets periodically replaced with a condensed summary of decisions, file state, and open follow-ups — the agent keeps working through hour-long sessions without hitting the context ceiling.",
+        "vi": "Transcript 40 lượt gồm các lần đọc file và output shell của một coding agent được định kỳ thay bằng một bản tóm tắt các quyết định, trạng thái file và việc còn dang dở — agent tiếp tục làm việc qua các phiên dài cả giờ mà không chạm trần context."
+      },
+      {
+        "kind": "scoped-subagent",
+        "en": "A coordinator spawning a research subagent hands it a scoped brief — the subtask plus only the relevant prior findings — instead of its own full 60-turn transcript, so the subagent's budget goes to its own work, not irrelevant history.",
+        "vi": "Một coordinator sinh ra một subagent nghiên cứu chỉ giao cho nó một bản tóm tắt phạm vi — subtask cùng những phát hiện trước đó thực sự liên quan — thay vì nguyên transcript 60 lượt của chính mình, để ngân sách của subagent dồn vào việc của nó, không phải lịch sử không liên quan."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Compaction, field filtering, and a proactive budget check",
+        "vi": "Nén, lọc trường, và kiểm tra ngân sách chủ động"
+      },
+      "code": "if turns_since_compaction > THRESHOLD:\n    history = compact(history)        # decisions + state, not raw log\n\ndef get_customer(id, fields=(\"name\", \"tier\", \"renewal_date\")):\n    return backend.fetch(id, fields=fields)   # filtered at the source\n\nused = count_tokens(system + tools + history + retrieved)\nif used > BUDGET.history_share:\n    history = trim_oldest_compressible(history)   # before the call fails"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 740 235\" role=\"img\" aria-label=\"A long agent session's history keeps growing; filtering tool output at the source, keeping compact working notes instead of full re-inserted content, and checking an explicit token budget proactively -- trimming the most compressible part before the context window is full -- keeps token usage bounded through however long the session runs.\">\n<defs>\n<marker id=\"arw-context-window-budgeting\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n<marker id=\"arwA-context-window-budgeting\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" class=\"dg-hl-fill\"/></marker>\n</defs>\n<text x=\"370\" y=\"22\" text-anchor=\"middle\" class=\"dg-title\">KEEPING A LONG SESSION WITHIN BUDGET</text>\n<rect x=\"20\" y=\"140\" width=\"140\" height=\"44\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"90\" y=\"167\" text-anchor=\"middle\" class=\"dg-t\">Accumulated</text>\n<text x=\"90\" y=\"206\" text-anchor=\"middle\" class=\"dg-lbl\">tool-call history,</text>\n<text x=\"90\" y=\"220\" text-anchor=\"middle\" class=\"dg-lbl\">turn by turn</text>\n<path class=\"dg-arw\" d=\"M160,162 L196,162\" marker-end=\"url(#arw-context-window-budgeting)\"/>\n<rect x=\"200\" y=\"140\" width=\"140\" height=\"44\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"270\" y=\"167\" text-anchor=\"middle\" class=\"dg-t\">Filter at source</text>\n<text x=\"270\" y=\"206\" text-anchor=\"middle\" class=\"dg-lbl\">tool returns only</text>\n<text x=\"270\" y=\"220\" text-anchor=\"middle\" class=\"dg-lbl\">needed fields</text>\n<path class=\"dg-arw\" d=\"M340,162 L376,162\" marker-end=\"url(#arw-context-window-budgeting)\"/>\n<text x=\"358\" y=\"150\" text-anchor=\"middle\" class=\"dg-lbl\">then</text>\n<rect x=\"380\" y=\"140\" width=\"140\" height=\"44\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"450\" y=\"167\" text-anchor=\"middle\" class=\"dg-t\">Working notes</text>\n<text x=\"450\" y=\"206\" text-anchor=\"middle\" class=\"dg-lbl\">files read, logs</text>\n<text x=\"450\" y=\"220\" text-anchor=\"middle\" class=\"dg-lbl\">summarized</text>\n<path class=\"dg-arw\" d=\"M520,162 L556,162\" marker-end=\"url(#arw-context-window-budgeting)\"/>\n<text x=\"538\" y=\"150\" text-anchor=\"middle\" class=\"dg-lbl\">then</text>\n<rect x=\"560\" y=\"140\" width=\"150\" height=\"44\" rx=\"9\" class=\"dg-em\"/>\n<text x=\"635\" y=\"167\" text-anchor=\"middle\" class=\"dg-t\">Budget check</text>\n<text x=\"635\" y=\"206\" text-anchor=\"middle\" class=\"dg-lbl\">token-counting,</text>\n<text x=\"635\" y=\"220\" text-anchor=\"middle\" class=\"dg-lbl\">proactive</text>\n<path class=\"dg-hl\" d=\"M650,140 C650,86 270,86 270,140\" marker-end=\"url(#arwA-context-window-budgeting)\"/>\n<text x=\"460\" y=\"74\" text-anchor=\"middle\" class=\"dg-lbl hl\">trim before the limit, not after</text>\n</svg>",
+  "questionIds": [
+    "ccarp-036",
+    "ccarp-038",
+    "ccarp-040",
+    "ccarp-042",
+    "ccarp-044"
+  ],
+  "dgvi": {
+    "aria": "Lịch sử của một phiên agent dài cứ tăng dần; lọc kết quả tool ngay tại nguồn, giữ working notes gọn thay vì chèn lại toàn bộ nội dung, và chủ động kiểm tra ngân sách token rõ ràng -- cắt bớt phần dễ nén nhất trước khi context đầy -- giữ mức dùng token trong tầm kiểm soát dù phiên chạy bao lâu.",
+    "t": [
+      "GIỮ MỘT PHIÊN DÀI TRONG NGÂN SÁCH",
+      "Tích lũy",
+      "lịch sử gọi tool,",
+      "từng lượt một",
+      "Lọc tại nguồn",
+      "tool chỉ trả về",
+      "trường cần thiết",
+      "rồi",
+      "Ghi chú làm việc",
+      "file đã đọc, log",
+      "được tóm tắt",
+      "rồi",
+      "Kiểm ngân sách",
+      "đếm token,",
+      "chủ động",
+      "cắt trước giới hạn, không phải sau"
+    ]
+  }
+}

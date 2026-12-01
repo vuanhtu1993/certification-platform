@@ -1,0 +1,115 @@
+{
+  "cert": "ccao",
+  "domain": 1,
+  "task": "1.2",
+  "status": "ready",
+  "slug": "task-decomposition",
+  "domainLabel": {
+    "en": "Prompting and Task Execution",
+    "vi": "Viết prompt và thực thi tác vụ"
+  },
+  "objective": {
+    "en": "Task decomposition",
+    "vi": "Chia nhỏ tác vụ"
+  },
+  "weight": "14%",
+  "title": {
+    "en": "Breaking a request into steps",
+    "vi": "Chia một yêu cầu thành các bước"
+  },
+  "lead": {
+    "en": "A request with three different jobs crammed into one prompt rarely gets any of them right — decomposition is how you split it so each part gets Claude's full attention.",
+    "vi": "Một yêu cầu nhồi ba việc khác nhau vào một prompt hiếm khi làm đúng việc nào — task decomposition là cách chia nhỏ để mỗi phần được Claude tập trung trọn vẹn."
+  },
+  "guideQuote": "Apply task decomposition techniques to structure complex requests",
+  "mechanism": {
+    "en": [
+      {
+        "h": "One prompt, three jobs, none done well",
+        "p": "Ask Claude to analyze data, write a report, and build a slide outline all in a single message, and the draft that comes back tends to be shallow on all three: Claude is splitting its attention across three different jobs instead of doing any one of them with full focus. The fix isn't a longer prompt — it's fewer jobs per prompt."
+      },
+      {
+        "h": "Find the real dependency before you split anything",
+        "p": "Decomposition means finding where one step's output genuinely feeds the next step's input. A report that summarizes the analysis depends on the analysis; a slide deck built from that report depends on the report. Two tasks that don't share any input — like a report on last quarter's numbers and unrelated talking points about a vendor contract — have no real dependency and shouldn't be chained together just because they'll land in the same folder."
+      },
+      {
+        "h": "Chain the dependent steps, and review between them",
+        "p": "For steps that do depend on each other, run each as its own prompt or turn: get the analysis, check it, then feed the reviewed analysis into the prompt that asks for the report; check that, then feed it into the prompt that asks for the slides. Reviewing between steps catches an error in the analysis before it silently becomes a wrong number in the report and then a wrong claim on a slide."
+      },
+      {
+        "h": "Not every request needs to be split",
+        "p": "A short, self-contained request — a three-item closing checklist, a one-line rewrite — has no separate stages or dependencies, so one direct prompt is the efficient choice. Task decomposition is a tool for genuinely complex, multi-part requests; splitting a simple task into five reviewed prompts just adds overhead with nothing to show for it."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Một prompt, ba việc, việc nào cũng dở",
+        "p": "Yêu cầu Claude vừa phân tích dữ liệu, vừa viết báo cáo, vừa dựng dàn ý slide trong cùng một tin nhắn, và bản nháp trả về thường hời hợt ở cả ba: Claude đang chia sự tập trung ra ba việc khác nhau thay vì dồn trọn cho một việc. Cách sửa không phải là viết prompt dài hơn — mà là giảm số việc trong một prompt."
+      },
+      {
+        "h": "Tìm đúng phụ thuộc thật trước khi chia",
+        "p": "Task decomposition nghĩa là tìm ra chỗ đầu ra của bước này thực sự làm đầu vào cho bước kia. Một báo cáo tóm tắt lại phần phân tích thì phụ thuộc vào phần phân tích; một bộ slide dựng từ báo cáo đó thì phụ thuộc vào báo cáo. Hai việc không dùng chung đầu vào nào — như báo cáo số liệu quý trước và các ý chính không liên quan về một hợp đồng nhà cung cấp — không có phụ thuộc thật và không nên nối chung một chuỗi chỉ vì chúng sẽ nằm chung một thư mục."
+      },
+      {
+        "h": "Nối các bước phụ thuộc, và rà soát giữa các bước",
+        "p": "Với các bước thực sự phụ thuộc nhau, chạy mỗi bước như một prompt hoặc lượt riêng: lấy phần phân tích, kiểm tra nó, rồi đưa bản đã kiểm vào prompt xin báo cáo; kiểm báo cáo đó, rồi đưa vào prompt xin slide. Rà soát giữa các bước bắt được lỗi trong phần phân tích trước khi nó âm thầm biến thành một con số sai trong báo cáo rồi thành một khẳng định sai trên slide."
+      },
+      {
+        "h": "Không phải yêu cầu nào cũng cần chia",
+        "p": "Một yêu cầu ngắn, gọn — một checklist đóng cửa ba mục, một câu cần viết lại — không có giai đoạn hay phụ thuộc riêng, nên một prompt thẳng là lựa chọn hiệu quả. Task decomposition là công cụ cho những yêu cầu thực sự phức tạp, nhiều phần; chia một việc đơn giản thành năm prompt có rà soát chỉ thêm chi phí mà không được gì."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "The same three-part request can come back shallow in one shot, or solid when it's split along its real dependency and reviewed between steps. An unrelated fourth task stays out of the chain entirely, because chaining it in would only blend two things that were never connected.",
+      "vi": "Cùng một yêu cầu ba phần có thể ra hời hợt trong một lượt, hoặc chắc chắn khi được chia theo đúng phụ thuộc thật và rà soát giữa các bước. Một việc thứ tư không liên quan thì đứng hẳn ngoài chuỗi, vì nối nó vào chỉ trộn lẫn hai thứ vốn chưa từng liên quan."
+    },
+    "examples": [
+      {
+        "kind": "combined",
+        "en": "\"Analyze last quarter's campaign data, write a summary report, and turn it into a slide outline\" sent as one message. → a shallow pass at all three, with no chance to correct the analysis before it feeds the rest.",
+        "vi": "\"Phân tích dữ liệu chiến dịch quý trước, viết báo cáo tóm tắt, rồi chuyển thành dàn ý slide\" gửi trong một tin nhắn. → một lượt hời hợt cho cả ba việc, không có cơ hội sửa phần phân tích trước khi nó làm nền cho phần còn lại."
+      },
+      {
+        "kind": "chained",
+        "en": "Prompt 1: analyze the data, share findings. Review. Prompt 2: using the reviewed findings, draft the report. Review. Prompt 3: using the reviewed report, draft the slide outline. → each step builds on a checked version of the one before it.",
+        "vi": "Prompt 1: phân tích dữ liệu, nêu phát hiện. Rà soát. Prompt 2: dùng phát hiện đã rà soát, soạn báo cáo. Rà soát. Prompt 3: dùng báo cáo đã rà soát, soạn dàn ý slide. → mỗi bước dựng trên một bản đã kiểm của bước trước."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Chaining a dependent step, with a reviewed input",
+        "vi": "Nối một bước phụ thuộc, dùng đầu vào đã rà soát"
+      },
+      "code": "Step 2 of 3 — Report\n\nBelow is the reviewed analysis from step 1 (already checked\nfor accuracy):\n\n[paste the reviewed findings here]\n\nTask: Using only the findings above, write a one-page summary\nreport of last quarter's campaign performance. Do not introduce\nany figure that isn't in the findings."
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 860 240\" role=\"img\" aria-label=\"A complex request is split into three dependent steps — analyze, then report, then slide outline — each checked before it feeds the next, while an unrelated task is kept as its own separate prompt instead of being chained in.\"><defs><marker id=\"arw-task-decomposition\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker></defs><text x=\"430\" y=\"24\" text-anchor=\"middle\" class=\"dg-title\">CHAIN WHAT DEPENDS, SEPARATE WHAT DOESN'T</text><rect x=\"20\" y=\"90\" width=\"150\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"95\" y=\"113\" text-anchor=\"middle\" class=\"dg-t\">Step 1</text><text x=\"95\" y=\"130\" text-anchor=\"middle\" class=\"dg-t\">Analyze data</text><rect x=\"200\" y=\"90\" width=\"130\" height=\"56\" rx=\"9\" class=\"dg-em\"/><text x=\"265\" y=\"113\" text-anchor=\"middle\" class=\"dg-t\">Review</text><text x=\"265\" y=\"130\" text-anchor=\"middle\" class=\"dg-t\">findings</text><rect x=\"360\" y=\"90\" width=\"150\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"435\" y=\"113\" text-anchor=\"middle\" class=\"dg-t\">Step 2</text><text x=\"435\" y=\"130\" text-anchor=\"middle\" class=\"dg-t\">Write the report</text><rect x=\"540\" y=\"90\" width=\"130\" height=\"56\" rx=\"9\" class=\"dg-em\"/><text x=\"605\" y=\"113\" text-anchor=\"middle\" class=\"dg-t\">Review</text><text x=\"605\" y=\"130\" text-anchor=\"middle\" class=\"dg-t\">the report</text><rect x=\"700\" y=\"90\" width=\"140\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"770\" y=\"113\" text-anchor=\"middle\" class=\"dg-t\">Step 3</text><text x=\"770\" y=\"130\" text-anchor=\"middle\" class=\"dg-t\">Slide outline</text><path class=\"dg-arw\" d=\"M170,118 L198,118\" marker-end=\"url(#arw-task-decomposition)\"/><path class=\"dg-arw\" d=\"M330,118 L358,118\" marker-end=\"url(#arw-task-decomposition)\"/><path class=\"dg-arw\" d=\"M510,118 L538,118\" marker-end=\"url(#arw-task-decomposition)\"/><path class=\"dg-arw\" d=\"M670,118 L698,118\" marker-end=\"url(#arw-task-decomposition)\"/><rect x=\"280\" y=\"172\" width=\"300\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"430\" y=\"194\" text-anchor=\"middle\" class=\"dg-t\">Unrelated task (e.g. vendor talking points)</text><text x=\"430\" y=\"216\" text-anchor=\"middle\" class=\"dg-t\">— its own separate prompt, not chained</text></svg>",
+  "questionIds": [
+    "ccao-003",
+    "ccao-004",
+    "ccao-012",
+    "ccao-013",
+    "ccao-014",
+    "ccao-021"
+  ],
+  "dgvi": {
+    "aria": "Một yêu cầu phức tạp được chia thành ba bước phụ thuộc nhau — phân tích, rồi viết báo cáo, rồi dàn ý slide — mỗi bước được kiểm tra trước khi đưa vào bước sau, trong khi một việc không liên quan được giữ như một prompt riêng thay vì nối vào chuỗi.",
+    "t": [
+      "NỐI CÁI PHỤ THUỘC, TÁCH CÁI KHÔNG",
+      "Bước 1",
+      "Phân tích data",
+      "Rà soát",
+      "phát hiện",
+      "Bước 2",
+      "Viết báo cáo",
+      "Rà soát",
+      "báo cáo",
+      "Bước 3",
+      "Dàn ý slide",
+      "Việc không liên quan (vd. vendor)",
+      "— một prompt riêng, không nối vào chuỗi"
+    ]
+  }
+}

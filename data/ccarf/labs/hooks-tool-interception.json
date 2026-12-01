@@ -1,0 +1,424 @@
+{
+  "cert": "ccarf",
+  "domain": 1,
+  "status": "ready",
+  "task": "1.5",
+  "slug": "hooks-tool-interception",
+  "domainLabel": {
+    "en": "Agentic Architecture & Orchestration",
+    "vi": "Kiến trúc agent và điều phối"
+  },
+  "objective": {
+    "en": "Agent SDK Hooks",
+    "vi": "Hook SDK"
+  },
+  "weight": "27%",
+  "title": {
+    "en": "Hooks: interception & normalization",
+    "vi": "Hook: chặn và chuẩn hoá"
+  },
+  "lead": {
+    "en": "Two deterministic hook patterns enforce rules prompts cannot guarantee: `PostToolUse` normalizes heterogeneous MCP outputs before Claude reasons on them, and `PreToolUse` intercepts policy-violating calls before execution and redirects them cleanly.",
+    "vi": "Hai mẫu hook tất định thực thi những quy tắc mà prompt không thể đảm bảo: `PostToolUse` chuẩn hóa đầu ra MCP không đồng nhất trước khi Claude suy luận trên chúng, còn `PreToolUse` chặn các lời gọi vi phạm chính sách trước khi thực thi và điều hướng lại gọn gàng."
+  },
+  "guideQuote": "Hook patterns (e.g., PostToolUse) that intercept tool results for transformation before the model processes them. Hook patterns that intercept outgoing tool calls to enforce compliance rules (e.g., blocking refunds above a threshold). The distinction between using hooks for deterministic guarantees versus relying on prompt instructions for probabilistic compliance.",
+  "examScope": {
+    "knowledge": {
+      "en": [
+        "Hook patterns (e.g., PostToolUse) that intercept tool results for transformation before the model processes them",
+        "Hook patterns that intercept outgoing tool calls to enforce compliance rules (e.g., blocking refunds above a threshold)",
+        "The distinction between using hooks for deterministic guarantees versus relying on prompt instructions for probabilistic compliance"
+      ],
+      "vi": [
+        "Các mẫu hook (ví dụ: PostToolUse) dùng để chặn bắt kết quả tool nhằm chuẩn hóa hoặc biến đổi dữ liệu trước khi model xử lý",
+        "Các mẫu hook chặn bắt lời gọi tool gửi ra để thực thi các quy tắc tuân thủ (ví dụ: chặn các khoản hoàn tiền vượt ngưỡng cho phép)",
+        "Sự phân biệt giữa việc dùng hook để đạt cam kết tuân thủ tất định (deterministic) so với việc dựa vào chỉ dẫn prompt vốn chỉ mang tính xác suất"
+      ]
+    },
+    "skills": {
+      "en": [
+        "Implementing PostToolUse hooks to normalize heterogeneous data formats (Unix timestamps, ISO 8601, numeric status codes) from different MCP tools before the agent processes them",
+        "Implementing tool call interception hooks that block policy-violating actions (e.g., refunds exceeding $500) and redirect to alternative workflows (e.g., human escalation)",
+        "Choosing hooks over prompt-based enforcement when business rules require guaranteed compliance"
+      ],
+      "vi": [
+        "Triển khai hook PostToolUse để chuẩn hóa các định dạng dữ liệu không đồng nhất (Unix timestamps, ISO 8601, mã trạng thái dạng số) từ các MCP tool khác nhau trước khi agent xử lý",
+        "Triển khai các hook chặn bắt lời gọi tool nhằm ngăn các hành động vi phạm chính sách (ví dụ: hoàn tiền vượt quá $500) và điều hướng sang quy trình thay thế (ví dụ: chuyển nhân viên xử lý)",
+        "Lựa chọn hook thay cho cơ chế thực thi qua prompt khi quy tắc nghiệp vụ đòi hỏi mức độ tuân thủ được bảo đảm tuyệt đối"
+      ]
+    }
+  },
+  "mechanism": {
+    "en": [
+      {
+        "h": "Deterministic hook enforcement vs. probabilistic prompt guidance",
+        "p": "Deterministic hook enforcement executes configured code handlers unconditionally inside the harness at fixed lifecycle points, whereas probabilistic prompt guidance (system prompts, `CLAUDE.md`, tool descriptions, and model-evaluated `prompt`/`agent` hooks) relies on LLM judgment with a non-zero slip rate. Agent SDK callbacks and `command`/`http` hooks guarantee zero-exception rules like `$500` caps and uniform MCP schemas. Trade-off: keep contextual judgment — empathy, clarifying ambiguity, and jargon avoidance — in prompts.",
+        "syntax": "python",
+        "code": "# Prompt keeps contextual judgment; deterministic hooks enforce zero-exception rules\noptions = ClaudeAgentOptions(\n    system_prompt=\"Acknowledge frustration; ask once if order_id is ambiguous.\",\n    hooks={\n        \"PreToolUse\": [\n            HookMatcher(matcher=\"process_refund\", hooks=[enforce_refund_threshold], on_failure=\"block\")\n        ],\n        \"PostToolUse\": [HookMatcher(matcher=\"^mcp__\", hooks=[normalize_mcp_output])],\n    },\n)"
+      },
+      {
+        "h": "Intercept outgoing calls with `PreToolUse` before execution",
+        "p": "`PreToolUse` interception is a pre-execution lifecycle hook that runs after Claude generates `tool_input` and before an irreversible backend tool like `process_refund` executes. Return `hookSpecificOutput` (`hookEventName: \"PreToolUse\"`) with `permissionDecision: \"deny\"` when `amount > 500` (or exit `2` in a command hook), or pair `updatedInput` with `\"allow\"`/`\"ask\"` to sanitize parameters. Failure mode: `updatedInput` replaces the entire `tool_input` object, so omitting unchanged fields breaks schema validation.",
+        "syntax": "python",
+        "code": "async def enforce_refund_threshold(input_data, tool_use_id, context):\n    tool_input = input_data.get(\"tool_input\") or {}\n    if float(tool_input.get(\"amount\", 0)) > 500:  # stop before backend runs\n        return {\"hookSpecificOutput\": {\n            \"hookEventName\": \"PreToolUse\",\n            \"permissionDecision\": \"deny\",\n            \"permissionDecisionReason\": \"POLICY BLOCK ($500 limit): call escalate_to_human.\",\n        }}\n    return {}  # pass through to normal permission evaluation"
+      },
+      {
+        "h": "Returning actionable denial reasons instead of opaque errors",
+        "p": "An actionable denial reason is the structured `permissionDecisionReason` string returned with `permissionDecision: \"deny\"` (or `stderr` on exit `2`) that Claude reads inside the blocked tool result, unlike `systemMessage` (shown to the user, not the model). Name the `$500` human-approval policy, clarify it is policy rather than an outage, and instruct Claude to call `escalate_to_human`. Failure mode: opaque `\"ERROR: blocked\"` strings trigger `process_refund` retry loops and false outage claims.",
+        "syntax": "python",
+        "code": "# BAD: opaque error mimics a transient glitch -> retries & false outage claims\nbad = {\"hookSpecificOutput\": {\"hookEventName\": \"PreToolUse\", \"permissionDecision\": \"deny\", \"permissionDecisionReason\": \"ERROR: blocked\"}}\n# GOOD: name policy, distinguish from outage, redirect to escalate_to_human\ngood = {\"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"permissionDecision\": \"deny\",\n    \"permissionDecisionReason\": \"POLICY BLOCK ($500 limit): Blocked by policy, not a failure. Call escalate_to_human with order_id and refund_amount.\",\n}}"
+      },
+      {
+        "h": "Normalize MCP tool outputs with `PostToolUse`",
+        "p": "`PostToolUse` output normalization is a post-execution hook (`^mcp__` matcher) that standardizes heterogeneous MCP responses — Unix timestamps, ISO 8601 strings, and numeric status codes — before Claude reasons on `tool_response`. Return `hookSpecificOutput` (`hookEventName: \"PostToolUse\"`) with `updatedToolOutput` matching the tool's output shape (preferred over the older MCP-only `updatedMCPToolOutput`), plus `additionalContext` as a system reminder. Failure mode: plain `stdout` in `PostToolUse` stays in debug logs without modifying what Claude sees.",
+        "syntax": "python",
+        "code": "async def normalize_mcp_output(input_data, tool_use_id, context):\n    data = dict(input_data.get(\"tool_response\") or {})\n    if isinstance(data.get(\"created_at\"), (int, float)):\n        data[\"created_at\"] = datetime.fromtimestamp(data[\"created_at\"], tz=timezone.utc).isoformat()\n    data[\"status\"] = {1: \"pending\", 2: \"settled\", 3: \"refunded\"}.get(data.get(\"status_code\"), data.get(\"status\"))\n    return {\"hookSpecificOutput\": {  # prefer updatedToolOutput over older updatedMCPToolOutput\n        \"hookEventName\": \"PostToolUse\",\n        \"updatedToolOutput\": data,\n        \"additionalContext\": \"Normalized to ISO 8601 UTC and canonical status labels.\",\n    }}"
+      },
+      {
+        "h": "Why `PostToolUse` and fail-open timeouts cannot guard thresholds",
+        "p": "Fail-closed hook enforcement determines whether an action is blocked when a hook runs post-execution, crashes, or times out. Because `PostToolUse` fires after completion, exit `2` and `decision: \"block\"` only pass feedback beside the completed refund; only `PreToolUse` stops execution (and SDK `PreToolUse` callbacks block on timeout). Failure mode: shell `command` hooks fail open on errors/timeouts — and crashed SDK callbacks pass through — unless `onFailure: \"block\"` (`on_failure=\"block\"`) is set.",
+        "syntax": "json",
+        "code": "{\n  \"hooks\": {\n    \"PreToolUse\": [{\n      \"matcher\": \"process_refund\",\n      \"hooks\": [{ \"type\": \"command\", \"command\": \"python3 hooks/enforce_refund_policy.py\", \"onFailure\": \"block\" }]\n    }]\n  }\n}"
+      }
+    ],
+    "vi": [
+      {
+        "h": "Thực thi tất định bằng hook vs. hướng dẫn xác suất bằng prompt",
+        "p": "Thực thi tất định bằng hook là cơ chế chạy trình xử lý bằng code vô điều kiện trong harness tại các điểm vòng đời cố định, trái với hướng dẫn xác suất bằng prompt (system prompt, `CLAUDE.md`, mô tả tool, và `prompt`/`agent` hook do model đánh giá) vốn có tỷ lệ trượt khác 0. Callback của Agent SDK và `command`/`http` hook đảm bảo quy tắc không ngoại lệ như ngưỡng `$500` và schema MCP đồng nhất. Đánh đổi: giữ phán đoán theo ngữ cảnh — đồng cảm, hỏi làm rõ, và tránh thuật ngữ nội bộ — ở prompt.",
+        "syntax": "python",
+        "code": "# Prompt giữ phán đoán ngữ cảnh; hook tất định ép các quy tắc không ngoại lệ\noptions = ClaudeAgentOptions(\n    system_prompt=\"Acknowledge frustration; ask once if order_id is ambiguous.\",\n    hooks={\n        \"PreToolUse\": [\n            HookMatcher(matcher=\"process_refund\", hooks=[enforce_refund_threshold], on_failure=\"block\")\n        ],\n        \"PostToolUse\": [HookMatcher(matcher=\"^mcp__\", hooks=[normalize_mcp_output])],\n    },\n)"
+      },
+      {
+        "h": "Chặn lời gọi đi ra bằng `PreToolUse` trước khi thực thi",
+        "p": "Chặn bằng `PreToolUse` là hook tiền thực thi chạy sau khi Claude tạo `tool_input` và trước khi backend thực thi tool không hoàn tác được như `process_refund`. Trả về `hookSpecificOutput` (`hookEventName: \"PreToolUse\"`) kèm `permissionDecision: \"deny\"` khi `amount > 500` (hoặc thoát mã `2` ở command hook), hoặc ghép `updatedInput` với `\"allow\"`/`\"ask\"` để làm sạch tham số. Lỗi thường gặp: `updatedInput` thay toàn bộ object `tool_input`, nên bỏ sót trường không đổi sẽ lỗi validation schema.",
+        "syntax": "python",
+        "code": "async def enforce_refund_threshold(input_data, tool_use_id, context):\n    tool_input = input_data.get(\"tool_input\") or {}\n    if float(tool_input.get(\"amount\", 0)) > 500:  # chặn trước khi backend chạy\n        return {\"hookSpecificOutput\": {\n            \"hookEventName\": \"PreToolUse\",\n            \"permissionDecision\": \"deny\",\n            \"permissionDecisionReason\": \"POLICY BLOCK ($500 limit): call escalate_to_human.\",\n        }}\n    return {}  # chuyển tiếp qua luồng đánh giá quyền bình thường"
+      },
+      {
+        "h": "Trả về lý do từ chối có hướng dẫn thay vì lỗi mờ",
+        "p": "Lý do từ chối có hướng dẫn là chuỗi `permissionDecisionReason` có cấu trúc trả về cùng `permissionDecision: \"deny\"` (hoặc `stderr` ở mã thoát `2`) để Claude đọc ngay trong kết quả tool bị chặn, khác với `systemMessage` (hiện cho người dùng, không phải model). Hãy nêu tên quy tắc duyệt `$500`, khẳng định bị chặn do chính sách chứ không phải sự cố, và hướng dẫn gọi `escalate_to_human`. Lỗi thường gặp: chuỗi mờ `\"ERROR: blocked\"` gây vòng lặp retry `process_refund` và báo nhầm hệ thống hỏng.",
+        "syntax": "python",
+        "code": "# SAI: lỗi mờ giống sự cố tạm thời -> vòng lặp retry & báo nhầm hệ thống hỏng\nbad = {\"hookSpecificOutput\": {\"hookEventName\": \"PreToolUse\", \"permissionDecision\": \"deny\", \"permissionDecisionReason\": \"ERROR: blocked\"}}\n# ĐÚNG: nêu chính sách, phân biệt với lỗi kỹ thuật, điều hướng sang escalate_to_human\ngood = {\"hookSpecificOutput\": {\n    \"hookEventName\": \"PreToolUse\",\n    \"permissionDecision\": \"deny\",\n    \"permissionDecisionReason\": \"POLICY BLOCK ($500 limit): Blocked by policy, not a failure. Call escalate_to_human with order_id and refund_amount.\",\n}}"
+      },
+      {
+        "h": "Chuẩn hóa đầu ra MCP tool bằng `PostToolUse`",
+        "p": "Chuẩn hóa đầu ra bằng `PostToolUse` là hook hậu thực thi (matcher `^mcp__`) đồng bộ các phản hồi MCP không đồng nhất — Unix timestamp, chuỗi ISO 8601, và mã trạng thái dạng số — trước khi Claude suy luận trên `tool_response`. Trả về `hookSpecificOutput` (`hookEventName: \"PostToolUse\"`) chứa `updatedToolOutput` khớp cấu trúc đầu ra của tool (ưu tiên hơn trường cũ chỉ cho MCP là `updatedMCPToolOutput`) cùng `additionalContext` làm system reminder. Lỗi thường gặp: `stdout` thuần ở `PostToolUse` chỉ vào debug log mà không đổi nội dung Claude đọc.",
+        "syntax": "python",
+        "code": "async def normalize_mcp_output(input_data, tool_use_id, context):\n    data = dict(input_data.get(\"tool_response\") or {})\n    if isinstance(data.get(\"created_at\"), (int, float)):\n        data[\"created_at\"] = datetime.fromtimestamp(data[\"created_at\"], tz=timezone.utc).isoformat()\n    data[\"status\"] = {1: \"pending\", 2: \"settled\", 3: \"refunded\"}.get(data.get(\"status_code\"), data.get(\"status\"))\n    return {\"hookSpecificOutput\": {  # ưu tiên updatedToolOutput thay cho updatedMCPToolOutput cũ\n        \"hookEventName\": \"PostToolUse\",\n        \"updatedToolOutput\": data,\n        \"additionalContext\": \"Normalized to ISO 8601 UTC and canonical status labels.\",\n    }}"
+      },
+      {
+        "h": "Vì sao `PostToolUse` và timeout fail-open không thể canh ngưỡng",
+        "p": "Thực thi fail-closed quyết định việc hệ thống có chặn hành động khi hook chạy muộn, crash, hoặc timeout hay không. Do `PostToolUse` chỉ chạy sau khi hoàn tất, mã `2` và `decision: \"block\"` chỉ đưa phản hồi cạnh khoản refund đã chạy; chỉ `PreToolUse` mới chặn được thực thi (và callback `PreToolUse` trong SDK chặn khi timeout). Lỗi thường gặp: `command` hook mặc định cho qua (fail open) khi lỗi/timeout — và callback SDK bị crash sẽ lọt qua — trừ khi đặt `onFailure: \"block\"` (`on_failure=\"block\"`).",
+        "syntax": "json",
+        "code": "{\n  \"hooks\": {\n    \"PreToolUse\": [{\n      \"matcher\": \"process_refund\",\n      \"hooks\": [{ \"type\": \"command\", \"command\": \"python3 hooks/enforce_refund_policy.py\", \"onFailure\": \"block\" }]\n    }]\n  }\n}"
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "The Agent SDK pairs a `PostToolUse` hook (`^mcp__`) that normalizes Unix timestamps and numeric status codes via `updatedToolOutput` and `additionalContext` with a `PreToolUse` hook on `process_refund` that blocks amounts over `$500` via `permissionDecision: \"deny\"` and redirects to `escalate_to_human`.",
+      "vi": "Agent SDK ghép cặp một hook `PostToolUse` (`^mcp__`) chuẩn hóa Unix timestamp và mã trạng thái dạng số qua `updatedToolOutput` và `additionalContext` với một hook `PreToolUse` trên `process_refund` chặn các khoản trên `$500` qua `permissionDecision: \"deny\"` và điều hướng sang `escalate_to_human`."
+    },
+    "docFigures": [
+      {
+        "src": "https://res.cloudinary.com/dv3vzmogk/image/upload/v1796011755/aha-mind/docs-crawler/code.claude.com/hook-resolution_ku7goe.svg",
+        "alt": "Diagram of hook resolution: PreToolUse fires, the matcher checks for a Bash match, then the if condition checks for a Bash(rm *) match. If both match, the hook command runs and returns permissionDecision deny, so the tool call is blocked and Claude Code continues. If either check fails to match, the hook is skipped and the tool call is allowed to proceed.",
+        "caption": {
+          "en": "Official Anthropic hook resolution flow: `PreToolUse` fires before execution, `matcher` (and optional `if`) filters the outgoing call, and the handler returns `permissionDecision: \"deny\"` (or exits `2`) to block execution while Claude continues with the denial reason.",
+          "vi": "Luồng phân giải hook chính thức của Anthropic: `PreToolUse` kích hoạt trước khi thực thi, `matcher` (và `if` nếu có) lọc lời gọi đi ra, rồi handler trả về `permissionDecision: \"deny\"` (hoặc thoát mã `2`) để chặn thực thi trong khi Claude tiếp tục xử lý theo lý do từ chối."
+        },
+        "doc": "code.claude.com/docs/en/hooks.md#L79"
+      },
+      {
+        "src": "https://res.cloudinary.com/dv3vzmogk/image/upload/v1796012361/aha-mind/docs-crawler/code.claude.com/permissions-flow_azbpng.svg",
+        "alt": "Diagram of the six-step permission evaluation flow matching the steps above: a tool request passes through hooks, deny rules, ask rules, permission mode, allow rules, and canUseTool. Hooks, deny rules, and canUseTool can route down to Blocked; permission mode bypass, allow rules, and canUseTool can route up to Execute; ask rules route to canUseTool.",
+        "caption": {
+          "en": "Official Agent SDK six-step permission evaluation flow: `PreToolUse` hooks evaluate first — ahead of deny rules, ask rules, permission modes (including `bypassPermissions`), allow rules, and `canUseTool` — ensuring policy denies block calls regardless of downstream allow rules.",
+          "vi": "Luồng đánh giá quyền sáu bước chính thức của Agent SDK: hook `PreToolUse` chạy đầu tiên — trước các rule `deny`, rule `ask`, permission mode (kể cả `bypassPermissions`), rule `allow`, và `canUseTool` — đảm bảo lệnh chặn chính sách luôn có hiệu lực bất chấp các allow rule phía sau."
+        },
+        "doc": "code.claude.com/docs/en/agent-sdk/permissions.md#L25"
+      }
+    ],
+    "examples": [
+      {
+        "kind": "raw-mcp",
+        "en": "Two MCP tools return mixed schemas — `mcp__billing__get_invoice` emits Unix epoch `1704067200` and status `3`, while `mcp__shipping__get_shipment` emits ISO 8601 strings — and a `PostToolUse` hook only prints a note to plain `stdout`. Plain `stdout` on `PostToolUse` goes only to the debug log, so Claude misreads raw codes and dates.",
+        "vi": "Hai MCP tool trả về schema hỗn tạp — `mcp__billing__get_invoice` phát ra Unix epoch `1704067200` và status `3`, còn `mcp__shipping__get_shipment` phát ra chuỗi ISO 8601 — và hook `PostToolUse` chỉ in ghi chú ra `stdout` thuần. `stdout` thuần ở `PostToolUse` chỉ vào debug log, nên Claude đọc nhầm mã số và ngày tháng thô."
+      },
+      {
+        "kind": "posttool-normalize",
+        "en": "A `PostToolUse` hook matching `^mcp__` converts Unix epochs to ISO 8601 UTC strings and maps numeric codes (`3` -> `\"refunded\"`) before Claude processes `tool_response`. Returning `hookSpecificOutput` with `updatedToolOutput` (replacing the older MCP-only `updatedMCPToolOutput`) and `additionalContext` delivers clean, uniform records directly to the model.",
+        "vi": "Hook `PostToolUse` khớp `^mcp__` đổi Unix epoch sang chuỗi ISO 8601 UTC và ánh xạ mã số (`3` -> `\"refunded\"`) trước khi Claude xử lý `tool_response`. Việc trả về `hookSpecificOutput` chứa `updatedToolOutput` (thay cho trường cũ chỉ dùng cho MCP là `updatedMCPToolOutput`) và `additionalContext` đưa bản ghi sạch, thống nhất thẳng tới model."
+      },
+      {
+        "kind": "opaque-block",
+        "en": "Putting the `$500` limit only in the system prompt leaks `$700–$1,200` refunds; conversely, a `PreToolUse` hook that blocks over-threshold calls by returning `\"ERROR: blocked\"` stops the charge but triggers repeated `process_refund` retries and false outage messages to the customer.",
+        "vi": "Chỉ đặt giới hạn `$500` trong system prompt vẫn làm lọt các khoản refund `$700–$1,200`; ngược lại, một hook `PreToolUse` chặn lệnh vượt ngưỡng bằng chuỗi `\"ERROR: blocked\"` đúng là ngăn được khoản chi nhưng lại kích hoạt vòng lặp retry `process_refund` và khiến agent báo nhầm hệ thống hỏng cho khách."
+      },
+      {
+        "kind": "policy-redirect",
+        "en": "A `PreToolUse` hook on `process_refund` returns `permissionDecision: \"deny\"` whenever `amount > 500`, with a `permissionDecisionReason` naming the `$500` human-approval policy, stating the call was blocked by policy rather than a glitch, and instructing Claude to call `escalate_to_human` with order and refund details.",
+        "vi": "Hook `PreToolUse` trên `process_refund` trả về `permissionDecision: \"deny\"` bất cứ khi nào `amount > 500`, kèm `permissionDecisionReason` nêu tên chính sách phê duyệt `$500`, khẳng định lệnh bị chặn do chính sách chứ không phải trục trặc, và hướng dẫn Claude gọi `escalate_to_human` kèm chi tiết đơn hàng và số tiền."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Agent SDK PreToolUse policy gate + PostToolUse MCP normalizer",
+        "vi": "Hook PreToolUse chặn chính sách + PostToolUse chuẩn hoá MCP trong Agent SDK"
+      },
+      "syntax": "python",
+      "code": "import asyncio\nimport json\nfrom datetime import datetime, timezone\nfrom claude_agent_sdk import ClaudeAgentOptions, HookMatcher, query\n\nSTATUS_LABELS = {1: \"pending\", 2: \"settled\", 3: \"refunded\", 4: \"disputed\"}\n\n\nasync def enforce_refund_threshold(input_data, tool_use_id, context):\n    # PreToolUse runs before execution: the only place to stop irreversible refunds\n    tool_input = input_data.get(\"tool_input\") or {}\n    try:\n        amount = float(tool_input.get(\"amount\", 0))\n    except (TypeError, ValueError):\n        return {\n            \"hookSpecificOutput\": {\n                \"hookEventName\": \"PreToolUse\",\n                \"permissionDecision\": \"deny\",\n                \"permissionDecisionReason\": (\n                    \"POLICY BLOCK: process_refund requires a numeric amount. \"\n                    \"Verify the amount or call escalate_to_human.\"\n                ),\n            }\n        }\n\n    if amount > 500:\n        # Name the rule, clarify policy vs outage, and redirect to avoid retry loops\n        return {\n            \"hookSpecificOutput\": {\n                \"hookEventName\": \"PreToolUse\",\n                \"permissionDecision\": \"deny\",\n                \"permissionDecisionReason\": (\n                    f\"POLICY BLOCK ($500 limit): amount ${amount:.2f} exceeds the $500 \"\n                    \"self-service cap. This is policy compliance, not a system outage. \"\n                    \"Call escalate_to_human with order_id and refund_amount.\"\n                ),\n            }\n        }\n    return {}  # empty dict allows under-threshold calls through normal permissions\n\n\nasync def normalize_mcp_output(input_data, tool_use_id, context):\n    # PostToolUse transforms heterogeneous MCP results before Claude reasons on them\n    raw = input_data.get(\"tool_response\")\n    was_json_str = isinstance(raw, str)\n    try:\n        data = json.loads(raw) if was_json_str else raw\n    except ValueError:\n        return {}\n    if not isinstance(data, dict):\n        return {}\n\n    normalized = dict(data)\n    if isinstance(normalized.get(\"created_at\"), (int, float)):\n        normalized[\"created_at\"] = datetime.fromtimestamp(\n            normalized[\"created_at\"], tz=timezone.utc\n        ).isoformat()\n    if isinstance(normalized.get(\"status_code\"), int):\n        normalized[\"status\"] = STATUS_LABELS.get(\n            normalized[\"status_code\"], f\"unknown_{normalized['status_code']}\"\n        )\n\n    # updatedToolOutput works for all tools (replaces older MCP-only updatedMCPToolOutput)\n    replacement = json.dumps(normalized) if was_json_str else normalized\n    return {\n        \"hookSpecificOutput\": {\n            \"hookEventName\": \"PostToolUse\",\n            \"updatedToolOutput\": replacement,\n            \"additionalContext\": (\n                \"MCP fields normalized to ISO 8601 UTC timestamps and canonical status names.\"\n            ),\n        }\n    }\n\n\nasync def run_support_agent(ticket_prompt: str) -> str:\n    options = ClaudeAgentOptions(\n        hooks={\n            \"PreToolUse\": [\n                # on_failure=\"block\" ensures callback crashes fail closed rather than falling through\n                HookMatcher(matcher=\"process_refund\", hooks=[enforce_refund_threshold], on_failure=\"block\")\n            ],\n            \"PostToolUse\": [\n                HookMatcher(matcher=\"^mcp__\", hooks=[normalize_mcp_output])\n            ],\n        },\n        max_turns=12,\n    )\n    async for msg in query(prompt=ticket_prompt, options=options):\n        if getattr(msg, \"subtype\", None) in {\n            \"success\",\n            \"error_during_execution\",\n            \"error_max_turns\",\n            \"error_max_budget_usd\",\n            \"error_max_structured_output_retries\",\n        }:\n            if getattr(msg, \"is_error\", False):\n                raise RuntimeError(f\"Agent failed ({msg.terminal_reason}): {msg.errors or msg.result}\")\n            return msg.result or \"\"\n    raise RuntimeError(\"Query stream ended without a ResultMessage\")\n\n\nif __name__ == \"__main__\":\n    print(asyncio.run(run_support_agent(\"Check invoice INV-902 and refund $650 if eligible.\")))"
+    },
+    "extraPrompts": [
+      {
+        "title": {
+          "en": "Claude Code .claude/settings.json hook config (fail-closed PreToolUse + MCP PostToolUse)",
+          "vi": "Cấu hình hook trong .claude/settings.json (PreToolUse fail-closed + PostToolUse cho MCP)"
+        },
+        "syntax": "json",
+        "code": "{\n  \"hooks\": {\n    \"PreToolUse\": [\n      {\n        \"matcher\": \"process_refund|mcp__billing__process_refund\",\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"python3 hooks/enforce_refund_policy.py\",\n            \"onFailure\": \"block\"\n          }\n        ]\n      }\n    ],\n    \"PostToolUse\": [\n      {\n        \"matcher\": \"^mcp__\",\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"python3 hooks/normalize_mcp_result.py\"\n          }\n        ]\n      }\n    ]\n  }\n}"
+      },
+      {
+        "title": {
+          "en": "Command hook JSON stdout: PreToolUse updatedInput sanitization + policy deny (hooks/enforce_refund_policy.py)",
+          "vi": "Command hook trả JSON qua stdout: chuẩn hóa updatedInput và chặn chính sách trên PreToolUse (hooks/enforce_refund_policy.py)"
+        },
+        "syntax": "python",
+        "code": "import json\nimport sys\n\n# Command hooks receive tool_name, tool_input, and tool_use_id on stdin\npayload = json.load(sys.stdin)\ntool_input = payload.get(\"tool_input\") or {}\n\ntry:\n    amount = float(tool_input.get(\"amount\", 0))\nexcept (TypeError, ValueError):\n    sys.stderr.write(\"POLICY BLOCK: process_refund requires a numeric amount.\\n\")\n    sys.exit(2)  # exit 2 blocks PreToolUse and surfaces stderr to Claude\n\nif amount > 500:\n    # Exit 0 + JSON hookSpecificOutput gives structured deny control shown to Claude\n    print(json.dumps({\n        \"hookSpecificOutput\": {\n            \"hookEventName\": \"PreToolUse\",\n            \"permissionDecision\": \"deny\",\n            \"permissionDecisionReason\": (\n                f\"POLICY BLOCK ($500 limit): ${amount:.2f} requires human approval \"\n                \"(policy rule, not a tool failure). Call escalate_to_human with order_id and amount.\"\n            ),\n        }\n    }))\n    sys.exit(0)\n\n# updatedInput replaces the entire tool_input object, so keep all unchanged fields\nsanitized_input = {\n    **tool_input,\n    \"amount\": round(amount, 2),\n    \"currency\": str(tool_input.get(\"currency\", \"USD\")).upper(),\n}\nprint(json.dumps({\n    \"hookSpecificOutput\": {\n        \"hookEventName\": \"PreToolUse\",\n        \"permissionDecision\": \"allow\",\n        \"updatedInput\": sanitized_input,\n    }\n}))"
+      }
+    ]
+  },
+  "coverage": [
+    {
+      "id": "K1",
+      "where": [
+        "mechanism.3",
+        "mechanism.4",
+        "demo.examples.0",
+        "demo.examples.1",
+        "demo.prompt"
+      ]
+    },
+    {
+      "id": "K2",
+      "where": [
+        "mechanism.1",
+        "mechanism.2",
+        "mechanism.4",
+        "demo.examples.2",
+        "demo.examples.3",
+        "demo.prompt",
+        "demo.extraPrompts.1"
+      ]
+    },
+    {
+      "id": "K3",
+      "where": [
+        "mechanism.0",
+        "demo.examples.2",
+        "demo.examples.3"
+      ]
+    },
+    {
+      "id": "S1",
+      "where": [
+        "mechanism.3",
+        "demo.examples.0",
+        "demo.examples.1",
+        "demo.prompt",
+        "demo.extraPrompts.0"
+      ]
+    },
+    {
+      "id": "S2",
+      "where": [
+        "mechanism.1",
+        "mechanism.2",
+        "demo.examples.2",
+        "demo.examples.3",
+        "demo.prompt",
+        "demo.extraPrompts.0",
+        "demo.extraPrompts.1"
+      ]
+    },
+    {
+      "id": "S3",
+      "where": [
+        "mechanism.0",
+        "mechanism.4",
+        "demo.examples.2",
+        "demo.examples.3"
+      ]
+    }
+  ],
+  "refs": [
+    {
+      "t": {
+        "en": "Claude Code Best Practices — Deterministic vs. non-deterministic instructions",
+        "vi": "Claude Code Best Practices — Chỉ dẫn tất định vs. phi tất định"
+      },
+      "u": "https://code.claude.com/docs/en/best-practices",
+      "doc": "code.claude.com/docs/en/best-practices.md#L29-L52"
+    },
+    {
+      "t": {
+        "en": "Claude Code Best Practices — Enforce zero-exception rules with hooks",
+        "vi": "Claude Code Best Practices — Thực thi quy tắc không ngoại lệ bằng hooks"
+      },
+      "u": "https://code.claude.com/docs/en/best-practices",
+      "doc": "code.claude.com/docs/en/best-practices.md#L167-L185"
+    },
+    {
+      "t": {
+        "en": "Hooks reference — How a hook resolves (official hook resolution diagram)",
+        "vi": "Hooks reference — Cách một hook phân giải (sơ đồ phân giải hook chính thức)"
+      },
+      "u": "https://code.claude.com/docs/en/hooks",
+      "doc": "code.claude.com/docs/en/hooks.md#L58-L91"
+    },
+    {
+      "t": {
+        "en": "Hooks reference — Configuration, MCP tool matchers, and command fields",
+        "vi": "Hooks reference — Cấu hình, matcher cho MCP tool và trường command hook"
+      },
+      "u": "https://code.claude.com/docs/en/hooks",
+      "doc": "code.claude.com/docs/en/hooks.md#L93-L247"
+    },
+    {
+      "t": {
+        "en": "Hooks reference — Common stdin input, exit code 2, timeouts, and onFailure: block",
+        "vi": "Hooks reference — Đầu vào stdin, exit code 2, timeout và onFailure: block"
+      },
+      "u": "https://code.claude.com/docs/en/hooks",
+      "doc": "code.claude.com/docs/en/hooks.md#L367-L495"
+    },
+    {
+      "t": {
+        "en": "Hooks reference — Exit code 2 behavior per event (PreToolUse vs PostToolUse)",
+        "vi": "Hooks reference — Hành vi exit code 2 theo sự kiện (PreToolUse vs PostToolUse)"
+      },
+      "u": "https://code.claude.com/docs/en/hooks",
+      "doc": "code.claude.com/docs/en/hooks.md#L519-L561"
+    },
+    {
+      "t": {
+        "en": "Hooks reference — JSON output, additionalContext, and decision control",
+        "vi": "Hooks reference — Đầu ra JSON, additionalContext và kiểm soát quyết định"
+      },
+      "u": "https://code.claude.com/docs/en/hooks",
+      "doc": "code.claude.com/docs/en/hooks.md#L573-L691"
+    },
+    {
+      "t": {
+        "en": "Hooks reference — PreToolUse hook & input fields",
+        "vi": "Hooks reference — Hook PreToolUse & các trường đầu vào"
+      },
+      "u": "https://code.claude.com/docs/en/hooks",
+      "doc": "code.claude.com/docs/en/hooks.md#L966-L983"
+    },
+    {
+      "t": {
+        "en": "Hooks reference — PreToolUse decision control (permissionDecision, updatedInput)",
+        "vi": "Hooks reference — Kiểm soát quyết định PreToolUse (permissionDecision, updatedInput)"
+      },
+      "u": "https://code.claude.com/docs/en/hooks",
+      "doc": "code.claude.com/docs/en/hooks.md#L1147-L1169"
+    },
+    {
+      "t": {
+        "en": "Hooks reference — PostToolUse decision control (updatedToolOutput, updatedMCPToolOutput, additionalContext)",
+        "vi": "Hooks reference — Kiểm soát quyết định PostToolUse (updatedToolOutput, updatedMCPToolOutput, additionalContext)"
+      },
+      "u": "https://code.claude.com/docs/en/hooks",
+      "doc": "code.claude.com/docs/en/hooks.md#L1274-L1313"
+    },
+    {
+      "t": {
+        "en": "Agent SDK Hooks — Matchers, callback inputs/outputs, and onFailure: block",
+        "vi": "Agent SDK Hooks — Matcher, đầu vào/đầu ra callback và onFailure: block"
+      },
+      "u": "https://code.claude.com/docs/en/agent-sdk/hooks",
+      "doc": "code.claude.com/docs/en/agent-sdk/hooks.md#L71-L148"
+    },
+    {
+      "t": {
+        "en": "Agent SDK Hooks — Examples (updatedInput, deny, multi-tool ^mcp__ matchers)",
+        "vi": "Agent SDK Hooks — Ví dụ (updatedInput, deny, matcher ^mcp__)"
+      },
+      "u": "https://code.claude.com/docs/en/agent-sdk/hooks",
+      "doc": "code.claude.com/docs/en/agent-sdk/hooks.md#L149-L184"
+    },
+    {
+      "t": {
+        "en": "Agent SDK Hooks — Callback timeouts, updatedInput rules, and systemMessage vs additionalContext",
+        "vi": "Agent SDK Hooks — Timeout callback, quy tắc updatedInput và systemMessage vs additionalContext"
+      },
+      "u": "https://code.claude.com/docs/en/agent-sdk/hooks",
+      "doc": "code.claude.com/docs/en/agent-sdk/hooks.md#L219-L271"
+    },
+    {
+      "t": {
+        "en": "Agent SDK Permissions — Six-step permission evaluation flow (hooks run first)",
+        "vi": "Agent SDK Permissions — Luồng đánh giá quyền sáu bước (hooks chạy đầu tiên)"
+      },
+      "u": "https://code.claude.com/docs/en/agent-sdk/permissions",
+      "doc": "code.claude.com/docs/en/agent-sdk/permissions.md#L9-L36"
+    },
+    {
+      "t": {
+        "en": "Python Agent SDK — ClaudeAgentOptions (hooks, max_turns)",
+        "vi": "Python Agent SDK — ClaudeAgentOptions (hooks, max_turns)"
+      },
+      "u": "https://code.claude.com/docs/en/agent-sdk/python",
+      "doc": "code.claude.com/docs/en/agent-sdk/python.md#L317-L371"
+    },
+    {
+      "t": {
+        "en": "Python Agent SDK — ResultMessage subtype, is_error & terminal_reason",
+        "vi": "Python Agent SDK — ResultMessage subtype, is_error & terminal_reason"
+      },
+      "u": "https://code.claude.com/docs/en/agent-sdk/python",
+      "doc": "code.claude.com/docs/en/agent-sdk/python.md#L697-L718"
+    },
+    {
+      "t": {
+        "en": "Python Agent SDK — HookCallback, HookMatcher, and ToolHookInput schemas",
+        "vi": "Python Agent SDK — Schema HookCallback, HookMatcher và ToolHookInput"
+      },
+      "u": "https://code.claude.com/docs/en/agent-sdk/python",
+      "doc": "code.claude.com/docs/en/agent-sdk/python.md#L891-L962"
+    },
+    {
+      "t": {
+        "en": "Python Agent SDK — HookJSONOutput, SyncHookJSONOutput & HookSpecificOutput",
+        "vi": "Python Agent SDK — HookJSONOutput, SyncHookJSONOutput & HookSpecificOutput"
+      },
+      "u": "https://code.claude.com/docs/en/agent-sdk/python",
+      "doc": "code.claude.com/docs/en/agent-sdk/python.md#L1052-L1067"
+    }
+  ],
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 780 260\" role=\"img\" aria-label=\"An agent's process_refund call is intercepted by PreToolUse before it reaches the backend; calls over $500 are denied with a policy reason and escalate_to_human next step, calls under it proceed and MCP results are normalized by PostToolUse.\">\n<defs>\n<marker id=\"arw-hooks-tool-interception\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n</defs>\n<rect x=\"20\" y=\"100\" width=\"170\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"105\" y=\"121\" text-anchor=\"middle\" class=\"dg-t\">Agent calls</text>\n<text x=\"105\" y=\"137\" text-anchor=\"middle\" class=\"dg-t\">process_refund</text>\n<rect x=\"230\" y=\"90\" width=\"170\" height=\"70\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"315\" y=\"115\" text-anchor=\"middle\" class=\"dg-t\">PreToolUse:</text>\n<text x=\"315\" y=\"131\" text-anchor=\"middle\" class=\"dg-t\">amount &gt; $500?</text>\n<rect x=\"440\" y=\"25\" width=\"180\" height=\"55\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"530\" y=\"47\" text-anchor=\"middle\" class=\"dg-t\">deny: reason +</text>\n<text x=\"530\" y=\"63\" text-anchor=\"middle\" class=\"dg-t\">escalate_to_human</text>\n<rect x=\"440\" y=\"150\" width=\"170\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"525\" y=\"171\" text-anchor=\"middle\" class=\"dg-t\">allowed: tool</text>\n<text x=\"525\" y=\"187\" text-anchor=\"middle\" class=\"dg-t\">executes</text>\n<rect x=\"620\" y=\"150\" width=\"120\" height=\"70\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"680\" y=\"175\" text-anchor=\"middle\" class=\"dg-t\">PostToolUse:</text>\n<text x=\"680\" y=\"191\" text-anchor=\"middle\" class=\"dg-t\">normalize</text>\n<text x=\"680\" y=\"207\" text-anchor=\"middle\" class=\"dg-lbl\">dates, status</text>\n<path class=\"dg-arw\" d=\"M190,125 L230,125\" marker-end=\"url(#arw-hooks-tool-interception)\"/>\n<path class=\"dg-arw\" d=\"M280,90 L280,50 L440,50\" marker-end=\"url(#arw-hooks-tool-interception)\"/>\n<text x=\"286\" y=\"72\" text-anchor=\"start\" class=\"dg-lbl\">over $500: block</text>\n<path class=\"dg-arw\" d=\"M280,160 L280,190 L440,190\" marker-end=\"url(#arw-hooks-tool-interception)\"/>\n<text x=\"286\" y=\"178\" text-anchor=\"start\" class=\"dg-lbl\">under $500: allowed</text>\n<path class=\"dg-arw\" d=\"M610,175 L620,185\" marker-end=\"url(#arw-hooks-tool-interception)\"/>\n</svg>",
+  "questionIds": [
+    "cca2-009",
+    "cca2-010",
+    "cca2-011"
+  ],
+  "dgvi": {
+    "aria": "Lệnh gọi process_refund của một agent bị PreToolUse chặn lại trước khi tới backend; các lệnh vượt $500 bị từ chối kèm lý do chính sách và bước tiếp theo escalate_to_human, các lệnh dưới ngưỡng được thực thi và kết quả MCP được PostToolUse chuẩn hóa.",
+    "t": [
+      "Agent gọi",
+      "process_refund",
+      "PreToolUse:",
+      "amount &gt; $500?",
+      "deny: lý do +",
+      "escalate_to_human",
+      "được phép: tool",
+      "thực thi",
+      "PostToolUse:",
+      "chuẩn hóa",
+      "ngày, status",
+      "trên $500: chặn",
+      "dưới $500: cho phép"
+    ]
+  }
+}

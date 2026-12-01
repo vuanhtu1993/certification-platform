@@ -1,0 +1,119 @@
+{
+  "cert": "tfa",
+  "domain": 4,
+  "task": "4.6",
+  "code": "4f",
+  "status": "ready",
+  "slug": "tf-dependencies",
+  "domainLabel": {
+    "en": "Terraform configuration",
+    "vi": "Cấu hình Terraform"
+  },
+  "objective": {
+    "en": "Define resource dependencies in configuration",
+    "vi": "Định nghĩa phụ thuộc giữa các resource trong cấu hình"
+  },
+  "title": {
+    "en": "Telling Terraform what must be created first",
+    "vi": "Cho Terraform biết cái gì phải được tạo trước"
+  },
+  "lead": {
+    "en": "Most dependencies come from references and need no extra code; `depends_on` is for the rare case where the order matters but no value is shared.",
+    "vi": "Phần lớn phụ thuộc đến từ tham chiếu và không cần code thêm; `depends_on` dành cho trường hợp hiếm khi thứ tự quan trọng nhưng không có giá trị nào được dùng chung."
+  },
+  "guideQuote": "Define resource dependencies in configuration",
+  "mechanism": {
+    "en": [
+      {
+        "h": "Order matters",
+        "p": "Some objects cannot be created before others: a subnet needs its VPC, an instance needs its subnet. Terraform builds a graph of these dependencies, handles independent objects in parallel, handles dependent ones in order, and destroys in the reverse order."
+      },
+      {
+        "h": "Implicit dependencies",
+        "p": "Most dependencies come from references. When an argument uses `aws_vpc.main.id`, Terraform knows the VPC must be handled first. You write nothing extra, and the order never depends on which file or line comes first."
+      },
+      {
+        "h": "Explicit dependencies",
+        "p": "Sometimes the order matters but no value is shared. An instance may need an IAM policy attachment to exist before it starts, yet none of its arguments uses the attachment. Add `depends_on = [aws_iam_role_policy_attachment.app]` to the instance. The list holds references to resources or modules, not arbitrary expressions. `depends_on` also works on modules, data blocks and outputs."
+      },
+      {
+        "h": "Easy to mix up",
+        "p": "`depends_on` is a last resort. It makes plans more cautious, since Terraform may replace more than needed, and it can leave more values shown as known after apply. If a reference can express the dependency, use the reference. When you do use `depends_on`, leave a comment that says why."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Thứ tự quan trọng",
+        "p": "Có object không thể tạo trước object khác: subnet cần VPC của nó, instance cần subnet của nó. Terraform dựng một đồ thị các phụ thuộc này, xử lý song song các object độc lập, xử lý theo thứ tự các object phụ thuộc, và xóa theo thứ tự ngược lại."
+      },
+      {
+        "h": "Phụ thuộc ngầm định",
+        "p": "Phần lớn phụ thuộc đến từ tham chiếu. Khi một argument dùng `aws_vpc.main.id`, Terraform biết VPC phải được xử lý trước. Bạn không viết thêm gì, và thứ tự không bao giờ phụ thuộc vào file hay dòng nào đứng trước."
+      },
+      {
+        "h": "Phụ thuộc tường minh",
+        "p": "Đôi khi thứ tự quan trọng nhưng không có giá trị nào dùng chung. Một instance có thể cần một IAM policy attachment tồn tại trước khi khởi động, mà không argument nào của nó dùng attachment đó. Thêm `depends_on = [aws_iam_role_policy_attachment.app]` vào instance. Danh sách chứa tham chiếu tới resource hoặc module, không phải biểu thức tùy ý. `depends_on` cũng dùng được trên module, data block và output."
+      },
+      {
+        "h": "Chỗ dễ nhầm",
+        "p": "`depends_on` là biện pháp cuối cùng. Nó làm plan thận trọng hơn, vì Terraform có thể thay thế nhiều hơn mức cần, và có thể để nhiều giá trị hiện là known after apply hơn. Nếu một tham chiếu diễn tả được phụ thuộc, hãy dùng tham chiếu. Khi dùng `depends_on`, hãy để lại comment nói rõ lý do."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "A reference already gives the order, so adding more is noise; `depends_on` is for a link that no argument shows.",
+      "vi": "Tham chiếu đã cho thứ tự, nên thêm nữa là thừa; `depends_on` dành cho mối liên kết mà không argument nào thể hiện."
+    },
+    "examples": [
+      {
+        "kind": "missing-depends-on",
+        "en": "An instance needs a policy attachment first, but nothing in its arguments refers to the attachment. → Terraform may create both at the same time, and the instance can start without the permission.",
+        "vi": "Một instance cần policy attachment có trước, nhưng không có gì trong argument của nó nhắc tới attachment. → Terraform có thể tạo cả hai cùng lúc, và instance có thể khởi động khi chưa có quyền."
+      },
+      {
+        "kind": "explicit-depends-on",
+        "en": "Add `depends_on = [aws_iam_role_policy_attachment.app]` to the instance. → Terraform finishes the attachment before it creates the instance.",
+        "vi": "Thêm `depends_on = [aws_iam_role_policy_attachment.app]` vào instance. → Terraform làm xong attachment trước khi tạo instance."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "An implicit dependency and an explicit one",
+        "vi": "Một phụ thuộc ngầm định và một phụ thuộc tường minh"
+      },
+      "code": "# implicit: the reference builds the order\nresource \"aws_subnet\" \"app\" {\n  vpc_id     = aws_vpc.main.id\n  cidr_block = \"10.0.1.0/24\"\n}\n\n# explicit: no argument uses the attachment, so name the dependency\nresource \"aws_instance\" \"web\" {\n  ami           = data.aws_ssm_parameter.al2023.value\n  instance_type = \"t4g.nano\"\n  subnet_id     = aws_subnet.app.id\n\n  # needs the SSM permission in place before the agent starts\n  depends_on = [aws_iam_role_policy_attachment.ssm]\n}"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 860 230\" role=\"img\" aria-label=\"Implicit dependency: aws_vpc.main is created first, then aws_subnet.app, whose vpc_id refers to it. Explicit dependency: a policy attachment must exist first, then aws_instance.web, which lists it in depends_on.\"><defs><marker id=\"arw-tf-dependencies\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker></defs><text x=\"430\" y=\"24\" text-anchor=\"middle\" class=\"dg-title\">WHAT IS CREATED FIRST</text><text x=\"430\" y=\"48\" text-anchor=\"middle\" class=\"dg-lbl\">IMPLICIT: A REFERENCE SETS THE ORDER</text><rect x=\"20\" y=\"60\" width=\"230\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"135\" y=\"83\" text-anchor=\"middle\" class=\"dg-t\">aws_vpc.main</text><text x=\"135\" y=\"100\" text-anchor=\"middle\" class=\"dg-t\">created first</text><rect x=\"315\" y=\"60\" width=\"230\" height=\"56\" rx=\"9\" class=\"dg-em\"/><text x=\"430\" y=\"83\" text-anchor=\"middle\" class=\"dg-t\">aws_subnet.app</text><text x=\"430\" y=\"100\" text-anchor=\"middle\" class=\"dg-t\">vpc_id = aws_vpc.main.id</text><rect x=\"610\" y=\"60\" width=\"230\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"725\" y=\"83\" text-anchor=\"middle\" class=\"dg-t\">Implicit dependency</text><text x=\"725\" y=\"100\" text-anchor=\"middle\" class=\"dg-t\">found from the reference</text><path class=\"dg-arw\" d=\"M250,88 L313,88\" marker-end=\"url(#arw-tf-dependencies)\"/><path class=\"dg-arw\" d=\"M545,88 L608,88\" marker-end=\"url(#arw-tf-dependencies)\"/><text x=\"430\" y=\"138\" text-anchor=\"middle\" class=\"dg-lbl\">EXPLICIT: NO REFERENCE, SO USE depends_on</text><rect x=\"20\" y=\"150\" width=\"230\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"135\" y=\"173\" text-anchor=\"middle\" class=\"dg-t\">Policy attachment</text><text x=\"135\" y=\"190\" text-anchor=\"middle\" class=\"dg-t\">must exist first</text><rect x=\"315\" y=\"150\" width=\"230\" height=\"56\" rx=\"9\" class=\"dg-em\"/><text x=\"430\" y=\"173\" text-anchor=\"middle\" class=\"dg-t\">aws_instance.web</text><text x=\"430\" y=\"190\" text-anchor=\"middle\" class=\"dg-t\">depends_on = [attachment]</text><rect x=\"610\" y=\"150\" width=\"230\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"725\" y=\"173\" text-anchor=\"middle\" class=\"dg-t\">Explicit dependency</text><text x=\"725\" y=\"190\" text-anchor=\"middle\" class=\"dg-t\">declared by you</text><path class=\"dg-arw\" d=\"M250,178 L313,178\" marker-end=\"url(#arw-tf-dependencies)\"/><path class=\"dg-arw\" d=\"M545,178 L608,178\" marker-end=\"url(#arw-tf-dependencies)\"/></svg>",
+  "dgvi": {
+    "aria": "Phụ thuộc ngầm định: aws_vpc.main được tạo trước, rồi tới aws_subnet.app có vpc_id tham chiếu tới nó. Phụ thuộc tường minh: một policy attachment phải có trước, rồi tới aws_instance.web liệt kê nó trong depends_on.",
+    "t": [
+      "CÁI GÌ ĐƯỢC TẠO TRƯỚC",
+      "NGẦM ĐỊNH: THAM CHIẾU ĐẶT THỨ TỰ",
+      "aws_vpc.main",
+      "được tạo trước",
+      "aws_subnet.app",
+      "vpc_id = aws_vpc.main.id",
+      "Phụ thuộc ngầm định",
+      "suy ra từ tham chiếu",
+      "TƯỜNG MINH: KHÔNG CÓ THAM CHIẾU, DÙNG depends_on",
+      "Policy attachment",
+      "phải có trước",
+      "aws_instance.web",
+      "depends_on = [attachment]",
+      "Phụ thuộc tường minh",
+      "do bạn khai báo"
+    ]
+  },
+  "handson": "ans-01",
+  "handsonNote": {
+    "en": "Two places in the lab use `depends_on`. In `storage.tf`, `aws_s3_bucket_policy.main` lists `aws_s3_bucket_public_access_block.main`. In `compute.tf`, `aws_instance.test` lists the SSM endpoints and the role policy attachment, so the agent can register once the instance starts. Next to them, find the implicit dependencies: `vpc_id = aws_vpc.main.id` in `network.tf` needs no `depends_on`.",
+    "vi": "Lab có hai chỗ dùng `depends_on`. Trong `storage.tf`, `aws_s3_bucket_policy.main` liệt kê `aws_s3_bucket_public_access_block.main`. Trong `compute.tf`, `aws_instance.test` liệt kê các SSM endpoint và role policy attachment, để agent đăng ký được khi instance khởi động. Cạnh đó, hãy tìm các phụ thuộc ngầm định: `vpc_id = aws_vpc.main.id` trong `network.tf` không cần `depends_on`."
+  },
+  "questionIds": [
+    "tfa-080",
+    "tfa-081",
+    "tfa-082"
+  ]
+}

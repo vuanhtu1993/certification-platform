@@ -1,0 +1,375 @@
+{
+  "cert": "ccarf",
+  "domain": 1,
+  "status": "ready",
+  "task": "1.6",
+  "slug": "task-decomposition-strategies",
+  "domainLabel": {
+    "en": "Agentic Architecture & Orchestration",
+    "vi": "Kiến trúc agent và điều phối"
+  },
+  "objective": {
+    "en": "Decomposition",
+    "vi": "Phân rã tác vụ"
+  },
+  "weight": "27%",
+  "title": {
+    "en": "Task decomposition strategies",
+    "vi": "Chiến lược phân rã tác vụ"
+  },
+  "lead": {
+    "en": "One exam distinction drives every workflow choice: use fixed prompt chaining (per-aspect or per-file passes plus a cross-file integration pass) when checks are known upfront, and dynamic adaptive decomposition when each step's discoveries dictate what to investigate next.",
+    "vi": "Một phân biệt cốt lõi trong đề thi định hướng mọi lựa chọn workflow: dùng prompt chaining cố định (lượt theo từng khía cạnh hoặc từng file cộng thêm lượt tích hợp xuyên file) khi các bước kiểm tra đã biết trước, và dùng phân rã thích ứng động (dynamic adaptive decomposition) khi phát hiện ở mỗi bước quyết định bước điều tra tiếp theo."
+  },
+  "guideQuote": "When to use fixed sequential pipelines (prompt chaining) versus dynamic adaptive decomposition based on intermediate findings. Prompt chaining patterns that break reviews into sequential steps (e.g., analyze each file individually, then run a cross-file integration pass). The value of adaptive investigation plans that generate subtasks based on what is discovered at each step.",
+  "examScope": {
+    "knowledge": {
+      "en": [
+        "When to use fixed sequential pipelines (prompt chaining) versus dynamic adaptive decomposition based on intermediate findings",
+        "Prompt chaining patterns that break reviews into sequential steps (e.g., analyze each file individually, then run a cross-file integration pass)",
+        "The value of adaptive investigation plans that generate subtasks based on what is discovered at each step"
+      ],
+      "vi": [
+        "Khi nào nên dùng pipeline tuần tự cố định (prompt chaining) so với phân rã thích ứng động (dynamic adaptive decomposition) dựa trên các phát hiện trung gian",
+        "Các mẫu prompt chaining chia quá trình review thành nhiều bước tuần tự (ví dụ: phân tích riêng từng file, sau đó chạy lượt kiểm tra tích hợp liên file)",
+        "Giá trị của các kế hoạch điều tra thích ứng (adaptive investigation plans) biết tự sinh các tác vụ con dựa trên những gì khám phá được ở từng bước"
+      ]
+    },
+    "skills": {
+      "en": [
+        "Selecting task decomposition patterns appropriate to the workflow: prompt chaining for predictable multi-aspect reviews, dynamic decomposition for open-ended investigation tasks",
+        "Splitting large code reviews into per-file local analysis passes plus a separate cross-file integration pass to avoid attention dilution",
+        "Decomposing open-ended tasks (e.g., \"add comprehensive tests to a legacy codebase\") by first mapping structure, identifying high-impact areas, then creating a prioritized plan that adapts as dependencies are discovered"
+      ],
+      "vi": [
+        "Lựa chọn mẫu phân rã tác vụ phù hợp với quy trình: prompt chaining cho các bài review đa khía cạnh có thể dự đoán trước, và phân rã động cho các tác vụ điều tra có tính mở",
+        "Tách các bài code review lớn thành các lượt phân tích cục bộ trên từng file kết hợp với một lượt kiểm tra tích hợp liên file riêng biệt để tránh hiện tượng phân tán sự chú ý (attention dilution)",
+        "Phân rã các tác vụ mở (ví dụ: \"add comprehensive tests to a legacy codebase\") bằng cách lập bản đồ cấu trúc trước, xác định các vùng tác động lớn, rồi lập kế hoạch ưu tiên có khả năng thích ứng khi phát hiện thêm các phụ thuộc mới"
+      ]
+    }
+  },
+  "mechanism": {
+    "en": [
+      {
+        "h": "Prompt chaining vs. dynamic adaptive decomposition",
+        "p": "Task decomposition splits between explicit prompt chaining (a fixed sequence of API calls for steps knowable upfront) and dynamic adaptive decomposition (an agentic loop that generates subtasks from intermediate findings). Per `claude-prompting-best-practices.md`, even with `thinking: {type: \"adaptive\"}`, sequential chaining fits when you must inspect intermediate outputs or enforce pipeline structure, whereas discovery-driven subtasks require adaptive loops. Trade-off: fixed chains guarantee reproducible coverage; adaptive loops fit open-ended exploration.",
+        "syntax": "python",
+        "code": "def decompose_task(client, prompt: str, known_steps: list[str] | None):\n    if known_steps:\n        # Fixed prompt chain: predictable steps allow inspection & branching between calls\n        outputs = {}\n        for step in known_steps:\n            outputs[step] = run_chain_step(client, step, prompt, outputs)\n        return outputs\n    # Dynamic adaptive decomposition: next subtasks depend on what each read uncovers\n    return query(prompt=prompt, options=ClaudeAgentOptions(allowed_tools=[\"Read\", \"Grep\"]))"
+      },
+      {
+        "h": "Fixed prompt chains for predictable multi-aspect reviews",
+        "p": "A fixed multi-aspect prompt chain is a code-orchestrated sequential pipeline running one isolated `client.messages.create()` call per known mandatory dimension (`style`, `security`, `test_coverage`, `docs`). Per `workflows.md`, keeping intermediate results in script variables gives each pass narrow criteria and inspectable outputs before final assembly. Failure mode: stuffing all aspects into one prompt — even with a four-field JSON schema — yields uneven, non-reproducible depth.",
+        "syntax": "python",
+        "code": "ASPECT_CRITERIA = {\n    \"style\": \"Flag naming and formatting violations only.\",\n    \"security\": \"Flag injection, auth, and secret risks only.\",\n    \"test_coverage\": \"Flag missing unit or edge-case tests only.\",\n    \"docs\": \"Flag stale docstrings or README mismatches only.\",\n}\n# Separate sequential API calls keep intermediate results in script vars for CI repeatability\nfindings = {name: call_step(client, rule, pr_diff) for name, rule in ASPECT_CRITERIA.items()}"
+      },
+      {
+        "h": "Per-file local passes + cross-file integration pass (exam pattern)",
+        "p": "Per-file plus cross-file review is an exam orchestration pattern (not a built-in API feature) pairing one isolated local pass per changed file with a dedicated cross-file integration pass. Individual passes restore uniform depth against attention dilution (\"lost in the middle\"), while the integration pass checks call sites, shared types, and cross-file data flow. Failure mode: single passes produce contradictory depth; per-file passes alone miss signature drift across seams.",
+        "syntax": "python",
+        "code": "# 1. Per-file local passes counter \"lost in the middle\" attention dilution on large PRs\nlocal = {path: call_step(client, \"Inspect local bugs in this file only.\", diff) for path, diff in changed_files.items()}\n# 2. Dedicated integration pass checks cross-file seams missed by isolated file passes\nintegration = call_step(\n    client,\n    \"Examine ONLY call sites, shared types, and cross-file data flow across these diffs.\",\n    json.dumps({\"changed_files\": changed_files, \"local\": local}),\n)"
+      },
+      {
+        "h": "Adaptive investigation plans for open-ended tasks (exam pattern)",
+        "p": "An adaptive investigation plan is an exam pattern (paired with `common-workflows.md` test discovery) for open-ended tasks whose subtasks cannot be listed upfront because findings dictate each next step. On \"add comprehensive tests to a legacy codebase\", Claude first maps repository structure and existing test conventions, ranks high-impact areas, and dynamically reprioritizes subtasks as dependencies emerge. Failure mode: static upfront checklists waste turns on trivial code while missing high-risk paths.",
+        "syntax": "python",
+        "code": "# Adaptive S3 plan: map conventions & risk first instead of a static upfront checklist\nPLAN_PROMPT = (\n    \"Plan comprehensive tests for this legacy codebase:\\n\"\n    \"1. Map repository layout and existing test conventions first.\\n\"\n    \"2. Identify high-impact risk modules (auth, billing, core state).\\n\"\n    \"3. Dynamically add or reorder subtasks as dependencies surface.\"\n)\n# Restrict tools to read-only discovery so mapping completes before test edits begin\noptions = ClaudeAgentOptions(tools=[\"Read\", \"Grep\", \"Glob\"], allowed_tools=[\"Read\", \"Grep\", \"Glob\"], max_turns=12)"
+      },
+      {
+        "h": "Who holds the plan in code: API chain vs. agentic loop",
+        "p": "Control-flow ownership separates decompositions by who holds the plan and intermediate state: your code or Claude. Per `workflows.md` and `how-tool-use-works.md`, explicit prompt chaining executes sequential `client.messages.create()` calls with outputs stored in script variables, whereas dynamic decomposition lets Claude steer a loop (`query()` or `stop_reason == \"tool_use\"`) from each `tool_result` until `\"end_turn\"`. Trade-off: code-held plans isolate context and enforce checkpoints, while model-held loops adapt to surprises.",
+        "syntax": "python",
+        "code": "# Code holds the plan: isolated sequential calls keep intermediate state in script variables\ndraft = call_step(client, \"Generate initial draft.\", payload)\nfinal = call_step(client, \"Refine draft against rubric.\", draft)\n\n# Model holds the plan: Claude decides each next step from tool_result until \"end_turn\"\nwhile resp.stop_reason == \"tool_use\":\n    messages.append({\"role\": \"assistant\", \"content\": resp.content})\n    messages.append({\"role\": \"user\", \"content\": exec_tool_blocks(resp.content)})\n    resp = client.messages.create(model=\"claude-sonnet-4-6\", max_tokens=2048, tools=tools, messages=messages)"
+      }
+    ],
+    "vi": [
+      {
+        "h": "Prompt chaining vs. phân rã thích ứng động (dynamic adaptive decomposition)",
+        "p": "Phân rã tác vụ (task decomposition) lựa chọn giữa prompt chaining tường minh (chuỗi lời gọi API cố định cho các bước biết trước) và phân rã thích ứng động (vòng lặp agentic tự sinh việc con từ phát hiện trung gian). Theo `claude-prompting-best-practices.md`, ngay cả khi có `thinking: {type: \"adaptive\"}`, chuỗi tuần tự vẫn thắng thế khi bạn cần kiểm tra đầu ra trung gian hoặc ép cấu trúc pipeline, còn việc con phụ thuộc phát hiện dọc đường đòi hỏi vòng lặp thích ứng. Đánh đổi (trade-off): chuỗi cố định đảm bảo độ phủ lặp lại được; vòng lặp thích ứng phù hợp cho điều tra mở.",
+        "syntax": "python",
+        "code": "def decompose_task(client, prompt: str, known_steps: list[str] | None):\n    if known_steps:\n        # Prompt chain cố định: bước biết trước cho phép kiểm tra & rẽ nhánh giữa các lần gọi\n        outputs = {}\n        for step in known_steps:\n            outputs[step] = run_chain_step(client, step, prompt, outputs)\n        return outputs\n    # Phân rã thích ứng động: việc con tiếp theo phụ thuộc vào phát hiện sau mỗi lần đọc\n    return query(prompt=prompt, options=ClaudeAgentOptions(allowed_tools=[\"Read\", \"Grep\"]))"
+      },
+      {
+        "h": "Prompt chain cố định cho các review nhiều khía cạnh đoán trước được",
+        "p": "Prompt chain nhiều khía cạnh cố định là một pipeline tuần tự do code điều phối, chạy riêng một lời gọi `client.messages.create()` cô lập cho mỗi chiều kiểm tra bắt buộc đã biết trước (`style`, `security`, `test_coverage`, `docs`). Theo `workflows.md`, giữ kết quả trung gian trong biến của script giúp từng lượt áp dụng tiêu chí hẹp và kiểm tra được đầu ra trước khi tổng hợp. Lỗi thường gặp: nhồi mọi khía cạnh vào một prompt — kể cả khi ép schema JSON bốn trường — tạo độ sâu lệch lạc và không lặp lại được.",
+        "syntax": "python",
+        "code": "ASPECT_CRITERIA = {\n    \"style\": \"Flag naming and formatting violations only.\",\n    \"security\": \"Flag injection, auth, and secret risks only.\",\n    \"test_coverage\": \"Flag missing unit or edge-case tests only.\",\n    \"docs\": \"Flag stale docstrings or README mismatches only.\",\n}\n# Tách riêng từng API call tuần tự và giữ kết quả trong biến script để CI lặp lại nhất quán\nfindings = {name: call_step(client, rule, pr_diff) for name, rule in ASPECT_CRITERIA.items()}"
+      },
+      {
+        "h": "Các lượt cục bộ theo từng file + lượt tích hợp xuyên file (exam pattern)",
+        "p": "Review theo từng file cộng lượt xuyên file là một exam orchestration pattern (không phải tính năng có sẵn của API) ghép một lượt phân tích cục bộ cô lập cho mỗi file đã đổi với một lượt tích hợp xuyên file riêng. Từng lượt riêng lẻ khôi phục độ sâu đồng đều trước hiện tượng attention dilution (\"lost in the middle\"), còn lượt tích hợp kiểm tra call site, shared type và luồng dữ liệu xuyên file. Lỗi thường gặp: gộp một lượt gây độ sâu trái ngược; chỉ chạy theo file bỏ sót lệch chữ ký hàm qua ranh giới file.",
+        "syntax": "python",
+        "code": "# 1. Lượt cục bộ theo file chống hiện tượng attention dilution (\"lost in the middle\") ở PR lớn\nlocal = {path: call_step(client, \"Inspect local bugs in this file only.\", diff) for path, diff in changed_files.items()}\n# 2. Lượt tích hợp riêng chỉ soi các mối nối xuyên file mà lượt cô lập bỏ lỡ\nintegration = call_step(\n    client,\n    \"Examine ONLY call sites, shared types, and cross-file data flow across these diffs.\",\n    json.dumps({\"changed_files\": changed_files, \"local\": local}),\n)"
+      },
+      {
+        "h": "Kế hoạch điều tra thích ứng cho tác vụ mở (exam pattern)",
+        "p": "Kế hoạch điều tra thích ứng (adaptive investigation plan) là một exam pattern (kết hợp bước khám phá test trong `common-workflows.md`) cho các tác vụ mở mà việc con không thể liệt kê trước vì phát hiện từng bước quyết định bước tiếp theo. Với yêu cầu \"add comprehensive tests to a legacy codebase\", Claude ánh xạ cấu trúc repo và quy ước test hiện có trước, xếp hạng các vùng tác động cao, rồi tự sắp xếp lại việc con khi phụ thuộc lộ ra. Lỗi thường gặp: checklist tĩnh lập từ đầu lãng phí lượt vào code tầm thường và bỏ sót luồng rủi ro cao.",
+        "syntax": "python",
+        "code": "# Kế hoạch thích ứng S3: ánh xạ quy ước & rủi ro trước thay vì lập checklist tĩnh từ đầu\nPLAN_PROMPT = (\n    \"Plan comprehensive tests for this legacy codebase:\\n\"\n    \"1. Map repository layout and existing test conventions first.\\n\"\n    \"2. Identify high-impact risk modules (auth, billing, core state).\\n\"\n    \"3. Dynamically add or reorder subtasks as dependencies surface.\"\n)\n# Giới hạn công cụ ở nhóm chỉ đọc để hoàn tất bước ánh xạ trước khi sửa test\noptions = ClaudeAgentOptions(tools=[\"Read\", \"Grep\", \"Glob\"], allowed_tools=[\"Read\", \"Grep\", \"Glob\"], max_turns=12)"
+      },
+      {
+        "h": "Ai nắm kế hoạch trong code: chuỗi API vs. vòng lặp agentic",
+        "p": "Quyền sở hữu luồng điều khiển (control-flow ownership) phân biệt hai chiến lược dựa trên bên nắm giữ kế hoạch và trạng thái trung gian: code của bạn hay Claude. Theo `workflows.md` và `how-tool-use-works.md`, prompt chaining tường minh chạy các lời gọi `client.messages.create()` tuần tự và lưu đầu ra vào biến script, còn phân rã động để Claude tự lái vòng lặp (`query()` hoặc `stop_reason == \"tool_use\"`) qua từng `tool_result` tới `\"end_turn\"`. Đánh đổi: kế hoạch trong code cô lập context và ép điểm kiểm; vòng lặp do model lái thích ứng tốt với tình huống bất ngờ.",
+        "syntax": "python",
+        "code": "# Code nắm kế hoạch: các lời gọi tuần tự cô lập giữ trạng thái trung gian trong biến script\ndraft = call_step(client, \"Generate initial draft.\", payload)\nfinal = call_step(client, \"Refine draft against rubric.\", draft)\n\n# Model nắm kế hoạch: Claude tự chọn bước tiếp theo từ mỗi tool_result tới khi \"end_turn\"\nwhile resp.stop_reason == \"tool_use\":\n    messages.append({\"role\": \"assistant\", \"content\": resp.content})\n    messages.append({\"role\": \"user\", \"content\": exec_tool_blocks(resp.content)})\n    resp = client.messages.create(model=\"claude-sonnet-4-6\", max_tokens=2048, tools=tools, messages=messages)"
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "Compare fixed prompt chaining (`client.messages.create()` running narrow per-aspect or per-file passes followed by an integration pass) against dynamic adaptive decomposition (`query()` mapping legacy code structure, ranking high-impact risk, and adapting test subtasks as dependencies surface).",
+      "vi": "So sánh prompt chaining cố định (`client.messages.create()` chạy các lượt hẹp theo khía cạnh hoặc theo file rồi nối tiếp bằng lượt tích hợp) với phân rã thích ứng động (`query()` ánh xạ cấu trúc codebase legacy, xếp hạng rủi ro tác động cao, và tự điều chỉnh việc con viết test khi các phụ thuộc lộ ra)."
+    },
+    "docFigures": [
+      {
+        "src": "https://res.cloudinary.com/dv3vzmogk/image/upload/v1796011819/aha-mind/docs-crawler/code.claude.com/code-review-pipeline_mz4f3f.svg",
+        "alt": "Diagram of a review in four stages. A pull request on GitHub goes to several agents that search in parallel on Anthropic infrastructure. A verification step drops false positives, the remaining findings are deduplicated and ranked by severity, and the review posts inline comments, a summary, and a check run back on GitHub.",
+        "caption": {
+          "en": "Official Anthropic multi-stage review pipeline: instead of one monolithic pass, PR review is decomposed into focused stages — parallel find agents examine changes alongside surrounding code, a verification pass drops false positives, and a ranking pass deduplicates findings before posting.",
+          "vi": "Pipeline review nhiều giai đoạn chính thức của Anthropic: thay vì dồn vào một lượt duy nhất, review PR được phân rã thành các giai đoạn tập trung — nhiều agent tìm kiếm song song đọc thay đổi cùng code xung quanh, lượt xác minh loại bỏ false positive, rồi lượt xếp hạng khử trùng lặp trước khi đăng nhận xét."
+        },
+        "doc": "code.claude.com/docs/en/code-review.md#L13"
+      }
+    ],
+    "examples": [
+      {
+        "kind": "single-pass",
+        "en": "A single-pass prompt asks Claude to review a 14-file PR across `style`, `security`, `test_coverage`, and `docs` at once. Attention dilution (\"lost in the middle\") causes deep comments on two files, superficial skims on the rest, missed bugs, and contradictory rulings on identical code.",
+        "vi": "Một prompt single-pass yêu cầu Claude review PR 14 file qua cả `style`, `security`, `test_coverage` và `docs` cùng lúc. Attention dilution (\"lost in the middle\") khiến hai file được nhận xét sâu, các file còn lại lướt qua loa, bỏ sót bug và đánh giá trái ngược trên hai đoạn code giống hệt nhau."
+      },
+      {
+        "kind": "prompt-chain",
+        "en": "A fixed prompt chain runs one narrow pass per required aspect or per changed file to preserve uniform depth without attention dilution. Following the exam orchestration pattern, a final cross-file integration pass examines only call sites, shared types, and data flow across changed files to catch mismatched signatures.",
+        "vi": "Một prompt chain cố định chạy riêng một lượt hẹp cho mỗi khía cạnh bắt buộc hoặc mỗi file đã đổi để giữ độ sâu đồng đều, tránh attention dilution. Theo exam orchestration pattern, một lượt tích hợp xuyên file cuối cùng chỉ soi các call site, shared type và luồng dữ liệu giữa các file đã đổi để bắt lệch chữ ký hàm."
+      },
+      {
+        "kind": "static-plan",
+        "en": "On \"add comprehensive tests to a legacy codebase\", an agent writes a fixed alphabetical file-by-file checklist on turn one. It wastes turns testing trivial getters while missing critical billing paths, hidden global state, and existing test fixtures discovered halfway through.",
+        "vi": "Với yêu cầu \"add comprehensive tests to a legacy codebase\", một agent lập checklist cố định theo thứ tự chữ cái từng file ngay ở lượt đầu. Nó lãng phí lượt để test các getter tầm thường trong khi bỏ sót luồng thanh toán trọng yếu, trạng thái toàn cục ẩn, và các test fixture có sẵn chỉ phát hiện giữa chừng."
+      },
+      {
+        "kind": "adaptive-plan",
+        "en": "Following the exam adaptive-planning pattern, the agent builds an adaptive investigation plan: it first maps module layout and existing test conventions, identifies high-impact risk areas, and keeps revising its prioritized subtasks whenever imports or runtime dependencies come to light.",
+        "vi": "Theo exam adaptive-planning pattern, agent xây dựng một kế hoạch điều tra thích ứng: trước hết ánh xạ bố cục module và quy ước test hiện có, xác định các vùng rủi ro tác động cao, và liên tục cập nhật thứ tự ưu tiên các việc con mỗi khi phát hiện import hay phụ thuộc lúc chạy mới."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Prompt chaining (Messages API): per-aspect, per-file & cross-file integration passes",
+        "vi": "Prompt chaining (Messages API): lượt theo khía cạnh, theo file & lượt tích hợp xuyên file"
+      },
+      "syntax": "python",
+      "code": "import json\nfrom anthropic import Anthropic\n\nMODEL = \"claude-sonnet-4-6\"  # pinned dateless 4.6+ model ID\n\n\ndef call_step(client: Anthropic, system_prompt: str, user_payload: str) -> str:\n    # Each step is an isolated Messages API call so earlier files do not dilute attention\n    response = client.messages.create(\n        model=MODEL,\n        max_tokens=2048,\n        system=system_prompt,\n        messages=[{\"role\": \"user\", \"content\": user_payload}],\n    )\n    if response.stop_reason != \"end_turn\":\n        # Inspect stop_reason rather than blindly assuming the step finished cleanly\n        raise RuntimeError(f\"Chain step stopped early: {response.stop_reason}\")\n    return \"\".join(block.text for block in response.content if block.type == \"text\")\n\n\ndef review_pr_chain(changed_files: dict[str, str]) -> dict[str, object]:\n    client = Anthropic()\n\n    # 1. Fixed per-aspect passes when review dimensions are known upfront (CI gate)\n    aspect_prompts = {\n        \"style\": \"Flag only style and naming violations.\",\n        \"security\": \"Flag only injection, auth, and secret-exposure risks.\",\n        \"test_coverage\": \"Flag only missing unit or edge-case test coverage.\",\n        \"docs\": \"Flag only outdated docstrings or README behavior mismatches.\",\n    }\n    full_diff = json.dumps(changed_files, indent=2)\n    aspect_findings = {\n        aspect: call_step(client, criteria, full_diff)\n        for aspect, criteria in aspect_prompts.items()\n    }\n\n    # 2. Exam pattern: per-file local passes counter \"lost in the middle\" on large PRs\n    per_file_findings = {\n        path: call_step(\n            client,\n            \"Analyze only local bugs and edge cases inside this single file diff.\",\n            f\"File: {path}\\n\\n{diff}\",\n        )\n        for path, diff in changed_files.items()\n    }\n\n    # 3. Exam pattern: cross-file integration pass inspects only seams between files\n    integration_payload = json.dumps(\n        {\"changed_files\": changed_files, \"per_file_findings\": per_file_findings},\n        indent=2,\n    )\n    cross_file_findings = call_step(\n        client,\n        (\n            \"Examine ONLY cross-file seams across these changed files: mismatched \"\n            \"signatures at call sites, shared type drift, and broken cross-file data flow.\"\n        ),\n        integration_payload,\n    )\n\n    # Intermediate results live in Python variables so callers can log, validate, or branch\n    return {\n        \"aspect_findings\": aspect_findings,\n        \"per_file_findings\": per_file_findings,\n        \"cross_file_findings\": cross_file_findings,\n    }"
+    },
+    "extraPrompts": [
+      {
+        "title": {
+          "en": "Adaptive investigation plan (Python Agent SDK): legacy codebase test planning",
+          "vi": "Kế hoạch điều tra thích ứng (Python Agent SDK): lập kế hoạch test cho codebase legacy"
+        },
+        "syntax": "python",
+        "code": "import asyncio\nfrom claude_agent_sdk import ClaudeAgentOptions, query\n\nADAPTIVE_TEST_PLAN_PROMPT = \"\"\"Task: Plan comprehensive tests for this legacy codebase.\nDo NOT invent a fixed file-by-file checklist upfront. Follow an adaptive plan:\n1. Map repository structure and inspect existing test files to match conventions.\n2. Identify high-impact, high-risk modules (auth, billing, core state transitions).\n3. Build a prioritized test plan and dynamically add, split, or reorder subtasks\n   whenever each read reveals hidden dependencies, global state, or edge cases.\"\"\"\n\n\nasync def build_adaptive_test_plan(repo_root: str) -> str:\n    # Dynamic decomposition: Claude holds the loop and picks each next Read/Grep\n    # from intermediate findings rather than executing a hard-coded step list.\n    options = ClaudeAgentOptions(\n        system_prompt=(\n            \"You are a senior test architect creating an adaptive investigation plan. \"\n            \"Update your prioritized plan whenever new dependencies are discovered.\"\n        ),\n        # Restrict available toolset to read-only discovery tools so mapping precedes writing test code\n        tools=[\"Read\", \"Grep\", \"Glob\"],\n        allowed_tools=[\"Read\", \"Grep\", \"Glob\"],\n        cwd=repo_root,\n        max_turns=12,\n    )\n\n    async for msg in query(prompt=ADAPTIVE_TEST_PLAN_PROMPT, options=options):\n        subtype = getattr(msg, \"subtype\", None)\n        if subtype in {\n            \"success\",\n            \"error_during_execution\",\n            \"error_max_turns\",\n            \"error_max_budget_usd\",\n            \"error_max_structured_output_retries\",\n        }:\n            # Always inspect ResultMessage error state before returning the adaptive plan\n            if getattr(msg, \"is_error\", False):\n                raise RuntimeError(\n                    f\"Adaptive planning failed ({msg.terminal_reason}): {msg.errors or msg.result}\"\n                )\n            return msg.result or \"\"\n\n    raise RuntimeError(\"Agent SDK query ended without a ResultMessage\")\n\n\nif __name__ == \"__main__\":\n    print(asyncio.run(build_adaptive_test_plan(\".\")))"
+      }
+    ]
+  },
+  "coverage": [
+    {
+      "id": "K1",
+      "where": [
+        "mechanism.0",
+        "mechanism.4",
+        "demo.examples.0",
+        "demo.examples.1",
+        "demo.examples.2",
+        "demo.examples.3",
+        "demo.prompt",
+        "demo.extraPrompts.0"
+      ]
+    },
+    {
+      "id": "K2",
+      "where": [
+        "mechanism.1",
+        "mechanism.2",
+        "demo.examples.1",
+        "demo.prompt"
+      ]
+    },
+    {
+      "id": "K3",
+      "where": [
+        "mechanism.3",
+        "mechanism.4",
+        "demo.examples.2",
+        "demo.examples.3",
+        "demo.extraPrompts.0"
+      ]
+    },
+    {
+      "id": "S1",
+      "where": [
+        "mechanism.0",
+        "mechanism.1",
+        "mechanism.4",
+        "demo.examples.0",
+        "demo.examples.1",
+        "demo.examples.2",
+        "demo.examples.3",
+        "demo.prompt",
+        "demo.extraPrompts.0"
+      ]
+    },
+    {
+      "id": "S2",
+      "where": [
+        "mechanism.2",
+        "demo.examples.0",
+        "demo.examples.1",
+        "demo.prompt"
+      ]
+    },
+    {
+      "id": "S3",
+      "where": [
+        "mechanism.3",
+        "demo.examples.2",
+        "demo.examples.3",
+        "demo.extraPrompts.0"
+      ]
+    }
+  ],
+  "refs": [
+    {
+      "t": {
+        "en": "Prompting best practices — Chain complex prompts",
+        "vi": "Prompting best practices — Chain complex prompts (nối chuỗi prompt)"
+      },
+      "u": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices",
+      "doc": "platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices.md#L295-L300"
+    },
+    {
+      "t": {
+        "en": "Prompting best practices — Adaptive thinking & effort for multistep reasoning",
+        "vi": "Prompting best practices — Adaptive thinking & effort cho suy luận đa bước"
+      },
+      "u": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices",
+      "doc": "platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices.md#L184-L191"
+    },
+    {
+      "t": {
+        "en": "Workflows — Who holds the plan: script vs. turn-by-turn Claude",
+        "vi": "Workflows — Bên nắm giữ kế hoạch: script vs. Claude theo từng lượt"
+      },
+      "u": "https://code.claude.com/docs/en/workflows",
+      "doc": "code.claude.com/docs/en/workflows.md#L7-L23"
+    },
+    {
+      "t": {
+        "en": "Workflows — Example per-file audit & summary workflow prompts",
+        "vi": "Workflows — Ví dụ prompt rà soát từng file & tổng hợp kết quả"
+      },
+      "u": "https://code.claude.com/docs/en/workflows",
+      "doc": "code.claude.com/docs/en/workflows.md#L162-L195"
+    },
+    {
+      "t": {
+        "en": "Code Review — Four-stage multi-agent review pipeline (Find, Verify, Rank, Post)",
+        "vi": "Code Review — Pipeline review bốn giai đoạn (Find, Verify, Rank, Post)"
+      },
+      "u": "https://code.claude.com/docs/en/code-review",
+      "doc": "code.claude.com/docs/en/code-review.md#L11-L39"
+    },
+    {
+      "t": {
+        "en": "Common workflows — Work with tests & edge-case discovery",
+        "vi": "Common workflows — Làm việc với test & phát hiện edge case"
+      },
+      "u": "https://code.claude.com/docs/en/common-workflows",
+      "doc": "code.claude.com/docs/en/common-workflows.md#L74-L87"
+    },
+    {
+      "t": {
+        "en": "Messages API reference — messages, system, and user/assistant turns",
+        "vi": "Messages API reference — Tham số messages, system và lượt user/assistant"
+      },
+      "u": "https://platform.claude.com/docs/en/api/messages/create",
+      "doc": "platform.claude.com/docs/en/api/messages/create.md#L7-L24"
+    },
+    {
+      "t": {
+        "en": "Using the Messages API — Stateless conversation history",
+        "vi": "Using the Messages API — Lịch sử hội thoại stateless"
+      },
+      "u": "https://platform.claude.com/docs/en/build-with-claude/working-with-messages",
+      "doc": "platform.claude.com/docs/en/build-with-claude/working-with-messages.md#L22-L24"
+    },
+    {
+      "t": {
+        "en": "How tool use works — Client-tool agentic loop on stop_reason",
+        "vi": "How tool use works — Vòng lặp agentic điều khiển theo stop_reason"
+      },
+      "u": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works",
+      "doc": "platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works.md#L39-L54"
+    },
+    {
+      "t": {
+        "en": "Model IDs and versioning (4.6+ dateless format)",
+        "vi": "Model IDs and versioning (định dạng không kèm ngày từ thế hệ 4.6+)"
+      },
+      "u": "https://platform.claude.com/docs/en/about-claude/models/model-ids-and-versions",
+      "doc": "platform.claude.com/docs/en/about-claude/models/model-ids-and-versions.md#L15-L21"
+    },
+    {
+      "t": {
+        "en": "Python Agent SDK — query() async iterator entry point",
+        "vi": "Python Agent SDK — Hàm khởi chạy query() trả về async iterator"
+      },
+      "u": "https://code.claude.com/docs/en/agent-sdk/python",
+      "doc": "code.claude.com/docs/en/agent-sdk/python.md#L33-L47"
+    },
+    {
+      "t": {
+        "en": "Python Agent SDK — ClaudeAgentOptions configuration",
+        "vi": "Python Agent SDK — Cấu hình ClaudeAgentOptions"
+      },
+      "u": "https://code.claude.com/docs/en/agent-sdk/python",
+      "doc": "code.claude.com/docs/en/agent-sdk/python.md#L317-L371"
+    },
+    {
+      "t": {
+        "en": "Python Agent SDK — ResultMessage error & terminal_reason fields",
+        "vi": "Python Agent SDK — Các trường lỗi & terminal_reason của ResultMessage"
+      },
+      "u": "https://code.claude.com/docs/en/agent-sdk/python",
+      "doc": "code.claude.com/docs/en/agent-sdk/python.md#L697-L718"
+    }
+  ],
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 760 280\" role=\"img\" aria-label=\"A decision on whether steps are knowable up front splits into a fixed prompt-chaining path of per-file or per-aspect passes plus a cross-file integration pass, versus a dynamic decomposition path that maps structure, ranks risk, and adapts its next step in a loop.\">\n<defs>\n<marker id=\"arw-task-decomposition-strategies\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n</defs>\n<rect x=\"300\" y=\"100\" width=\"160\" height=\"60\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"380\" y=\"124\" text-anchor=\"middle\" class=\"dg-t\">steps knowable</text>\n<text x=\"380\" y=\"140\" text-anchor=\"middle\" class=\"dg-t\">up front?</text>\n<rect x=\"40\" y=\"20\" width=\"180\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"130\" y=\"41\" text-anchor=\"middle\" class=\"dg-t\">Prompt chaining</text>\n<text x=\"130\" y=\"57\" text-anchor=\"middle\" class=\"dg-lbl\">fixed sequence</text>\n<rect x=\"40\" y=\"100\" width=\"180\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"130\" y=\"121\" text-anchor=\"middle\" class=\"dg-t\">Per-file / aspect</text>\n<text x=\"130\" y=\"137\" text-anchor=\"middle\" class=\"dg-lbl\">x N, one at a time</text>\n<rect x=\"40\" y=\"180\" width=\"180\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"130\" y=\"201\" text-anchor=\"middle\" class=\"dg-t\">Integration pass</text>\n<text x=\"130\" y=\"217\" text-anchor=\"middle\" class=\"dg-lbl\">cross-file seams</text>\n<rect x=\"540\" y=\"20\" width=\"180\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"630\" y=\"41\" text-anchor=\"middle\" class=\"dg-t\">Dynamic</text>\n<text x=\"630\" y=\"57\" text-anchor=\"middle\" class=\"dg-lbl\">decomposition</text>\n<rect x=\"540\" y=\"100\" width=\"180\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"630\" y=\"121\" text-anchor=\"middle\" class=\"dg-t\">Map structure,</text>\n<text x=\"630\" y=\"137\" text-anchor=\"middle\" class=\"dg-t\">rank by risk</text>\n<rect x=\"540\" y=\"180\" width=\"180\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"630\" y=\"201\" text-anchor=\"middle\" class=\"dg-t\">Run next step,</text>\n<text x=\"630\" y=\"217\" text-anchor=\"middle\" class=\"dg-t\">adapt the plan</text>\n<path class=\"dg-arw\" d=\"M340,100 L340,45 L220,45\" marker-end=\"url(#arw-task-decomposition-strategies)\"/>\n<text x=\"346\" y=\"78\" text-anchor=\"start\" class=\"dg-lbl\">yes</text>\n<path class=\"dg-arw\" d=\"M130,70 L130,100\" marker-end=\"url(#arw-task-decomposition-strategies)\"/>\n<path class=\"dg-arw\" d=\"M130,150 L130,180\" marker-end=\"url(#arw-task-decomposition-strategies)\"/>\n<path class=\"dg-arw\" d=\"M420,100 L420,45 L540,45\" marker-end=\"url(#arw-task-decomposition-strategies)\"/>\n<text x=\"414\" y=\"78\" text-anchor=\"end\" class=\"dg-lbl\">no</text>\n<path class=\"dg-arw\" d=\"M630,70 L630,100\" marker-end=\"url(#arw-task-decomposition-strategies)\"/>\n<path class=\"dg-arw\" d=\"M630,150 L630,180\" marker-end=\"url(#arw-task-decomposition-strategies)\"/>\n<path class=\"dg-arw\" style=\"stroke-dasharray:4 5\" d=\"M630,230 L630,255 L755,255 L755,125 L720,125\" marker-end=\"url(#arw-task-decomposition-strategies)\"/>\n<text x=\"680\" y=\"268\" text-anchor=\"middle\" class=\"dg-lbl\">adapt &amp; repeat</text>\n</svg>",
+  "questionIds": [
+    "cca2-012",
+    "cca2-013",
+    "cca2-014",
+    "cca1-048"
+  ],
+  "dgvi": {
+    "aria": "Một quyết định về việc các bước có biết trước được không rẽ thành một nhánh prompt-chaining cố định gồm các lượt theo từng file hoặc khía cạnh cộng một lượt tích hợp xuyên file, so với một nhánh dynamic decomposition ánh xạ cấu trúc, xếp hạng rủi ro, và tự điều chỉnh bước tiếp theo trong một vòng lặp.",
+    "t": [
+      "các bước biết được",
+      "từ trước?",
+      "Prompt chaining",
+      "chuỗi cố định",
+      "Lượt file / khía cạnh",
+      "x N, từng cái một",
+      "Lượt tích hợp",
+      "nối xuyên file",
+      "Dynamic",
+      "decomposition",
+      "Ánh xạ cấu trúc,",
+      "xếp hạng rủi ro",
+      "Chạy bước tiếp,",
+      "chỉnh kế hoạch",
+      "có",
+      "không",
+      "điều chỉnh &amp; lặp lại"
+    ]
+  }
+}

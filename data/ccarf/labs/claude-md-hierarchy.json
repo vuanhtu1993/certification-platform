@@ -1,0 +1,319 @@
+{
+  "cert": "ccarf",
+  "domain": 3,
+  "status": "ready",
+  "task": "3.1",
+  "slug": "claude-md-hierarchy",
+  "domainLabel": {
+    "en": "Claude Code Configuration & Workflows",
+    "vi": "Cấu hình và quy trình Claude Code"
+  },
+  "objective": {
+    "en": "Config Hierarchy",
+    "vi": "Phân cấp cấu hình"
+  },
+  "weight": "20%",
+  "title": {
+    "en": "Configure CLAUDE.md files with appropriate hierarchy, scoping, and modular organization",
+    "vi": "Cấu hình CLAUDE.md theo cấp, chọn phạm vi áp dụng và tổ chức chỉ dẫn theo từng phần"
+  },
+  "lead": {
+    "en": "A new teammate clones the repository. Claude knows how to run the tests, yet misses the team’s rule about logging a request ID. Find where that rule lives, decide who needs it, and verify which file each session actually receives. Then give the API and web maintainers a way to share their own standards.",
+    "vi": "Một đồng nghiệp mới clone repo. Claude biết cách chạy test nhưng lại bỏ sót quy ước ghi request ID vào log. Hãy tìm file chứa quy ước, xác định ai cần dùng và kiểm tra file mỗi phiên thực sự đã nạp. Sau đó, chọn cách để maintainer của API và web chia sẻ bộ quy ước riêng của từng package."
+  },
+  "guideQuote": "The CLAUDE.md configuration hierarchy: user-level (~/.claude/CLAUDE.md), project-level (.claude/CLAUDE.md or root CLAUDE.md), and directory-level (subdirectory CLAUDE.md files). That user-level settings apply only to that user—instructions in ~/.claude/CLAUDE.md are not shared with teammates via version control. The @import syntax for referencing external files to keep CLAUDE.md modular (e.g., importing specific standards files relevant to each package). .claude/rules/ directory for organizing topic-specific rule files as an alternative to a monolithic CLAUDE.md.",
+  "examScope": {
+    "knowledge": {
+      "en": [
+        "The CLAUDE.md configuration hierarchy: user-level (~/.claude/CLAUDE.md), project-level (.claude/CLAUDE.md or root CLAUDE.md), and directory-level (subdirectory CLAUDE.md files)",
+        "That user-level settings apply only to that user—instructions in ~/.claude/CLAUDE.md are not shared with teammates via version control",
+        "The @import syntax for referencing external files to keep CLAUDE.md modular (e.g., importing specific standards files relevant to each package)",
+        ".claude/rules/ directory for organizing topic-specific rule files as an alternative to a monolithic CLAUDE.md"
+      ],
+      "vi": [
+        "Phân cấp cấu hình CLAUDE.md: cấp user (~/.claude/CLAUDE.md), cấp project (.claude/CLAUDE.md hoặc CLAUDE.md ở gốc repo) và cấp thư mục (các file CLAUDE.md trong thư mục con)",
+        "Thiết lập cấp user chỉ áp dụng cho riêng người dùng đó — các chỉ dẫn trong ~/.claude/CLAUDE.md không được chia sẻ cho đồng nghiệp qua hệ thống quản lý phiên bản",
+        "Cú pháp @import để tham chiếu các file bên ngoài giúp CLAUDE.md gọn gàng theo module (ví dụ: import các file tiêu chuẩn riêng phù hợp với từng package)",
+        "Thư mục .claude/rules/ để tổ chức các file rule theo từng chủ đề thay thế cho một file CLAUDE.md nguyên khối"
+      ]
+    },
+    "skills": {
+      "en": [
+        "Diagnosing configuration hierarchy issues (e.g., a new team member not receiving instructions because they're in user-level rather than project-level configuration)",
+        "Using @import to selectively include relevant standards files in each package's CLAUDE.md based on maintainer domain knowledge",
+        "Splitting large CLAUDE.md files into focused topic-specific files in .claude/rules/ (e.g., testing.md, api-conventions.md, deployment.md)",
+        "Using the /memory command to verify which memory files are loaded and diagnose inconsistent behavior across sessions"
+      ],
+      "vi": [
+        "Chẩn đoán vấn đề phân cấp cấu hình (ví dụ: thành viên mới không nhận được chỉ dẫn do chỉ dẫn nằm ở cấu hình cấp user thay vì cấp project)",
+        "Dùng @import để đưa có chọn lọc các file tiêu chuẩn liên quan vào CLAUDE.md của từng package dựa trên hiểu biết miền của maintainer",
+        "Tách các file CLAUDE.md lớn thành các file tập trung theo chủ đề trong .claude/rules/ (ví dụ: testing.md, api-conventions.md, deployment.md)",
+        "Dùng lệnh /memory để kiểm tra những file bộ nhớ nào đang được nạp và chẩn đoán hành vi thiếu nhất quán giữa các phiên"
+      ]
+    }
+  },
+  "mechanism": {
+    "en": [
+      {
+        "h": "Understand `CLAUDE.md` hierarchy: user, project and subdirectory scopes",
+        "p": "Keep personal preferences in the user file and commit team instructions in the project root or its `.claude/CLAUDE.md`. Start Claude in the repository root and it loads the root instructions at launch. The API package adds its instructions when Claude first reads, writes, or edits another file there. Starting inside the API package loads both ancestor and package instructions at launch.",
+        "syntax": "text",
+        "code": "~/.claude/CLAUDE.md\nrepo/\n├── CLAUDE.md\n└── packages/api/\n    ├── CLAUDE.md\n    └── handler.ts"
+      },
+      {
+        "h": "Diagnose missing team conventions by relocating rules from `~/.claude/CLAUDE.md` to project",
+        "p": "The maintainer’s home file asks for terse summaries and a request ID in every error log. A new teammate’s clone contains neither instruction. Keep the summary preference personal and commit the logging convention to the project file. The current documentation also lists organization-wide managed instructions and `CLAUDE.local.md` for personal project notes. Add the latter to `.gitignore` to keep those notes private.",
+        "syntax": "markdown",
+        "code": "# CLAUDE.md\n## Error logging\nInclude the request ID in every error log."
+      },
+      {
+        "h": "Modularize shared instructions with `@path` imports across packages",
+        "p": "The exam calls this an @import. Write an at-sign directly before the path in the package’s CLAUDE.md. A relative path starts at the file containing the import. Ask each maintainer which standard applies: the API team specifies error responses, and the web team specifies accessible form labels. Each selected standard loads alongside the package file that refers to it.",
+        "syntax": "markdown",
+        "code": "<!-- packages/api/CLAUDE.md -->\n@../../standards/api-errors.md\n\n<!-- packages/web/CLAUDE.md -->\n@../../standards/form-labels.md"
+      },
+      {
+        "h": "Organize topic-specific rules inside `.claude/rules/`",
+        "p": "A long root file mixes three decisions: how to test a boundary value, how to name a public API field, and what a deployment record must contain. Move each instruction into the matching Markdown file under `.claude/rules/`. In this project all three conventions are shared, so omit `paths` frontmatter. Claude Code discovers these files and loads them at launch.",
+        "syntax": "text",
+        "code": ".claude/rules/\n├── testing.md\n├── api-conventions.md\n└── deployment.md"
+      },
+      {
+        "h": "Verify active memory files with `/memory` (and `/context all`)",
+        "p": "Start both sessions at their checkout roots. For the exam’s `/memory` diagnostic, compare the available user and project locations. Entries can represent files that do not exist yet. In current Claude Code, inspect Memory files in `/context all` for instructions loaded at launch. Then ask Claude to read the API handler and watch for the terminal’s `Loaded` line naming the package file.",
+        "syntax": "text",
+        "code": "/memory\n/context all\nRead packages/api/handler.ts."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Hiểu phân cấp `CLAUDE.md`: phạm vi user, project và thư mục con",
+        "p": "Lưu tùy chọn cá nhân ở file cấp user. Commit chỉ dẫn của nhóm vào CLAUDE.md ở gốc repo hoặc `.claude/CLAUDE.md`. Khi khởi chạy ở gốc repo, Claude nạp chỉ dẫn ở gốc. Lần đầu Claude đọc, ghi hoặc sửa một file khác trong package API, nó nạp thêm chỉ dẫn của package. Nếu khởi chạy ngay trong package, Claude nạp cả file cấp trên lẫn file của package từ đầu.",
+        "syntax": "text",
+        "code": "~/.claude/CLAUDE.md\nrepo/\n├── CLAUDE.md\n└── packages/api/\n    ├── CLAUDE.md\n    └── handler.ts"
+      },
+      {
+        "h": "Chẩn đoán thiếu quy ước nhóm bằng cách chuyển chỉ dẫn từ `~/.claude/CLAUDE.md` vào project",
+        "p": "File trong thư mục home của maintainer yêu cầu viết tóm tắt ngắn và ghi request ID vào mọi log lỗi. Người mới clone repo sẽ thiếu cả hai chỉ dẫn. Giữ tùy chọn tóm tắt ở file cá nhân và commit quy ước ghi log vào file của dự án. Tài liệu hiện hành còn nêu chỉ dẫn do tổ chức quản lý và `CLAUDE.local.md` cho ghi chú cá nhân theo dự án. Thêm file này vào `.gitignore` để giữ riêng ghi chú.",
+        "syntax": "markdown",
+        "code": "# CLAUDE.md\n## Error logging\nInclude the request ID in every error log."
+      },
+      {
+        "h": "Mô-đun hóa chỉ dẫn dùng chung bằng cú pháp `@path` import giữa các package",
+        "p": "Đề thi gọi cách tham chiếu này là @import. Trong CLAUDE.md của package, viết dấu @ liền trước đường dẫn. Đường dẫn tương đối được tính từ file chứa import. Hỏi maintainer xem package cần chuẩn nào: nhóm API quy định cấu trúc phản hồi lỗi, còn nhóm web quy định cách đặt nhãn biểu mẫu để người dùng dễ tiếp cận. Mỗi bộ chuẩn được nạp cùng file của package tham chiếu đến nó.",
+        "syntax": "markdown",
+        "code": "<!-- packages/api/CLAUDE.md -->\n@../../standards/api-errors.md\n\n<!-- packages/web/CLAUDE.md -->\n@../../standards/form-labels.md"
+      },
+      {
+        "h": "Tổ chức quy ước theo từng chủ đề trong `.claude/rules/`",
+        "p": "File ở gốc đang gộp cách kiểm thử giá trị biên, cách đặt tên trường API công khai và thông tin cần ghi cho mỗi lần triển khai. Hãy chuyển từng chỉ dẫn vào file Markdown tương ứng trong `.claude/rules/`. Trong dự án này, cả ba quy ước đều dùng chung nên có thể bỏ trường `paths` ở frontmatter. Claude Code tự tìm và nạp cả ba file khi khởi chạy.",
+        "syntax": "text",
+        "code": ".claude/rules/\n├── testing.md\n├── api-conventions.md\n└── deployment.md"
+      },
+      {
+        "h": "Kiểm tra các file chỉ dẫn đang nạp bằng `/memory` (và `/context all`)",
+        "p": "Khởi chạy mỗi phiên ở gốc checkout tương ứng. Với bước chẩn đoán bằng `/memory` trong đề thi, hãy đối chiếu vị trí file cấp user và project. Danh sách có thể gồm cả file chưa tồn tại. Trong Claude Code hiện hành, mở mục Memory files bằng `/context all` để xem file đã nạp khi khởi chạy. Yêu cầu Claude đọc file xử lý API rồi tìm dòng `Loaded` có đường dẫn đến CLAUDE.md của package trong terminal.",
+        "syntax": "text",
+        "code": "/memory\n/context all\nRead packages/api/handler.ts."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "Use the diagram to predict which instructions a fresh session at the repository root will see. In the two-checkout exercise, look for the extra personal project file at launch, then trigger the API package instructions with a file read.",
+      "vi": "Dựa vào sơ đồ, hãy dự đoán những chỉ dẫn Claude sẽ nạp khi mở phiên mới ở gốc repo. Trong bài tập hai checkout, tìm file cá nhân chỉ xuất hiện ở một bên khi khởi chạy, rồi cho Claude đọc file trong package API để nạp chỉ dẫn ở đó."
+    },
+    "examples": [
+      {
+        "kind": "user-level",
+        "en": "The maintainer edits `~/.claude/CLAUDE.md` to require a request ID in error logs. A new hire clones the same commit and finds only the test command in the project file. Which file has the missing instruction?",
+        "vi": "Maintainer thêm yêu cầu ghi request ID vào log lỗi trong `~/.claude/CLAUDE.md`. Người mới clone đúng commit đó nhưng chỉ tìm thấy lệnh chạy test trong file của dự án. Chỉ dẫn còn thiếu nằm ở đâu?"
+      },
+      {
+        "kind": "project-level",
+        "en": "Move the request-ID instruction to the tracked root `CLAUDE.md`, and leave the maintainer’s summary preference at home. After pulling the change, the new hire starts a fresh session and verifies the project file in `/context all`.",
+        "vi": "Chuyển quy ước ghi request ID vào `CLAUDE.md` ở gốc repo, commit file đó và giữ tùy chọn tóm tắt trong thư mục home của maintainer. Sau khi pull, người mới mở phiên khác và kiểm tra file dự án bằng `/context all`."
+      },
+      {
+        "kind": "root-imports",
+        "en": "The root file imports both the API error standard and the web form-label standard. Opening a root session loads both standards before either package is touched. Which team needs each one?",
+        "vi": "File ở gốc import cả chuẩn phản hồi lỗi của API lẫn chuẩn nhãn biểu mẫu của web. Phiên khởi chạy ở gốc nạp cả hai bộ chuẩn trước khi Claude đọc file trong bất kỳ package nào. Nhóm nào cần từng bộ chuẩn?"
+      },
+      {
+        "kind": "package-imports",
+        "en": "Give each package its own import, as in the two Markdown files above. In a fresh root session, ask Claude to read only the API handler: the API file loads with its error standard, while the form-label standard stays with the web package.",
+        "vi": "Đưa từng import vào CLAUDE.md của package tương ứng như hai file Markdown ở trên. Trong một phiên mới ở gốc repo, chỉ yêu cầu Claude đọc file xử lý API. File của package API được nạp cùng chuẩn phản hồi lỗi, còn chuẩn nhãn biểu mẫu nằm ở package web."
+      },
+      {
+        "kind": "memory-locations",
+        "en": "A teammate sees a project instruction entry in `/memory` and concludes that the sandbox instruction loaded in both checkouts. They open the entry as proof. Choosing a missing file creates it, so the checkout has already changed before they compare the sessions.",
+        "vi": "Thấy một mục chỉ dẫn của dự án trong `/memory`, một đồng nghiệp kết luận cả hai checkout đã nạp chỉ dẫn dùng dữ liệu sandbox. Họ mở mục đó để kiểm chứng. Chọn một file còn thiếu sẽ tạo file đó, nên checkout đã thay đổi trước khi họ kịp đối chiếu hai phiên."
+      },
+      {
+        "kind": "startup-files",
+        "en": "Compare Memory files in `/context all`. Both checkouts load the tracked root file, and only the author checkout loads its `CLAUDE.local.md` with the sandbox instruction. Reading `packages/api/handler.ts` then produces a `Loaded` line for the API package’s CLAUDE.md in both sessions.",
+        "vi": "So sánh mục Memory files trong `/context all`. Cả hai checkout đều nạp file ở gốc repo. Riêng checkout của tác giả còn nạp `CLAUDE.local.md` chứa chỉ dẫn dùng dữ liệu sandbox. Khi Claude đọc `packages/api/handler.ts`, terminal của cả hai phiên đều hiện dòng `Loaded` cho CLAUDE.md của package API."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Create two local checkouts with one private difference",
+        "vi": "Tạo hai checkout cục bộ chỉ khác nhau ở một file cá nhân"
+      },
+      "syntax": "bash",
+      "code": "set -eu\nlab_dir=$(mktemp -d)\ngit init -q \"$lab_dir/author\"\ncd \"$lab_dir/author\"\nmkdir -p packages/api packages/web standards .claude/rules\nprintf '%s\\n' 'Include the request ID in every error log.' > CLAUDE.md\nprintf '%s\\n' 'CLAUDE.local.md' > .gitignore\n\n# Each maintainer selects the standard for their package.\nprintf '%s\\n' '@../../standards/api-errors.md' > packages/api/CLAUDE.md\nprintf '%s\\n' '@../../standards/form-labels.md' > packages/web/CLAUDE.md\nprintf '%s\\n' 'Return a stable error code in each API error response.' > standards/api-errors.md\nprintf '%s\\n' 'Give every input a visible label.' > standards/form-labels.md\nprintf '%s\\n' 'export const status = 200;' > packages/api/handler.ts\nprintf '%s\\n' '<label>Email <input type=\"email\"></label>' > packages/web/form.html\n\n# Each of these shared conventions has one home.\nprintf '%s\\n' 'Test the smallest accepted input.' > .claude/rules/testing.md\nprintf '%s\\n' 'Use snake_case for public API fields.' > .claude/rules/api-conventions.md\nprintf '%s\\n' 'Record the rollback version for each deployment.' > .claude/rules/deployment.md\ngit add .\ngit -c user.name=Lab -c user.email=lab@example.invalid commit -qm 'Share project instructions'\ngit clone -q . \"$lab_dir/teammate\"\nprintf '%s\\n' 'Use the sandbox dataset for local runs.' > CLAUDE.local.md\nprintf 'Session A: cd \"%s/author\" && claude\\n' \"$lab_dir\"\nprintf 'Session B: cd \"%s/teammate\" && claude\\n' \"$lab_dir\""
+    },
+    "extraPrompts": [
+      {
+        "title": {
+          "en": "Run each line separately in both sessions. Which checkout has the sandbox instruction?",
+          "vi": "Chạy từng dòng riêng trong cả hai phiên. Checkout nào có chỉ dẫn dùng dữ liệu sandbox?"
+        },
+        "syntax": "text",
+        "code": "/memory\n/context all\nRead packages/api/handler.ts."
+      }
+    ],
+    "docFigures": [
+      {
+        "src": "https://res.cloudinary.com/dv3vzmogk/image/upload/v1796011598/aha-mind/docs-crawler/code.claude.com/context-loading_rxu92s.svg",
+        "alt": "Context loading: CLAUDE.md loads at session start and stays in every request. MCP tool names load at start with full schemas deferred until use. Skills load descriptions at start, full content on invocation. Subagents get isolated context. Hooks run externally.",
+        "caption": {
+          "en": "Follow the CLAUDE.md row for the instructions present at startup. From the repository root, a nested package’s CLAUDE.md joins the session later, when Claude reads, writes, or edits another file in that package.",
+          "vi": "Theo dõi hàng CLAUDE.md để biết chỉ dẫn nào có mặt từ khi khởi chạy. Nếu mở phiên ở gốc repo, CLAUDE.md của package con sẽ được nạp sau, khi Claude đọc, ghi hoặc sửa một file khác trong package đó."
+        },
+        "doc": "code.claude.com/docs/en/features-overview.md#L206"
+      }
+    ]
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 740 270\" role=\"img\" aria-label=\"Launching at the repository root loads user and project instructions and shared rules. Reading the API handler loads the package instructions and its imported standard.\">\n<defs><marker id=\"arw-claude-md-hierarchy\" markerWidth=\"8\" markerHeight=\"8\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker></defs>\n<text x=\"370\" y=\"22\" text-anchor=\"middle\" class=\"dg-t\">Launch from the repository root</text>\n<rect x=\"10\" y=\"33\" width=\"222\" height=\"52\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"121\" y=\"54\" text-anchor=\"middle\" class=\"dg-t\">~/.claude/CLAUDE.md</text>\n<text x=\"121\" y=\"73\" text-anchor=\"middle\" class=\"dg-lbl\">User preferences</text>\n<rect x=\"259\" y=\"33\" width=\"222\" height=\"52\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"370\" y=\"54\" text-anchor=\"middle\" class=\"dg-t\">CLAUDE.md</text>\n<text x=\"370\" y=\"73\" text-anchor=\"middle\" class=\"dg-lbl\">Shared project instructions</text>\n<rect x=\"508\" y=\"33\" width=\"222\" height=\"52\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"619\" y=\"54\" text-anchor=\"middle\" class=\"dg-t\">.claude/rules/*.md</text>\n<text x=\"619\" y=\"73\" text-anchor=\"middle\" class=\"dg-lbl\">Shared rules without paths</text>\n<path class=\"dg-arw\" d=\"M121,85 L287,111\" marker-end=\"url(#arw-claude-md-hierarchy)\"/>\n<path class=\"dg-arw\" d=\"M370,85 L370,111\" marker-end=\"url(#arw-claude-md-hierarchy)\"/>\n<path class=\"dg-arw\" d=\"M619,85 L453,111\" marker-end=\"url(#arw-claude-md-hierarchy)\"/>\n<rect x=\"194\" y=\"111\" width=\"352\" height=\"52\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"370\" y=\"132\" text-anchor=\"middle\" class=\"dg-t\">Startup context</text>\n<text x=\"370\" y=\"151\" text-anchor=\"middle\" class=\"dg-lbl\">/context all → Memory files</text>\n<text x=\"370\" y=\"195\" text-anchor=\"middle\" class=\"dg-t\">Read packages/api/handler.ts</text>\n<rect x=\"43\" y=\"207\" width=\"279\" height=\"52\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"182\" y=\"228\" text-anchor=\"middle\" class=\"dg-t\">packages/api/CLAUDE.md</text>\n<text x=\"182\" y=\"247\" text-anchor=\"middle\" class=\"dg-lbl\">Loaded on demand</text>\n<path class=\"dg-arw\" d=\"M322,234 L410,234\" marker-end=\"url(#arw-claude-md-hierarchy)\"/>\n<rect x=\"411\" y=\"207\" width=\"285\" height=\"52\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"553\" y=\"228\" text-anchor=\"middle\" class=\"dg-t\">standards/api-errors.md</text>\n<text x=\"553\" y=\"247\" text-anchor=\"middle\" class=\"dg-lbl\">Imported with the package file</text>\n</svg>",
+  "questionIds": [
+    "cca2-028",
+    "cca2-029"
+  ],
+  "dgvi": {
+    "aria": "Khi mở phiên ở gốc repo, Claude nạp chỉ dẫn cấp user, chỉ dẫn cấp project và các quy ước chung. Khi đọc file xử lý API, Claude nạp chỉ dẫn của package cùng file chuẩn được import.",
+    "t": [
+      "Khởi chạy ở gốc repo",
+      "~/.claude/CLAUDE.md",
+      "Tùy chọn cá nhân",
+      "CLAUDE.md",
+      "Chỉ dẫn chung của dự án",
+      ".claude/rules/*.md",
+      "Quy ước chung không có paths",
+      "Ngữ cảnh ban đầu",
+      "/context all → Memory files",
+      "Đọc packages/api/handler.ts",
+      "packages/api/CLAUDE.md",
+      "Nạp khi làm việc với file API",
+      "standards/api-errors.md",
+      "Nạp cùng file của package qua import"
+    ]
+  },
+  "refs": [
+    {
+      "t": {
+        "en": "Instruction locations and audiences",
+        "vi": "Vị trí file chỉ dẫn và đối tượng sử dụng"
+      },
+      "u": "https://code.claude.com/docs/en/memory",
+      "doc": "code.claude.com/docs/en/memory.md#L49-L66"
+    },
+    {
+      "t": {
+        "en": "Imports and package loading",
+        "vi": "Import và thời điểm nạp file của package"
+      },
+      "u": "https://code.claude.com/docs/en/memory",
+      "doc": "code.claude.com/docs/en/memory.md#L86-L96"
+    },
+    {
+      "t": {
+        "en": "Rules organized by topic",
+        "vi": "Tổ chức quy ước theo chủ đề"
+      },
+      "u": "https://code.claude.com/docs/en/memory",
+      "doc": "code.claude.com/docs/en/memory.md#L104-L112"
+    },
+    {
+      "t": {
+        "en": "Comparing memory locations and loaded files",
+        "vi": "Đối chiếu vị trí file với file đã nạp"
+      },
+      "u": "https://code.claude.com/docs/en/memory",
+      "doc": "code.claude.com/docs/en/memory.md#L326-L340"
+    },
+    {
+      "t": {
+        "en": "When CLAUDE.md enters context",
+        "vi": "Thời điểm CLAUDE.md được đưa vào ngữ cảnh"
+      },
+      "u": "https://code.claude.com/docs/en/features-overview",
+      "doc": "code.claude.com/docs/en/features-overview.md#L190-L221"
+    }
+  ],
+  "coverage": [
+    {
+      "id": "K1",
+      "where": [
+        "mechanism.0",
+        "demo.prompt"
+      ]
+    },
+    {
+      "id": "K2",
+      "where": [
+        "mechanism.1",
+        "demo.examples.0",
+        "demo.examples.1"
+      ]
+    },
+    {
+      "id": "K3",
+      "where": [
+        "mechanism.2",
+        "demo.prompt"
+      ]
+    },
+    {
+      "id": "K4",
+      "where": [
+        "mechanism.3",
+        "demo.prompt"
+      ]
+    },
+    {
+      "id": "S1",
+      "where": [
+        "mechanism.1",
+        "demo.examples.0",
+        "demo.examples.1"
+      ]
+    },
+    {
+      "id": "S2",
+      "where": [
+        "mechanism.2",
+        "demo.examples.2",
+        "demo.examples.3",
+        "demo.prompt"
+      ]
+    },
+    {
+      "id": "S3",
+      "where": [
+        "mechanism.3",
+        "demo.prompt"
+      ]
+    },
+    {
+      "id": "S4",
+      "where": [
+        "mechanism.4",
+        "demo.examples.4",
+        "demo.examples.5",
+        "demo.prompt",
+        "demo.extraPrompts.0"
+      ]
+    }
+  ]
+}

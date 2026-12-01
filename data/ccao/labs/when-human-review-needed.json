@@ -1,0 +1,112 @@
+{
+  "cert": "ccao",
+  "domain": 2,
+  "task": "2.4",
+  "status": "ready",
+  "slug": "when-human-review-needed",
+  "domainLabel": {
+    "en": "Output Evaluation and Validation",
+    "vi": "Đánh giá và kiểm chứng đầu ra"
+  },
+  "objective": {
+    "en": "When to escalate",
+    "vi": "Khi nào cần người khác"
+  },
+  "weight": "21%",
+  "title": {
+    "en": "When an output needs a human to sign off",
+    "vi": "Khi nào đầu ra cần người ký duyệt"
+  },
+  "lead": {
+    "en": "A quick glance is enough for most outputs — these are the concrete triggers that mean it isn't enough this time.",
+    "vi": "Đa số đầu ra chỉ cần liếc qua là đủ — đây là những tín hiệu cụ thể cho biết lần này liếc qua là chưa đủ."
+  },
+  "guideQuote": "Determine when human review or additional verification is required",
+  "mechanism": {
+    "en": [
+      {
+        "h": "Start from what happens if it's wrong",
+        "p": "Before deciding how closely to check an output, ask what it costs if a mistake slips through: nothing beyond redoing it, or real money, a legal exposure, or a real person's outcome. That answer, not how confident the writing sounds, is what should set the level of review."
+      },
+      {
+        "h": "Concrete triggers for mandatory review",
+        "p": "A few situations call for a qualified person's sign-off almost every time: the output changes binding terms (contract language, payment terms), it becomes part of an official record (a personnel file, a compliance filing), it affects a specific person's job, health, or rights, or it goes out to an external audience — a customer, the public, a regulator."
+      },
+      {
+        "h": "Reliable signals, even when stakes look low",
+        "p": "Two signals are worth checking for on their own: a specific-sounding detail (a citation, a number, a date) that you can't trace back to anything you actually gave Claude, and a claim stated with more certainty than the underlying information actually supports. Either one is a reason for a closer look, whatever the task otherwise seems like."
+      },
+      {
+        "h": "Match the review to the task, not a blanket rule",
+        "p": "Requiring a full review for every output, including a task with no real stakes — like alphabetizing a list you already have — wastes review capacity on things that don't need it, which is its own kind of mistake. The goal is scaling review to the actual stakes of the specific output, in both directions."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Bắt đầu từ hậu quả nếu sai",
+        "p": "Trước khi quyết định kiểm kỹ đến đâu, hãy hỏi cái giá phải trả nếu có sai sót lọt qua: không gì ngoài việc làm lại, hay là tiền thật, rủi ro pháp lý, hoặc ảnh hưởng đến một người thật. Câu trả lời đó, chứ không phải văn phong nghe tự tin đến đâu, mới là thứ quyết định mức độ cần kiểm."
+      },
+      {
+        "h": "Những tín hiệu cụ thể bắt buộc phải có người kiểm",
+        "p": "Một vài tình huống gần như lúc nào cũng cần người có chuyên môn ký duyệt: đầu ra thay đổi điều khoản ràng buộc (ngôn ngữ hợp đồng, điều khoản thanh toán), trở thành một phần hồ sơ chính thức (hồ sơ nhân sự, báo cáo tuân thủ), ảnh hưởng đến công việc, sức khỏe hay quyền lợi của một người cụ thể, hoặc được gửi ra bên ngoài — khách hàng, công chúng, cơ quan quản lý."
+      },
+      {
+        "h": "Tín hiệu đáng tin cậy, kể cả khi rủi ro có vẻ thấp",
+        "p": "Có hai tín hiệu đáng kiểm riêng: một chi tiết nghe rất cụ thể (trích dẫn, con số, ngày tháng) mà bạn không lần ra được từ bất cứ gì bạn thực sự đưa cho Claude, và một khẳng định được nói chắc chắn hơn mức dữ liệu nền thực sự cho phép. Một trong hai đã là lý do để xem kỹ hơn, dù tác vụ có vẻ như thế nào."
+      },
+      {
+        "h": "Cân theo từng việc, không áp một luật chung",
+        "p": "Bắt mọi đầu ra đều qua rà soát đầy đủ, kể cả một việc không có rủi ro thật — như sắp lại một danh sách đã có sẵn — làm lãng phí năng lực rà soát vào việc không cần, và đó cũng là một kiểu sai. Mục tiêu là cân mức rà soát theo đúng rủi ro của từng đầu ra cụ thể, theo cả hai chiều."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "The same draft can be treated two ways: sent straight to the vendor, or routed to a person first because it changes binding terms. The difference isn't how polished the draft reads — it's what the output is actually about to do.",
+      "vi": "Cùng một bản nháp có thể xử lý theo hai cách: gửi thẳng cho nhà cung cấp, hoặc chuyển qua người kiểm trước vì nó thay đổi điều khoản ràng buộc. Khác biệt không nằm ở việc bản nháp viết mượt cỡ nào — mà ở việc đầu ra đó sắp làm gì."
+    },
+    "examples": [
+      {
+        "kind": "send as-is",
+        "en": "Claude drafts amendment language changing payment terms and liability limits for a contract your company will sign within the week — and it goes straight to the vendor.",
+        "vi": "Claude soạn ngôn ngữ sửa đổi thay đổi điều khoản thanh toán và giới hạn trách nhiệm cho một hợp đồng công ty sắp ký trong tuần — và nó được gửi thẳng cho nhà cung cấp."
+      },
+      {
+        "kind": "route to a person",
+        "en": "Same draft, routed to legal for sign-off first, because it changes binding terms in a contract the company is about to sign — exactly the kind of output that needs a qualified person's review before it goes out.",
+        "vi": "Cùng bản nháp đó, chuyển qua bộ phận pháp lý ký duyệt trước, vì nó thay đổi điều khoản ràng buộc trong một hợp đồng công ty sắp ký — đúng loại đầu ra cần người có chuyên môn kiểm trước khi gửi đi."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Flagging what a person still needs to check",
+        "vi": "Đánh dấu phần người vẫn cần kiểm"
+      },
+      "code": "Task: Draft amendment language for the vendor contract, changing the\npayment terms to net-30 and capping liability at contract value.\n\nAt the end, list every clause you changed or added, in plain\nlanguage, so legal can review each one before this goes to the\nvendor. Do not send or finalize this — it needs sign-off first."
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 760 330\" role=\"img\" aria-label=\"An output is checked against four triggers — binding terms, an official record, effect on a person, or an external audience; any trigger routes it to a qualified person, otherwise a quick self-check is enough.\"><defs><marker id=\"arw-when-human-review-needed\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker></defs><text x=\"380\" y=\"24\" text-anchor=\"middle\" class=\"dg-title\">DOES THIS NEED A HUMAN SIGN-OFF?</text><g class=\"dg-shift\" transform=\"translate(0,30)\"><rect x=\"290\" y=\"16\" width=\"180\" height=\"42\" rx=\"9\" class=\"dg-node\"/><text x=\"380\" y=\"42\" text-anchor=\"middle\" class=\"dg-t\">Output is ready</text><path class=\"dg-arw\" d=\"M380,58 L380,88\" marker-end=\"url(#arw-when-human-review-needed)\"/><rect x=\"220\" y=\"90\" width=\"320\" height=\"90\" rx=\"12\" class=\"dg-em\"/><text x=\"380\" y=\"122\" text-anchor=\"middle\" class=\"dg-t\">Binding terms, official record,</text><text x=\"380\" y=\"140\" text-anchor=\"middle\" class=\"dg-t\">affects a person, or goes external?</text><text x=\"380\" y=\"158\" text-anchor=\"middle\" class=\"dg-t\">or an unsourced/overconfident claim?</text><path class=\"dg-arw\" d=\"M300,180 C260,205 210,210 170,220\" marker-end=\"url(#arw-when-human-review-needed)\"/><text x=\"195\" y=\"195\" text-anchor=\"middle\" class=\"dg-lbl\">no</text><rect x=\"30\" y=\"222\" width=\"300\" height=\"62\" rx=\"10\" class=\"dg-node\"/><text x=\"180\" y=\"245\" text-anchor=\"middle\" class=\"dg-t\">No — a quick self-check</text><text x=\"180\" y=\"263\" text-anchor=\"middle\" class=\"dg-t\">is enough</text><path class=\"dg-arw\" d=\"M460,180 C500,205 550,210 590,220\" marker-end=\"url(#arw-when-human-review-needed)\"/><text x=\"555\" y=\"195\" text-anchor=\"middle\" class=\"dg-lbl\">yes</text><rect x=\"430\" y=\"222\" width=\"310\" height=\"62\" rx=\"10\" class=\"dg-node\"/><text x=\"585\" y=\"245\" text-anchor=\"middle\" class=\"dg-t\">Yes — route to a qualified</text><text x=\"585\" y=\"263\" text-anchor=\"middle\" class=\"dg-t\">person before it's used</text></g>\n</svg>",
+  "questionIds": [
+    "ccao-038",
+    "ccao-039",
+    "ccao-040",
+    "ccao-041",
+    "ccao-042"
+  ],
+  "dgvi": {
+    "aria": "Một đầu ra được kiểm theo bốn yếu tố kích hoạt — điều khoản ràng buộc, hồ sơ chính thức, ảnh hưởng tới một người, hoặc đối tượng bên ngoài; hễ có một yếu tố kích hoạt thì chuyển cho người đủ thẩm quyền, ngược lại chỉ cần tự kiểm nhanh là đủ.",
+    "t": [
+      "CÓ CẦN NGƯỜI KÝ DUYỆT KHÔNG?",
+      "Đầu ra đã sẵn sàng",
+      "Điều khoản ràng buộc, hồ sơ chính thức,",
+      "ảnh hưởng một người, hay ra bên ngoài?",
+      "hay một claim không nguồn/quá chắc?",
+      "không",
+      "Không — chỉ cần tự kiểm nhanh",
+      "là đủ",
+      "có",
+      "Có — chuyển cho người đủ",
+      "thẩm quyền trước khi dùng"
+    ]
+  }
+}

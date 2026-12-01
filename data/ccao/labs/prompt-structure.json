@@ -1,0 +1,110 @@
+{
+  "cert": "ccao",
+  "domain": 1,
+  "task": "1.1",
+  "status": "ready",
+  "slug": "prompt-structure",
+  "domainLabel": {
+    "en": "Prompting and Task Execution",
+    "vi": "Viết prompt và thực thi tác vụ"
+  },
+  "objective": {
+    "en": "Prompt structure",
+    "vi": "Cấu trúc prompt"
+  },
+  "weight": "14%",
+  "title": {
+    "en": "Role, context, task",
+    "vi": "Vai, bối cảnh, nhiệm vụ"
+  },
+  "lead": {
+    "en": "The three ingredients that turn a one-line request into a draft you can actually use.",
+    "vi": "Ba thành phần biến một yêu cầu một câu thành bản nháp bạn thực sự dùng được."
+  },
+  "guideQuote": "Create effective prompts for business and technical tasks",
+  "mechanism": {
+    "en": [
+      {
+        "h": "Claude starts from zero every time",
+        "p": "Claude has no memory of your job, your company, or your goals unless you put it in the prompt — the message you type to give Claude an instruction. A generic prompt like \"write something for our launch\" leaves Claude guessing at the very things only you know: who this is for, how long it should be, and what tone fits. The fix is not a smarter question, it's a more complete one."
+      },
+      {
+        "h": "Three ingredients: role, context, task",
+        "p": "An effective prompt usually supplies three things. Role is the perspective Claude should act from (for example, \"you're helping a project manager draft a status update\"). Context is the background Claude needs but doesn't already have — the data, the audience, the constraints. Task is the exact instruction: what to produce, in what format, how long. Leave one out and Claude fills the gap with a guess."
+      },
+      {
+        "h": "Structure beats one long sentence",
+        "p": "Separating role, context, and task into distinct, labeled parts — even just short paragraphs — helps Claude tell background information apart from the actual instruction. A single run-on request forces Claude to infer which part is a fact to use and which part is the thing to do, and that inference is exactly where mistakes creep in."
+      },
+      {
+        "h": "Specificity closes the gap that produces generic output",
+        "p": "Naming the exact deliverable — length, audience, tone, the one fact that must appear, the format — leaves nothing essential for Claude to guess at. For a request with several distinct pieces, breaking it into separate, clearly labeled steps (task decomposition) keeps each one specific instead of blending several jobs into one vague ask."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Mỗi lần bắt đầu, Claude không biết gì về bạn",
+        "p": "Claude không nhớ công việc, công ty hay mục tiêu của bạn trừ khi bạn đưa vào prompt — tin nhắn bạn gõ để ra lệnh cho Claude. Một prompt chung chung như \"viết gì đó cho đợt ra mắt của tụi mình\" khiến Claude phải đoán đúng những thứ chỉ mình bạn biết: viết cho ai, dài bao nhiêu, giọng điệu nào. Cách sửa không phải là hỏi khéo hơn, mà là hỏi đầy đủ hơn."
+      },
+      {
+        "h": "Ba thành phần: vai, bối cảnh, nhiệm vụ",
+        "p": "Một prompt hiệu quả thường có đủ ba thứ. Vai (role) là góc nhìn Claude nên đóng (ví dụ: \"bạn đang giúp một trưởng dự án soạn báo cáo tiến độ\"). Bối cảnh (context) là thông tin nền Claude cần nhưng chưa có sẵn — dữ liệu, đối tượng đọc, ràng buộc. Nhiệm vụ (task) là chỉ dẫn chính xác: làm ra cái gì, định dạng nào, dài bao nhiêu. Thiếu một trong ba, Claude sẽ tự đoán để lấp vào."
+      },
+      {
+        "h": "Có cấu trúc tốt hơn một câu dài lê thê",
+        "p": "Tách vai, bối cảnh và nhiệm vụ thành các phần riêng, có nhãn rõ — dù chỉ là vài đoạn ngắn — giúp Claude phân biệt đâu là thông tin nền, đâu là chỉ dẫn thật sự. Một yêu cầu viết liền một mạch buộc Claude phải tự suy ra phần nào là dữ kiện để dùng, phần nào là việc cần làm, và chính chỗ suy đoán đó là nơi sai sót len vào."
+      },
+      {
+        "h": "Cụ thể hoá để không còn chỗ cho Claude đoán",
+        "p": "Nêu rõ đúng thứ cần ra: độ dài, đối tượng đọc, giọng điệu, chi tiết bắt buộc phải có, định dạng — không để lại chỗ nào quan trọng cho Claude phải đoán. Với yêu cầu có nhiều phần khác nhau, tách thành từng bước riêng có nhãn rõ (task decomposition) giữ cho mỗi phần cụ thể, thay vì trộn nhiều việc vào một yêu cầu mơ hồ."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "The same request can produce a generic draft or a usable one, depending on what's in the prompt. Left with only a one-line ask, Claude has to guess who it's for, how long it should be, and what tone fits. Spelling out role, context, and task removes that guesswork before Claude ever starts writing.",
+      "vi": "Cùng một yêu cầu có thể ra một bản nháp chung chung hoặc một bản dùng được ngay, tuỳ vào những gì có trong prompt. Chỉ với một câu yêu cầu ngắn, Claude phải tự đoán viết cho ai, dài bao nhiêu, giọng điệu nào. Nêu rõ vai, bối cảnh và nhiệm vụ loại bỏ hết những chỗ phải đoán đó trước khi Claude bắt đầu viết."
+    },
+    "examples": [
+      {
+        "kind": "vague",
+        "en": "\"Write something for our new product launch.\" — Claude has to guess the product, the audience, the length, and the tone.",
+        "vi": "\"Viết gì đó cho đợt ra mắt sản phẩm mới của tụi mình.\" — Claude phải tự đoán sản phẩm, đối tượng đọc, độ dài, giọng điệu."
+      },
+      {
+        "kind": "structured",
+        "en": "\"Role: you're drafting for our marketing team. Context: TaskFlow, a project-tracking app for small teams, launches Monday; the audience is existing customers. Task: a 150-word email announcement, friendly tone, mentioning the new real-time task-assignment feature.\" — nothing essential left to guess.",
+        "vi": "\"Vai: bạn đang soạn cho đội marketing. Bối cảnh: TaskFlow, ứng dụng theo dõi dự án cho nhóm nhỏ, ra mắt thứ Hai; đối tượng là khách hàng hiện tại. Nhiệm vụ: một email thông báo 150 từ, giọng thân mật, có nhắc tính năng mới là gán việc theo thời gian thực.\" — không còn gì quan trọng để phải đoán."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "A role + context + task prompt",
+        "vi": "Một prompt có vai + bối cảnh + nhiệm vụ"
+      },
+      "code": "Role: You're helping our marketing team write customer-facing copy.\n\nContext: TaskFlow is a project-tracking app for small teams. We're\nlaunching a new real-time task-assignment feature on Monday. The\naudience is existing customers, reached by email.\n\nTask: Write a 150-word launch announcement. Friendly, direct tone.\nMust mention the real-time task-assignment feature. End with a\none-line call to action to log in and try it."
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 740 270\" role=\"img\" aria-label=\"Role, context, and task combine into one prompt that gives Claude everything it needs, instead of a one-line request Claude has to guess at.\"><defs><marker id=\"arw-prompt-structure\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker></defs><text x=\"370\" y=\"24\" text-anchor=\"middle\" class=\"dg-title\">ROLE + CONTEXT + TASK = ONE PROMPT</text><rect x=\"40\" y=\"50\" width=\"150\" height=\"44\" rx=\"9\" class=\"dg-node\"/><text x=\"115\" y=\"77\" text-anchor=\"middle\" class=\"dg-t\">Role</text><rect x=\"40\" y=\"128\" width=\"150\" height=\"44\" rx=\"9\" class=\"dg-node\"/><text x=\"115\" y=\"155\" text-anchor=\"middle\" class=\"dg-t\">Context</text><rect x=\"40\" y=\"206\" width=\"150\" height=\"44\" rx=\"9\" class=\"dg-node\"/><text x=\"115\" y=\"233\" text-anchor=\"middle\" class=\"dg-t\">Task</text><rect x=\"330\" y=\"80\" width=\"200\" height=\"140\" rx=\"12\" class=\"dg-em\"/><text x=\"430\" y=\"143\" text-anchor=\"middle\" class=\"dg-t\">One prompt</text><text x=\"430\" y=\"161\" text-anchor=\"middle\" class=\"dg-t\">sent to Claude</text><rect x=\"580\" y=\"128\" width=\"140\" height=\"44\" rx=\"9\" class=\"dg-node\"/><text x=\"650\" y=\"155\" text-anchor=\"middle\" class=\"dg-t\">Usable output</text><path class=\"dg-arw\" d=\"M190,72 L328,112\" marker-end=\"url(#arw-prompt-structure)\"/><path class=\"dg-arw\" d=\"M190,150 L328,150\" marker-end=\"url(#arw-prompt-structure)\"/><path class=\"dg-arw\" d=\"M190,228 L328,190\" marker-end=\"url(#arw-prompt-structure)\"/><path class=\"dg-arw\" d=\"M530,150 L578,150\" marker-end=\"url(#arw-prompt-structure)\"/><text x=\"430\" y=\"235\" text-anchor=\"middle\" class=\"dg-lbl\">assembled into one message</text><text x=\"650\" y=\"115\" text-anchor=\"middle\" class=\"dg-lbl\">nothing left to guess</text></svg>",
+  "questionIds": [
+    "ccao-001",
+    "ccao-002",
+    "ccao-009",
+    "ccao-010",
+    "ccao-011"
+  ],
+  "dgvi": {
+    "aria": "Vai, bối cảnh và nhiệm vụ gộp lại thành một prompt cung cấp cho Claude mọi thứ nó cần, thay vì một yêu cầu một dòng mà Claude phải tự đoán.",
+    "t": [
+      "VAI + BỐI CẢNH + NHIỆM VỤ = MỘT PROMPT",
+      "Vai",
+      "Bối cảnh",
+      "Việc",
+      "Một prompt",
+      "gửi tới Claude",
+      "Kết quả dùng được",
+      "gộp vào một message",
+      "không gì phải đoán"
+    ]
+  }
+}

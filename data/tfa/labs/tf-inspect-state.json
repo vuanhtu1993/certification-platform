@@ -1,0 +1,118 @@
+{
+  "cert": "tfa",
+  "domain": 7,
+  "task": "7.2",
+  "code": "7b",
+  "status": "ready",
+  "slug": "tf-inspect-state",
+  "domainLabel": {
+    "en": "Maintain infrastructure with Terraform",
+    "vi": "Duy trì hạ tầng bằng Terraform"
+  },
+  "objective": {
+    "en": "Use the CLI to inspect state",
+    "vi": "Dùng CLI để xem state"
+  },
+  "title": {
+    "en": "Looking inside the state from the command line",
+    "vi": "Nhìn vào bên trong state từ dòng lệnh"
+  },
+  "lead": {
+    "en": "The `terraform state` commands let you list what Terraform manages and read one resource's attributes without opening the state file, and a few of them can also rebind or forget an object.",
+    "vi": "Các lệnh `terraform state` cho bạn liệt kê những gì Terraform đang quản lý và đọc thuộc tính của một resource mà không cần mở file state; vài lệnh còn gắn lại hoặc bỏ một object."
+  },
+  "guideQuote": "Use the CLI to inspect state",
+  "mechanism": {
+    "en": [
+      {
+        "h": "Why not just open the state file",
+        "p": "The state links every resource address in your code to a real object, and it stores that object's attributes. You often need to ask: what does Terraform manage here, and what did it record for this one resource? The file is sensitive and not meant to be read or edited by hand, so Terraform gives you commands for it."
+      },
+      {
+        "h": "Two read-only commands",
+        "p": "`terraform state list` prints the addresses of the resources in the state; you can add an address to filter, or `-id` to find the address of a given real ID. `terraform state show ADDRESS` prints the attributes recorded for exactly one resource. Neither writes to the state. `terraform state pull` writes the whole raw state to the screen, which is handy to pipe into another tool."
+      },
+      {
+        "h": "Commands that change the state",
+        "p": "`terraform state mv SOURCE DESTINATION` rebinds the real object to a new address, for example after you rename a resource block or move it into a module, so Terraform does not destroy and recreate it. `terraform state rm ADDRESS` makes Terraform forget an object: it keeps running in the cloud but is no longer managed. Both write a backup file every time, and that cannot be turned off. `-dry-run` previews the effect."
+      },
+      {
+        "h": "Easy to mix up",
+        "p": "`state rm` is not `destroy`: nothing is deleted in the cloud, and the next plan may want to create a new object. Addresses with brackets or quotes need quoting, and the rule depends on your shell: `'aws_vpc_endpoint.ssm[\"ssm\"]'` in bash, but PowerShell needs the inner quotes escaped, `'aws_vpc_endpoint.ssm[\\\"ssm\\\"]'`. On a shared project, nobody should plan between your rename and your `state mv`."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Sao không mở thẳng file state",
+        "p": "State nối từng địa chỉ resource trong code với một object thật và lưu các thuộc tính của object đó. Bạn thường cần hỏi: ở đây Terraform đang quản lý gì, và nó đã ghi gì cho resource này? File state nhạy cảm và không nên đọc hay sửa bằng tay, nên Terraform cho bạn các lệnh để làm việc đó."
+      },
+      {
+        "h": "Hai lệnh chỉ đọc",
+        "p": "`terraform state list` in địa chỉ của các resource trong state; bạn có thể thêm một địa chỉ để lọc, hoặc `-id` để tìm địa chỉ của một ID thật. `terraform state show ADDRESS` in thuộc tính được ghi cho đúng một resource. Cả hai không ghi vào state. `terraform state pull` in toàn bộ state thô ra màn hình, tiện để chuyển cho công cụ khác."
+      },
+      {
+        "h": "Các lệnh làm thay đổi state",
+        "p": "`terraform state mv SOURCE DESTINATION` gắn lại object thật vào địa chỉ mới, ví dụ sau khi bạn đổi tên resource block hoặc chuyển nó vào module, để Terraform không xóa rồi tạo lại. `terraform state rm ADDRESS` làm Terraform quên một object: nó vẫn chạy trên cloud nhưng không còn được quản lý. Cả hai đều ghi file sao lưu mỗi lần và không tắt được. `-dry-run` cho xem trước tác động."
+      },
+      {
+        "h": "Chỗ dễ nhầm",
+        "p": "`state rm` không phải `destroy`: không có gì bị xóa trên cloud, và lần plan sau có thể muốn tạo object mới. Địa chỉ có ngoặc vuông hoặc dấu nháy cần bọc trong nháy, và quy tắc tùy shell: `'aws_vpc_endpoint.ssm[\"ssm\"]'` trong bash, còn PowerShell cần thoát dấu nháy bên trong, `'aws_vpc_endpoint.ssm[\\\"ssm\\\"]'`. Trong dự án làm chung, không ai nên chạy plan giữa lúc bạn đổi tên và lúc bạn chạy `state mv`."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "Renaming a block alone makes Terraform plan a delete and a create; moving the binding in the state first lets the same real object answer to its new name.",
+      "vi": "Chỉ đổi tên block thì Terraform lên kế hoạch xóa rồi tạo; chuyển phần gắn kết trong state trước thì cùng một object thật sẽ trả lời với tên mới."
+    },
+    "examples": [
+      {
+        "kind": "rename-only",
+        "en": "Rename `aws_s3_bucket.logs` to `aws_s3_bucket.audit` in the code and run `terraform plan`. → The old address disappears and a new one appears, so the plan destroys the bucket and creates another.",
+        "vi": "Đổi tên `aws_s3_bucket.logs` thành `aws_s3_bucket.audit` trong code rồi chạy `terraform plan`. → Địa chỉ cũ biến mất và địa chỉ mới xuất hiện, nên plan xóa bucket rồi tạo cái khác."
+      },
+      {
+        "kind": "state-mv",
+        "en": "Rename the block, run `terraform state mv aws_s3_bucket.logs aws_s3_bucket.audit`, then plan. → The existing bucket is bound to the new address and the plan shows no changes.",
+        "vi": "Đổi tên block, chạy `terraform state mv aws_s3_bucket.logs aws_s3_bucket.audit`, rồi plan. → Bucket đang có được gắn vào địa chỉ mới và plan không báo thay đổi nào."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Reading the state of the lab, read-only",
+        "vi": "Đọc state của lab, chỉ đọc"
+      },
+      "code": "terraform state list\n# aws_s3_bucket.main\n# aws_vpc.main\n# aws_vpc_endpoint.ssm[\"ssm\"]\n# ...\n\nterraform state show aws_s3_bucket.main\n\n# a for_each instance: quote the address (bash and zsh)\nterraform state show 'aws_vpc_endpoint.ssm[\"ssm\"]'\n\n# these CHANGE the state, so only try them on a throwaway copy:\n#   terraform state mv -dry-run aws_s3_bucket.main aws_s3_bucket.audit\n#   terraform state rm -dry-run aws_s3_bucket.main"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 860 230\" role=\"img\" aria-label=\"The state maps each address to a real object. The read-only commands state list and state show read from it. The commands state mv and state rm change it.\"><defs><marker id=\"arw-tf-inspect-state\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker></defs><text x=\"430\" y=\"24\" text-anchor=\"middle\" class=\"dg-title\">INSPECT AND CHANGE THE STATE</text><text x=\"120\" y=\"48\" text-anchor=\"middle\" class=\"dg-lbl\">READ ONLY</text><text x=\"740\" y=\"48\" text-anchor=\"middle\" class=\"dg-lbl\">CHANGES STATE</text><rect x=\"20\" y=\"60\" width=\"200\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"120\" y=\"83\" text-anchor=\"middle\" class=\"dg-t\">state list</text><text x=\"120\" y=\"100\" text-anchor=\"middle\" class=\"dg-t\">addresses only</text><rect x=\"20\" y=\"150\" width=\"200\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"120\" y=\"173\" text-anchor=\"middle\" class=\"dg-t\">state show ADDRESS</text><text x=\"120\" y=\"190\" text-anchor=\"middle\" class=\"dg-t\">attributes of one resource</text><rect x=\"330\" y=\"90\" width=\"200\" height=\"70\" rx=\"9\" class=\"dg-em\"/><text x=\"430\" y=\"121\" text-anchor=\"middle\" class=\"dg-t\">State file</text><text x=\"430\" y=\"138\" text-anchor=\"middle\" class=\"dg-t\">address maps to object</text><rect x=\"640\" y=\"60\" width=\"200\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"740\" y=\"83\" text-anchor=\"middle\" class=\"dg-t\">state mv</text><text x=\"740\" y=\"100\" text-anchor=\"middle\" class=\"dg-t\">rebind to a new address</text><rect x=\"640\" y=\"150\" width=\"200\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"740\" y=\"173\" text-anchor=\"middle\" class=\"dg-t\">state rm</text><text x=\"740\" y=\"190\" text-anchor=\"middle\" class=\"dg-t\">forget it, object stays</text><path class=\"dg-arw\" d=\"M330,115 L222,90\" marker-end=\"url(#arw-tf-inspect-state)\"/><path class=\"dg-arw\" d=\"M330,135 L222,178\" marker-end=\"url(#arw-tf-inspect-state)\"/><path class=\"dg-arw\" d=\"M640,90 L532,115\" marker-end=\"url(#arw-tf-inspect-state)\"/><path class=\"dg-arw\" d=\"M640,178 L532,135\" marker-end=\"url(#arw-tf-inspect-state)\"/></svg>",
+  "dgvi": {
+    "aria": "State nối mỗi địa chỉ với một object thật. Các lệnh chỉ đọc state list và state show đọc từ nó. Các lệnh state mv và state rm làm thay đổi nó.",
+    "t": [
+      "XEM VÀ SỬA STATE BẰNG CLI",
+      "CHỈ ĐỌC",
+      "THAY ĐỔI STATE",
+      "state list",
+      "chỉ in địa chỉ",
+      "state show ADDRESS",
+      "thuộc tính một resource",
+      "File state",
+      "địa chỉ trỏ tới object",
+      "state mv",
+      "gắn sang địa chỉ mới",
+      "state rm",
+      "bỏ khỏi state, object còn"
+    ]
+  },
+  "handson": "ans-01",
+  "handsonNote": {
+    "en": "Step 5 of the lab runs `terraform state list`. Then try `terraform state show aws_s3_bucket.main` on a single address, and `terraform state show 'aws_vpc_endpoint.ssm[\"ssm\"]'` for one instance made by the `for_each` in `endpoints.tf` (PowerShell needs the inner quotes escaped). Do not run `state mv` or `state rm` in this lab.",
+    "vi": "Bước 5 của lab chạy `terraform state list`. Sau đó thử `terraform state show aws_s3_bucket.main` trên một địa chỉ, và `terraform state show 'aws_vpc_endpoint.ssm[\"ssm\"]'` cho một bản được tạo bởi `for_each` trong `endpoints.tf` (PowerShell cần thoát dấu nháy bên trong). Đừng chạy `state mv` hay `state rm` trong lab này."
+  },
+  "questionIds": [
+    "tfa-127",
+    "tfa-128",
+    "tfa-129",
+    "tfa-130"
+  ]
+}

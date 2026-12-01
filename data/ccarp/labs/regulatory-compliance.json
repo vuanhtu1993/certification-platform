@@ -1,0 +1,112 @@
+{
+  "cert": "ccarp",
+  "domain": 5,
+  "task": "5.4",
+  "status": "ready",
+  "slug": "regulatory-compliance",
+  "domainLabel": {
+    "en": "Governance, Safety & Risk Management",
+    "vi": "Quản trị, an toàn và quản lý rủi ro"
+  },
+  "objective": {
+    "en": "Regulatory compliance",
+    "vi": "Tuân thủ quy định"
+  },
+  "weight": "14%",
+  "title": {
+    "en": "Compliance: GDPR, HIPAA, FedRAMP",
+    "vi": "Tuân thủ: GDPR, HIPAA, FedRAMP"
+  },
+  "lead": {
+    "en": "Three different regulations show up in the same architecture diagram, and each one asks for something more specific than 'we encrypt our data' — a scope, a signed agreement, or a deletion that actually reaches every copy.",
+    "vi": "Ba khung pháp lý khác nhau xuất hiện trong cùng một sơ đồ kiến trúc, và mỗi khung đòi hỏi thứ gì đó cụ thể hơn 'chúng tôi có mã hoá dữ liệu' — một phạm vi, một hợp đồng đã ký, hoặc một lượt xoá thực sự chạm tới mọi bản sao."
+  },
+  "guideQuote": "Ensure compliance with regulations (e.g., GDPR, HIPAA, FedRAMP)",
+  "mechanism": {
+    "en": [
+      {
+        "h": "GDPR reaches every copy, and limits what's collected in the first place",
+        "p": "An erasure request (a DSAR) is not satisfied by deleting the row in the system of record while the same personal data still sits in a RAG index, cached embeddings, or log exports — the deletion has to be one workflow keyed on a shared identifier that reaches every store. Data minimization works upstream of that: retrieve only the fields a given request actually needs into context, not a customer's full record by default."
+      },
+      {
+        "h": "HIPAA gates the vendor relationship, not just the wire",
+        "p": "A Business Associate Agreement has to be signed and, critically, has to cover the specific deployment path being used before real protected health information can flow through it — TLS in transit is good practice but answers a different question and doesn't establish that permission on its own."
+      },
+      {
+        "h": "FedRAMP authorizes a system and a boundary, not a model",
+        "p": "An Authorization to Operate is granted to a specific system operating at a specific impact level inside a defined boundary; the workload has to run through a cloud offering that itself holds that authorization, and every downstream integration has to stay inside the same boundary. The authorization does not transfer to a different system just because it happens to call the same underlying model."
+      },
+      {
+        "h": "None of the three is satisfied by a security control alone",
+        "p": "Encryption in transit, a SOC 2 report, or a generic data processing agreement are each real controls for a real risk, but none of them is the specific legal mechanism a regulation asks for — a cross-border transfer still needs Standard Contractual Clauses or an in-region deployment, regardless of how well the connection to the vendor is secured."
+      }
+    ],
+    "vi": [
+      {
+        "h": "GDPR chạm tới mọi bản sao, và giới hạn ngay từ đầu những gì được thu thập",
+        "p": "Một yêu cầu xoá dữ liệu (DSAR) không được đáp ứng chỉ bằng cách xoá dòng dữ liệu trong hệ thống được coi là bản gốc trong khi cùng dữ liệu cá nhân đó vẫn nằm trong một chỉ mục RAG, embedding đã cache, hay bản xuất log — việc xoá phải là một quy trình duy nhất chạy theo một định danh dùng chung, chạm tới mọi nơi lưu trữ. Data minimization tác động ngược dòng trước đó: chỉ truy hồi những trường mà một yêu cầu cụ thể thực sự cần vào ngữ cảnh, không mặc định đưa cả hồ sơ đầy đủ của khách hàng."
+      },
+      {
+        "h": "HIPAA kiểm soát mối quan hệ với nhà cung cấp, không chỉ đường truyền",
+        "p": "Một Business Associate Agreement phải được ký, và quan trọng là phải bao phủ đúng kênh triển khai cụ thể đang được dùng trước khi thông tin y tế được bảo vệ thật có thể chảy qua đó — TLS khi truyền là thực hành tốt nhưng trả lời một câu hỏi khác và không tự nó thiết lập được phép đó."
+      },
+      {
+        "h": "FedRAMP cấp phép cho một hệ thống và một ranh giới, không phải một model",
+        "p": "Một Authorization to Operate được cấp cho một hệ thống cụ thể hoạt động ở một mức tác động cụ thể bên trong một ranh giới đã xác định; khối lượng công việc phải chạy qua một nền tảng cloud tự nó đã có phép đó, và mọi tích hợp phía sau phải ở lại bên trong đúng ranh giới ấy. Giấy phép không tự chuyển sang một hệ thống khác chỉ vì nó tình cờ gọi cùng một model nền tảng."
+      },
+      {
+        "h": "Không cái nào trong ba khung được thoả mãn chỉ bằng một biện pháp bảo mật đơn lẻ",
+        "p": "Mã hoá khi truyền, một báo cáo SOC 2, hay một hợp đồng xử lý dữ liệu chung đều là những kiểm soát thật cho một rủi ro thật, nhưng không cái nào trong số đó là đúng cơ chế pháp lý cụ thể mà một quy định yêu cầu — một lượt chuyển dữ liệu xuyên biên giới vẫn cần Standard Contractual Clauses hoặc triển khai trong khu vực, bất kể kết nối tới nhà cung cấp được bảo mật tốt tới đâu."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "The same customer record touches three different regimes at once: a GDPR erasure request has to reach every store the data was copied into, a HIPAA integration only becomes lawful on the specific path a signed agreement actually covers, and a FedRAMP workload has to stay inside the boundary its authorization was granted for — none of the three is satisfied by encryption or an audit report alone.",
+      "vi": "Cùng một hồ sơ khách hàng chạm vào ba khung pháp lý khác nhau cùng lúc: một yêu cầu xoá dữ liệu theo GDPR phải chạm tới mọi nơi dữ liệu đã được sao chép tới, một tích hợp theo HIPAA chỉ hợp pháp trên đúng kênh mà một hợp đồng đã ký thực sự bao phủ, và một khối lượng công việc theo FedRAMP phải ở trong đúng ranh giới mà giấy phép của nó được cấp cho — không cái nào trong ba cái được thoả mãn chỉ bằng mã hoá hay một báo cáo audit."
+    },
+    "examples": [
+      {
+        "kind": "gdpr",
+        "en": "A GDPR erasure request has to clear the primary database, the RAG vector index and its cached embeddings, and the evaluation log exports — all keyed on one customer identifier — not just the row in the system of record.",
+        "vi": "Một yêu cầu xoá dữ liệu theo GDPR phải xoá sạch cơ sở dữ liệu chính, chỉ mục vector RAG cùng embedding đã cache, và các bản xuất log đánh giá — tất cả theo cùng một định danh khách hàng — chứ không chỉ dòng dữ liệu trong hệ thống được coi là bản gốc."
+      },
+      {
+        "kind": "hipaa/fedramp",
+        "en": "A signed Business Associate Agreement covers one specific Claude deployment path; routing real patient notes through a different, uncovered path is a violation even though the underlying model is the same one named in the agreement — the same logic is why a FedRAMP Authorization to Operate doesn't transfer to a different system just because it uses the same model.",
+        "vi": "Một Business Associate Agreement đã ký chỉ bao phủ đúng một kênh triển khai Claude cụ thể; định tuyến ghi chú bệnh nhân thật qua một kênh khác, chưa được bao phủ, là vi phạm dù model nền tảng vẫn là đúng cái được nêu trong hợp đồng — cùng logic đó lý giải vì sao một Authorization to Operate của FedRAMP không tự chuyển sang một hệ thống khác chỉ vì nó dùng cùng model."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Three regimes, three separate checks",
+        "vi": "Ba khung pháp lý, ba kiểm tra riêng"
+      },
+      "code": "# GDPR erasure: one workflow, every store, one identifier\nfor store in [primary_db, rag_index, embeddings_cache, log_exports]:\n    store.delete(customer_id=request.customer_id)\n\n# HIPAA: check the BAA covers THIS deployment path before real PHI flows\nassert deployment_path in baa.covered_paths, \"route PHI elsewhere\"\n\n# FedRAMP: workload must stay inside its authorized boundary\nassert cloud_offering.fedramp_authorized(level=REQUIRED_IMPACT_LEVEL)\nassert all(dst in authorization_boundary for dst in downstream_targets)"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 780 300\" role=\"img\" aria-label=\"A regulated personal-data flow branches into three regimes: GDPR requiring erasure and minimization across every store, HIPAA requiring a Business Associate Agreement that covers the exact deployment path, and FedRAMP requiring authorization of the system and its boundary, all converging on the same trap that encryption or an audit report alone is not the legal basis any of them require.\">\n<defs>\n<marker id=\"arw-regulatory-compliance\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n</defs>\n<text x=\"390\" y=\"22\" text-anchor=\"middle\" class=\"dg-title\">THREE REGIMES, THREE OBLIGATIONS</text>\n<rect x=\"290\" y=\"40\" width=\"200\" height=\"50\" rx=\"9\" class=\"dg-em\"/>\n<text x=\"390\" y=\"59\" text-anchor=\"middle\" class=\"dg-t\">Regulated personal</text>\n<text x=\"390\" y=\"75\" text-anchor=\"middle\" class=\"dg-t\">data flow</text>\n<path class=\"dg-arw\" d=\"M390,90 C390,120 140,120 140,150\" marker-end=\"url(#arw-regulatory-compliance)\"/>\n<path class=\"dg-arw\" d=\"M390,90 L390,150\" marker-end=\"url(#arw-regulatory-compliance)\"/>\n<path class=\"dg-arw\" d=\"M390,90 C390,120 640,120 640,150\" marker-end=\"url(#arw-regulatory-compliance)\"/>\n<rect x=\"40\" y=\"150\" width=\"200\" height=\"60\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"140\" y=\"174\" text-anchor=\"middle\" class=\"dg-t\">GDPR</text>\n<text x=\"140\" y=\"190\" text-anchor=\"middle\" class=\"dg-t\">erasure + minimization</text>\n<rect x=\"290\" y=\"150\" width=\"200\" height=\"60\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"390\" y=\"174\" text-anchor=\"middle\" class=\"dg-t\">HIPAA</text>\n<text x=\"390\" y=\"190\" text-anchor=\"middle\" class=\"dg-t\">BAA covers this exact path</text>\n<rect x=\"540\" y=\"150\" width=\"200\" height=\"60\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"640\" y=\"174\" text-anchor=\"middle\" class=\"dg-t\">FedRAMP</text>\n<text x=\"640\" y=\"190\" text-anchor=\"middle\" class=\"dg-t\">system + boundary, not model</text>\n<path class=\"dg-arw\" d=\"M140,210 C140,225 300,230 340,240\" marker-end=\"url(#arw-regulatory-compliance)\"/>\n<path class=\"dg-arw\" d=\"M390,210 L390,240\" marker-end=\"url(#arw-regulatory-compliance)\"/>\n<path class=\"dg-arw\" d=\"M640,210 C640,225 480,230 440,240\" marker-end=\"url(#arw-regulatory-compliance)\"/>\n<rect x=\"290\" y=\"240\" width=\"200\" height=\"50\" rx=\"9\" class=\"dg-em\"/>\n<text x=\"390\" y=\"259\" text-anchor=\"middle\" class=\"dg-t\">Common trap:</text>\n<text x=\"390\" y=\"275\" text-anchor=\"middle\" class=\"dg-t\">TLS/SOC 2 ≠ legal basis</text>\n</svg>",
+  "questionIds": [
+    "ccarp-109",
+    "ccarp-110",
+    "ccarp-111",
+    "ccarp-112",
+    "ccarp-113"
+  ],
+  "dgvi": {
+    "aria": "Một luồng dữ liệu cá nhân bị quản lý rẽ thành ba khung pháp lý: GDPR đòi xoá và tối thiểu hoá dữ liệu ở mọi nơi lưu trữ, HIPAA đòi một Business Associate Agreement bao phủ đúng kênh triển khai, và FedRAMP đòi cấp phép cho cả hệ thống lẫn ranh giới của nó — tất cả cùng gặp một cái bẫy chung: mã hoá hay một báo cáo audit không phải là cơ sở pháp lý mà bất kỳ khung nào trong ba khung này yêu cầu.",
+    "t": [
+      "BA KHUNG PHÁP LÝ, BA NGHĨA VỤ",
+      "Dữ liệu cá nhân",
+      "được quản lý",
+      "GDPR",
+      "xoá + tối thiểu hoá",
+      "HIPAA",
+      "BAA bao phủ đúng kênh này",
+      "FedRAMP",
+      "hệ thống + ranh giới, khác model",
+      "Bẫy chung:",
+      "TLS/SOC 2 ≠ cơ sở pháp lý"
+    ]
+  }
+}

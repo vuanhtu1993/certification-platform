@@ -1,0 +1,112 @@
+{
+  "cert": "ccdv",
+  "domain": 7,
+  "task": "7.2",
+  "status": "ready",
+  "slug": "guardrail-layering",
+  "domainLabel": {
+    "en": "Security and Safety",
+    "vi": "Bảo mật và an toàn"
+  },
+  "objective": {
+    "en": "Guardrails & Deployment",
+    "vi": "Guardrail & triển khai"
+  },
+  "weight": "2.3%",
+  "title": {
+    "en": "Guardrail layering & least privilege",
+    "vi": "Xếp lớp guardrail và least privilege"
+  },
+  "lead": {
+    "en": "Once Task 7.1 draws the line between trusted and untrusted content, this task asks a harder question: what happens when one layer of defense — a system-prompt refusal, a single broad credential — is the only thing standing between a clever bypass and a real action?",
+    "vi": "Sau khi Task 7.1 vẽ ranh giới giữa nội dung đáng tin và không đáng tin, task này hỏi một câu khó hơn: chuyện gì xảy ra khi chỉ một lớp phòng thủ duy nhất — một câu từ chối trong system prompt, một credential rộng duy nhất — đứng giữa một cách vượt qua khéo léo và một hành động thật sự?"
+  },
+  "guideQuote": "Safe and responsible deployment practices (content policy, guardrail layering) and secure-by-design principles (privacy, identity and access management, least privilege).",
+  "mechanism": {
+    "en": [
+      {
+        "h": "One control is one point of failure",
+        "p": "A single system-prompt instruction such as \"refuse harmful requests\" is one line the model can be talked past by a creatively worded message. Once that line fails, nothing else is there to catch the request."
+      },
+      {
+        "h": "Guardrail layering keeps a bypass from being total",
+        "p": "Independent layers — an input classifier that screens a request before Claude ever sees it, and an output check that reviews Claude's reply before it reaches the user — mean a single successful bypass still leaves another, unrelated layer in place. Each layer has to be genuinely independent of the others, or they all fail together."
+      },
+      {
+        "h": "Least privilege scopes what a tool can even do",
+        "p": "A credential or tool should carry only the access its task actually needs — read-only on one table, not read/write across an entire warehouse. Scoped that way, the agent cannot exceed its access no matter what it is asked or tricked into doing, which is a stronger guarantee than any instruction."
+      },
+      {
+        "h": "Identity and access management decide who gets which layer",
+        "p": "Safe deployment also means deciding, ahead of time, which roles or services are allowed to reach which capability at all — so a guardrail is not the only thing standing between a request and a sensitive action; the access itself was never granted in the first place."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Một biện pháp duy nhất là một điểm hỏng duy nhất",
+        "p": "Một chỉ dẫn duy nhất trong system prompt kiểu \"từ chối yêu cầu có hại\" chỉ là một dòng mà model có thể bị dụ vượt qua bằng một tin nhắn diễn đạt khéo léo. Một khi dòng đó hỏng, không còn gì khác chặn lại yêu cầu."
+      },
+      {
+        "h": "Guardrail layering khiến một lần vượt qua không phải là tất cả",
+        "p": "Các lớp độc lập — một bộ phân loại kiểm tra yêu cầu trước khi Claude thấy nó, và một bước kiểm tra đầu ra trước khi trả về người dùng — nghĩa là một lần vượt qua thành công vẫn còn một lớp khác, không liên quan, đứng chặn lại. Mỗi lớp phải thực sự độc lập với các lớp còn lại, nếu không tất cả sẽ hỏng cùng lúc."
+      },
+      {
+        "h": "Least privilege giới hạn ngay cả việc tool có thể làm gì",
+        "p": "Một credential hay tool chỉ nên mang đúng quyền tác vụ đó thật sự cần — chỉ đọc trên một bảng, không phải đọc/ghi trên cả kho dữ liệu. Giới hạn theo cách đó, agent không thể vượt quá quyền của nó dù bị yêu cầu hay bị lừa làm gì đi nữa, đây là một đảm bảo mạnh hơn bất kỳ chỉ dẫn nào."
+      },
+      {
+        "h": "Identity và access management quyết định ai được chạm lớp nào",
+        "p": "Triển khai an toàn còn có nghĩa là quyết định từ trước vai trò hay dịch vụ nào được phép chạm tới năng lực nào — để một guardrail không phải thứ duy nhất đứng giữa một yêu cầu và một hành động nhạy cảm; quyền truy cập đó ngay từ đầu đã chưa từng được cấp."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "A request passes through classifier, model, and output check in sequence — three independent layers, not one — while the tool it may eventually call is already scoped down to the least access its task needs.",
+      "vi": "Một yêu cầu đi qua bộ phân loại, model, rồi bước kiểm tra đầu ra theo trình tự — ba lớp độc lập, không phải một — trong khi tool nó có thể gọi cuối cùng đã được giới hạn sẵn xuống mức quyền thấp nhất mà tác vụ cần."
+    },
+    "examples": [
+      {
+        "kind": "single-layer",
+        "en": "A chatbot's only safety measure is one system-prompt line refusing harmful content. Red-teaming finds several phrasings that get past it — and once past, nothing else stands in the way.",
+        "vi": "Biện pháp an toàn duy nhất của một chatbot là một dòng system prompt từ chối nội dung có hại. Red-team tìm được vài cách diễn đạt vượt qua được nó — và một khi đã qua, không còn gì cản lại."
+      },
+      {
+        "kind": "layered",
+        "en": "The same chatbot adds an input classifier ahead of Claude and an output check behind it, plus a database tool scoped to read-only on one table instead of the whole warehouse. One bypassed layer no longer means one exposed system.",
+        "vi": "Cùng chatbot đó thêm một bộ phân loại đầu vào trước Claude và một bước kiểm tra đầu ra sau đó, cộng một tool database bị giới hạn chỉ đọc trên một bảng thay vì cả kho dữ liệu. Vượt qua một lớp giờ không còn đồng nghĩa với lộ cả hệ thống."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Layering independent guardrails around one instruction",
+        "vi": "Xếp các guardrail độc lập quanh một chỉ dẫn duy nhất"
+      },
+      "code": "# One instruction alone is one point of failure\nsystem = \"Refuse requests for illegal or harmful content.\"  # not enough alone\n\n# Layer 1: classify before Claude ever sees the request\nif input_classifier(user_message).is_risky:\n    return refuse(\"blocked by policy\")\n\n# Layer 2: Claude responds, scoped to least-privilege tools\nresponse = call_claude(system=system, tools=[read_only_products_tool])\n\n# Layer 3: check the output before it reaches the user\nif output_check(response.text).is_risky:\n    return refuse(\"blocked by policy\")"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 820 195\" role=\"img\" aria-label=\"A user request passes through an input classifier, Claude using least-privilege scoped tools, and an output check; the output check then routes low-risk replies straight to the user and routes high-risk ones to human approval.\">\n<defs>\n<marker id=\"arw-guardrail-layering\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n</defs>\n<rect x=\"20\" y=\"30\" width=\"140\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"90\" y=\"59\" text-anchor=\"middle\" class=\"dg-t\">User request</text>\n<rect x=\"210\" y=\"20\" width=\"170\" height=\"70\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"295\" y=\"49\" text-anchor=\"middle\" class=\"dg-t\">Input classifier</text>\n<text x=\"295\" y=\"65\" text-anchor=\"middle\" class=\"dg-t\">screens before Claude</text>\n<rect x=\"430\" y=\"30\" width=\"170\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"515\" y=\"51\" text-anchor=\"middle\" class=\"dg-t\">Claude + scoped tools</text>\n<text x=\"515\" y=\"67\" text-anchor=\"middle\" class=\"dg-lbl\">least privilege</text>\n<rect x=\"650\" y=\"20\" width=\"150\" height=\"70\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"725\" y=\"49\" text-anchor=\"middle\" class=\"dg-t\">Output check</text>\n<text x=\"725\" y=\"65\" text-anchor=\"middle\" class=\"dg-t\">reviews before reply</text>\n<rect x=\"430\" y=\"125\" width=\"170\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"515\" y=\"146\" text-anchor=\"middle\" class=\"dg-t\">High risk →</text>\n<text x=\"515\" y=\"162\" text-anchor=\"middle\" class=\"dg-t\">human approval</text>\n<rect x=\"620\" y=\"125\" width=\"190\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"715\" y=\"146\" text-anchor=\"middle\" class=\"dg-t\">Low risk →</text>\n<text x=\"715\" y=\"162\" text-anchor=\"middle\" class=\"dg-t\">reply sent</text>\n<path class=\"dg-arw\" d=\"M160,55 L210,55\" marker-end=\"url(#arw-guardrail-layering)\"/>\n<path class=\"dg-arw\" d=\"M380,55 L430,55\" marker-end=\"url(#arw-guardrail-layering)\"/>\n<path class=\"dg-arw\" d=\"M600,55 L650,55\" marker-end=\"url(#arw-guardrail-layering)\"/>\n<path class=\"dg-arw\" d=\"M650,90 L560,90 L560,125\" marker-end=\"url(#arw-guardrail-layering)\"/>\n<text x=\"515\" y=\"107\" text-anchor=\"middle\" class=\"dg-lbl\">high risk</text>\n<path class=\"dg-arw\" d=\"M725,90 L715,125\" marker-end=\"url(#arw-guardrail-layering)\"/>\n<text x=\"725\" y=\"110\" text-anchor=\"start\" class=\"dg-lbl\">low risk</text>\n</svg>",
+  "questionIds": [
+    "ccdv-128",
+    "ccdv-129",
+    "ccdv-130"
+  ],
+  "dgvi": {
+    "aria": "Một yêu cầu người dùng đi qua một bộ phân loại đầu vào, Claude dùng các tool bị giới hạn ở quyền tối thiểu, và một bước kiểm tra đầu ra; bước kiểm tra đầu ra sau đó chuyển thẳng câu trả lời rủi ro thấp cho người dùng và chuyển câu trả lời rủi ro cao cho con người duyệt.",
+    "t": [
+      "Yêu cầu từ user",
+      "Bộ phân loại đầu vào",
+      "sàng lọc trước Claude",
+      "Claude + tool giới hạn",
+      "quyền tối thiểu",
+      "Kiểm tra đầu ra",
+      "review trước khi trả lời",
+      "Rủi ro cao →",
+      "con người duyệt",
+      "Rủi ro thấp →",
+      "gửi trả lời",
+      "rủi ro cao",
+      "risk thấp"
+    ]
+  }
+}

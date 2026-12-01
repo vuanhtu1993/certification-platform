@@ -1,0 +1,278 @@
+{
+  "cert": "ccarf",
+  "domain": 2,
+  "task": "2.2",
+  "status": "ready",
+  "slug": "mcp-error-responses",
+  "domainLabel": {
+    "en": "Tool Design & MCP Integration",
+    "vi": "Thiết kế tool và tích hợp MCP"
+  },
+  "objective": {
+    "en": "Error handling",
+    "vi": "Xử lý lỗi"
+  },
+  "weight": "18%",
+  "title": {
+    "en": "Structured tool errors",
+    "vi": "Lỗi tool có cấu trúc"
+  },
+  "lead": {
+    "en": "Two searches each return zero records. One ran to completion, and the other was denied access. What can the agent tell its customer in each case?",
+    "vi": "Hai lượt tìm kiếm đều trả về 0 bản ghi. Một lượt đã chạy xong, còn lượt kia bị từ chối quyền truy cập. Trong mỗi trường hợp, agent có thể nói gì với khách hàng?"
+  },
+  "guideQuote": "The MCP isError flag pattern for communicating tool failures back to the agent. The distinction between transient errors (timeouts, service unavailability), validation errors (invalid input), business errors (policy violations), and permission errors. Why uniform error responses (generic \"Operation failed\") prevent the agent from making appropriate recovery decisions. The difference between retryable and non-retryable errors, and how returning structured metadata prevents wasted retry attempts.",
+  "examScope": {
+    "knowledge": {
+      "en": [
+        "The MCP isError flag pattern for communicating tool failures back to the agent",
+        "The distinction between transient errors (timeouts, service unavailability), validation errors (invalid input), business errors (policy violations), and permission errors",
+        "Why uniform error responses (generic \"Operation failed\") prevent the agent from making appropriate recovery decisions",
+        "The difference between retryable and non-retryable errors, and how returning structured metadata prevents wasted retry attempts"
+      ],
+      "vi": [
+        "Mẫu cờ isError trong MCP để truyền đạt trạng thái lỗi của tool ngược về cho agent",
+        "Sự khác biệt giữa transient error (timeout, dịch vụ tạm gián đoạn), validation error (đầu vào không hợp lệ), business error (vi phạm chính sách) và permission error (lỗi phân quyền)",
+        "Tại sao phản hồi lỗi đồng nhất kiểu chung chung (như \"Operation failed\") khiến agent không thể đưa ra quyết định phục hồi phù hợp",
+        "Sự khác biệt giữa lỗi có thể thử lại (retryable) và lỗi không thể thử lại (non-retryable), cùng cách trả về metadata có cấu trúc giúp tránh các lượt thử lại lãng phí"
+      ]
+    },
+    "skills": {
+      "en": [
+        "Returning structured error metadata including errorCategory (transient/validation/permission), isRetryable boolean, and human-readable descriptions",
+        "Including retriable: false flags and customer-friendly explanations for business rule violations so the agent can communicate appropriately",
+        "Implementing local error recovery within subagents for transient failures, propagating to the coordinator only errors that cannot be resolved locally along with partial results and what was attempted",
+        "Distinguishing between access failures (needing retry decisions) and valid empty results (representing successful queries with no matches)"
+      ],
+      "vi": [
+        "Trả về metadata lỗi có cấu trúc gồm errorCategory (transient/validation/permission), giá trị boolean isRetryable và phần mô tả dễ đọc cho con người",
+        "Đính kèm cờ retriable: false và lời giải thích thân thiện với khách hàng cho các trường hợp vi phạm quy tắc nghiệp vụ để agent truyền đạt phù hợp",
+        "Triển khai cơ chế tự phục hồi cục bộ bên trong subagent đối với lỗi tạm thời, chỉ chuyển lên coordinator những lỗi không xử lý được tại chỗ kèm kết quả từng phần và các bước đã thử",
+        "Phân biệt giữa lỗi truy cập (cần quyết định có thử lại hay không) và kết quả rỗng hợp lệ (truy vấn chạy thành công nhưng không có bản ghi khớp)"
+      ]
+    }
+  },
+  "mechanism": {
+    "en": [
+      {
+        "h": "Signal tool errors accurately (`isError` in MCP vs `is_error` in Messages API)",
+        "p": "An MCP tool result uses `isError` in TypeScript. The Python Agent SDK handler returns `is_error`. In the Messages API, send the error in a user message as a `tool_result` with `is_error` and the matching `tool_use_id`. The in-process SDK server catches handler exceptions and keeps the loop running. Catching the exception yourself lets you explain which request failed.",
+        "syntax": "python",
+        "code": "# A Python Agent SDK handler can return this error.\nmessage = \"Cannot read the archive with the current account.\"\nsdk_error = {\"is_error\": True, \"content\": [{\"type\": \"text\", \"text\": message}]}\n# In a Messages API client, use the ID from Claude's tool_use block.\ndef error_for_messages(tool_use_id):\n    return {\"type\": \"tool_result\", \"tool_use_id\": tool_use_id,\n            \"is_error\": True, \"content\": message}"
+      },
+      {
+        "h": "Return structured error metadata (`errorCategory`, `isRetryable`) to guide recovery",
+        "p": "In the exam pattern, the application defines `errorCategory`, `isRetryable` and `description` and serializes them inside the result’s text content. A timeout during a read can justify another attempt. An invalid order ID needs a corrected input, a refund above the approval limit needs policy review, and a missing permission needs authorized access. A single “Operation failed” hides those distinctions.",
+        "syntax": "python",
+        "code": "import json\ndef failure(category, retryable, description):\n    detail = {\"errorCategory\": category, \"isRetryable\": retryable,\n              \"description\": description}\n    return {\"is_error\": True, \"content\": [{\"type\": \"text\", \"text\": json.dumps(detail)}]}\n\ntimeout = failure(\"transient\", True, \"Archive lookup timed out.\")\nbad_id = failure(\"validation\", False, \"Supply the numeric order ID.\")\nlimit = failure(\"business\", False, \"This refund needs approval above $500.\")\ndenied = failure(\"permission\", False, \"Your account cannot read the archive.\")"
+      },
+      {
+        "h": "Translate non-retryable business errors into customer-facing explanations",
+        "p": "Suppose a refunds service returns `retriable: false` for requests above its $500 automatic approval limit. In this exam scenario the handler maps that application field to `isRetryable` in its own payload. Its description should tell the customer how the limit affects their $600 request and offer the review route. Repeating the same request cannot change the policy.",
+        "syntax": "python",
+        "code": "# The policy service uses its own spelling for retry eligibility.\npolicy = {\"retriable\": False, \"limit\": 500}\ncustomer_message = (\n    f\"Your $600 refund is above our ${policy['limit']} automatic approval limit. \"\n    \"Would you like me to send it for review?\"\n)\nresult = failure(\"business\", policy[\"retriable\"], customer_message)"
+      },
+      {
+        "h": "Handle transient errors locally in subagents and escalate with partial results",
+        "p": "For a read-only archive search, give the subagent one initial attempt and one local retry. If the second attempt succeeds, it returns the records normally. If both time out, it reports the archive, each attempt and the unresolved error to the coordinator alongside any records already found elsewhere. The coordinator can then use the partial results or seek another source.",
+        "syntax": "python",
+        "code": "def archive_report(read_archive, partial):\n    attempts = []\n    for number in (1, 2):\n        try:\n            return {\"records\": partial + read_archive(), \"complete\": True}\n        except TimeoutError as exc:\n            attempts.append({\"source\": \"archive\", \"attempt\": number, \"error\": str(exc)})\n    return {\"partialResults\": partial, \"attempts\": attempts,\n            \"remainingError\": attempts[-1][\"error\"], \"complete\": False}"
+      },
+      {
+        "h": "Distinguish access failures from valid empty query results",
+        "p": "Two lookups for order 88213 each deliver zero records. In case A the query completed and found no match. In case B an access check prevented the query from running. Before looking at the worked example, decide which result supports a statement about matching orders, which needs an access decision and whether repeating either request unchanged would help.",
+        "syntax": "json",
+        "code": "[\n  {\"case\": \"A\", \"result\": {\"isError\": false, \"content\": [\n    {\"type\": \"text\", \"text\": \"Order lookup completed. Zero orders matched 88213.\"}\n  ]}},\n  {\"case\": \"B\", \"result\": {\"isError\": true, \"content\": [\n    {\"type\": \"text\", \"text\": \"Access denied. Order lookup was not run.\"}\n  ]}}\n]"
+      }
+    ],
+    "vi": [
+      {
+        "h": "Báo lỗi tool đúng giao diện (`isError` trong MCP vs `is_error` trong Messages API)",
+        "p": "Trong TypeScript, kết quả của MCP tool dùng `isError`. Handler của Python Agent SDK trả về `is_error`. Với Messages API, hãy gửi `tool_result` trong một user message, đặt `is_error` và dùng đúng `tool_use_id` của lượt gọi. MCP server chạy trong tiến trình SDK bắt exception của handler và vòng lặp tiếp tục. Nếu tự bắt exception, bạn có thể giải thích yêu cầu nào đã thất bại.",
+        "syntax": "python",
+        "code": "# A Python Agent SDK handler can return this error.\nmessage = \"Cannot read the archive with the current account.\"\nsdk_error = {\"is_error\": True, \"content\": [{\"type\": \"text\", \"text\": message}]}\n# In a Messages API client, use the ID from Claude's tool_use block.\ndef error_for_messages(tool_use_id):\n    return {\"type\": \"tool_result\", \"tool_use_id\": tool_use_id,\n            \"is_error\": True, \"content\": message}"
+      },
+      {
+        "h": "Trả metadata lỗi có cấu trúc (`errorCategory`, `isRetryable`) để định hướng phục hồi",
+        "p": "Theo mẫu của đề thi, ứng dụng định nghĩa `errorCategory`, `isRetryable` và `description`, rồi mã hóa chúng thành chuỗi JSON trong phần text của kết quả. Có thể thử đọc lại sau timeout. ID đơn hàng sai cần sửa đầu vào, khoản hoàn vượt hạn mức cần xét duyệt, còn thiếu quyền thì cần có quyền truy cập phù hợp. Thông báo “Operation failed” che mất những khác biệt đó.",
+        "syntax": "python",
+        "code": "import json\ndef failure(category, retryable, description):\n    detail = {\"errorCategory\": category, \"isRetryable\": retryable,\n              \"description\": description}\n    return {\"is_error\": True, \"content\": [{\"type\": \"text\", \"text\": json.dumps(detail)}]}\n\ntimeout = failure(\"transient\", True, \"Archive lookup timed out.\")\nbad_id = failure(\"validation\", False, \"Supply the numeric order ID.\")\nlimit = failure(\"business\", False, \"This refund needs approval above $500.\")\ndenied = failure(\"permission\", False, \"Your account cannot read the archive.\")"
+      },
+      {
+        "h": "Chuyển lỗi chính sách không retry được thành giải thích rõ cho khách",
+        "p": "Giả sử dịch vụ hoàn tiền trả về `retriable: false` cho yêu cầu vượt hạn mức duyệt tự động $500. Trong tình huống của đề thi, handler chuyển giá trị này sang trường `isRetryable` trong payload của ứng dụng. Phần mô tả cần giải thích hạn mức ảnh hưởng thế nào đến khoản hoàn $600 của khách và đề nghị gửi xét duyệt. Gửi lại yêu cầu cũ không làm thay đổi chính sách.",
+        "syntax": "python",
+        "code": "# The policy service uses its own spelling for retry eligibility.\npolicy = {\"retriable\": False, \"limit\": 500}\ncustomer_message = (\n    f\"Your $600 refund is above our ${policy['limit']} automatic approval limit. \"\n    \"Would you like me to send it for review?\"\n)\nresult = failure(\"business\", policy[\"retriable\"], customer_message)"
+      },
+      {
+        "h": "Tự xử lý lỗi tạm thời tại subagent và chuyển phần chưa xong kèm kết quả một phần",
+        "p": "Khi tra cứu kho lưu trữ, subagent được gọi lần đầu và thử lại tại chỗ thêm một lần. Nếu lần thứ hai thành công, nó trả về các bản ghi như bình thường. Nếu cả hai lần đều timeout, nó báo cho coordinator biết đã tra kho nào, kết quả mỗi lần thử, lỗi còn lại và bản ghi đã thu được ở nguồn khác. Coordinator có thể dùng phần dữ liệu đó hoặc tìm nguồn thay thế.",
+        "syntax": "python",
+        "code": "def archive_report(read_archive, partial):\n    attempts = []\n    for number in (1, 2):\n        try:\n            return {\"records\": partial + read_archive(), \"complete\": True}\n        except TimeoutError as exc:\n            attempts.append({\"source\": \"archive\", \"attempt\": number, \"error\": str(exc)})\n    return {\"partialResults\": partial, \"attempts\": attempts,\n            \"remainingError\": attempts[-1][\"error\"], \"complete\": False}"
+      },
+      {
+        "h": "Phân biệt lỗi truy cập với kết quả truy vấn rỗng hợp lệ",
+        "p": "Hai lượt tra đơn 88213 đều trả về 0 bản ghi. Ở ca A, truy vấn chạy xong và không tìm thấy đơn phù hợp. Ở ca B, bước kiểm tra quyền chặn truy vấn trước khi chạy. Trước khi xem lời giải, hãy xác định ca nào cho phép kết luận về đơn khớp, ca nào cần xử lý quyền và việc lặp lại nguyên yêu cầu có ích hay không.",
+        "syntax": "json",
+        "code": "[\n  {\"case\": \"A\", \"result\": {\"isError\": false, \"content\": [\n    {\"type\": \"text\", \"text\": \"Order lookup completed. Zero orders matched 88213.\"}\n  ]}},\n  {\"case\": \"B\", \"result\": {\"isError\": true, \"content\": [\n    {\"type\": \"text\", \"text\": \"Access denied. Order lookup was not run.\"}\n  ]}}\n]"
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "Run the Python example twice through the same subagent function. Compare what the coordinator receives after two timeouts with what it receives when the second read succeeds.",
+      "vi": "Ví dụ Python gọi cùng một hàm subagent cho hai tình huống. Hãy so sánh dữ liệu coordinator nhận được khi cả hai lần đều timeout với dữ liệu nhận được khi lần đọc thứ hai thành công."
+    },
+    "docFigures": [
+      {
+        "src": "https://res.cloudinary.com/dv3vzmogk/image/upload/v1796012428/aha-mind/docs-crawler/code.claude.com/agent-loop-diagram_q1yvfm.svg",
+        "alt": "Diagram of the agent loop: your prompt enters the agentic loop, where Claude evaluates and either requests tool calls, whose results feed back into another evaluation, or returns the final answer",
+        "caption": {
+          "en": "Follow the tool result back to Claude. A handler can use that return path to describe the failure, so Claude has evidence for its next decision.",
+          "vi": "Theo mũi tên trả kết quả tool về Claude. Handler có thể gửi mô tả lỗi theo đường này để Claude có căn cứ chọn bước tiếp theo."
+        },
+        "doc": "code.claude.com/docs/en/agent-sdk/agent-loop.md#L13"
+      }
+    ],
+    "examples": [
+      {
+        "kind": "uniform",
+        "en": "A timeout and a $600 refund rejection both return “Operation failed”. The agent resubmits the refund twice and the customer still has no explanation.",
+        "vi": "Timeout và yêu cầu hoàn $600 bị từ chối đều chỉ trả về “Operation failed”. Agent gửi lại yêu cầu hoàn tiền hai lần mà khách vẫn chưa biết vì sao."
+      },
+      {
+        "kind": "structured",
+        "en": "For that refund the application returns `business` with `isRetryable: false`. The agent tells the customer, “Your $600 refund is above our $500 automatic approval limit. Would you like me to send it for review?”",
+        "vi": "Với khoản hoàn tiền đó, ứng dụng trả về `business` và `isRetryable: false`. Agent báo khách: “Khoản hoàn $600 vượt hạn mức duyệt tự động $500. Anh/chị có muốn tôi gửi yêu cầu xét duyệt không?”"
+      },
+      {
+        "kind": "access failure hidden",
+        "en": "An order screen treats both zero-record cases as “Order 88213 does not exist.” For case B the user now believes the archive was searched, even though the account had no access.",
+        "vi": "Màn hình đơn hàng kết luận “Đơn 88213 không tồn tại” cho cả hai trường hợp có 0 bản ghi. Ở ca B, người dùng tưởng hệ thống đã tìm trong kho lưu trữ dù tài khoản thiếu quyền."
+      },
+      {
+        "kind": "valid empty / permission",
+        "en": "For A, report “No orders matched 88213 in this search” and finish the lookup. For B, mark a permission failure and ask for authorized access or an authorized lookup. Repeating either unchanged adds no evidence.",
+        "vi": "Với A, báo “Không có đơn nào khớp 88213 trong lần tìm này” rồi kết thúc tra cứu. Với B, báo lỗi quyền và yêu cầu cấp quyền phù hợp hoặc nhờ người có quyền tra cứu. Lặp lại nguyên yêu cầu trong hai trường hợp đều không cung cấp thêm thông tin."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Run two archive lookups with a two-attempt budget",
+        "vi": "Chạy hai tình huống tra kho, mỗi tình huống tối đa hai lần gọi"
+      },
+      "syntax": "python",
+      "code": "def archive_report(read_archive, partial):\n    attempts = []\n    for number in (1, 2):\n        try:\n            return {\"records\": partial + read_archive(), \"complete\": True}\n        except TimeoutError as exc:\n            attempts.append({\"source\": \"archive\", \"attempt\": number, \"error\": str(exc)})\n    return {\"partialResults\": partial, \"attempts\": attempts,\n            \"remainingError\": attempts[-1][\"error\"], \"complete\": False}\n\n# The live index already returned this order before the archive search.\npartial = [\"order-88213 (live index)\"]\ndef archive_offline():\n    raise TimeoutError(\"Archive lookup timed out.\")\n\nprint(archive_report(archive_offline, partial))\n\n# This run recovers on the second read and never sends an error report.\nreplies = iter([TimeoutError(\"Archive lookup timed out.\"), [\"receipt-10 (archive)\"]])\ndef archive_recovers():\n    reply = next(replies)\n    if isinstance(reply, TimeoutError):\n        raise reply\n    return reply\n\nprint(archive_report(archive_recovers, partial))"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 -40 780 260\" role=\"img\" aria-label=\"A failed archive read returns the MCP error flag with application details. The subagent retries a transient failure within its budget, then hands off the unresolved work.\">\n<defs>\n<marker id=\"arw-mcp-error-responses\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n</defs>\n<rect x=\"20\" y=\"85\" width=\"150\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"95\" y=\"105\" text-anchor=\"middle\" class=\"dg-t\">MCP tool call</text>\n<text x=\"95\" y=\"121\" text-anchor=\"middle\" class=\"dg-lbl\">read_archive(...)</text>\n<rect x=\"186\" y=\"50\" width=\"254\" height=\"120\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"313\" y=\"74\" text-anchor=\"middle\" class=\"dg-t\">Result + application payload</text>\n<text x=\"313\" y=\"94\" text-anchor=\"middle\" class=\"dg-lbl\">isError: true / false</text>\n<text x=\"313\" y=\"110\" text-anchor=\"middle\" class=\"dg-lbl\">errorCategory: transient /</text>\n<text x=\"313\" y=\"126\" text-anchor=\"middle\" class=\"dg-lbl\">validation / business / permission</text>\n<text x=\"313\" y=\"142\" text-anchor=\"middle\" class=\"dg-lbl\">isRetryable + description</text>\n<rect x=\"456\" y=\"85\" width=\"140\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"526\" y=\"105\" text-anchor=\"middle\" class=\"dg-t\">Agent decision</text>\n<text x=\"526\" y=\"121\" text-anchor=\"middle\" class=\"dg-lbl\">read the metadata</text>\n<rect x=\"612\" y=\"20\" width=\"130\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"677\" y=\"40\" text-anchor=\"middle\" class=\"dg-t\">RETRY</text>\n<text x=\"677\" y=\"56\" text-anchor=\"middle\" class=\"dg-lbl\">transient, local</text>\n<rect x=\"612\" y=\"150\" width=\"154\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"689\" y=\"170\" text-anchor=\"middle\" class=\"dg-t\">REPORT</text>\n<text x=\"689\" y=\"186\" text-anchor=\"middle\" class=\"dg-lbl\">budget exhausted</text>\n<path class=\"dg-arw\" d=\"M170,110 L186,110\" marker-end=\"url(#arw-mcp-error-responses)\"/>\n<path class=\"dg-arw\" d=\"M440,110 L456,110\" marker-end=\"url(#arw-mcp-error-responses)\"/>\n<path class=\"dg-arw\" d=\"M596,98 L612,45\" marker-end=\"url(#arw-mcp-error-responses)\"/>\n<path class=\"dg-arw\" d=\"M596,122 L612,165\" marker-end=\"url(#arw-mcp-error-responses)\"/>\n<path class=\"dg-arw\" style=\"stroke-dasharray:4 5\" d=\"M612,55 C 500,-10 220,-10 100,85\" marker-end=\"url(#arw-mcp-error-responses)\"/>\n<text x=\"380\" y=\"-16\" text-anchor=\"middle\" class=\"dg-lbl\">retry locally, bounded —</text>\n<text x=\"380\" y=\"-2\" text-anchor=\"middle\" class=\"dg-lbl\">propagate only if still failing</text>\n</svg>",
+  "questionIds": [
+    "cca2-019",
+    "cca2-020"
+  ],
+  "dgvi": {
+    "aria": "Lượt đọc kho bị lỗi trả về cờ lỗi MCP cùng thông tin của ứng dụng. Subagent thử lại lỗi tạm thời trong giới hạn rồi báo phần chưa xử lý được.",
+    "t": [
+      "Lệnh gọi tool MCP",
+      "read_archive(...)",
+      "Kết quả + payload ứng dụng",
+      "isError: true / false",
+      "errorCategory: transient /",
+      "validation / business / permission",
+      "isRetryable + description",
+      "Agent quyết định",
+      "đọc metadata",
+      "THỬ LẠI",
+      "transient, tại chỗ",
+      "BÁO LẠI",
+      "hết lượt thử",
+      "thử lại tại chỗ, có giới hạn —",
+      "chỉ lan lên nếu vẫn lỗi"
+    ]
+  },
+  "coverage": [
+    {
+      "id": "K1",
+      "where": [
+        "mechanism.0"
+      ]
+    },
+    {
+      "id": "K2",
+      "where": [
+        "mechanism.1",
+        "demo.examples.1"
+      ]
+    },
+    {
+      "id": "K3",
+      "where": [
+        "mechanism.1",
+        "demo.examples.0",
+        "demo.examples.1"
+      ]
+    },
+    {
+      "id": "K4",
+      "where": [
+        "mechanism.1",
+        "mechanism.3",
+        "demo.prompt"
+      ]
+    },
+    {
+      "id": "S1",
+      "where": [
+        "mechanism.1"
+      ]
+    },
+    {
+      "id": "S2",
+      "where": [
+        "mechanism.2",
+        "demo.examples.1"
+      ]
+    },
+    {
+      "id": "S3",
+      "where": [
+        "mechanism.3",
+        "demo.prompt"
+      ]
+    },
+    {
+      "id": "S4",
+      "where": [
+        "mechanism.4",
+        "demo.examples.2",
+        "demo.examples.3"
+      ]
+    }
+  ],
+  "refs": [
+    {
+      "t": {
+        "en": "Agent SDK handler errors",
+        "vi": "Cách Agent SDK xử lý lỗi của handler"
+      },
+      "u": "https://code.claude.com/docs/en/agent-sdk/custom-tools",
+      "doc": "code.claude.com/docs/en/agent-sdk/custom-tools.md#L132-L145"
+    },
+    {
+      "t": {
+        "en": "Messages API tool results and retry limits",
+        "vi": "Kết quả tool và giới hạn thử lại trong Messages API"
+      },
+      "u": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls",
+      "doc": "platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls.md#L23-L51"
+    },
+    {
+      "t": {
+        "en": "The Agent SDK evaluation loop",
+        "vi": "Vòng lặp đánh giá của Agent SDK"
+      },
+      "u": "https://code.claude.com/docs/en/agent-sdk/agent-loop",
+      "doc": "code.claude.com/docs/en/agent-sdk/agent-loop.md#L9-L13"
+    }
+  ]
+}

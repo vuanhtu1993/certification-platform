@@ -1,0 +1,108 @@
+{
+  "cert": "ccao",
+  "domain": 4,
+  "task": "4.3",
+  "status": "ready",
+  "slug": "solution-design-iteration",
+  "domainLabel": {
+    "en": "Workflow Integration and Solution Design",
+    "vi": "Tích hợp quy trình và thiết kế giải pháp"
+  },
+  "objective": {
+    "en": "Solution iteration",
+    "vi": "Thiết kế & lặp giải pháp"
+  },
+  "weight": "16%",
+  "title": {
+    "en": "Draft, pilot, refine",
+    "vi": "Nháp, thử nghiệm, tinh chỉnh"
+  },
+  "lead": {
+    "en": "Claude's first draft of a checklist or a policy is a starting point, not a finished answer — the real work is testing it against reality and feeding what you learn back in.",
+    "vi": "Bản nháp đầu tiên của Claude cho một checklist hay một chính sách chỉ là điểm khởi đầu, không phải câu trả lời cuối — việc thật sự nằm ở chỗ thử nghiệm nó với thực tế rồi đưa những gì học được quay lại."
+  },
+  "guideQuote": "Use Claude to support solution design, development, and iteration",
+  "mechanism": {
+    "en": [
+      {
+        "h": "A first draft is meant to be tested, not published",
+        "p": "When Claude drafts a first version of a checklist, a policy, or a process, publishing it immediately skips the check that matters: whether it actually fits how your organization works. A draft's job is to give you something concrete to test against reality, not to be the final answer."
+      },
+      {
+        "h": "Compare the draft against how things really work",
+        "p": "Reading the draft against your organization's actual steps and systems, then telling Claude specifically what's missing or doesn't apply, is what moves a generic draft toward something usable — each revision gets closer to fitting, instead of staying a best-practice template."
+      },
+      {
+        "h": "Pilot small before rolling out wide",
+        "p": "Testing a new draft process with one team or one workshop before a company-wide rollout produces real signal — what actually broke, what actually worked — that no amount of re-reading the draft on paper can substitute for."
+      },
+      {
+        "h": "Feed back the specific finding, not a vague complaint",
+        "p": "When a pilot surfaces a concrete problem — a one-hour response target that's unrealistic given current staffing — the effective move is telling Claude that exact finding and asking it to revise just that piece, using the pilot result and the real constraint as input, instead of discarding the whole draft or tightening the number blindly."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Bản nháp đầu sinh ra để được thử nghiệm, không phải để xuất bản",
+        "p": "Khi Claude soạn bản nháp đầu cho một checklist, chính sách, hay quy trình, xuất bản ngay bỏ qua đúng bước kiểm tra quan trọng: liệu nó có thật sự khớp với cách tổ chức của bạn vận hành hay không. Việc của bản nháp là cho bạn thứ gì đó cụ thể để đối chiếu với thực tế, không phải là câu trả lời cuối cùng."
+      },
+      {
+        "h": "So sánh bản nháp với cách mọi thứ thật sự vận hành",
+        "p": "Đọc bản nháp và đối chiếu với các bước và hệ thống thật của tổ chức, rồi nói cho Claude biết cụ thể chỗ nào thiếu hoặc không phù hợp, chính là cách đưa một bản nháp chung chung tiến gần hơn tới thứ dùng được — mỗi lần chỉnh sẽ khớp hơn, thay vì mãi là một khuôn mẫu best-practice."
+      },
+      {
+        "h": "Thử nghiệm nhỏ trước khi triển khai rộng",
+        "p": "Thử một quy trình nháp mới với một đội hoặc một workshop trước khi triển khai toàn công ty cho ra tín hiệu thật — cái gì thật sự hỏng, cái gì thật sự chạy tốt — mà không có cách đọc lại bản nháp trên giấy nào thay thế được."
+      },
+      {
+        "h": "Phản hồi lại đúng phát hiện cụ thể, không phải một lời than mơ hồ",
+        "p": "Khi thử nghiệm cho thấy một vấn đề cụ thể — mốc phản hồi một giờ không khả thi với nhân sự hiện tại — cách làm hiệu quả là nói cho Claude đúng phát hiện đó và nhờ nó chỉnh riêng phần đó, dùng kết quả thử nghiệm và ràng buộc thật làm đầu vào, thay vì bỏ hết bản nháp hoặc siết con số một cách mù quáng."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "The same pilot finding — a target that turned out unrealistic — can be handled by discarding everything, or by feeding the exact finding back for a targeted revision.",
+      "vi": "Cùng một phát hiện từ thử nghiệm — một mốc hoá ra bất khả thi — có thể được xử lý bằng cách bỏ hết mọi thứ, hoặc bằng cách phản hồi đúng phát hiện đó để chỉnh riêng phần bị hỏng."
+    },
+    "examples": [
+      {
+        "kind": "discard-all",
+        "en": "After agents report the one-hour \"urgent\" target is unrealistic, scrap the whole tiered policy and start from a blank page — throwing away the three tiers that worked fine along with the one that didn't.",
+        "vi": "Sau khi agent phản ánh mốc một giờ tầng \"khẩn cấp\" không khả thi, bỏ hết chính sách phân tầng và bắt đầu lại từ trang trắng — vứt luôn cả ba tầng vẫn đang ổn cùng với tầng có vấn đề."
+      },
+      {
+        "kind": "targeted-fix",
+        "en": "\"The pilot showed the one-hour urgent target isn't realistic given current staffing (3 agents covering 40 urgent tickets/day). Revise just the urgent tier using that constraint; keep the other three tiers as they are.\" — one piece gets fixed, the rest stays.",
+        "vi": "\"Thử nghiệm cho thấy mốc một giờ của tầng khẩn cấp không khả thi với nhân sự hiện tại (3 agent phụ trách 40 ticket khẩn cấp/ngày). Chỉnh riêng tầng khẩn cấp dựa trên ràng buộc đó; giữ nguyên ba tầng còn lại.\" — đúng một phần được sửa, phần còn lại giữ nguyên."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Feeding a pilot finding back for targeted revision",
+        "vi": "Phản hồi một phát hiện thử nghiệm để chỉnh riêng một phần"
+      },
+      "code": "Context: We piloted the 4-tier response-time policy you drafted\nfor one week. Tiers 1, 2, and 3 worked fine. Tier 4 (\"urgent\",\n1-hour target) failed: 3 agents cover about 40 urgent tickets a\nday, and most miss the target.\n\nTask: Revise only the urgent tier's target using that staffing\nnumber as the constraint. Leave tiers 1-3 exactly as they are."
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 720 250\" role=\"img\" aria-label=\"Claude drafts a policy, it is piloted on a small scale, and the specific pilot finding loops back into Claude for a targeted revision of just the piece that failed, instead of discarding the whole draft.\"><defs><marker id=\"arw-solution-design-iteration\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker><marker id=\"arwA-solution-design-iteration\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" class=\"dg-hl-fill\"/></marker></defs><text x=\"360\" y=\"24\" text-anchor=\"middle\" class=\"dg-title\">DRAFT, PILOT, TARGETED REVISION</text><rect x=\"30\" y=\"100\" width=\"160\" height=\"50\" rx=\"9\" class=\"dg-node\"/><text x=\"110\" y=\"122\" text-anchor=\"middle\" class=\"dg-t\">Claude drafts</text><text x=\"110\" y=\"138\" text-anchor=\"middle\" class=\"dg-t\">a first version</text><rect x=\"270\" y=\"100\" width=\"160\" height=\"50\" rx=\"9\" class=\"dg-node\"/><text x=\"350\" y=\"122\" text-anchor=\"middle\" class=\"dg-t\">Pilot on</text><text x=\"350\" y=\"138\" text-anchor=\"middle\" class=\"dg-t\">a small scale</text><rect x=\"510\" y=\"90\" width=\"180\" height=\"70\" rx=\"10\" class=\"dg-em\"/><text x=\"600\" y=\"114\" text-anchor=\"middle\" class=\"dg-t\">Works?</text><text x=\"600\" y=\"132\" text-anchor=\"middle\" class=\"dg-t\">Ship the rest,</text><text x=\"600\" y=\"148\" text-anchor=\"middle\" class=\"dg-t\">revise what failed</text><path class=\"dg-arw\" d=\"M190,125 L268,125\" marker-end=\"url(#arw-solution-design-iteration)\"/><path class=\"dg-arw\" d=\"M430,125 L508,125\" marker-end=\"url(#arw-solution-design-iteration)\"/><path class=\"dg-hl\" d=\"M600,160 C 600,210 200,210 110,150\" marker-end=\"url(#arwA-solution-design-iteration)\"/><text x=\"350\" y=\"222\" text-anchor=\"middle\" class=\"dg-lbl hl\">specific finding back to Claude — not the whole draft</text></svg>",
+  "questionIds": [
+    "ccao-080",
+    "ccao-081",
+    "ccao-086"
+  ],
+  "dgvi": {
+    "aria": "Claude soạn một chính sách, nó được thử nghiệm trên quy mô nhỏ, và phát hiện cụ thể từ thử nghiệm đó quay lại Claude để chỉnh sửa đúng phần đã thất bại, thay vì bỏ hết toàn bộ bản nháp.",
+    "t": [
+      "SOẠN NHÁP, THỬ NGHIỆM, CHỈNH ĐÚNG CHỖ",
+      "Claude soạn",
+      "phiên bản đầu",
+      "Chạy thử ở",
+      "quy mô nhỏ",
+      "Ổn chứ?",
+      "Ship phần còn lại,",
+      "sửa phần thất bại",
+      "phát hiện cụ thể quay lại Claude — không phải cả bản nháp"
+    ]
+  }
+}

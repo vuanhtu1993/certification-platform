@@ -1,0 +1,330 @@
+{
+  "cert": "ccarf",
+  "domain": 2,
+  "task": "2.5",
+  "status": "ready",
+  "slug": "builtin-tool-selection",
+  "domainLabel": {
+    "en": "Tool Design & MCP Integration",
+    "vi": "Thiết kế tool và tích hợp MCP"
+  },
+  "objective": {
+    "en": "Built-in tools",
+    "vi": "Tool có sẵn"
+  },
+  "weight": "18%",
+  "title": {
+    "en": "Find callers, locate tests and edit one timeout",
+    "vi": "Tìm nơi gọi hàm, định vị file test và sửa một giá trị timeout"
+  },
+  "lead": {
+    "en": "Find the tests for a checkout service, trace a pricing call through its exported names, then change one of two identical timeouts. The exam assumes `Grep` and `Glob` are available. On macOS, Linux and WSL, current Claude Code defaults to searching through `Bash`. Explicitly including `Grep` and `Glob` with `--tools` makes them available for this exercise.",
+    "vi": "Bạn sẽ tìm các file test của dịch vụ checkout, lần theo những tên được export của một hàm tính giá và sửa một trong hai giá trị timeout giống nhau. Đề thi giả định có sẵn `Grep` và `Glob`. Trên macOS, Linux và WSL, Claude Code hiện mặc định tìm kiếm qua `Bash`. Có thể khai báo `Grep` và `Glob` trong danh sách `--tools` để dùng cho bài tập."
+  },
+  "guideQuote": "Grep for content search (searching file contents for patterns like function names, error messages, or import statements). Glob for file path pattern matching (finding files by name or extension patterns). Read/Write for full file operations; Edit for targeted modifications using unique text matching. When Edit fails due to non-unique text matches, using Read + Write as a fallback for reliable file modifications.",
+  "examScope": {
+    "knowledge": {
+      "en": [
+        "Grep for content search (searching file contents for patterns like function names, error messages, or import statements)",
+        "Glob for file path pattern matching (finding files by name or extension patterns)",
+        "Read/Write for full file operations; Edit for targeted modifications using unique text matching",
+        "When Edit fails due to non-unique text matches, using Read + Write as a fallback for reliable file modifications"
+      ],
+      "vi": [
+        "Grep dùng để tìm kiếm nội dung (tìm trong nội dung file các mẫu như tên hàm, thông báo lỗi hoặc câu lệnh import)",
+        "Glob dùng để khớp mẫu đường dẫn file (tìm file theo tên hoặc phần mở rộng)",
+        "Read/Write dùng cho thao tác toàn bộ file; Edit dùng cho chỉnh sửa có chủ đích dựa trên khớp đoạn văn bản duy nhất",
+        "Khi Edit thất bại do đoạn văn bản khớp không phải duy nhất, dùng Read + Write làm phương án dự phòng để sửa file tin cậy"
+      ]
+    },
+    "skills": {
+      "en": [
+        "Selecting Grep for searching code content across a codebase (e.g., finding all callers of a function, locating error messages)",
+        "Selecting Glob for finding files matching naming patterns (e.g., **/*.test.tsx)",
+        "Using Read to load full file contents followed by Write when Edit cannot find unique anchor text",
+        "Building codebase understanding incrementally: starting with Grep to find entry points, then using Read to follow imports and trace flows, rather than reading all files upfront",
+        "Tracing function usage across wrapper modules by first identifying all exported names, then searching for each name across the codebase"
+      ],
+      "vi": [
+        "Chọn Grep để tìm nội dung code trên toàn codebase (ví dụ: tìm mọi nơi gọi một hàm, định vị thông báo lỗi)",
+        "Chọn Glob để tìm các file khớp mẫu đặt tên (ví dụ: **/*.test.tsx)",
+        "Dùng Read để nạp toàn bộ nội dung file rồi dùng Write khi Edit không tìm được đoạn neo (anchor) duy nhất",
+        "Xây dựng hiểu biết về codebase từng bước: bắt đầu bằng Grep để tìm entry point, sau đó dùng Read để lần theo import và luồng xử lý thay vì đọc toàn bộ file ngay từ đầu",
+        "Lần theo mức độ sử dụng hàm qua các module bọc (wrapper) bằng cách xác định toàn bộ tên được export trước, rồi tìm kiếm từng tên trên toàn codebase"
+      ]
+    }
+  },
+  "mechanism": {
+    "en": [
+      {
+        "h": "Search file contents across the codebase with `Grep`",
+        "p": "Use `Grep` when the clue is text inside a file, such as a symbol, an error message or an import statement. Its `pattern` is a regular expression. Choosing `output_mode` of `content` shows the matching lines and their locations. A symbol hit is a candidate: inspect the line to distinguish an import or definition from a call.",
+        "syntax": "json",
+        "code": "{\n  \"pattern\": \"\\\\bcalculateTax\\\\b\",\n  \"output_mode\": \"content\"\n}"
+      },
+      {
+        "h": "Match file paths by pattern with `Glob` (`**/*.test.tsx`)",
+        "p": "To collect React test files across package directories, give `Glob` the filename pattern `**/*.test.tsx`. The `**` spans directory levels and the suffix selects test filenames. A matching file can be empty. If you need to know which tests reference a symbol, use that same pattern as the `glob` filter in a `Grep` content search.",
+        "syntax": "json",
+        "code": "{\n  \"pattern\": \"**/*.test.tsx\",\n  \"path\": \".\"\n}"
+      },
+      {
+        "h": "Build codebase understanding incrementally: `Grep` entry points, then `Read` imports",
+        "p": "In the exam checkout service, start with a distinctive route literal. Use `Grep` to locate the entry point, then `Read` the matching file to find the imported handler. Open the module named in that import and inspect its call into pricing. Each file you read answers a specific question about the route.",
+        "syntax": "text",
+        "code": "Grep \"/checkout\" → src/routes.ts\nRead src/routes.ts\n  import { checkout } from \"./checkout\";\n  router.post(\"/checkout\", checkout);\nRead src/checkout.ts\n  import { discount } from \"./pricing\";\n  export const checkout = cart => discount(cart);"
+      },
+      {
+        "h": "Trace callers across wrapper modules and exported aliases with `Grep`",
+        "p": "In this fixture, the pricing barrel publishes `applyDiscount` under two aliases. Use `Grep` to find re-exports, then `Read` the export statements to collect every public name. Search the codebase for each name, including the original. Confirm the import and call in each candidate file. A search for the original alone would miss both checkout and invoicing.",
+        "syntax": "text",
+        "code": "Grep \"export.*applyDiscount\" → src/pricing/index.ts\nRead src/pricing/index.ts\n  export { applyDiscount as discount } from \"./rules\";\n  export { applyDiscount as legacyDiscount } from \"./rules\";\nGrep \"applyDiscount\" → src/pricing/rules.ts, src/pricing/index.ts\nGrep \"\\bdiscount\\b\" → src/checkout.ts, src/pricing/index.ts\nGrep \"\\blegacyDiscount\\b\" → src/invoice.ts, src/pricing/index.ts\nRead src/invoice.ts → legacyDiscount(order)"
+      },
+      {
+        "h": "Targeted `Edit` with unique anchors vs `Read` + `Write` fallback",
+        "p": "After reading a file, `Edit` can replace an exact `old_string` with `new_string`. A single replacement needs one match. With two matches, a longer anchor can identify the block. The exam asks for the fallback: use `Read` to obtain the entire current file, then `Write` its full contents with only the requested block changed. Omitted lines would be lost.",
+        "syntax": "text",
+        "code": "Read limits.yml → httpClient and worker both contain timeout: 30\nEdit old_string=\"timeout: 30\", new_string=\"timeout: 45\"\nResult: two matches; the edit is rejected.\nRead limits.yml → full four-line file\nWrite limits.yml with the following complete content:\nhttpClient:\n  timeout: 45\nworker:\n  timeout: 30"
+      }
+    ],
+    "vi": [
+      {
+        "h": "Tìm kiếm nội dung trong mã nguồn bằng `Grep`",
+        "p": "Dùng `Grep` khi dữ kiện cần tìm nằm trong nội dung file, chẳng hạn tên symbol, thông báo lỗi hoặc câu lệnh import. Tham số `pattern` nhận biểu thức chính quy. Đặt `output_mode` thành `content` để xem dòng khớp và vị trí. Đọc từng dòng để phân biệt nơi import, nơi định nghĩa và nơi thực sự gọi hàm.",
+        "syntax": "json",
+        "code": "{\n  \"pattern\": \"\\\\bcalculateTax\\\\b\",\n  \"output_mode\": \"content\"\n}"
+      },
+      {
+        "h": "Tìm đường dẫn file theo mẫu bằng `Glob` (`**/*.test.tsx`)",
+        "p": "Để gom các file test React nằm rải rác trong nhiều package, truyền mẫu tên file `**/*.test.tsx` cho `Glob`. Phần `**` khớp qua nhiều cấp thư mục, phần đuôi chọn tên file test. File rỗng vẫn có thể khớp. Nếu cần biết test nào dùng một symbol, dùng chính mẫu này làm bộ lọc `glob` khi tìm nội dung bằng `Grep`.",
+        "syntax": "json",
+        "code": "{\n  \"pattern\": \"**/*.test.tsx\",\n  \"path\": \".\"\n}"
+      },
+      {
+        "h": "Đọc hiểu codebase tăng dần: dùng `Grep` tìm điểm vào rồi `Read` theo import",
+        "p": "Trong tình huống checkout của đề thi, hãy bắt đầu bằng một chuỗi nhận diện route. Dùng `Grep` tìm điểm vào rồi `Read` file khớp để biết handler được import từ đâu. Mở module trong câu lệnh import và tìm lời gọi sang phần tính giá. Mỗi file được đọc đều trả lời một câu hỏi cụ thể về luồng xử lý request.",
+        "syntax": "text",
+        "code": "Grep \"/checkout\" → src/routes.ts\nRead src/routes.ts\n  import { checkout } from \"./checkout\";\n  router.post(\"/checkout\", checkout);\nRead src/checkout.ts\n  import { discount } from \"./pricing\";\n  export const checkout = cart => discount(cart);"
+      },
+      {
+        "h": "Truy vết nơi gọi qua các wrapper module và tên export bằng `Grep`",
+        "p": "Trong ví dụ này, file barrel của module tính giá export hàm `applyDiscount` dưới hai alias. Dùng `Grep` tìm các dòng re-export rồi `Read` để liệt kê tên được export. Tìm từng tên trên toàn codebase, kể cả tên gốc. Kiểm tra import và lời gọi trong mỗi file tìm được. Chỉ tìm tên gốc sẽ bỏ sót cả checkout lẫn phần lập hóa đơn.",
+        "syntax": "text",
+        "code": "Grep \"export.*applyDiscount\" → src/pricing/index.ts\nRead src/pricing/index.ts\n  export { applyDiscount as discount } from \"./rules\";\n  export { applyDiscount as legacyDiscount } from \"./rules\";\nGrep \"applyDiscount\" → src/pricing/rules.ts, src/pricing/index.ts\nGrep \"\\bdiscount\\b\" → src/checkout.ts, src/pricing/index.ts\nGrep \"\\blegacyDiscount\\b\" → src/invoice.ts, src/pricing/index.ts\nRead src/invoice.ts → legacyDiscount(order)"
+      },
+      {
+        "h": "Chỉnh sửa đích danh bằng `Edit` và phương án dự phòng `Read` + `Write`",
+        "p": "Sau khi đọc file, dùng `Edit` để thay đúng chuỗi `old_string` bằng `new_string`. Nếu chỉ sửa một chỗ, chuỗi phải khớp đúng một lần. Khi có hai chỗ khớp, có thể bổ sung ngữ cảnh để xác định khối cần sửa. Phương án dự phòng trong đề thi là dùng `Read` lấy toàn bộ file hiện tại rồi dùng `Write` ghi lại đầy đủ với đúng một khối đã sửa. Dòng nào bị bỏ sót sẽ mất.",
+        "syntax": "text",
+        "code": "Read limits.yml → httpClient and worker both contain timeout: 30\nEdit old_string=\"timeout: 30\", new_string=\"timeout: 45\"\nResult: two matches; the edit is rejected.\nRead limits.yml → full four-line file\nWrite limits.yml with the following complete content:\nhttpClient:\n  timeout: 45\nworker:\n  timeout: 30"
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "Choose the tool from the evidence you have: a string in a file, a filename pattern or a repeated passage that needs one change. A pricing function with several exported names takes a search for each name.",
+      "vi": "Chọn tool theo dữ kiện đang có: một chuỗi trong nội dung, mẫu tên file hoặc đoạn văn bản lặp mà chỉ một chỗ cần sửa. Với hàm tính giá có nhiều tên export, cần tìm từng tên."
+    },
+    "examples": [
+      {
+        "kind": "Glob",
+        "en": "An invoice fails after tax calculation. A path search for `**/*calculateTax*` misses the caller in `invoice.ts` because the symbol appears only in its contents. A content search for the text `.test.tsx` can also miss a test file whose contents never mention its filename.",
+        "vi": "Hóa đơn gặp lỗi sau khi tính thuế. Tìm đường dẫn với `**/*calculateTax*` sẽ bỏ sót nơi gọi trong `invoice.ts` vì tên hàm chỉ xuất hiện trong nội dung. Tìm chuỗi `.test.tsx` trong nội dung cũng có thể bỏ sót file test nếu file đó không nhắc đến tên chính nó."
+      },
+      {
+        "kind": "Grep / Glob",
+        "en": "Use `Grep` for `calculateTax` and inspect the line `return calculateTax(cart)` in the invoice handler. Use `Glob` with `**/*.test.tsx` to collect filenames such as `packages/ui/Button.test.tsx`, even when the file never mentions tax.",
+        "vi": "Dùng `Grep` tìm `calculateTax` rồi xem dòng `return calculateTax(cart)` trong handler của hóa đơn. Dùng `Glob` với `**/*.test.tsx` để tìm các file như `packages/ui/Button.test.tsx`, kể cả khi nội dung file không nhắc tới thuế."
+      },
+      {
+        "kind": "Edit",
+        "en": "Both `httpClient` and `worker` contain `timeout: 30`. After the ambiguous edit fails, retrying with `replace_all: true` would also change the worker timeout, outside the requested scope.",
+        "vi": "Cả `httpClient` và `worker` đều chứa `timeout: 30`. Sau khi lệnh sửa bị từ chối do đoạn khớp không duy nhất, thử lại với `replace_all: true` sẽ sửa cả timeout của worker ngoài phạm vi yêu cầu."
+      },
+      {
+        "kind": "Read + Write",
+        "en": "Read the complete file, including any remaining pages after a `PARTIAL view`. Write the complete revised content, changing only the value under `httpClient` to 45. The diff must show the worker timeout still at 30.",
+        "vi": "Dùng Read lấy toàn bộ file, đọc tiếp các trang còn lại nếu thấy `PARTIAL view`. Dùng Write ghi lại đầy đủ nội dung sau khi sửa riêng giá trị dưới `httpClient` thành 45. Kiểm tra diff để xác nhận timeout của worker vẫn là 30."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Reproduce the duplicate match and verify the one-line diff locally (Python 3)",
+        "vi": "Tái hiện lỗi trùng đoạn khớp và kiểm tra diff một dòng trên máy (Python 3)"
+      },
+      "syntax": "python",
+      "code": "from difflib import unified_diff\nfrom pathlib import Path\nfrom tempfile import TemporaryDirectory\n\nwith TemporaryDirectory() as directory:\n    path = Path(directory) / \"limits.yml\"\n    path.write_text(\"httpClient:\\n  timeout: 30\\nworker:\\n  timeout: 30\\n\")\n    original = path.read_text()\n    anchor = \"timeout: 30\"\n    # Model the Edit uniqueness check on this fixture.\n    if original.count(anchor) != 1:\n        print(f\"Edit rejected: {original.count(anchor)} matches\")\n    # Model Read + Write using all four lines of the current file.\n    current = path.read_text()\n    target = \"httpClient:\\n  timeout: 30\"\n    assert current.count(target) == 1\n    revised = current.replace(target, \"httpClient:\\n  timeout: 45\", 1)\n    path.write_text(revised)\n    saved = path.read_text()\n    assert saved.splitlines() == [\"httpClient:\", \"  timeout: 45\",\n                                  \"worker:\", \"  timeout: 30\"]\n    print(\"\".join(unified_diff(original.splitlines(True), saved.splitlines(True),\n                               fromfile=\"before\", tofile=\"after\")), end=\"\")"
+    },
+    "docFigures": [
+      {
+        "src": "https://res.cloudinary.com/dv3vzmogk/image/upload/v1796011592/aha-mind/docs-crawler/code.claude.com/agentic-loop_o6cima.svg",
+        "alt": "Diagram of the agentic loop: Your prompt leads to Claude gathering context, taking action, verifying results, and repeating until task complete. You can interrupt at any point.",
+        "caption": {
+          "en": "Follow the three phases on the diagram: gather context by reading the two timeout blocks, act on the HTTP value, then verify the diff.",
+          "vi": "Đọc sơ đồ theo ba bước: thu thập ngữ cảnh bằng cách đọc hai khối timeout, sửa giá trị của HTTP rồi kiểm tra diff."
+        },
+        "doc": "code.claude.com/docs/en/how-claude-code-works.md#L13"
+      }
+    ],
+    "extraPrompts": [
+      {
+        "title": {
+          "en": "Expected result after changing only the HTTP client",
+          "vi": "Kết quả mong đợi khi chỉ sửa timeout của HTTP client"
+        },
+        "syntax": "text",
+        "code": "Edit rejected: 2 matches\n--- before\n+++ after\n@@ -1,4 +1,4 @@\n httpClient:\n-  timeout: 30\n+  timeout: 45\n worker:\n   timeout: 30"
+      }
+    ]
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 740 260\" role=\"img\" aria-label=\"Three needs on an unfamiliar codebase map to three built-in tools: Grep for content, Glob for file-name patterns, and Read-then-Write as the fallback when Edit's anchor text is not unique; Grep is then reused to trace a function hidden behind barrel re-exports.\">\n<defs>\n<marker id=\"arw-builtin-tool-selection\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n</defs>\n<rect x=\"20\" y=\"20\" width=\"220\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"130\" y=\"42\" text-anchor=\"middle\" class=\"dg-t\">Find every caller of</text>\n<text x=\"130\" y=\"58\" text-anchor=\"middle\" class=\"dg-lbl\">calculateTax</text>\n<rect x=\"20\" y=\"105\" width=\"220\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"130\" y=\"127\" text-anchor=\"middle\" class=\"dg-t\">Collect every</text>\n<text x=\"130\" y=\"143\" text-anchor=\"middle\" class=\"dg-lbl\">Button.test.tsx</text>\n<rect x=\"20\" y=\"190\" width=\"220\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"130\" y=\"212\" text-anchor=\"middle\" class=\"dg-t\">Edit fails: anchor</text>\n<text x=\"130\" y=\"228\" text-anchor=\"middle\" class=\"dg-lbl\">text not unique</text>\n<rect x=\"300\" y=\"20\" width=\"160\" height=\"50\" rx=\"9\" class=\"dg-em\"/>\n<text x=\"380\" y=\"42\" text-anchor=\"middle\" class=\"dg-t\">Grep</text>\n<text x=\"380\" y=\"58\" text-anchor=\"middle\" class=\"dg-lbl\">content search</text>\n<rect x=\"300\" y=\"105\" width=\"160\" height=\"50\" rx=\"9\" class=\"dg-em\"/>\n<text x=\"380\" y=\"127\" text-anchor=\"middle\" class=\"dg-t\">Glob</text>\n<text x=\"380\" y=\"143\" text-anchor=\"middle\" class=\"dg-lbl\">path pattern</text>\n<rect x=\"300\" y=\"190\" width=\"160\" height=\"50\" rx=\"9\" class=\"dg-em\"/>\n<text x=\"380\" y=\"212\" text-anchor=\"middle\" class=\"dg-t\">Read -&gt; Write</text>\n<text x=\"380\" y=\"228\" text-anchor=\"middle\" class=\"dg-lbl\">safe fallback</text>\n<rect x=\"520\" y=\"105\" width=\"200\" height=\"70\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"620\" y=\"127\" text-anchor=\"middle\" class=\"dg-t\">Trace via barrel:</text>\n<text x=\"620\" y=\"143\" text-anchor=\"middle\" class=\"dg-lbl\">Grep re-exports -&gt;</text>\n<text x=\"620\" y=\"159\" text-anchor=\"middle\" class=\"dg-lbl\">Grep each alias</text>\n<path class=\"dg-arw\" d=\"M240,45 L300,45\" marker-end=\"url(#arw-builtin-tool-selection)\"/>\n<path class=\"dg-arw\" d=\"M240,130 L300,130\" marker-end=\"url(#arw-builtin-tool-selection)\"/>\n<path class=\"dg-arw\" d=\"M240,215 L300,215\" marker-end=\"url(#arw-builtin-tool-selection)\"/>\n<path class=\"dg-arw\" d=\"M460,45 L480,45 L480,140 L520,140\" marker-end=\"url(#arw-builtin-tool-selection)\"/>\n<text x=\"486\" y=\"85\" text-anchor=\"start\" class=\"dg-lbl\">wrapped function?</text>\n<text x=\"486\" y=\"99\" text-anchor=\"start\" class=\"dg-lbl\">repeat per alias</text>\n</svg>",
+  "questionIds": [
+    "cca2-026",
+    "cca2-027"
+  ],
+  "dgvi": {
+    "aria": "Ba nhu cầu trên một codebase lạ ánh xạ tới ba tool có sẵn: Grep để tìm nội dung, Glob để tìm theo pattern tên file, và Read-rồi-Write làm phương án dự phòng khi text neo của Edit không duy nhất; Grep sau đó được dùng lại để lần theo một hàm bị giấu sau các barrel re-export.",
+    "t": [
+      "Tìm mọi nơi gọi",
+      "calculateTax",
+      "Gom mọi",
+      "Button.test.tsx",
+      "Edit lỗi: text neo",
+      "không duy nhất",
+      "Grep",
+      "tìm theo nội dung",
+      "Glob",
+      "mẫu đường dẫn",
+      "Read -&gt; Write",
+      "dự phòng an toàn",
+      "Lần theo barrel:",
+      "Grep re-export -&gt;",
+      "Grep từng alias",
+      "hàm được wrap?",
+      "lặp lại mỗi alias"
+    ]
+  },
+  "coverage": [
+    {
+      "id": "K1",
+      "where": [
+        "mechanism.0",
+        "demo.examples.1"
+      ]
+    },
+    {
+      "id": "K2",
+      "where": [
+        "mechanism.1",
+        "demo.examples.1"
+      ]
+    },
+    {
+      "id": "K3",
+      "where": [
+        "mechanism.4",
+        "demo.prompt"
+      ]
+    },
+    {
+      "id": "K4",
+      "where": [
+        "mechanism.4",
+        "demo.examples.3",
+        "demo.prompt"
+      ]
+    },
+    {
+      "id": "S1",
+      "where": [
+        "mechanism.0",
+        "demo.examples.1"
+      ]
+    },
+    {
+      "id": "S2",
+      "where": [
+        "mechanism.1",
+        "demo.examples.1"
+      ]
+    },
+    {
+      "id": "S3",
+      "where": [
+        "mechanism.4",
+        "demo.examples.3",
+        "demo.prompt"
+      ]
+    },
+    {
+      "id": "S4",
+      "where": [
+        "mechanism.2"
+      ]
+    },
+    {
+      "id": "S5",
+      "where": [
+        "mechanism.3"
+      ]
+    }
+  ],
+  "refs": [
+    {
+      "t": {
+        "en": "Grep content and output modes",
+        "vi": "Grep tìm nội dung và các chế độ trả kết quả"
+      },
+      "u": "https://code.claude.com/docs/en/tools-reference",
+      "doc": "code.claude.com/docs/en/tools-reference.md#L274-L282"
+    },
+    {
+      "t": {
+        "en": "Glob patterns and platform availability",
+        "vi": "Mẫu Glob và các nền tảng hỗ trợ"
+      },
+      "u": "https://code.claude.com/docs/en/tools-reference",
+      "doc": "code.claude.com/docs/en/tools-reference.md#L258-L272"
+    },
+    {
+      "t": {
+        "en": "Edit exact matches and duplicate anchors",
+        "vi": "Edit khớp chuỗi chính xác và xử lý đoạn trùng"
+      },
+      "u": "https://code.claude.com/docs/en/tools-reference",
+      "doc": "code.claude.com/docs/en/tools-reference.md#L212-L220"
+    },
+    {
+      "t": {
+        "en": "Read file contents and complete a partial read",
+        "vi": "Read nội dung file và đọc tiếp phần còn lại"
+      },
+      "u": "https://code.claude.com/docs/en/tools-reference",
+      "doc": "code.claude.com/docs/en/tools-reference.md#L417-L432"
+    },
+    {
+      "t": {
+        "en": "Write whole-file replacement",
+        "vi": "Write ghi lại toàn bộ file"
+      },
+      "u": "https://code.claude.com/docs/en/tools-reference",
+      "doc": "code.claude.com/docs/en/tools-reference.md#L636-L644"
+    },
+    {
+      "t": {
+        "en": "Tool input field names and examples",
+        "vi": "Tên trường và ví dụ input của các tool"
+      },
+      "u": "https://code.claude.com/docs/en/hooks",
+      "doc": "code.claude.com/docs/en/hooks.md#L1026-L1074"
+    },
+    {
+      "t": {
+        "en": "Gather context, act and verify",
+        "vi": "Thu thập ngữ cảnh, hành động và kiểm tra"
+      },
+      "u": "https://code.claude.com/docs/en/how-claude-code-works",
+      "doc": "code.claude.com/docs/en/how-claude-code-works.md#L9-L15"
+    }
+  ]
+}

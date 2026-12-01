@@ -1,0 +1,121 @@
+{
+  "cert": "ccdv",
+  "domain": 2,
+  "task": "2.3",
+  "status": "ready",
+  "slug": "messages-api-tool-use",
+  "domainLabel": {
+    "en": "Applications and Integration",
+    "vi": "Ứng dụng và tích hợp"
+  },
+  "objective": {
+    "en": "Claude API Mechanics",
+    "vi": "Cơ chế Claude API"
+  },
+  "weight": "6.8%",
+  "title": {
+    "en": "Messages API & tool use",
+    "vi": "Messages API và tool use"
+  },
+  "lead": {
+    "en": "Every Claude application, no matter the framework on top, ultimately talks to one HTTP endpoint — understanding its request/response shape and the tool-use loop is the exam's single most tested mechanic.",
+    "vi": "Mọi ứng dụng Claude, dù dùng framework nào ở trên, cuối cùng đều nói chuyện với đúng một endpoint HTTP — hiểu hình dạng request/response và vòng lặp tool-use là cơ chế bị hỏi nhiều nhất trong đề."
+  },
+  "guideQuote": "Claude API behavior and mechanics, including messages, tools, streaming, vision, thinking, caching, invoking Claude through third-party vendors, Messages API data access patterns, batch API use, and tradeoffs between realtime and batch API selection.",
+  "mechanism": {
+    "en": [
+      {
+        "h": "One request, three parts",
+        "p": "Every call to Claude goes through the Messages API: a POST to /v1/messages carrying a system field (your top-level instructions), a messages array (the conversation so far, each turn tagged role: user or role: assistant), and, when Claude may need to act, a tools array describing each available function by name, description, and input_schema. The API is stateless — it has no memory of earlier calls, so your application must resend the full messages array on every request."
+      },
+      {
+        "h": "Reading what comes back",
+        "p": "The response carries a content array made of one or more content blocks — a text block for prose, or a tool_use block when Claude wants to call a function, each with its own id, name, and input. A stop_reason field explains why generation ended: end_turn means Claude is done, tool_use means it is waiting on you, and max_tokens means the output was cut off by your token limit."
+      },
+      {
+        "h": "Running the tool and answering back",
+        "p": "When stop_reason is tool_use, your code — not Claude — executes the actual function (calling an API, querying a database, whatever the tool wraps) and packages the result as a tool_result content block. That block goes inside a new message with role: user, and its tool_use_id must match the id Claude generated, so Claude knows exactly which call the result answers."
+      },
+      {
+        "h": "The loop, and when it ends",
+        "p": "You send the updated messages array back to the API, and Claude reads the tool_result as if it were any other input. It may call another tool — repeating the same cycle — or produce its final text with stop_reason: end_turn. This request → tool_use → execute → tool_result → request cycle is the tool-use loop, and it is the mechanism every agent built on the Claude API is running underneath."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Một request, ba phần",
+        "p": "Mọi lượt gọi Claude đều đi qua Messages API: một POST tới /v1/messages mang trường system (chỉ dẫn cấp cao của bạn), một mảng messages (toàn bộ hội thoại tính đến lúc đó, mỗi lượt gắn role: user hoặc role: assistant), và khi Claude có thể cần hành động, một mảng tools mô tả từng hàm khả dụng bằng name, description và input_schema. API không lưu trạng thái — nó không nhớ các lần gọi trước, nên ứng dụng của bạn phải gửi lại toàn bộ mảng messages ở mỗi request."
+      },
+      {
+        "h": "Đọc thứ trả về",
+        "p": "Response mang một mảng content gồm một hoặc nhiều khối nội dung — một khối text cho văn xuôi, hoặc một khối tool_use khi Claude muốn gọi một hàm, mỗi khối có id, name và input riêng. Trường stop_reason giải thích vì sao việc sinh nội dung dừng lại: end_turn nghĩa là Claude đã xong, tool_use nghĩa là nó đang chờ bạn, và max_tokens nghĩa là đầu ra bị cắt vì chạm giới hạn token."
+      },
+      {
+        "h": "Chạy tool rồi trả lời lại",
+        "p": "Khi stop_reason là tool_use, code của bạn — không phải Claude — mới thực sự chạy hàm đó (gọi một API, truy vấn database, hay bất cứ gì tool bọc lại) rồi đóng gói kết quả thành một khối nội dung tool_result. Khối đó nằm trong một message mới có role: user, và tool_use_id của nó phải khớp với id mà Claude đã sinh ra, để Claude biết chính xác kết quả này trả lời cho lời gọi nào."
+      },
+      {
+        "h": "Vòng lặp, và khi nào nó dừng",
+        "p": "Bạn gửi lại mảng messages đã cập nhật cho API, và Claude đọc tool_result như bất kỳ input nào khác. Nó có thể gọi thêm một tool nữa — lặp lại đúng chu trình — hoặc sinh văn bản cuối cùng với stop_reason: end_turn. Chu trình request → tool_use → thực thi → tool_result → request này chính là tool-use loop, và đó là cơ chế mà mọi agent xây trên Claude API đang chạy bên dưới."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "The diagram traces one full cycle: your app sends a request, Claude's reply comes back holding a tool_use block, your code runs the real function, and the result loops back in as a fresh request — repeating until Claude's stop_reason finally reads end_turn.",
+      "vi": "Sơ đồ vẽ lại đúng một chu trình đầy đủ: ứng dụng gửi request, Claude trả lời kèm một khối tool_use, code của bạn chạy hàm thật, rồi kết quả lặp lại thành một request mới — lặp cho tới khi stop_reason của Claude cuối cùng là end_turn."
+    },
+    "examples": [
+      {
+        "kind": "end_turn",
+        "en": "Ask Claude to explain a concept it already knows. The response holds a single text block and stop_reason: end_turn — one request, one response, done.",
+        "vi": "Hỏi Claude giải thích một khái niệm nó đã biết sẵn. Response chỉ có một khối text và stop_reason: end_turn — một request, một response, xong."
+      },
+      {
+        "kind": "tool_use",
+        "en": "Ask for today's exchange rate. Claude cannot know that, so the response holds a tool_use block naming a get_exchange_rate function — your code must run it and send a tool_result before Claude can actually answer.",
+        "vi": "Hỏi tỷ giá hối đoái hôm nay. Claude không thể tự biết điều đó, nên response chứa một khối tool_use gọi tên hàm get_exchange_rate — code của bạn phải chạy nó rồi gửi tool_result thì Claude mới thực sự trả lời được."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "The tool-use loop, in pseudocode",
+        "vi": "Vòng lặp tool-use, dạng mã giả"
+      },
+      "code": "response = client.messages.create(model=MODEL, system=SYSTEM, tools=TOOLS, messages=messages)\nwhile response.stop_reason == \"tool_use\":\n    call = next(b for b in response.content if b.type == \"tool_use\")\n    result = run_tool(call.name, call.input)          # your code, not Claude\n    messages.append({\"role\": \"assistant\", \"content\": response.content})\n    messages.append({\"role\": \"user\", \"content\": [\n        {\"type\": \"tool_result\", \"tool_use_id\": call.id, \"content\": result}]})\n    response = client.messages.create(model=MODEL, system=SYSTEM, tools=TOOLS, messages=messages)\nprint(response.content)   # stop_reason is now \"end_turn\""
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 740 340\" role=\"img\" aria-label=\"Your app sends a request; if Claude's response contains a tool_use block, your code runs the tool and sends the result back as a new message, looping until Claude returns a final answer with stop_reason end_turn.\">\n<defs>\n<marker id=\"arw-mat\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n<marker id=\"arwA-mat\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" class=\"dg-hl-fill\"/></marker>\n</defs>\n<text x=\"370\" y=\"20\" text-anchor=\"middle\" class=\"dg-title\">THE TOOL-USE LOOP</text>\n\n<rect x=\"40\" y=\"46\" width=\"190\" height=\"46\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"135\" y=\"73\" text-anchor=\"middle\" class=\"dg-t\">Send request</text>\n\n<rect x=\"510\" y=\"46\" width=\"190\" height=\"46\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"605\" y=\"65\" text-anchor=\"middle\" class=\"dg-t\">Claude</text>\n<text x=\"605\" y=\"82\" text-anchor=\"middle\" class=\"dg-t\">returns tool_use</text>\n\n<rect x=\"510\" y=\"160\" width=\"190\" height=\"46\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"605\" y=\"187\" text-anchor=\"middle\" class=\"dg-t\">Run the tool</text>\n\n<rect x=\"40\" y=\"160\" width=\"190\" height=\"46\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"135\" y=\"187\" text-anchor=\"middle\" class=\"dg-t\">Send tool_result</text>\n\n<rect x=\"510\" y=\"266\" width=\"190\" height=\"46\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"605\" y=\"293\" text-anchor=\"middle\" class=\"dg-t\">Done: end_turn</text>\n\n<path class=\"dg-arw\" d=\"M230,69 L510,69\" marker-end=\"url(#arw-mat)\"/>\n<text x=\"370\" y=\"60\" text-anchor=\"middle\" class=\"dg-lbl\">messages + tools</text>\n\n<path class=\"dg-arw\" d=\"M605,92 L605,160\" marker-end=\"url(#arw-mat)\"/>\n<text x=\"620\" y=\"128\" class=\"dg-lbl\">stop_reason:</text>\n<text x=\"620\" y=\"141\" class=\"dg-lbl\">tool_use</text>\n\n<path class=\"dg-arw\" d=\"M510,183 L230,183\" marker-end=\"url(#arw-mat)\"/>\n<text x=\"370\" y=\"174\" text-anchor=\"middle\" class=\"dg-lbl\">tool_result block</text>\n\n<path class=\"dg-hl\" d=\"M135,160 L135,92\" marker-end=\"url(#arwA-mat)\"/>\n<text x=\"145\" y=\"128\" class=\"dg-lbl hl\">new request,</text>\n<text x=\"145\" y=\"141\" class=\"dg-lbl hl\">loop again</text>\n\n<path class=\"dg-arw\" d=\"M700,92 C734,150 734,230 700,266\" marker-end=\"url(#arw-mat)\"/>\n<text x=\"705\" y=\"225\" text-anchor=\"end\" class=\"dg-lbl\">stop_reason:</text>\n<text x=\"705\" y=\"238\" text-anchor=\"end\" class=\"dg-lbl\">end_turn</text>\n</svg>",
+  "questionIds": [
+    "ccdv-047",
+    "ccdv-048",
+    "ccdv-049",
+    "ccdv-050",
+    "ccdv-051",
+    "ccdv-052",
+    "ccdv-053",
+    "ccdv-054",
+    "ccdv-055",
+    "ccdv-056"
+  ],
+  "dgvi": {
+    "aria": "Ứng dụng của bạn gửi một request; nếu phản hồi của Claude chứa một khối tool_use, code của bạn chạy tool đó rồi gửi kết quả trở lại thành một message mới, lặp lại cho tới khi Claude trả về câu trả lời cuối cùng với stop_reason là end_turn.",
+    "t": [
+      "VÒNG LẶP TOOL-USE",
+      "Gửi request",
+      "Claude",
+      "trả về tool_use",
+      "Chạy tool",
+      "Gửi tool_result",
+      "Xong: end_turn",
+      "messages + tools",
+      "stop_reason:",
+      "tool_use",
+      "khối tool_result",
+      "request mới,",
+      "lặp lại",
+      "stop_reason:",
+      "end_turn"
+    ]
+  }
+}

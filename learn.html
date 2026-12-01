@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head><script src="track.js" defer></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Học theo bài</title>
+
+<meta name="theme-color" content="#F8F6F3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#151211" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Luyện đề">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="assets/css/fonts.css">
+<link rel="stylesheet" href="assets/css/app.css">
+<script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}</script>
+</head>
+<body>
+
+<header class="top" id="top">
+  <div class="top-in">
+    <nav class="crumb" id="crumb" aria-label="Breadcrumb">
+      <a class="site-home" id="site-home" href="index.html">Tất cả chứng chỉ</a><span class="sep-home" aria-hidden="true">›</span>
+      <a class="brand" href="#" id="brand"><span class="bk" aria-hidden="true">‹</span><span class="mark"></span><span><b id="brand-name"></b><small id="brand-sub"></small></span></a>
+      <span class="sep" aria-hidden="true">›</span><span class="here" id="crumb-here" aria-current="page"></span>
+    </nav>
+    <nav class="tabs" id="tabs">
+      <button data-view="labs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5zM13 4h5.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H13z"/></svg><span id="tab-labs"></span></button>
+      <button data-view="archlab" id="tabbtn-archlab" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="7" height="6" rx="1.5"/><rect x="14" y="14" width="7" height="6" rx="1.5"/><path d="M10 7h4a3 3 0 0 1 3 3v4"/></svg><span id="tab-archlab"></span></button>
+      <button data-view="practice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4.5V3h6v1.5"/><path d="M9 11l2 2 4-4"/><path d="M9 17h6"/></svg><span id="tab-practice"></span></button>
+      <button data-view="cards"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="14" height="12" rx="2"/><path d="M7 4h12a2 2 0 0 1 2 2v10"/></svg><span id="tab-cards"></span></button>
+      <button data-view="prep" id="tabbtn-prep" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l9-4 9 4-9 4z"/><path d="M7 9.5V15c0 1.4 2.2 3 5 3s5-1.6 5-3V9.5"/><path d="M21 7v6"/></svg><span id="tab-prep"></span></button>
+      <button data-view="review"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M14 8l3 3 4-5"/></svg><span id="tab-review"></span></button>
+    </nav>
+    <div class="tools">
+      <div class="langsw" id="langsw" role="group" aria-label="Language"><button data-l="vi">VI</button><button data-l="en">EN</button></div>
+      <button class="icon-btn" id="theme" aria-label="Đổi sáng/tối"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>
+    </div>
+  </div>
+</header>
+
+<main class="shell"><div id="view"></div></main>
+
+<script src="assets/js/review.js"></script>
+<script src="assets/js/pron.js"></script>
+<script src="prep-index.js"></script>
+<script src="assets/js/prep.js"></script>
+<script src="assets/js/archlab.js"></script>
+<script src="quick-lang.js"></script>
+<script src="assets/js/hljs-bundle.min.js"></script>
+<script src="assets/js/app.js"></script>
+
+</body>
+</html>

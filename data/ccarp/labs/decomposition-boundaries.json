@@ -1,0 +1,110 @@
+{
+  "cert": "ccarp",
+  "domain": 1,
+  "task": "1.5",
+  "status": "ready",
+  "slug": "decomposition-boundaries",
+  "domainLabel": {
+    "en": "Solution Design & Architecture",
+    "vi": "Thiết kế giải pháp và kiến trúc"
+  },
+  "objective": {
+    "en": "Decomposition boundaries",
+    "vi": "Ranh giới phân rã"
+  },
+  "weight": "17%",
+  "title": {
+    "en": "Where to draw the line when decomposing a task",
+    "vi": "Vạch ranh giới phân rã tác vụ ở đâu"
+  },
+  "lead": {
+    "en": "Splitting a complex task always looks productive — the judgment call the exam actually tests is knowing where the split is safe to make, and where it quietly throws away the reasoning the task needed.",
+    "vi": "Chia một tác vụ phức tạp lúc nào cũng trông có vẻ hiệu quả — phán đoán mà đề thi thực sự kiểm tra là biết chỗ nào chia được an toàn, và chỗ nào âm thầm vứt bỏ đúng phần suy luận tác vụ cần."
+  },
+  "guideQuote": "Apply decomposition techniques for complex problem solving",
+  "mechanism": {
+    "en": [
+      {
+        "h": "Decompose along boundaries where the pieces are genuinely independent",
+        "p": "Different data domains that each need their own tools — financial filings versus litigation records versus news sentiment — are a real boundary. An equal split by page count or word count is not: it groups unrelated content into slices that have no coherent scope of their own."
+      },
+      {
+        "h": "Never let the boundary cut across a dependency",
+        "p": "If judging one piece requires content that lives in a different piece — a liability clause on page 30 that only makes sense in light of an indemnification clause on page 6 — the two pieces are not actually independent. Splitting there discards exactly the cross-piece reasoning the task needed, no matter how cleanly the split reads on paper."
+      },
+      {
+        "h": "Don't decompose what is already small enough for one pass",
+        "p": "A three-page report distilled into five bullet points is a small, self-contained task a single well-prompted call can do directly. Chaining it into separate extract, rephrase, and check subagents adds coordinator round trips to a task that never had three independent decisions to make."
+      },
+      {
+        "h": "When the pieces can't be known up front, decompose at run time",
+        "p": "For genuinely open-ended work, a controlling step reads the specific input first and decides the actual subtasks then, instead of forcing every input through the same fixed breakdown regardless of what it actually needs."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Phân rã theo ranh giới nơi các phần thực sự độc lập",
+        "p": "Các miền dữ liệu khác nhau, mỗi miền cần tool riêng — báo cáo tài chính so với hồ sơ tố tụng so với cảm nhận tin tức — là một ranh giới thật. Chia đều theo số trang hay số từ thì không: nó gộp nội dung không liên quan vào các lát cắt không có phạm vi rõ ràng của riêng mình."
+      },
+      {
+        "h": "Đừng bao giờ để ranh giới cắt ngang qua một phụ thuộc",
+        "p": "Nếu đánh giá một phần cần nội dung nằm ở một phần khác — một điều khoản trách nhiệm ở trang 30 chỉ có nghĩa khi đối chiếu với một điều khoản bồi thường ở trang 6 — thì hai phần đó không thực sự độc lập. Chia ở đó vứt bỏ đúng phần suy luận xuyên phần mà tác vụ cần, dù cách chia trông gọn gàng thế nào trên giấy."
+      },
+      {
+        "h": "Đừng phân rã cái đã đủ nhỏ cho một lượt duy nhất",
+        "p": "Một báo cáo ba trang cô đọng thành năm gạch đầu dòng là một tác vụ nhỏ, tự chứa mà một lượt gọi được prompt tốt có thể làm trực tiếp. Chia nó thành các subagent trích xuất, diễn đạt lại, và kiểm tra riêng biệt chỉ thêm round trip cho coordinator vào một tác vụ chưa từng có ba quyết định độc lập cần đưa ra."
+      },
+      {
+        "h": "Khi các phần không thể biết trước, hãy phân rã ngay lúc chạy",
+        "p": "Với công việc thực sự mở, một bước điều khiển đọc đúng đầu vào cụ thể trước rồi mới quyết định các subtask thật sự lúc đó, thay vì ép mọi đầu vào đi qua cùng một cách chia cố định bất kể nó thực sự cần gì."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "The same contract-review task split two ways: by an arbitrary page range, it loses the cross-page dependency the risk judgment actually needed; by data domain with dependencies checked first, each piece stays independent enough to reason about on its own.",
+      "vi": "Cùng một tác vụ review hợp đồng chia theo hai cách: chia theo dải trang tùy tiện, nó mất đúng phụ thuộc xuyên trang mà phán đoán rủi ro cần; chia theo miền dữ liệu sau khi đã kiểm tra phụ thuộc trước, mỗi phần vẫn đủ độc lập để suy luận riêng."
+    },
+    "examples": [
+      {
+        "kind": "cuts-a-dependency",
+        "en": "A 40-page vendor contract is split into ten subagents, one per four pages, to review risk. A liability clause on page 30 only makes sense read against an indemnification clause on page 6 — no four-page slice can see both, so the risk judgment that depends on their interaction never gets made.",
+        "vi": "Một hợp đồng nhà cung cấp 40 trang bị chia thành mười subagent, mỗi subagent bốn trang, để rà soát rủi ro. Một điều khoản trách nhiệm ở trang 30 chỉ có nghĩa khi đọc cùng một điều khoản bồi thường ở trang 6 — không lát cắt bốn trang nào thấy được cả hai, nên phán đoán rủi ro phụ thuộc vào tương tác giữa chúng không bao giờ được đưa ra."
+      },
+      {
+        "kind": "respects-boundaries",
+        "en": "A due-diligence review instead gets one subagent per data domain — filings, litigation, news — because each domain is internally self-contained and needs its own tools. No subagent has to reach outside its domain to make its judgment, so the split loses nothing the task needed.",
+        "vi": "Một cuộc thẩm định thay vào đó có một subagent cho mỗi miền dữ liệu — báo cáo tài chính, tố tụng, tin tức — vì mỗi miền tự chứa bên trong nó và cần tool riêng. Không subagent nào phải vươn ra ngoài miền của mình để đưa ra phán đoán, nên cách chia không mất đi thứ gì tác vụ cần."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Deciding whether a boundary is safe to split on",
+        "vi": "Quyết định một ranh giới có an toàn để chia hay không"
+      },
+      "code": "def should_split(piece_a, piece_b):\n    if depends_on(piece_a, piece_b) or depends_on(piece_b, piece_a):\n        return False              # crosses a dependency: don't cut here\n    if too_small_for_own_pass(piece_a) or too_small_for_own_pass(piece_b):\n        return False              # not worth a coordinator round trip\n    return True                   # independent and sizable: split here\n\nif should_split(domain_a, domain_b):\n    run_in_parallel(domain_a, domain_b)\nelse:\n    run_as_single_pass(domain_a, domain_b)"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 740 320\" role=\"img\" aria-label=\"A task to decompose is checked for whether its pieces are independent and each big enough to be worth a subagent; if it crosses a dependency or is too small, it is kept as a single pass; if it is independent and sizable, it is split along that boundary and combined after.\">\n<defs>\n<marker id=\"arw-decomposition-boundaries\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n</defs>\n<text x=\"370\" y=\"20\" text-anchor=\"middle\" class=\"dg-title\">WHERE TO DRAW THE DECOMPOSITION BOUNDARY</text>\n<rect x=\"280\" y=\"36\" width=\"180\" height=\"44\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"370\" y=\"63\" text-anchor=\"middle\" class=\"dg-t\">Task to decompose</text>\n<path class=\"dg-arw\" d=\"M370,80 L370,116\" marker-end=\"url(#arw-decomposition-boundaries)\"/>\n<rect x=\"280\" y=\"116\" width=\"180\" height=\"60\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"370\" y=\"140\" text-anchor=\"middle\" class=\"dg-t\">Pieces independent</text>\n<text x=\"370\" y=\"158\" text-anchor=\"middle\" class=\"dg-t\">and big enough to split?</text>\n<path class=\"dg-arw\" d=\"M300,170 C 220,200 150,220 100,238\" marker-end=\"url(#arw-decomposition-boundaries)\"/>\n<text x=\"195\" y=\"188\" text-anchor=\"middle\" class=\"dg-lbl\">no</text>\n<path class=\"dg-arw\" d=\"M440,170 C 520,200 570,220 610,238\" marker-end=\"url(#arw-decomposition-boundaries)\"/>\n<text x=\"525\" y=\"188\" text-anchor=\"middle\" class=\"dg-lbl\">yes</text>\n<rect x=\"20\" y=\"238\" width=\"260\" height=\"64\" rx=\"10\" class=\"dg-node\"/>\n<text x=\"150\" y=\"264\" text-anchor=\"middle\" class=\"dg-t\">Keep it as one pass</text>\n<text x=\"150\" y=\"282\" text-anchor=\"middle\" class=\"dg-lbl\">crosses a dependency, or too small</text>\n<rect x=\"460\" y=\"238\" width=\"260\" height=\"64\" rx=\"10\" class=\"dg-node\"/>\n<text x=\"590\" y=\"264\" text-anchor=\"middle\" class=\"dg-t\">Split along the boundary</text>\n<text x=\"590\" y=\"282\" text-anchor=\"middle\" class=\"dg-lbl\">independent domain; combine after</text>\n</svg>",
+  "questionIds": [
+    "ccarp-015",
+    "ccarp-018",
+    "ccarp-021",
+    "ccarp-024"
+  ],
+  "dgvi": {
+    "aria": "Một tác vụ cần chia nhỏ được kiểm tra xem các phần của nó có độc lập và đủ lớn để đáng dùng một subagent không; nếu vượt qua một phụ thuộc hoặc quá nhỏ, nó được giữ nguyên làm một lượt duy nhất; nếu độc lập và đủ lớn, nó được chia theo ranh giới đó rồi gộp lại sau.",
+    "t": [
+      "VẼ RANH GIỚI CHIA NHỎ Ở ĐÂU",
+      "Tác vụ cần chia",
+      "Các phần độc lập",
+      "và đủ lớn để chia?",
+      "không",
+      "có",
+      "Giữ làm một lượt",
+      "vượt phụ thuộc, hoặc quá nhỏ",
+      "Chia theo ranh giới",
+      "miền độc lập; gộp lại sau"
+    ]
+  }
+}

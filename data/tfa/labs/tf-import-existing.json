@@ -1,0 +1,118 @@
+{
+  "cert": "tfa",
+  "domain": 7,
+  "task": "7.1",
+  "code": "7a",
+  "status": "ready",
+  "slug": "tf-import-existing",
+  "domainLabel": {
+    "en": "Maintain infrastructure with Terraform",
+    "vi": "Duy trì hạ tầng bằng Terraform"
+  },
+  "objective": {
+    "en": "Import existing infrastructure into your Terraform workspace",
+    "vi": "Đưa hạ tầng đã có sẵn vào workspace Terraform"
+  },
+  "title": {
+    "en": "Bringing something that already exists under Terraform",
+    "vi": "Đưa thứ đã có sẵn về dưới sự quản lý của Terraform"
+  },
+  "lead": {
+    "en": "A bucket someone made by hand is invisible to Terraform until it is imported: the import links the real object to an address in your state, so later plans can manage it.",
+    "vi": "Một bucket ai đó tạo bằng tay thì Terraform không biết tới cho đến khi import: import gắn object thật vào một địa chỉ trong state, để các lần plan sau quản lý được nó."
+  },
+  "guideQuote": "Import existing infrastructure into your Terraform workspace",
+  "mechanism": {
+    "en": [
+      {
+        "h": "Terraform only manages what its state knows",
+        "p": "Plenty of infrastructure exists before Terraform does: it was made in a console, by a script, or by another team. Terraform manages only objects that are recorded in its state, so such an object is invisible to it. If you simply write a matching `resource` block, the next apply tries to create the object again. Importing means binding the real object to a resource address in the state."
+      },
+      {
+        "h": "Two ways to import: the block and the command",
+        "p": "An `import` block goes in your configuration: `to` is the resource address and `id` is the provider's ID for the real object. Terraform handles it during `plan` and `apply`, so you can review the import before anything is recorded. The older `terraform import ADDRESS ID` command does the same binding immediately and edits the state directly, with no plan to review first."
+      },
+      {
+        "h": "What the exam asks about import blocks",
+        "p": "The `id` format depends on the resource type, and the provider's documentation tells you what to pass. An `import` block accepts `for_each`, so one block can import many similar objects. If no `resource` block exists yet, `terraform plan -generate-config-out=generated.tf` drafts one for you; the target must be a new file, and the draft is experimental, so you review and edit it before you apply."
+      },
+      {
+        "h": "Easy to mix up",
+        "p": "Import only records an existing object in the state. It creates nothing and changes nothing in the cloud. After an import, run `plan`: any difference between your configuration and the real object shows up there, and you adjust the code until the plan is clean. Bind each real object to a single address; importing the same object under two addresses leads to unwanted behavior."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Terraform chỉ quản lý những gì state của nó biết",
+        "p": "Rất nhiều hạ tầng đã có từ trước khi có Terraform: tạo trong console, bằng script, hoặc do đội khác làm. Terraform chỉ quản lý các object được ghi trong state, nên với nó những object đó là vô hình. Nếu bạn chỉ viết một `resource` block tương ứng, lần apply sau sẽ cố tạo lại object. Import nghĩa là gắn object thật vào một địa chỉ resource trong state."
+      },
+      {
+        "h": "Hai cách import: block và lệnh",
+        "p": "`import` block nằm trong cấu hình: `to` là địa chỉ resource, `id` là ID mà provider dùng cho object thật. Terraform xử lý nó trong `plan` và `apply`, nên bạn xem lại việc import trước khi có gì được ghi. Lệnh cũ `terraform import ADDRESS ID` làm đúng việc gắn đó ngay lập tức và sửa state trực tiếp, không có plan nào để xem trước."
+      },
+      {
+        "h": "Đề hay hỏi gì về import block",
+        "p": "Định dạng `id` phụ thuộc loại resource, và tài liệu của provider cho bạn biết cần truyền gì. `import` block nhận `for_each`, nên một block import được nhiều object giống nhau. Nếu chưa có `resource` block, `terraform plan -generate-config-out=generated.tf` soạn nháp giúp bạn; đích phải là file mới, và bản nháp còn ở mức thử nghiệm, nên bạn xem và sửa trước khi apply."
+      },
+      {
+        "h": "Chỗ dễ nhầm",
+        "p": "Import chỉ ghi một object đã có vào state. Nó không tạo gì và không đổi gì trên cloud. Sau khi import, hãy chạy `plan`: mọi khác biệt giữa cấu hình và object thật hiện ra ở đó, và bạn chỉnh code cho đến khi plan sạch. Mỗi object thật chỉ gắn với một địa chỉ; import cùng một object vào hai địa chỉ sẽ gây hành vi không mong muốn."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "Writing only a resource block for an existing bucket makes Terraform try to create it again; an import block binds the real bucket to the address first, so the plan can compare instead of create.",
+      "vi": "Chỉ viết resource block cho một bucket đã có thì Terraform sẽ cố tạo lại nó; import block gắn bucket thật vào địa chỉ trước, nên plan so sánh thay vì tạo mới."
+    },
+    "examples": [
+      {
+        "kind": "resource-block-only",
+        "en": "Write `resource \"aws_s3_bucket\" \"logs\"` for a bucket that already exists and run `terraform apply`. → The state has no record of it, so Terraform tries to create the bucket again, which fails or gives a second copy.",
+        "vi": "Viết `resource \"aws_s3_bucket\" \"logs\"` cho một bucket đã có rồi chạy `terraform apply`. → State không có bản ghi nào về nó, nên Terraform cố tạo lại bucket, và việc này lỗi hoặc cho ra một bản thứ hai."
+      },
+      {
+        "kind": "import-block",
+        "en": "Add an `import` block with the address and the bucket's ID, run `terraform plan` to see the import, then apply. → The real bucket is bound to the address in state, and later plans compare it with your code.",
+        "vi": "Thêm `import` block với địa chỉ và ID của bucket, chạy `terraform plan` để xem việc import, rồi apply. → Bucket thật được gắn vào địa chỉ trong state, và các plan sau so sánh nó với code của bạn."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "An import block, and the other two ways to import",
+        "vi": "Một import block, và hai cách import còn lại"
+      },
+      "code": "# imports.tf: bind the existing bucket to the address aws_s3_bucket.logs\nimport {\n  to = aws_s3_bucket.logs\n  id = \"demo-logs-bucket\"\n}\n\nresource \"aws_s3_bucket\" \"logs\" {\n  bucket = \"demo-logs-bucket\"\n}\n\n# No resource block yet? Let Terraform draft it into a NEW file:\n#   terraform plan -generate-config-out=generated.tf\n\n# Old command form, runs at once and edits the state directly:\n#   terraform import aws_s3_bucket.logs demo-logs-bucket"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 860 240\" role=\"img\" aria-label=\"An existing bucket made outside Terraform is described by an import block with a target address and an ID, shown by terraform plan, then recorded in state by terraform apply. A resource block, written by hand or drafted with generate-config-out, supplies the configuration for the plan.\"><defs><marker id=\"arw-tf-import-existing\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker></defs><text x=\"430\" y=\"24\" text-anchor=\"middle\" class=\"dg-title\">FROM UNMANAGED TO MANAGED</text><rect x=\"20\" y=\"70\" width=\"180\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"110\" y=\"93\" text-anchor=\"middle\" class=\"dg-t\">Existing bucket</text><text x=\"110\" y=\"110\" text-anchor=\"middle\" class=\"dg-t\">made outside Terraform</text><rect x=\"230\" y=\"70\" width=\"180\" height=\"56\" rx=\"9\" class=\"dg-em\"/><text x=\"320\" y=\"93\" text-anchor=\"middle\" class=\"dg-t\">import block</text><text x=\"320\" y=\"110\" text-anchor=\"middle\" class=\"dg-t\">to + id</text><rect x=\"440\" y=\"70\" width=\"180\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"530\" y=\"93\" text-anchor=\"middle\" class=\"dg-t\">terraform plan</text><text x=\"530\" y=\"110\" text-anchor=\"middle\" class=\"dg-t\">shows the import</text><rect x=\"650\" y=\"70\" width=\"190\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"745\" y=\"93\" text-anchor=\"middle\" class=\"dg-t\">terraform apply</text><text x=\"745\" y=\"110\" text-anchor=\"middle\" class=\"dg-t\">bucket recorded in state</text><path class=\"dg-arw\" d=\"M200,98 L228,98\" marker-end=\"url(#arw-tf-import-existing)\"/><path class=\"dg-arw\" d=\"M410,98 L438,98\" marker-end=\"url(#arw-tf-import-existing)\"/><path class=\"dg-arw\" d=\"M620,98 L648,98\" marker-end=\"url(#arw-tf-import-existing)\"/><rect x=\"230\" y=\"170\" width=\"400\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"430\" y=\"193\" text-anchor=\"middle\" class=\"dg-t\">resource block in config</text><text x=\"430\" y=\"210\" text-anchor=\"middle\" class=\"dg-t\">written by you, or drafted by -generate-config-out</text><path class=\"dg-arw\" d=\"M530,170 L530,128\" marker-end=\"url(#arw-tf-import-existing)\"/></svg>",
+  "dgvi": {
+    "aria": "Một bucket đã có, tạo ngoài Terraform, được mô tả bằng import block gồm địa chỉ đích và ID, hiện ra trong terraform plan, rồi được ghi vào state bởi terraform apply. Resource block, do bạn viết hoặc do generate-config-out soạn nháp, cung cấp cấu hình cho plan.",
+    "t": [
+      "TỪ NGOÀI TẦM QUẢN LÝ VÀO TRONG TERRAFORM",
+      "Bucket đã có sẵn",
+      "tạo ngoài Terraform",
+      "import block",
+      "to + id",
+      "terraform plan",
+      "hiện phần sẽ import",
+      "terraform apply",
+      "bucket ghi vào state",
+      "resource block trong code",
+      "bạn tự viết, hoặc -generate-config-out soạn nháp"
+    ]
+  },
+  "handsonNone": {
+    "kind": "planned",
+    "reason": {
+      "en": "A lab is planned that imports a resource created by hand into a fresh configuration, using an import block and plan with -generate-config-out. No date is set.",
+      "vi": "Sẽ có một lab import một resource tạo bằng tay vào cấu hình mới, dùng import block và plan với -generate-config-out. Chưa có ngày."
+    }
+  },
+  "questionIds": [
+    "tfa-123",
+    "tfa-124",
+    "tfa-125",
+    "tfa-126"
+  ]
+}

@@ -1,0 +1,118 @@
+{
+  "cert": "tfa",
+  "domain": 2,
+  "task": "2.3",
+  "code": "2c",
+  "status": "ready",
+  "slug": "tf-multiple-providers",
+  "domainLabel": {
+    "en": "Terraform fundamentals",
+    "vi": "Nền tảng Terraform"
+  },
+  "objective": {
+    "en": "Write Terraform configuration using multiple providers",
+    "vi": "Viết cấu hình Terraform dùng nhiều provider"
+  },
+  "title": {
+    "en": "Two providers, or two configurations of one provider",
+    "vi": "Hai provider, hoặc hai cấu hình của một provider"
+  },
+  "lead": {
+    "en": "A configuration can use several different providers, and it can also hold several configurations of the same provider, such as two accounts or two Regions, told apart by an alias and chosen with `provider = aws.alias`.",
+    "vi": "Một cấu hình có thể dùng nhiều provider khác nhau, và cũng có thể chứa nhiều cấu hình của cùng một provider, như hai tài khoản hoặc hai Region, phân biệt bằng alias và chọn bằng `provider = aws.alias`."
+  },
+  "guideQuote": "Write Terraform configuration using multiple providers",
+  "mechanism": {
+    "en": [
+      {
+        "h": "Two situations, two answers",
+        "p": "Sometimes you need different providers in one configuration, for example AWS plus a provider for random values. Then you list each one in `required_providers`, and each resource finds its provider from its type. Other times you need the same provider twice, say two AWS accounts or two Regions. A resource type alone cannot tell the two apart, so you give the extra configuration an alias."
+      },
+      {
+        "h": "Alias and the provider argument",
+        "p": "A `provider` block without `alias` is the default configuration. Add a second block with `alias = \"dc\"` and it is used only when something asks for it with `provider = aws.dc`, in a resource or a data source. Anything without a `provider` argument uses the default. If every block for a provider has an alias, Terraform still creates an empty default, which fails when the provider needs arguments."
+      },
+      {
+        "h": "Passing providers into modules",
+        "p": "A child module receives the root module's default configuration automatically. To give it an aliased one, use the `providers` argument of the `module` block, for example `providers = { aws = aws.dc }`. A module that expects an alias declares it in its own `required_providers` with `configuration_aliases`. The module also declares its own source and version requirements, because it does not inherit them, and defining `provider` blocks inside child modules is strongly discouraged."
+      },
+      {
+        "h": "Easy to mix up",
+        "p": "Forgetting `provider = aws.dc` does not give an error: the resource silently goes to the default account or Region. `provider` (singular) is for a resource or data source, and `providers` (plural) is for a module. `alias` appears only inside the `provider` block that creates the name. Provider arguments can use variables but not attributes known only after apply."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Hai tình huống, hai cách giải",
+        "p": "Đôi khi bạn cần các provider khác nhau trong một cấu hình, ví dụ AWS cộng một provider cho giá trị ngẫu nhiên. Khi đó bạn liệt kê từng provider trong `required_providers`, và mỗi resource tự tìm provider từ loại của nó. Lúc khác bạn cần cùng một provider hai lần, như hai tài khoản AWS hoặc hai Region. Chỉ loại resource thì không phân biệt được hai cấu hình, nên bạn gán alias cho cấu hình thêm."
+      },
+      {
+        "h": "Alias và đối số provider",
+        "p": "Khối `provider` không có `alias` là cấu hình mặc định. Thêm khối thứ hai với `alias = \"dc\"` thì nó chỉ được dùng khi có chỗ yêu cầu bằng `provider = aws.dc`, trong resource hoặc data source. Cái gì không có đối số `provider` thì dùng cấu hình mặc định. Nếu mọi khối của một provider đều có alias, Terraform vẫn tạo một cấu hình mặc định rỗng, và nó lỗi khi provider cần đối số."
+      },
+      {
+        "h": "Truyền provider vào module",
+        "p": "Module con tự nhận cấu hình mặc định của module gốc. Muốn giao cấu hình có alias, dùng đối số `providers` của khối `module`, ví dụ `providers = { aws = aws.dc }`. Module nào mong nhận alias thì khai báo nó trong `required_providers` của chính mình bằng `configuration_aliases`. Module cũng tự khai báo yêu cầu nguồn và phiên bản vì không kế thừa chúng, và việc đặt khối `provider` bên trong module con bị khuyến cáo mạnh là không nên."
+      },
+      {
+        "h": "Chỗ dễ nhầm",
+        "p": "Quên `provider = aws.dc` không gây lỗi: resource lặng lẽ đi vào tài khoản hoặc Region mặc định. `provider` (số ít) dùng cho resource hoặc data source, còn `providers` (số nhiều) dùng cho module. `alias` chỉ xuất hiện trong khối `provider` tạo ra cái tên đó. Đối số của provider được dùng biến nhưng không dùng thuộc tính chỉ biết sau khi apply."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "A resource that forgets its provider argument quietly lands in the default account; naming the alias sends it where it belongs.",
+      "vi": "Resource quên đối số provider sẽ lặng lẽ rơi vào tài khoản mặc định; ghi rõ alias thì nó đi đúng nơi cần đến."
+    },
+    "examples": [
+      {
+        "kind": "forgot-alias",
+        "en": "Define `provider \"aws\"` twice, the second with `alias = \"dc\"`, then write the router resource without `provider`. → It uses the default configuration and is created in the first account, not the data-centre account.",
+        "vi": "Định nghĩa `provider \"aws\"` hai lần, lần hai có `alias = \"dc\"`, rồi viết resource router mà không có `provider`. → Nó dùng cấu hình mặc định và được tạo ở tài khoản thứ nhất, không phải tài khoản data centre."
+      },
+      {
+        "kind": "named-alias",
+        "en": "Add `provider = aws.dc` to the router resource. → The plan shows it in the second account, and only resources that name the alias go there.",
+        "vi": "Thêm `provider = aws.dc` vào resource router. → Plan cho thấy nó nằm ở tài khoản thứ hai, và chỉ những resource nêu alias mới vào đó."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "A default configuration, an alias, and a module",
+        "vi": "Một cấu hình mặc định, một alias và một module"
+      },
+      "code": "provider \"aws\" {                       # default configuration\n  region  = var.region\n  profile = var.aws_profile\n}\n\nprovider \"aws\" {                       # second configuration, named dc\n  alias   = \"dc\"\n  region  = var.region\n  profile = var.dc_aws_profile\n}\n\nresource \"aws_vpc\" \"main\" {            # no provider argument: default\n  cidr_block = \"10.10.0.0/16\"\n}\n\nresource \"aws_vpc\" \"dc\" {\n  provider   = aws.dc                  # singular: resource or data source\n  cidr_block = \"192.168.100.0/24\"\n}\n\nmodule \"network\" {\n  source = \"./modules/network\"\n  providers = {                        # plural: module block\n    aws = aws.dc                       # child sees this as its own \"aws\"\n  }\n}"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 860 240\" role=\"img\" aria-label=\"A resource with no provider argument uses the default aws configuration, which works in the first account. A resource with provider equals aws.dc uses the aliased configuration, which works in the data-centre account.\"><defs><marker id=\"arw-tf-multiple-providers\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker></defs><text x=\"430\" y=\"24\" text-anchor=\"middle\" class=\"dg-title\">ONE PROVIDER, TWO CONFIGURATIONS</text><rect x=\"20\" y=\"60\" width=\"200\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"120\" y=\"83\" text-anchor=\"middle\" class=\"dg-t\">Resource</text><text x=\"120\" y=\"100\" text-anchor=\"middle\" class=\"dg-t\">no provider argument</text><rect x=\"330\" y=\"60\" width=\"200\" height=\"56\" rx=\"9\" class=\"dg-em\"/><text x=\"430\" y=\"83\" text-anchor=\"middle\" class=\"dg-t\">aws (default)</text><text x=\"430\" y=\"100\" text-anchor=\"middle\" class=\"dg-t\">no alias</text><rect x=\"640\" y=\"60\" width=\"200\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"740\" y=\"83\" text-anchor=\"middle\" class=\"dg-t\">First account</text><text x=\"740\" y=\"100\" text-anchor=\"middle\" class=\"dg-t\">app network</text><rect x=\"20\" y=\"150\" width=\"200\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"120\" y=\"173\" text-anchor=\"middle\" class=\"dg-t\">Resource</text><text x=\"120\" y=\"190\" text-anchor=\"middle\" class=\"dg-t\">provider = aws.dc</text><rect x=\"330\" y=\"150\" width=\"200\" height=\"56\" rx=\"9\" class=\"dg-em\"/><text x=\"430\" y=\"173\" text-anchor=\"middle\" class=\"dg-t\">aws.dc</text><text x=\"430\" y=\"190\" text-anchor=\"middle\" class=\"dg-t\">alias = \"dc\"</text><rect x=\"640\" y=\"150\" width=\"200\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"740\" y=\"173\" text-anchor=\"middle\" class=\"dg-t\">Data-centre account</text><text x=\"740\" y=\"190\" text-anchor=\"middle\" class=\"dg-t\">router, VPN side</text><path class=\"dg-arw\" marker-end=\"url(#arw-tf-multiple-providers)\" d=\"M220,88 L328,88\"/><path class=\"dg-arw\" marker-end=\"url(#arw-tf-multiple-providers)\" d=\"M530,88 L638,88\"/><path class=\"dg-arw\" marker-end=\"url(#arw-tf-multiple-providers)\" d=\"M220,178 L328,178\"/><path class=\"dg-arw\" marker-end=\"url(#arw-tf-multiple-providers)\" d=\"M530,178 L638,178\"/></svg>",
+  "dgvi": {
+    "aria": "Resource không có đối số provider dùng cấu hình aws mặc định, làm việc trong tài khoản thứ nhất. Resource có provider bằng aws.dc dùng cấu hình có alias, làm việc trong tài khoản data centre.",
+    "t": [
+      "MỘT PROVIDER, HAI CẤU HÌNH",
+      "Resource",
+      "không có đối số provider",
+      "aws (mặc định)",
+      "không có alias",
+      "Tài khoản thứ nhất",
+      "mạng app",
+      "Resource",
+      "provider = aws.dc",
+      "aws.dc",
+      "alias = \"dc\"",
+      "Tài khoản data centre",
+      "router, phía VPN"
+    ]
+  },
+  "handson": "ans-02",
+  "handsonNote": {
+    "en": "The second lab uses two AWS accounts. In `providers.tf` the block without an alias is the default and the block with `alias = \"dc\"` is the data-centre account. Then search the folder for `provider = aws.dc`: every resource in `router.tf` carries it, and so does the `dc_t4g` data source in `network.tf`. The `spoke` module call in `network.tf` has no `providers` argument, so the module uses the default configuration.",
+    "vi": "Lab thứ hai dùng hai tài khoản AWS. Trong `providers.tf`, khối không có alias là mặc định và khối có `alias = \"dc\"` là tài khoản data centre. Sau đó tìm `provider = aws.dc` trong thư mục: mọi resource trong `router.tf` đều có dòng này, data source `dc_t4g` trong `network.tf` cũng vậy. Lời gọi module `spoke` trong `network.tf` không có đối số `providers`, nên module dùng cấu hình mặc định."
+  },
+  "questionIds": [
+    "tfa-021",
+    "tfa-022",
+    "tfa-023",
+    "tfa-024"
+  ]
+}

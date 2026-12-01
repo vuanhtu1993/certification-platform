@@ -1,0 +1,267 @@
+{
+  "cert": "ccarf",
+  "domain": 4,
+  "status": "ready",
+  "task": "4.4",
+  "slug": "validation-retry-feedback",
+  "domainLabel": {
+    "en": "Prompt Engineering & Structured Output",
+    "vi": "Prompt engineering và đầu ra có cấu trúc"
+  },
+  "objective": {
+    "en": "Implement validation, retry, and feedback loops for extraction quality",
+    "vi": "Thiết kế validation, retry và vòng phản hồi để nâng chất lượng trích xuất"
+  },
+  "weight": "20%",
+  "title": {
+    "en": "Implement validation, retry, and feedback loops for extraction quality",
+    "vi": "Thiết kế validation, retry và vòng phản hồi để nâng chất lượng trích xuất"
+  },
+  "lead": {
+    "en": "A failed check has three possible destinations: repair the extraction, request a missing source, or flag a contradiction on the page. Use the evidence to pick the next action.",
+    "vi": "Khi kiểm tra thất bại, hãy dựa vào chứng cứ để chọn sửa kết quả trích xuất, yêu cầu thêm nguồn hoặc gắn cờ mâu thuẫn trên tài liệu."
+  },
+  "guideQuote": "Retry-with-error-feedback: appending specific validation errors to the prompt on retry to guide the model toward correction. The limits of retry: retries are ineffective when the required information is simply absent from the source document (vs format or structural errors). Feedback loop design: tracking which code constructs trigger findings (detected_pattern field) to enable systematic analysis of dismissal patterns. The difference between semantic validation errors (values don't sum, wrong field placement) and schema syntax errors (eliminated by tool use).",
+  "examScope": {
+    "knowledge": {
+      "en": [
+        "Retry-with-error-feedback: appending specific validation errors to the prompt on retry to guide the model toward correction",
+        "The limits of retry: retries are ineffective when the required information is simply absent from the source document (vs format or structural errors)",
+        "Feedback loop design: tracking which code constructs trigger findings (detected_pattern field) to enable systematic analysis of dismissal patterns",
+        "The difference between semantic validation errors (values don't sum, wrong field placement) and schema syntax errors (eliminated by tool use)"
+      ],
+      "vi": [
+        "Retry kèm phản hồi lỗi (retry-with-error-feedback): nối thêm các lỗi validation cụ thể vào prompt khi retry để định hướng model tự sửa",
+        "Giới hạn của retry: việc retry không có tác dụng khi thông tin cần thiết vốn không hề có trong tài liệu nguồn (khác với lỗi định dạng hoặc lỗi cấu trúc)",
+        "Thiết kế vòng phản hồi: theo dõi cấu trúc code nào kích hoạt finding (qua trường detected_pattern) để phân tích có hệ thống các xu hướng bác bỏ finding",
+        "Sự khác biệt giữa lỗi validation ngữ nghĩa (các giá trị cộng lại không khớp, đặt sai trường) và lỗi cú pháp schema (đã được loại bỏ nhờ tool use)"
+      ]
+    },
+    "skills": {
+      "en": [
+        "Implementing follow-up requests that include the original document, the failed extraction, and specific validation errors for model self-correction",
+        "Identifying when retries will be ineffective (e.g., information exists only in an external document not provided) versus when they will succeed (format mismatches, structural output errors)",
+        "Adding detected_pattern fields to structured findings to enable analysis of false positive patterns when developers dismiss findings",
+        "Designing self-correction validation flows: extracting \"calculated_total\" alongside \"stated_total\" to flag discrepancies, adding \"conflict_detected\" booleans for inconsistent source data"
+      ],
+      "vi": [
+        "Triển khai các request tiếp theo bao gồm tài liệu gốc, kết quả trích xuất bị lỗi và các lỗi validation cụ thể để model tự sửa",
+        "Nhận diện khi nào retry không hiệu quả (ví dụ: thông tin chỉ nằm ở một tài liệu bên ngoài chưa được cung cấp) so với khi nào sẽ thành công (sai định dạng, lỗi cấu trúc đầu ra)",
+        "Bổ sung trường detected_pattern vào các finding có cấu trúc để phân tích các pattern false positive khi developer bác bỏ finding",
+        "Thiết kế luồng validation tự kiểm tra: trích xuất \"calculated_total\" song song với \"stated_total\" để gắn cờ sai lệch, đồng thời thêm trường boolean \"conflict_detected\" cho dữ liệu nguồn mâu thuẫn"
+      ]
+    }
+  },
+  "mechanism": {
+    "en": [
+      {
+        "h": "Classify validation failures before deciding whether to retry",
+        "p": "The invoice prints March 3, 2025. The extraction contains that phrase, while the application requires an ISO date. The JSON string can pass a string schema but fail this application check. Record the field, the expected representation and the observed value. Check labels as well: two valid address strings can still be assigned to the wrong fields.",
+        "syntax": "python",
+        "code": "failed = {\"issued\": \"March 3, 2025\"}\nerror = {\"field\": \"issued\", \"expected\": \"YYYY-MM-DD\",\n         \"actual\": failed[\"issued\"]}"
+      },
+      {
+        "h": "Run bounded retry-with-error-feedback loops (`is_error: true` + specific violations)",
+        "p": "Send the original source, failed extraction and exact error together on the correction request. Give the repaired output the same validation checks and stop after the configured retry budget. For a client tool failure, preserve the assistant content and put is_error on the tool_result with the matching tool_use_id. A standalone extraction correction can instead use ordinary user feedback.",
+        "syntax": "python",
+        "code": "source = \"March 3, 2025. Items 40 and 60 USD. Total 100 USD.\"\nfeedback = {\"source\": source, \"failed_extraction\": failed, \"error\": error}\nrepair_request = {\"role\": \"user\", \"content\": json.dumps(feedback)}\nmax_retries = 1"
+      },
+      {
+        "h": "Know retry limits: stop immediately when required information is absent from source",
+        "p": "A reference that appears only in an unavailable appendix cannot be recovered by rephrasing the prompt. Distinguish this from a reference that appears on the page but landed in the wrong field. Ask for the appendix and mark the field unresolved. Track the number of repair requests so the missing-source route can be verified.",
+        "syntax": "python",
+        "code": "source = \"Reference: see appendix.\"\nreference = None\nif reference is None and \"see appendix\" in source:\n    action = \"request appendix\""
+      },
+      {
+        "h": "Preserve source contradictions with `calculated_total`, `stated_total` and `conflict_detected`",
+        "p": "For whole-dollar invoice lines of 40 and 60, compute 100 in code and keep the printed 105. The extraction is faithful even though the totals disagree. The exercise defines calculated_total, stated_total and conflict_detected as application fields. Send this discrepancy to review with the source and both amounts. Repeated extraction cannot resolve which printed figure the supplier intended.",
+        "syntax": "python",
+        "code": "calculated_total = sum([40, 60])\nstated_total = 105\nconflict_detected = calculated_total != stated_total\nassert conflict_detected"
+      },
+      {
+        "h": "Track feedback effectiveness by grouping dismissals via `detected_pattern`",
+        "p": "When a code reviewer raises a finding, save the triggering construct in an application-defined detected_pattern field. Later join that record to the developer’s dismissal decision. Group dismissed findings by pattern and inspect the underlying examples. A high count suggests a review criterion to investigate; check the total findings in that group before interpreting its dismissal rate.",
+        "syntax": "python",
+        "code": "finding = {\"id\": \"F1\", \"detected_pattern\": \"null_guard\"}\ndecisions = {\"F1\": \"dismissed\"}\nif decisions.get(finding[\"id\"]) == \"dismissed\":\n    pattern = finding[\"detected_pattern\"]"
+      }
+    ],
+    "vi": [
+      {
+        "h": "Phân loại lỗi kiểm tra trước khi quyết định có nên retry hay không",
+        "p": "Hóa đơn in March 3, 2025. Bản trích giữ cụm đó trong khi ứng dụng yêu cầu ngày ISO. Chuỗi JSON đúng kiểu string vẫn có thể trượt phép kiểm tra này. Ghi tên field, dạng mong đợi và giá trị quan sát được. Đối chiếu nhãn vì hai chuỗi địa chỉ hợp lệ vẫn có thể bị gán nhầm chỗ.",
+        "syntax": "python",
+        "code": "failed = {\"issued\": \"March 3, 2025\"}\nerror = {\"field\": \"issued\", \"expected\": \"YYYY-MM-DD\",\n         \"actual\": failed[\"issued\"]}"
+      },
+      {
+        "h": "Chạy vòng retry có giới hạn kèm lỗi cụ thể (`is_error: true` và chi tiết vi phạm)",
+        "p": "Trong request sửa, gửi đồng thời nguồn gốc, bản trích lỗi và mô tả lỗi cụ thể. Kiểm tra lại kết quả theo tiêu chí cũ và dừng khi hết số lượt cho phép. Khi client tool báo lỗi, giữ nội dung assistant và đặt is_error trên tool_result có tool_use_id tương ứng. Khi sửa một bản trích riêng, có thể dùng tin nhắn phản hồi của user.",
+        "syntax": "python",
+        "code": "source = \"March 3, 2025. Items 40 and 60 USD. Total 100 USD.\"\nfeedback = {\"source\": source, \"failed_extraction\": failed, \"error\": error}\nrepair_request = {\"role\": \"user\", \"content\": json.dumps(feedback)}\nmax_retries = 1"
+      },
+      {
+        "h": "Hiểu giới hạn của retry: dừng ngay khi dữ liệu không tồn tại trong nguồn",
+        "p": "Nếu mã tham chiếu chỉ có trong phụ lục chưa nhận, đổi cách hỏi sẽ không lấy được mã. Đối chiếu với trường hợp mã có trên trang nhưng bị ghi nhầm field. Yêu cầu cung cấp phụ lục và đánh dấu mã chưa xác định. Ghi số lượt sửa để kiểm được nhánh thiếu nguồn.",
+        "syntax": "python",
+        "code": "source = \"Reference: see appendix.\"\nreference = None\nif reference is None and \"see appendix\" in source:\n    action = \"request appendix\""
+      },
+      {
+        "h": "Ghi nhận mâu thuẫn ngay trong nguồn bằng `calculated_total`, `stated_total` và `conflict_detected`",
+        "p": "Với hai khoản 40 và 60 đô la, dùng code tính tổng 100, đồng thời giữ nguyên tổng in 105. Bản trích phản ánh đúng trang dù hai số khác nhau. Bài tập đặt ba field ứng dụng calculated_total, stated_total và conflict_detected. Gửi cả nguồn và hai số cho người review. Trích lại không thể xác định nhà cung cấp thực sự muốn ghi số nào.",
+        "syntax": "python",
+        "code": "calculated_total = sum([40, 60])\nstated_total = 105\nconflict_detected = calculated_total != stated_total\nassert conflict_detected"
+      },
+      {
+        "h": "Theo dõi hiệu quả phản hồi bằng cách nhóm finding bị bác theo `detected_pattern`",
+        "p": "Khi bộ review báo finding, lưu loại cấu trúc code gây cảnh báo vào field ứng dụng detected_pattern. Sau đó ghép bản ghi với quyết định bác finding của developer. Nhóm các finding bị bác theo pattern rồi xem lại ví dụ gốc. Số lượng lớn gợi ý tiêu chí cần kiểm tra; hãy lấy thêm tổng số finding của nhóm trước khi tính tỷ lệ.",
+        "syntax": "python",
+        "code": "finding = {\"id\": \"F1\", \"detected_pattern\": \"null_guard\"}\ndecisions = {\"F1\": \"dismissed\"}\nif decisions.get(finding[\"id\"]) == \"dismissed\":\n    pattern = finding[\"detected_pattern\"]"
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "Trace the reason for failure before spending the one permitted correction attempt.",
+      "vi": "Xác định nguyên nhân trước khi sử dụng một lượt sửa được phép."
+    },
+    "examples": [
+      {
+        "kind": "generic-retry",
+        "en": "“Try again” gives the extractor no field to inspect.",
+        "vi": "“Thử lại” không cho biết field nào cần xem."
+      },
+      {
+        "kind": "targeted-retry",
+        "en": "Include the printed date, the previous issued value and the ISO requirement. Revalidate the response.",
+        "vi": "Gửi ngày in, giá trị issued lần trước và yêu cầu định dạng ISO. Kiểm lại phản hồi."
+      },
+      {
+        "kind": "invented-total",
+        "en": "The model rewrites the printed 105 to 100 to satisfy the arithmetic check.",
+        "vi": "Model đổi tổng in 105 thành 100 để qua phép kiểm cộng."
+      },
+      {
+        "kind": "source-conflict",
+        "en": "Keep 105 and the separately calculated 100. Investigate the document and skip a correction request.",
+        "vi": "Giữ 105 và tổng tính riêng là 100. Chuyển kiểm tra tài liệu và bỏ qua lượt yêu cầu sửa."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Run three offline validation routes",
+        "vi": "Chạy ba nhánh validation cục bộ"
+      },
+      "code": "from collections import Counter\nfrom datetime import date\nimport json\n\ndef review(source, extracted, *, reference_needed=False, corrected=None):\n    evidence = {\"source\": source, \"failed_extraction\": dict(extracted)}\n    if reference_needed and not extracted.get(\"reference\") and \"see appendix\" in source:\n        return \"request appendix\", 0, evidence\n    retries = 0\n    try:\n        if date.fromisoformat(extracted[\"issued\"]).isoformat() != extracted[\"issued\"]:\n            raise ValueError(\"Expected YYYY-MM-DD\")\n    except ValueError:\n        evidence[\"error\"] = {\"field\": \"issued\", \"expected\": \"YYYY-MM-DD\",\n                             \"actual\": extracted[\"issued\"]}\n        # The existing doc, failed output and exact error travel together.\n        print(\"repair message:\", json.dumps(evidence))\n        if corrected is None:\n            return \"needs review\", retries, evidence\n        retries += 1\n        extracted = corrected  # fixture simulates the response to the repair message\n        try:\n            if date.fromisoformat(extracted[\"issued\"]).isoformat() != extracted[\"issued\"]:\n                raise ValueError(\"Expected YYYY-MM-DD\")\n        except ValueError:\n            return \"needs review\", retries, evidence\n    calculated = sum(extracted[\"lines\"])\n    stated = extracted[\"stated_total\"]\n    result = {**extracted, \"calculated_total\": calculated,\n              \"conflict_detected\": stated != calculated}\n    return (\"review conflict\" if result[\"conflict_detected\"] else \"accept\"), retries, result\n\ndoc = \"March 3, 2025. Items 40 and 60 USD. Total 100 USD.\"\nfailed = {\"issued\": \"March 3, 2025\", \"lines\": [40, 60], \"stated_total\": 100}\nfixed = {**failed, \"issued\": \"2025-03-03\"}\ncases = [\n    review(doc, failed, corrected=fixed),\n    review(doc + \" Reference: see appendix.\", fixed, reference_needed=True),\n    review(doc.replace(\"Total 100\", \"Total 105\"), {**fixed, \"stated_total\": 105}),\n]\nassert [(state, n) for state, n, _ in cases] == [\n    (\"accept\", 1), (\"request appendix\", 0), (\"review conflict\", 0)]\nassert cases[2][2][\"calculated_total\"] == 100 and cases[2][2][\"stated_total\"] == 105\nfor state, attempts, result in cases:\n    print(state, attempts, result)\nfindings = [{\"detected_pattern\": p, \"dismissed\": d} for p, d in [\n    (\"null_guard\", True), (\"null_guard\", True), (\"unused_value\", False)]]\nprint(Counter(f[\"detected_pattern\"] for f in findings if f[\"dismissed\"]))",
+      "syntax": "python"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 740 400\" role=\"img\" aria-label=\"Request missing evidence when the source lacks a field. If the source supports a correction, retry with the document, failed extraction and specific error. If source values conflict, preserve both and flag the discrepancy.\">\n<defs>\n<marker id=\"arw-validation-retry-feedback\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n<marker id=\"arwA-validation-retry-feedback\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" class=\"dg-hl-fill\"/></marker>\n</defs>\n<rect x=\"290\" y=\"10\" width=\"160\" height=\"40\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"370\" y=\"34\" text-anchor=\"middle\" class=\"dg-t\">Validation failure</text>\n<rect x=\"270\" y=\"80\" width=\"200\" height=\"54\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"370\" y=\"102\" text-anchor=\"middle\" class=\"dg-t\">Info present</text>\n<text x=\"370\" y=\"118\" text-anchor=\"middle\" class=\"dg-t\">in source?</text>\n<rect x=\"560\" y=\"80\" width=\"150\" height=\"54\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"635\" y=\"102\" text-anchor=\"middle\" class=\"dg-t\">Route to human</text>\n<text x=\"635\" y=\"118\" text-anchor=\"middle\" class=\"dg-lbl\">absent from source</text>\n<rect x=\"270\" y=\"164\" width=\"200\" height=\"54\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"370\" y=\"186\" text-anchor=\"middle\" class=\"dg-t\">Can extraction</text>\n<text x=\"370\" y=\"202\" text-anchor=\"middle\" class=\"dg-t\">be corrected?</text>\n<rect x=\"560\" y=\"164\" width=\"150\" height=\"54\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"635\" y=\"186\" text-anchor=\"middle\" class=\"dg-t\">Flag</text>\n<text x=\"635\" y=\"202\" text-anchor=\"middle\" class=\"dg-t\">conflict_detected</text>\n<rect x=\"260\" y=\"248\" width=\"220\" height=\"60\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"370\" y=\"266\" text-anchor=\"middle\" class=\"dg-t\">Retry: doc + failed</text>\n<text x=\"370\" y=\"286\" text-anchor=\"middle\" class=\"dg-t\">extraction + specific error</text>\n<rect x=\"270\" y=\"334\" width=\"200\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"370\" y=\"354\" text-anchor=\"middle\" class=\"dg-t\">Revalidate</text>\n<text x=\"370\" y=\"370\" text-anchor=\"middle\" class=\"dg-lbl\">corrected output</text>\n<path class=\"dg-arw\" d=\"M370,50 L370,80\" marker-end=\"url(#arw-validation-retry-feedback)\"/>\n<path class=\"dg-arw\" d=\"M470,107 L560,107\" marker-end=\"url(#arw-validation-retry-feedback)\"/>\n<text x=\"515\" y=\"99\" text-anchor=\"middle\" class=\"dg-lbl\">no</text>\n<path class=\"dg-arw\" d=\"M370,134 L370,164\" marker-end=\"url(#arw-validation-retry-feedback)\"/>\n<text x=\"392\" y=\"152\" text-anchor=\"middle\" class=\"dg-lbl\">yes</text>\n<path class=\"dg-arw\" d=\"M470,191 L560,191\" marker-end=\"url(#arw-validation-retry-feedback)\"/>\n<text x=\"515\" y=\"183\" text-anchor=\"middle\" class=\"dg-lbl\">no</text>\n<path class=\"dg-arw\" d=\"M370,218 L370,248\" marker-end=\"url(#arw-validation-retry-feedback)\"/>\n<text x=\"392\" y=\"236\" text-anchor=\"middle\" class=\"dg-lbl\">yes</text>\n<path class=\"dg-hl\" d=\"M370,308 L370,334\" marker-end=\"url(#arwA-validation-retry-feedback)\"/>\n</svg>",
+  "questionIds": [
+    "cca2-046",
+    "cca2-047"
+  ],
+  "dgvi": {
+    "aria": "Khi nguồn thiếu dữ kiện, yêu cầu bổ sung bằng chứng. Khi nguồn đủ để sửa lỗi trích xuất, gửi lại tài liệu, bản trích và lỗi cụ thể. Khi chính các giá trị trong nguồn mâu thuẫn, giữ cả hai và báo chênh lệch.",
+    "t": [
+      "Lỗi validation",
+      "Thông tin có",
+      "trong nguồn?",
+      "Chuyển cho người",
+      "vắng mặt trong nguồn",
+      "Có thể sửa",
+      "bản trích?",
+      "Cờ",
+      "conflict_detected",
+      "Retry: tài liệu + kết quả",
+      "trích xuất lỗi + lỗi cụ thể",
+      "Kiểm tra lại",
+      "kết quả đã sửa",
+      "không",
+      "có",
+      "không",
+      "có"
+    ]
+  },
+  "refs": [
+    {
+      "doc": "platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls.md#L23-L51",
+      "u": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls",
+      "t": {
+        "en": "Return tool results and errors",
+        "vi": "Trả kết quả và lỗi tool"
+      }
+    },
+    {
+      "doc": "platform.claude.com/docs/en/build-with-claude/structured-outputs.md#L16-L31",
+      "u": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs",
+      "t": {
+        "en": "Schema constraints",
+        "vi": "Ràng buộc schema"
+      }
+    },
+    {
+      "doc": "platform.claude.com/docs/en/build-with-claude/structured-outputs.md#L128-L156",
+      "u": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs",
+      "t": {
+        "en": "Inspect the response status",
+        "vi": "Kiểm trạng thái phản hồi"
+      }
+    }
+  ],
+  "coverage": [
+    {
+      "id": "K1",
+      "where": [
+        "mechanism.1"
+      ]
+    },
+    {
+      "id": "K2",
+      "where": [
+        "mechanism.2"
+      ]
+    },
+    {
+      "id": "K3",
+      "where": [
+        "mechanism.4"
+      ]
+    },
+    {
+      "id": "K4",
+      "where": [
+        "mechanism.0",
+        "mechanism.3"
+      ]
+    },
+    {
+      "id": "S1",
+      "where": [
+        "mechanism.1",
+        "demo.prompt"
+      ]
+    },
+    {
+      "id": "S2",
+      "where": [
+        "mechanism.0",
+        "mechanism.2",
+        "mechanism.3",
+        "demo.prompt"
+      ]
+    },
+    {
+      "id": "S3",
+      "where": [
+        "mechanism.4",
+        "demo.prompt"
+      ]
+    },
+    {
+      "id": "S4",
+      "where": [
+        "mechanism.3",
+        "demo.prompt"
+      ]
+    }
+  ]
+}

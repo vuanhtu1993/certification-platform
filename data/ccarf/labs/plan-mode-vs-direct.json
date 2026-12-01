@@ -1,0 +1,280 @@
+{
+  "cert": "ccarf",
+  "domain": 3,
+  "status": "ready",
+  "task": "3.4",
+  "slug": "plan-mode-vs-direct",
+  "domainLabel": {
+    "en": "Claude Code Configuration & Workflows",
+    "vi": "Cấu hình và quy trình Claude Code"
+  },
+  "objective": {
+    "en": "Plan Mode",
+    "vi": "Plan mode"
+  },
+  "weight": "20%",
+  "title": {
+    "en": "Determine when to use plan mode vs direct execution",
+    "vi": "Chọn giữa plan mode và thực thi trực tiếp"
+  },
+  "lead": {
+    "en": "Two tickets arrive together. One replaces an HTTP client used in 48 files. The other corrects one function that accepts reversed dates. For each ticket, choose how to start and name the cost of choosing poorly. What would you need to know before authorizing an edit?",
+    "vi": "Bạn nhận hai yêu cầu cùng lúc. Một yêu cầu thay HTTP client đang được dùng trong 48 file. Yêu cầu kia sửa một hàm đang chấp nhận khoảng ngày bị đảo ngược. Với mỗi yêu cầu, hãy chọn cách bắt đầu và nêu chi phí nếu chọn sai. Bạn cần biết gì trước khi cho phép sửa code?"
+  },
+  "guideQuote": "Plan mode is designed for complex tasks involving large-scale changes, multiple valid approaches, architectural decisions, and multi-file modifications. Direct execution is appropriate for simple, well-scoped changes (e.g., adding a single validation check to one function). Plan mode enables safe codebase exploration and design before committing to changes, preventing costly rework. The Explore subagent for isolating verbose discovery output and returning summaries to preserve main conversation context.",
+  "examScope": {
+    "knowledge": {
+      "en": [
+        "Plan mode is designed for complex tasks involving large-scale changes, multiple valid approaches, architectural decisions, and multi-file modifications",
+        "Direct execution is appropriate for simple, well-scoped changes (e.g., adding a single validation check to one function)",
+        "Plan mode enables safe codebase exploration and design before committing to changes, preventing costly rework",
+        "The Explore subagent for isolating verbose discovery output and returning summaries to preserve main conversation context"
+      ],
+      "vi": [
+        "Plan Mode được thiết kế cho các tác vụ phức tạp có thay đổi quy mô lớn, nhiều hướng tiếp cận hợp lệ, quyết định kiến trúc và chỉnh sửa nhiều file",
+        "Thực thi trực tiếp phù hợp với các thay đổi đơn giản, phạm vi rõ ràng (ví dụ: thêm một bước kiểm tra hợp lệ vào một hàm)",
+        "Plan Mode cho phép khảo sát codebase và thiết kế an toàn trước khi chốt thay đổi, tránh phải làm lại tốn kém",
+        "Subagent Explore dùng để cô lập kết quả khảo sát dài dòng và trả về bản tóm tắt nhằm bảo toàn ngữ cảnh hội thoại chính"
+      ]
+    },
+    "skills": {
+      "en": [
+        "Selecting plan mode for tasks with architectural implications (e.g., microservice restructuring, library migrations affecting 45+ files, choosing between integration approaches with different infrastructure requirements)",
+        "Selecting direct execution for well-understood changes with clear scope (e.g., a single-file bug fix with a clear stack trace, adding a date validation conditional)",
+        "Using the Explore subagent for verbose discovery phases to prevent context window exhaustion during multi-phase tasks",
+        "Combining plan mode for investigation with direct execution for implementation (e.g., planning a library migration, then executing the planned approach)"
+      ],
+      "vi": [
+        "Chọn Plan Mode cho tác vụ có tác động kiến trúc (ví dụ: tái cấu trúc microservice, migration thư viện ảnh hưởng 45+ files, chọn giữa các hướng tích hợp có yêu cầu hạ tầng khác nhau)",
+        "Chọn thực thi trực tiếp cho các thay đổi đã nắm rõ và có phạm vi rành mạch (ví dụ: sửa lỗi trong một file có stack trace rõ ràng, thêm điều kiện kiểm tra ngày hợp lệ)",
+        "Dùng subagent Explore cho các pha khảo sát nhiều chi tiết để tránh cạn kiệt context window trong tác vụ nhiều giai đoạn",
+        "Kết hợp Plan Mode để khảo sát với thực thi trực tiếp để triển khai (ví dụ: lập kế hoạch migration thư viện trước, sau đó thực thi theo phương án đã chốt)"
+      ]
+    }
+  },
+  "mechanism": {
+    "en": [
+      {
+        "h": "Use Plan Mode for complex multi-file changes with architectural choices",
+        "p": "The exam uses a library migration affecting 45+ files as an example of scale. Here the team could keep a compatibility adapter or migrate each caller to the new client. Both designs work, but they place responsibility for translating retries in different files. Use plan mode to compare the dependencies before changing source. A mistaken assumption would otherwise propagate across callers.",
+        "syntax": "bash",
+        "code": "# Start from the sample project created below.\n# Compare the two designs before committing to changes in 48 files.\nclaude --permission-mode plan"
+      },
+      {
+        "h": "Use direct execution for well-scoped, single-file fixes",
+        "p": "Direct execution fits a change whose location, expected behavior, and test are already known. In the sample project, `valid_window` accepts every pair of dates. The three assertions below specify equality and both orderings. Which assertion fails? Ask Claude in an editing session to fix that function and rerun the assertions. A separate planning pass adds another review without resolving an open decision.",
+        "syntax": "python",
+        "code": "from datetime import date\nfrom date_window import valid_window\nearlier, later = date(2026, 3, 1), date(2026, 3, 2)\nassert valid_window(earlier, earlier)\nassert valid_window(earlier, later)\nassert not valid_window(later, earlier)"
+      },
+      {
+        "h": "Isolate codebase discovery with the read-only `Explore` subagent",
+        "p": "The built-in Explore subagent searches the codebase with read-only tools in its own context. Ask for paths and dependencies that affect the migration. Its summary gives the main conversation enough evidence to choose an approach while the individual search results stay in the subagent’s context. Plan mode can also delegate its own research to a separate built-in Plan subagent.",
+        "syntax": "text",
+        "code": "Use the built-in Explore subagent to find callers of legacy.get.\nGroup callers by use of retries or timeouts.\nReturn a count per group, the exception paths, and the dependency that differs.\nLimit the report to five lines."
+      },
+      {
+        "h": "Combine Plan Mode approval with direct implementation",
+        "p": "Suppose Explore finds 45 callers using defaults and three overriding retry or timeout settings. The team wants callers to import the new client directly. Propose a staged migration in plan mode. Check that the first stage names the three deferred files, then choose “Yes, manually approve edits.” Approval exits plan mode and you can review each edit. Reopen planning for the deferred behavior.",
+        "syntax": "text",
+        "code": "Stage 1: switch the 45 default callers from legacy.get to modern.request.\nKeep retry_job.py, slow_job.py, and batch_job.py on legacy.get.\nRun python3 verify.py to compare all 48 results to their original contracts.\nStage 2: decide how each override maps to attempts and milliseconds."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Dùng Plan Mode cho thay đổi đa file có nhiều hướng kiến trúc",
+        "p": "Đề thi minh họa quy mô migration bằng ví dụ thay thư viện ở 45+ file. Nhóm có thể giữ một adapter tương thích hoặc chuyển từng nơi gọi sang client mới. Cả hai đều khả thi, nhưng code quy đổi số lần retry sẽ nằm ở những vị trí khác nhau. Dùng plan mode để so sánh các phụ thuộc trước khi một giả định sai lan ra nhiều file.",
+        "syntax": "bash",
+        "code": "# Chạy từ thư mục dự án mẫu được tạo bên dưới.\n# So sánh hai phương án trước khi quyết định sửa 48 file.\nclaude --permission-mode plan"
+      },
+      {
+        "h": "Dùng thực thi trực tiếp cho lỗi đơn file đã rõ phạm vi",
+        "p": "Có thể thực thi trực tiếp khi đã biết vị trí lỗi, hành vi mong muốn và cách kiểm tra. Trong dự án mẫu, `valid_window` chấp nhận mọi cặp ngày. Ba assertion dưới đây bao gồm trường hợp hai ngày bằng nhau và cả hai thứ tự. Assertion nào thất bại? Hãy yêu cầu Claude sửa hàm trong phiên cho phép chỉnh sửa rồi chạy lại. Lập kế hoạch riêng ở đây sẽ tốn thêm một lượt duyệt.",
+        "syntax": "python",
+        "code": "from datetime import date\nfrom date_window import valid_window\nearlier, later = date(2026, 3, 1), date(2026, 3, 2)\nassert valid_window(earlier, earlier)\nassert valid_window(earlier, later)\nassert not valid_window(later, earlier)"
+      },
+      {
+        "h": "Cô lập bước khảo sát mã nguồn bằng subagent `Explore` chỉ đọc",
+        "p": "Explore là subagent tích hợp dùng công cụ chỉ đọc để tra cứu code trong context riêng. Hãy yêu cầu liệt kê đường dẫn và phụ thuộc ảnh hưởng đến migration. Hội thoại chính nhận bản tóm tắt để chọn hướng xử lý, còn kết quả tìm kiếm chi tiết nằm trong context của Explore. Plan mode cũng có thể giao phần khảo sát cho một subagent tích hợp riêng tên Plan.",
+        "syntax": "text",
+        "code": "Dùng Explore tích hợp để tìm những nơi gọi legacy.get.\nNhóm các nơi gọi theo cách dùng retry và timeout.\nTrả về số lượng từng nhóm, đường dẫn ngoại lệ và phụ thuộc khác biệt.\nGiới hạn bản tóm tắt trong năm dòng."
+      },
+      {
+        "h": "Kết hợp duyệt kế hoạch trong Plan Mode rồi chuyển sang thực thi trực tiếp",
+        "p": "Giả sử Explore thấy 45 file dùng mặc định và ba file đặt riêng retry hoặc timeout. Nhóm muốn từng nơi gọi import thẳng client mới. Trong plan mode, yêu cầu chia migration thành từng đợt. Kiểm tra đợt đầu có nêu tên ba file để lại, rồi chọn “Yes, manually approve edits”. Khi bạn duyệt, phiên thoát plan mode và bạn có thể duyệt từng lần sửa. Mở lại plan mode để xử lý ba ngoại lệ.",
+        "syntax": "text",
+        "code": "Đợt 1: chuyển 45 nơi gọi dùng mặc định từ legacy.get sang modern.request.\nGiữ retry_job.py, slow_job.py và batch_job.py trên legacy.get.\nChạy python3 verify.py để đối chiếu kết quả của cả 48 file với hành vi ban đầu.\nĐợt 2: quyết định cách quy đổi từng ngoại lệ sang số lần thử và mili giây."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "Run the Bash fixture in a terminal with Python 3. From the printed directory, start Claude Code with the command in step 1 and paste the migration prompt. Compare its summary and plan with the evidence in step 4. For the separate date ticket, start an editing session in the same directory and use the assertions in step 2.",
+      "vi": "Chạy đoạn Bash bên dưới trong terminal có Python 3. Tại thư mục được in ra, mở Claude Code bằng lệnh ở bước 1 rồi nhập yêu cầu migration. Đối chiếu bản tóm tắt và kế hoạch với kết quả ở bước 4. Với yêu cầu kiểm tra ngày, mở một phiên cho phép sửa file ở cùng thư mục và dùng các lệnh assert ở bước 2."
+    },
+    "examples": [
+      {
+        "kind": "direct-execution",
+        "en": "A bulk replacement changes every import immediately. The three jobs with overrides still pass keyword arguments named `retries` or `timeout` to a function that accepts `attempts` and `timeout_ms`. Which check would expose the error?",
+        "vi": "Nhóm thay đồng loạt tất cả các import. Ba job có cấu hình riêng vẫn truyền đối số `retries` hoặc `timeout` vào hàm nhận `attempts` và `timeout_ms`. Có thể chạy phép kiểm tra nào để phát hiện lỗi?"
+      },
+      {
+        "kind": "plan-mode",
+        "en": "Ask Explore to identify the three jobs, choose a staged migration, then approve edits for the default callers. Run `python3 verify.py` after the change. All 48 checks should pass, including the three jobs still using the old client.",
+        "vi": "Yêu cầu Explore tìm ba job đó, chọn chuyển đổi theo từng đợt rồi duyệt sửa các file dùng giá trị mặc định. Sau khi sửa, chạy `python3 verify.py`. Cả 48 phép kiểm tra phải đạt, kể cả ba job vẫn dùng client cũ."
+      },
+      {
+        "kind": "plan-mode",
+        "en": "The date ticket specifies that equal dates are allowed and reversed dates are invalid. The engineer requests a repository-wide investigation while the failing assertion already identifies `valid_window`. Which decision would that investigation help make?",
+        "vi": "Yêu cầu kiểm tra ngày đã ghi rõ hai ngày bằng nhau là hợp lệ, còn thứ tự đảo ngược thì không. Kỹ sư đề nghị khảo sát toàn bộ repository dù assertion lỗi đã chỉ đúng hàm `valid_window`. Cuộc khảo sát sẽ giúp giải quyết thêm quyết định nào?"
+      },
+      {
+        "kind": "direct-execution",
+        "en": "Fix `valid_window` so it returns `start <= end` and run the three date assertions. The equality case catches an overly strict comparison, and the reversed case catches the original bug. The change is confined to one function.",
+        "vi": "Sửa `valid_window` để trả về `start <= end` rồi chạy ba assertion về ngày. Trường hợp hai ngày bằng nhau phát hiện phép so sánh quá chặt, còn thứ tự đảo ngược phát hiện lỗi ban đầu. Chỉ một hàm cần sửa."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Create and check a local migration fixture",
+        "vi": "Tạo dự án mẫu và kiểm tra hành vi ban đầu"
+      },
+      "syntax": "bash",
+      "code": "set -eu\nproject=$(mktemp -d)\ncd \"$project\"\npwd  # Keep the path for a second terminal or a later Claude Code session.\ncat > legacy.py <<'PYCODE'\ndef get(path, retries=0, timeout=5):\n    return path, retries + 1, timeout * 1000\nPYCODE\ncat > modern.py <<'PYCODE'\ndef request(path, attempts=1, timeout_ms=5000):\n    return path, attempts, timeout_ms\nPYCODE\npython3 - <<'PYCODE'\nfrom pathlib import Path\ncallers = {f\"service_{i:02d}\": \"\" for i in range(1, 46)}\ncallers.update(retry_job=\", retries=2\", slow_job=\", timeout=10\",\n               batch_job=\", retries=1, timeout=12\")\nfor name, options in callers.items():\n    Path(f\"{name}.py\").write_text(\n        f'from legacy import get\\n\\ndef fetch():\\n    return get(\"/{name}\"{options})\\n')\nPYCODE\ncat > verify.py <<'PYCODE'\nfrom importlib import import_module\nexpected = {f\"service_{i:02d}\": (1, 5000) for i in range(1, 46)}\nexpected.update(retry_job=(3, 5000), slow_job=(1, 10000), batch_job=(2, 12000))\nfor name, (attempts, timeout_ms) in expected.items():\n    assert import_module(name).fetch() == (f\"/{name}\", attempts, timeout_ms), name\nprint(\"48 caller contracts passed\")\nPYCODE\nprintf 'def valid_window(start, end):\\n    return True\\n' > date_window.py\npython3 verify.py"
+    },
+    "extraPrompts": [
+      {
+        "title": {
+          "en": "Ask for an inventory and a migration plan in Claude Code",
+          "vi": "Yêu cầu Claude Code khảo sát và đề xuất kế hoạch migration"
+        },
+        "syntax": "text",
+        "code": "Use the built-in Explore subagent to group the 48 callers of legacy.get by their options.\nReturn the counts, exception paths and dependencies in at most five lines.\nCompare a compatibility adapter with changing callers to import modern.request directly.\nWe want to remove legacy imports in stages. Propose a first stage for default callers only.\nState which files to defer and which test must still pass. Present the plan for approval."
+      }
+    ]
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 740 300\" role=\"img\" aria-label=\"An architectural choice leads to investigation, plan approval and then implementation. Well-scoped changes can proceed directly. Decisions deferred by the plan can be reopened separately.\">\n<defs>\n<marker id=\"arw-plan-mode-vs-direct\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n</defs>\n<rect x=\"270\" y=\"10\" width=\"200\" height=\"54\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"370\" y=\"32\" text-anchor=\"middle\" class=\"dg-t\">Multiple approaches,</text>\n<text x=\"370\" y=\"48\" text-anchor=\"middle\" class=\"dg-t\">architectural decision?</text>\n<rect x=\"20\" y=\"110\" width=\"170\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"105\" y=\"131\" text-anchor=\"middle\" class=\"dg-t\">Direct execution</text>\n<text x=\"105\" y=\"147\" text-anchor=\"middle\" class=\"dg-lbl\">well-scoped change</text>\n<rect x=\"290\" y=\"110\" width=\"160\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"370\" y=\"131\" text-anchor=\"middle\" class=\"dg-t\">Plan mode</text>\n<text x=\"370\" y=\"147\" text-anchor=\"middle\" class=\"dg-lbl\">review findings</text>\n<rect x=\"510\" y=\"110\" width=\"220\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"620\" y=\"131\" text-anchor=\"middle\" class=\"dg-t\">Approved plan</text>\n<text x=\"620\" y=\"147\" text-anchor=\"middle\" class=\"dg-lbl\">review the scope</text>\n<rect x=\"290\" y=\"220\" width=\"160\" height=\"54\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"370\" y=\"242\" text-anchor=\"middle\" class=\"dg-t\">Direct execution</text>\n<text x=\"370\" y=\"258\" text-anchor=\"middle\" class=\"dg-lbl\">approved scope</text>\n<rect x=\"530\" y=\"220\" width=\"190\" height=\"54\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"625\" y=\"242\" text-anchor=\"middle\" class=\"dg-t\">Back to plan mode</text>\n<text x=\"625\" y=\"258\" text-anchor=\"middle\" class=\"dg-lbl\">only files left open</text>\n<path class=\"dg-arw\" d=\"M300,64 C 240,85 170,100 105,110\" marker-end=\"url(#arw-plan-mode-vs-direct)\"/>\n<text x=\"200\" y=\"72\" text-anchor=\"middle\" class=\"dg-lbl\">no</text>\n<path class=\"dg-arw\" d=\"M370,64 L370,110\" marker-end=\"url(#arw-plan-mode-vs-direct)\"/>\n<text x=\"410\" y=\"90\" text-anchor=\"middle\" class=\"dg-lbl\">yes</text>\n<path class=\"dg-arw\" d=\"M450,135 L510,135\" marker-end=\"url(#arw-plan-mode-vs-direct)\"/>\n<path class=\"dg-arw\" d=\"M580,160 L395,220\" marker-end=\"url(#arw-plan-mode-vs-direct)\"/>\n<text x=\"455\" y=\"204\" text-anchor=\"start\" class=\"dg-lbl\">approved</text>\n<path class=\"dg-arw\" d=\"M625,160 L625,220\" marker-end=\"url(#arw-plan-mode-vs-direct)\"/>\n<text x=\"670\" y=\"195\" text-anchor=\"middle\" class=\"dg-lbl\">still open</text>\n</svg>",
+  "questionIds": [
+    "cca1-032",
+    "cca2-035",
+    "cca2-034"
+  ],
+  "dgvi": {
+    "aria": "Khi cần chọn kiến trúc, hãy khảo sát và duyệt kế hoạch trước khi triển khai. Có thể thực thi trực tiếp khi phạm vi đã rõ. Những quyết định hoãn lại có thể được lập kế hoạch riêng.",
+    "t": [
+      "Nhiều cách tiếp cận,",
+      "quyết định kiến trúc?",
+      "Thực thi trực tiếp",
+      "thay đổi phạm vi rõ",
+      "Plan mode",
+      "xem kết quả khảo sát",
+      "Kế hoạch đã duyệt",
+      "xem lại phạm vi",
+      "Thực thi trực tiếp",
+      "phạm vi đã duyệt",
+      "Quay lại plan mode",
+      "chỉ file còn để ngỏ",
+      "không",
+      "có",
+      "đã duyệt",
+      "còn để ngỏ"
+    ]
+  },
+  "refs": [
+    {
+      "t": {
+        "en": "Permission modes and the planning CLI flag",
+        "vi": "Chế độ quyền và cờ CLI để lập kế hoạch"
+      },
+      "u": "https://code.claude.com/docs/en/permission-modes",
+      "doc": "code.claude.com/docs/en/permission-modes.md#L42-L46"
+    },
+    {
+      "t": {
+        "en": "Review and approve a plan",
+        "vi": "Xem và duyệt kế hoạch"
+      },
+      "u": "https://code.claude.com/docs/en/permission-modes",
+      "doc": "code.claude.com/docs/en/permission-modes.md#L193-L213"
+    },
+    {
+      "t": {
+        "en": "Planning and delegated research",
+        "vi": "Lập kế hoạch và giao việc khảo sát"
+      },
+      "u": "https://code.claude.com/docs/en/common-workflows",
+      "doc": "code.claude.com/docs/en/common-workflows.md#L186-L196"
+    },
+    {
+      "t": {
+        "en": "Built-in Explore and Plan subagents",
+        "vi": "Hai subagent tích hợp Explore và Plan"
+      },
+      "u": "https://code.claude.com/docs/en/sub-agents",
+      "doc": "code.claude.com/docs/en/sub-agents.md#L7-L48"
+    }
+  ],
+  "coverage": [
+    {
+      "id": "K1",
+      "where": [
+        "mechanism.0",
+        "demo.examples.0",
+        "demo.examples.1"
+      ]
+    },
+    {
+      "id": "K2",
+      "where": [
+        "mechanism.1",
+        "demo.examples.3"
+      ]
+    },
+    {
+      "id": "K3",
+      "where": [
+        "mechanism.0",
+        "mechanism.3",
+        "demo.examples.0"
+      ]
+    },
+    {
+      "id": "K4",
+      "where": [
+        "mechanism.2"
+      ]
+    },
+    {
+      "id": "S1",
+      "where": [
+        "mechanism.0",
+        "demo.examples.0",
+        "demo.examples.1",
+        "demo.extraPrompts.0"
+      ]
+    },
+    {
+      "id": "S2",
+      "where": [
+        "mechanism.1",
+        "demo.examples.2",
+        "demo.examples.3"
+      ]
+    },
+    {
+      "id": "S3",
+      "where": [
+        "mechanism.2",
+        "demo.extraPrompts.0"
+      ]
+    },
+    {
+      "id": "S4",
+      "where": [
+        "mechanism.3",
+        "demo.examples.1",
+        "demo.prompt",
+        "demo.extraPrompts.0"
+      ]
+    }
+  ]
+}

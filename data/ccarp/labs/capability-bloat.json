@@ -1,0 +1,110 @@
+{
+  "cert": "ccarp",
+  "domain": 3,
+  "task": "3.1",
+  "status": "ready",
+  "slug": "capability-bloat",
+  "domainLabel": {
+    "en": "Integration",
+    "vi": "Tích hợp"
+  },
+  "objective": {
+    "en": "Capability bloat",
+    "vi": "Rà soát quyền tool"
+  },
+  "weight": "19%",
+  "title": {
+    "en": "Auditing tool configuration for capability bloat",
+    "vi": "Rà soát cấu hình tool để tránh capability bloat"
+  },
+  "lead": {
+    "en": "Every tool you hand an agent is also a door you've opened — and the check that matters isn't how many tools it has, but whether each one is something its actual job requires.",
+    "vi": "Mỗi tool bạn trao cho agent cũng là một cánh cửa bạn vừa mở ra — và điều đáng kiểm tra không phải là agent có bao nhiêu tool, mà là mỗi tool đó có thực sự cần cho đúng công việc của nó hay không."
+  },
+  "guideQuote": "Evaluate tool/agent configuration for capability bloat",
+  "mechanism": {
+    "en": [
+      {
+        "h": "Start from what the role actually needs",
+        "p": "Before judging a tool configuration, write down the job this agent is actually meant to do — diagnose, draft, answer, read. Every tool the agent can call should trace back to something on that list; if it doesn't, it isn't part of the role, no matter how useful it might be someday."
+      },
+      {
+        "h": "Capability bloat is scope creep, not just tool count",
+        "p": "A ten-tool agent can be tightly scoped and a three-tool agent can be badly over-provisioned — what matters is whether each tool matches the defined job. Bloat typically creeps in one well-meaning addition at a time, each engineer bolting on 'just one more' tool to save a manual step."
+      },
+      {
+        "h": "The fix is removal, not a stronger instruction",
+        "p": "A system-prompt reminder or a confirmation dialog only asks the model to police access it still holds; the tool call is still reachable by anything that can get past that wording or that click. Least privilege means the tool leaves the configuration entirely, so there is nothing left to misuse, jailbreak around, or accidentally trigger."
+      },
+      {
+        "h": "Split configurations that quietly mix two roles",
+        "p": "When one agent's tool list serves two different jobs at once — customer support and internal deployment, diagnosis and remediation — anything that nudges tool selection can surface the wrong set in the wrong context. Decomposing into role-scoped agents, each with only its own tool inventory, removes the overlap at the configuration level instead of hoping the model always picks correctly."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Bắt đầu từ đúng việc vai trò cần làm",
+        "p": "Trước khi đánh giá một cấu hình tool, hãy viết rõ công việc thật sự agent này cần làm — chẩn đoán, soạn thảo, trả lời, đọc dữ liệu. Mọi tool agent có thể gọi phải quy về được một việc trong danh sách đó; nếu không, nó không thuộc về vai trò này, dù có thể hữu ích vào lúc nào đó trong tương lai."
+      },
+      {
+        "h": "Capability bloat là phình phạm vi, không chỉ là đếm tool",
+        "p": "Một agent mười tool vẫn có thể được giới hạn chặt chẽ, còn một agent ba tool vẫn có thể bị cấp thừa quyền nghiêm trọng — điều quan trọng là mỗi tool có khớp với đúng công việc đã định nghĩa hay không. Bloat thường len lỏi vào từng chút một, mỗi kỹ sư gắn thêm 'chỉ một tool nữa thôi' để đỡ phải làm thủ công một bước."
+      },
+      {
+        "h": "Cách sửa là gỡ bỏ, không phải viết chỉ dẫn mạnh hơn",
+        "p": "Một lời nhắc trong system prompt hay một hộp thoại xác nhận chỉ yêu cầu model tự kiểm soát quyền mà nó vẫn đang nắm giữ; lời gọi tool đó vẫn có thể chạm tới được bởi bất cứ thứ gì vượt qua được câu chữ hay cú click đó. Least privilege nghĩa là tool phải rời khỏi cấu hình hoàn toàn, để không còn gì để bị lạm dụng, bị lách qua, hay bị kích hoạt nhầm."
+      },
+      {
+        "h": "Tách cấu hình khi nó âm thầm gộp hai vai trò",
+        "p": "Khi danh sách tool của một agent phục vụ cùng lúc hai công việc khác nhau — hỗ trợ khách hàng và deploy nội bộ, chẩn đoán và khắc phục — bất cứ điều gì làm lệch việc chọn tool đều có thể làm lộ ra đúng tập sai trong đúng ngữ cảnh sai. Tách thành các agent theo vai trò riêng, mỗi agent chỉ có đúng danh mục tool của mình, loại bỏ sự chồng lấn ngay ở tầng cấu hình thay vì trông chờ model luôn chọn đúng."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "An on-call triage agent should only ever diagnose. When engineers keep bolting on restart_service, delete_stale_s3_buckets, and modify_iam_policy 'just in case', the fix is removing them — not trusting a prompt to hold the line.",
+      "vi": "Một agent triage trực đêm lẽ ra chỉ nên chẩn đoán. Khi các kỹ sư liên tục gắn thêm restart_service, delete_stale_s3_buckets, modify_iam_policy 'phòng khi cần', cách sửa là gỡ bỏ chúng — không phải tin vào một prompt để giữ ranh giới."
+    },
+    "examples": [
+      {
+        "kind": "bloated",
+        "en": "A research agent meant to answer sales questions also carries post_to_twitter, create_calendar_invite, and delete_file — added over time by different engineers for one-off requests, none of which serve the actual job.",
+        "vi": "Một agent nghiên cứu vốn để trả lời câu hỏi bán hàng lại mang theo post_to_twitter, create_calendar_invite, và delete_file — được thêm dần theo thời gian bởi các kỹ sư khác nhau cho từng yêu cầu riêng lẻ, không cái nào phục vụ đúng công việc thật."
+      },
+      {
+        "kind": "scoped",
+        "en": "The same agent keeps only web_search, query_internal_sales_db, and a sandboxed execute_python with no network or filesystem access beyond a scratch directory — every tool traces back to answering a research question.",
+        "vi": "Cùng agent đó chỉ giữ lại web_search, query_internal_sales_db, và một execute_python chạy trong sandbox không có quyền mạng hay ổ đĩa ngoài một thư mục tạm — mọi tool đều quy về đúng việc trả lời câu hỏi nghiên cứu."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "A capability-bloat audit checklist",
+        "vi": "Checklist rà soát capability bloat"
+      },
+      "code": "# Capability-bloat audit, one line per tool\nfor tool in agent.tool_config:\n    if tool.serves(agent.defined_role):\n        keep(tool)                    # traces back to the job\n    elif tool.risk_class == \"high\" and tool.needed_sometimes():\n        sandbox_or_gate(tool)         # constrain, don't just trust\n    else:\n        remove(tool)                  # no upside, pure exposure"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 700 240\" role=\"img\" aria-label=\"Auditing agent tool configuration: each tool is checked against the agent's defined role; tools that serve the role are kept, tools that don't match are removed entirely instead of merely restricted by a prompt instruction.\">\n<defs>\n<marker id=\"arw-capability-bloat\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n</defs>\n<text x=\"350\" y=\"22\" text-anchor=\"middle\" class=\"dg-title\">AUDITING FOR CAPABILITY BLOAT</text>\n<rect x=\"20\" y=\"100\" width=\"210\" height=\"44\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"125\" y=\"127\" text-anchor=\"middle\" class=\"dg-t\">Defined role</text>\n<text x=\"125\" y=\"166\" text-anchor=\"middle\" class=\"dg-lbl\">diagnose / draft /</text>\n<text x=\"125\" y=\"180\" text-anchor=\"middle\" class=\"dg-lbl\">answer — not more</text>\n<path class=\"dg-arw\" d=\"M230,122 L266,122\" marker-end=\"url(#arw-capability-bloat)\"/>\n<rect x=\"270\" y=\"100\" width=\"150\" height=\"44\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"345\" y=\"127\" text-anchor=\"middle\" class=\"dg-t\">Each tool in config</text>\n<path class=\"dg-arw\" d=\"M420,122 L445,122 L445,62 L466,62\" marker-end=\"url(#arw-capability-bloat)\"/>\n<text x=\"437\" y=\"88\" text-anchor=\"end\" class=\"dg-lbl\">serves the role?</text>\n<rect x=\"466\" y=\"40\" width=\"160\" height=\"44\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"546\" y=\"67\" text-anchor=\"middle\" class=\"dg-t\">Matches the role</text>\n<text x=\"546\" y=\"106\" text-anchor=\"middle\" class=\"dg-lbl\">kept as-is</text>\n<path class=\"dg-arw\" d=\"M420,122 L445,122 L445,182 L466,182\" marker-end=\"url(#arw-capability-bloat)\"/>\n<text x=\"437\" y=\"160\" text-anchor=\"end\" class=\"dg-lbl\">no match?</text>\n<rect x=\"466\" y=\"160\" width=\"200\" height=\"44\" rx=\"9\" class=\"dg-em\"/>\n<text x=\"566\" y=\"187\" text-anchor=\"middle\" class=\"dg-t\">Removed entirely</text>\n<text x=\"566\" y=\"226\" text-anchor=\"middle\" class=\"dg-lbl\">not a prompt reminder</text>\n</svg>",
+  "questionIds": [
+    "ccarp-046",
+    "ccarp-049",
+    "ccarp-052"
+  ],
+  "dgvi": {
+    "aria": "Kiểm tra cấu hình tool của agent: mỗi tool được đối chiếu với vai trò đã định nghĩa của agent; tool phục vụ đúng vai trò thì giữ lại, tool không khớp thì bị gỡ bỏ hoàn toàn thay vì chỉ bị hạn chế bằng một chỉ dẫn trong prompt.",
+    "t": [
+      "RÀ SOÁT CAPABILITY BLOAT",
+      "Vai trò đã định nghĩa",
+      "chẩn đoán / soạn thảo /",
+      "trả lời — không hơn",
+      "Mỗi tool trong config",
+      "phục vụ vai trò?",
+      "Khớp với vai trò",
+      "giữ nguyên",
+      "không khớp?",
+      "Gỡ bỏ hoàn toàn",
+      "không phải nhắc trong prompt"
+    ]
+  }
+}

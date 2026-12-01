@@ -1,0 +1,110 @@
+{
+  "cert": "ccao",
+  "domain": 3,
+  "task": "3.2",
+  "status": "ready",
+  "slug": "haiku-sonnet-opus",
+  "domainLabel": {
+    "en": "Product and Model Selection",
+    "vi": "Chọn sản phẩm và model"
+  },
+  "objective": {
+    "en": "Model lines",
+    "vi": "Các dòng model"
+  },
+  "weight": "12%",
+  "title": {
+    "en": "What actually differs: Haiku, Sonnet, Opus",
+    "vi": "Khác biệt thật: Haiku, Sonnet, Opus"
+  },
+  "lead": {
+    "en": "The three names sit on one line, not three separate products — knowing where each one sits on it is what lets you pick without guessing.",
+    "vi": "Ba cái tên nằm trên một trục, không phải ba sản phẩm tách biệt — biết mỗi cái nằm ở đâu trên trục đó là điều giúp bạn chọn mà không phải đoán."
+  },
+  "guideQuote": "Differentiate between Claude model types (Haiku, Sonnet, Opus)",
+  "mechanism": {
+    "en": [
+      {
+        "h": "One trade-off, not three unrelated products",
+        "p": "Haiku, Sonnet, and Opus sit along a single spectrum between speed/cost on one end and capability on the other. They aren't interchangeable brand names for the same thing, and despite what the names might suggest, they don't split by topic — Haiku isn't only for poetry, Opus isn't only for code."
+      },
+      {
+        "h": "Haiku: fastest and most economical",
+        "p": "Haiku is built for lighter, high-volume, straightforward work, where speed and cost matter more than the deepest reasoning. Being the fastest, cheapest line doesn't mean it can't write coherent, usable text — the real differentiator among the three lines is depth of reasoning, speed, and cost, not a switch between \"can write\" and \"can't write.\""
+      },
+      {
+        "h": "Sonnet: the everyday balance",
+        "p": "Sonnet sits in the middle: enough capability for typical business work while staying reasonably fast and affordable. It's the default fit for moderate synthesis and everyday tasks that are neither purely trivial nor genuinely high-stakes."
+      },
+      {
+        "h": "Opus: built for the hardest reasoning",
+        "p": "Opus is the most capable line, aimed at dense, ambiguous, multi-step problems where getting it right matters more than saving time or cost. Reaching for it on every task wastes that extra cost and latency on work that never needed that level of capability in the first place."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Một sự đánh đổi, không phải ba sản phẩm tách rời",
+        "p": "Haiku, Sonnet, Opus nằm trên cùng một phổ, giữa tốc độ/chi phí ở một đầu và năng lực ở đầu kia. Chúng không phải nhãn tên có thể thay cho nhau của cùng một thứ, và dù tên gọi nghe có vẻ vậy, chúng không chia theo chủ đề — Haiku không phải chỉ để viết thơ, Opus không phải chỉ để viết code."
+      },
+      {
+        "h": "Haiku: nhanh nhất, tiết kiệm nhất",
+        "p": "Haiku được xây cho công việc nhẹ, khối lượng lớn, đơn giản, nơi tốc độ và chi phí quan trọng hơn suy luận sâu nhất. Là dòng nhanh nhất, rẻ nhất không có nghĩa nó không viết được văn bản mạch lạc, dùng được — khác biệt thật giữa ba dòng nằm ở độ sâu suy luận, tốc độ và chi phí, không phải một công tắc \"viết được/không viết được\"."
+      },
+      {
+        "h": "Sonnet: cân bằng cho công việc hàng ngày",
+        "p": "Sonnet nằm ở giữa: đủ năng lực cho công việc kinh doanh thông thường trong khi vẫn đủ nhanh và vừa túi tiền. Đây là lựa chọn mặc định hợp cho tổng hợp mức độ vừa phải và công việc hàng ngày, không quá đơn giản cũng không thực sự hệ trọng."
+      },
+      {
+        "h": "Opus: xây cho suy luận khó nhất",
+        "p": "Opus là dòng mạnh nhất, nhắm tới các bài toán dày đặc, mơ hồ, nhiều bước, nơi làm đúng quan trọng hơn tiết kiệm thời gian hay chi phí. Dùng nó cho mọi việc lãng phí đúng phần chi phí và độ trễ thêm vào cho những việc chưa bao giờ cần đến mức năng lực đó."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "A new employee's assumption — fastest must mean can't write well — mixes up two different axes. The real difference is depth of reasoning, speed, and cost; the ability to produce coherent text isn't the thing that changes.",
+      "vi": "Giả định của một nhân viên mới — nhanh nhất chắc là viết dở — nhầm lẫn hai trục khác nhau. Khác biệt thật nằm ở độ sâu suy luận, tốc độ và chi phí; khả năng viết mạch lạc không phải thứ thay đổi."
+    },
+    "examples": [
+      {
+        "kind": "misconception",
+        "en": "\"Haiku is the fastest and cheapest, so it must not be able to write anything acceptable — only Opus can.\" → treats speed/cost as if it were a writing-quality switch.",
+        "vi": "\"Haiku nhanh nhất, rẻ nhất, chắc là không viết được gì chấp nhận được — chỉ Opus mới viết được.\" → coi tốc độ/chi phí như thể một công tắc chất lượng viết."
+      },
+      {
+        "kind": "correct axis",
+        "en": "Haiku still produces coherent, usable writing; what actually differs across the lines is reasoning depth, speed, and cost — reach for Opus when a task needs deep, multi-step reasoning, not because Haiku \"can't write.\"",
+        "vi": "Haiku vẫn viết được văn bản mạch lạc, dùng được; điều thực sự khác nhau giữa các dòng là độ sâu suy luận, tốc độ và chi phí — chọn Opus khi tác vụ cần suy luận sâu, nhiều bước, chứ không phải vì Haiku \"không viết được\"."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "A quick mental check before picking a line",
+        "vi": "Một phép kiểm nhanh trước khi chọn dòng model"
+      },
+      "code": "Before picking a model line, ask:\n1. Does this need deep, multi-step reasoning over something\n   ambiguous or complex? -> lean toward Opus.\n2. Is this high-volume, short, and straightforward, where speed\n   and cost matter most? -> lean toward Haiku.\n3. Neither extreme -- typical business work, moderate synthesis?\n   -> Sonnet is the default."
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 760 250\" role=\"img\" aria-label=\"Haiku, Sonnet, and Opus sit along one spectrum from fastest and cheapest to most capable for the hardest reasoning, with Sonnet balanced in the middle.\"><defs><marker id=\"arw-haiku-sonnet-opus\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker></defs><text x=\"380\" y=\"22\" text-anchor=\"middle\" class=\"dg-title\">ONE SPECTRUM, THREE POINTS ON IT</text><text x=\"380\" y=\"58\" text-anchor=\"middle\" class=\"dg-lbl\">fastest, cheapest -------------------&gt; most capable</text><rect x=\"40\" y=\"80\" width=\"180\" height=\"70\" rx=\"9\" class=\"dg-node\"/><text x=\"130\" y=\"105\" text-anchor=\"middle\" class=\"dg-t\">Haiku</text><text x=\"130\" y=\"123\" text-anchor=\"middle\" class=\"dg-t\">fastest, cheapest —</text><text x=\"130\" y=\"139\" text-anchor=\"middle\" class=\"dg-t\">high-volume tasks</text><rect x=\"290\" y=\"80\" width=\"180\" height=\"70\" rx=\"9\" class=\"dg-em\"/><text x=\"380\" y=\"105\" text-anchor=\"middle\" class=\"dg-t\">Sonnet</text><text x=\"380\" y=\"123\" text-anchor=\"middle\" class=\"dg-t\">everyday balance</text><rect x=\"540\" y=\"80\" width=\"180\" height=\"70\" rx=\"9\" class=\"dg-node\"/><text x=\"630\" y=\"105\" text-anchor=\"middle\" class=\"dg-t\">Opus</text><text x=\"630\" y=\"123\" text-anchor=\"middle\" class=\"dg-t\">most capable —</text><text x=\"630\" y=\"139\" text-anchor=\"middle\" class=\"dg-t\">hardest reasoning</text><path class=\"dg-arw\" d=\"M220,115 L288,115\" marker-end=\"url(#arw-haiku-sonnet-opus)\"/><path class=\"dg-arw\" d=\"M470,115 L538,115\" marker-end=\"url(#arw-haiku-sonnet-opus)\"/><text x=\"380\" y=\"228\" text-anchor=\"middle\" class=\"dg-lbl\">not can-write vs can't-write — reasoning depth, speed, and cost</text></svg>",
+  "questionIds": [
+    "ccao-059",
+    "ccao-060",
+    "ccao-062"
+  ],
+  "dgvi": {
+    "aria": "Haiku, Sonnet và Opus nằm trên cùng một phổ từ nhanh nhất và rẻ nhất tới mạnh nhất cho lý luận khó nhất, với Sonnet cân bằng ở giữa.",
+    "t": [
+      "MỘT DẢI PHỔ, BA ĐIỂM TRÊN ĐÓ",
+      "nhanh nhất, rẻ nhất -------------------&gt; mạnh nhất",
+      "Haiku",
+      "nhanh nhất, rẻ nhất —",
+      "tác vụ khối lượng lớn",
+      "Sonnet",
+      "cân bằng hằng ngày",
+      "Opus",
+      "mạnh nhất —",
+      "lý luận khó nhất",
+      "không phải viết được hay không — mà là độ sâu lý luận, tốc độ, chi phí"
+    ]
+  }
+}

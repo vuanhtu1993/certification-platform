@@ -1,0 +1,110 @@
+{
+  "cert": "ccao",
+  "domain": 2,
+  "task": "2.5",
+  "status": "ready",
+  "slug": "adapting-for-audience",
+  "domainLabel": {
+    "en": "Output Evaluation and Validation",
+    "vi": "Đánh giá và kiểm chứng đầu ra"
+  },
+  "objective": {
+    "en": "Adapting for audience",
+    "vi": "Chỉnh cho đúng đối tượng"
+  },
+  "weight": "21%",
+  "title": {
+    "en": "Same content, right audience",
+    "vi": "Cùng nội dung, đúng đối tượng đọc"
+  },
+  "lead": {
+    "en": "The findings don't change when the reader changes — everything else about how they're delivered does.",
+    "vi": "Nội dung cốt lõi không đổi khi người đọc đổi — mọi thứ khác về cách trình bày thì có."
+  },
+  "guideQuote": "Edit, adapt, refine, and compare outputs for the intended audience",
+  "mechanism": {
+    "en": [
+      {
+        "h": "Separate what changes from what doesn't",
+        "p": "The underlying facts and findings stay the same across audiences — a churn number is the same number whether it goes to the data team or the executive team. What changes is vocabulary, level of detail, tone, and length. Naming this split first keeps you from accidentally altering the substance while adapting the delivery."
+      },
+      {
+        "h": "Translate expertise, not just shorten it",
+        "p": "Adapting for a non-expert audience means converting jargon and internal shorthand into plain language, not just cutting length. Internal references like \"the Portal V2 legacy tab\" or \"escalate per SOP-114\" mean nothing outside the team — ask Claude to spell out what a term means, not just remove it."
+      },
+      {
+        "h": "Match tone and formality to the relationship",
+        "p": "A brand-new, formal audience — a client's compliance committee, a regulator — generally needs more complete, formal language than an audience you've worked with for years. When the right register isn't obvious, ask Claude for two versions at different formality levels and pick based on who's actually receiving it."
+      },
+      {
+        "h": "Compare drafts against the reader, not your own taste",
+        "p": "When you have two candidate versions, the deciding question is what this specific reader needs and already knows, not which draft merely sounds better to you. A version that reads well but assumes knowledge the reader doesn't have is the wrong choice even if it's the more polished one."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Tách rõ phần đổi và phần không đổi",
+        "p": "Dữ kiện và kết quả cốt lõi không đổi giữa các đối tượng đọc — con số tỷ lệ rời bỏ khách hàng vẫn là con số đó dù gửi cho đội dữ liệu hay đội điều hành. Cái đổi là từ vựng, mức độ chi tiết, giọng điệu và độ dài. Xác định rõ ranh giới này trước giúp bạn không vô tình làm sai lệch nội dung trong lúc chỉnh cách trình bày."
+      },
+      {
+        "h": "Chuyển ngữ chuyên môn, không chỉ cắt ngắn",
+        "p": "Chỉnh cho người không chuyên nghĩa là chuyển thuật ngữ và tiếng lóng nội bộ sang ngôn ngữ dễ hiểu, không chỉ là cắt bớt độ dài. Những cách gọi nội bộ như \"tab Portal V2 cũ\" hay \"chuyển theo SOP-114\" chẳng có nghĩa gì với người ngoài đội — yêu cầu Claude giải thích rõ thuật ngữ đó nghĩa là gì, chứ không chỉ xoá đi."
+      },
+      {
+        "h": "Cân giọng điệu và mức trang trọng theo mối quan hệ",
+        "p": "Một đối tượng mới, trang trọng — ủy ban tuân thủ của khách hàng mới, cơ quan quản lý — thường cần ngôn ngữ đầy đủ, trang trọng hơn so với một đối tượng bạn đã làm việc cùng nhiều năm. Khi chưa rõ nên dùng mức nào, yêu cầu Claude viết hai bản ở hai mức trang trọng khác nhau rồi chọn dựa trên ai thực sự sẽ đọc."
+      },
+      {
+        "h": "So sánh bản nháp theo người đọc, không theo gu cá nhân",
+        "p": "Khi có hai bản để chọn, câu hỏi quyết định là người đọc cụ thể này cần gì và đã biết sẵn gì, không phải bản nào nghe hay hơn với bạn. Một bản đọc mượt nhưng giả định người đọc đã biết những điều họ không biết vẫn là lựa chọn sai, dù nó trau chuốt hơn."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "A technical report and an executive update can share every underlying finding while reading nothing alike. The adaptation isn't a shorter version of the same sentences — it's the same findings rebuilt for what this reader needs.",
+      "vi": "Một báo cáo kỹ thuật và một bản cập nhật cho điều hành có thể chia sẻ mọi kết quả cốt lõi mà đọc lên chẳng giống nhau chút nào. Việc chỉnh không phải là cắt ngắn cùng những câu đó — mà là dựng lại cùng kết quả đó cho đúng thứ người đọc này cần."
+    },
+    "examples": [
+      {
+        "kind": "forwarded as-is",
+        "en": "A detailed technical report, full of statistical terms and methodology notes, is sent to senior executives with no statistics background exactly as written for the data science team.",
+        "vi": "Một báo cáo kỹ thuật chi tiết, đầy thuật ngữ thống kê và ghi chú phương pháp, được gửi cho ban điều hành không có nền tảng thống kê y nguyên như bản viết cho đội khoa học dữ liệu."
+      },
+      {
+        "kind": "rebuilt for the reader",
+        "en": "Asking Claude to pull out the same underlying findings into a one-page update: what changed, why it matters, what decision it points to — no statistical terms, no methodology section.",
+        "vi": "Yêu cầu Claude rút ra cùng những kết quả cốt lõi đó thành một bản cập nhật một trang: cái gì đã thay đổi, vì sao quan trọng, dẫn đến quyết định gì — không thuật ngữ thống kê, không phần phương pháp."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Rebuilding a technical report for executives",
+        "vi": "Dựng lại báo cáo kỹ thuật cho ban điều hành"
+      },
+      "code": "Context: Here is our data science team's technical churn-analysis\nreport (statistical terms, methodology notes included).\n\nTask: Rewrite the same findings as a one-page update for senior\nexecutives with no statistics background. Keep every number and\nconclusion accurate. Drop methodology and statistical terminology;\nstate what changed, why it matters for the business, and what\ndecision it points to."
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 760 260\" role=\"img\" aria-label=\"The same core findings branch into a detailed technical rewrite and a plain, brief rewrite, and both are matched against what the actual reader needs before one is chosen.\"><defs><marker id=\"arw-adapting-for-audience\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker></defs><text x=\"380\" y=\"24\" text-anchor=\"middle\" class=\"dg-title\">SAME FACTS, DIFFERENT READER</text><rect x=\"40\" y=\"106\" width=\"170\" height=\"48\" rx=\"9\" class=\"dg-node\"/><text x=\"125\" y=\"134\" text-anchor=\"middle\" class=\"dg-t\">Core facts / findings</text><rect x=\"300\" y=\"30\" width=\"220\" height=\"48\" rx=\"9\" class=\"dg-node\"/><text x=\"410\" y=\"58\" text-anchor=\"middle\" class=\"dg-t\">Rewrite: detailed, technical</text><rect x=\"300\" y=\"182\" width=\"220\" height=\"48\" rx=\"9\" class=\"dg-node\"/><text x=\"410\" y=\"210\" text-anchor=\"middle\" class=\"dg-t\">Rewrite: plain, brief</text><rect x=\"580\" y=\"106\" width=\"150\" height=\"48\" rx=\"10\" class=\"dg-em\"/><text x=\"655\" y=\"129\" text-anchor=\"middle\" class=\"dg-t\">Match to the</text><text x=\"655\" y=\"145\" text-anchor=\"middle\" class=\"dg-t\">actual reader</text><path class=\"dg-arw\" d=\"M210,118 L300,60\" marker-end=\"url(#arw-adapting-for-audience)\"/><path class=\"dg-arw\" d=\"M210,142 L300,200\" marker-end=\"url(#arw-adapting-for-audience)\"/><path class=\"dg-arw\" d=\"M520,60 L580,118\" marker-end=\"url(#arw-adapting-for-audience)\"/><path class=\"dg-arw\" d=\"M520,206 L580,142\" marker-end=\"url(#arw-adapting-for-audience)\"/><text x=\"228\" y=\"45\" text-anchor=\"middle\" class=\"dg-lbl\">expert audience</text><text x=\"228\" y=\"235\" text-anchor=\"middle\" class=\"dg-lbl\">lay audience</text></svg>",
+  "questionIds": [
+    "ccao-043",
+    "ccao-044",
+    "ccao-045",
+    "ccao-046",
+    "ccao-047",
+    "ccao-048"
+  ],
+  "dgvi": {
+    "aria": "Cùng một kết quả cốt lõi rẽ thành một bản viết lại kỹ thuật chi tiết và một bản viết lại đơn giản, ngắn gọn, và cả hai được đối chiếu với điều người đọc thực sự cần trước khi chọn ra một bản.",
+    "t": [
+      "CÙNG DỮ KIỆN, KHÁC NGƯỜI ĐỌC",
+      "Dữ kiện / kết quả cốt lõi",
+      "Viết lại: chi tiết, kỹ thuật",
+      "Viết lại: đơn giản, ngắn",
+      "Khớp với",
+      "người đọc thực sự",
+      "đối tượng chuyên gia",
+      "đối tượng thường"
+    ]
+  }
+}

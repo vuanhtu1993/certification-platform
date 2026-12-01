@@ -1,0 +1,118 @@
+{
+  "cert": "tfa",
+  "domain": 8,
+  "task": "8.4",
+  "code": "8d",
+  "status": "ready",
+  "slug": "tf-hcp-integration",
+  "domainLabel": {
+    "en": "HCP Terraform",
+    "vi": "HCP Terraform"
+  },
+  "objective": {
+    "en": "Configure and use HCP Terraform integration",
+    "vi": "Cấu hình và dùng phần tích hợp HCP Terraform"
+  },
+  "title": {
+    "en": "Connecting your terminal, your repository and your tools",
+    "vi": "Nối terminal, repository và công cụ của bạn với HCP Terraform"
+  },
+  "lead": {
+    "en": "A run on HCP Terraform can start in three ways: from your terminal with a `cloud` block, from a commit or pull request in a connected repository, or from a script that calls the API with a token.",
+    "vi": "Một run trên HCP Terraform có thể bắt đầu theo ba cách: từ terminal của bạn với `cloud` block, từ commit hoặc pull request trong repository đã kết nối, hoặc từ một script gọi API bằng token."
+  },
+  "guideQuote": "Configure and use HCP Terraform integration",
+  "mechanism": {
+    "en": [
+      {
+        "h": "Three doors into the same workspace",
+        "p": "Teams work differently: some run commands in a terminal, some want every merged change to deploy, and some drive everything from automation. HCP Terraform supports all three on the same workspace: the CLI-driven workflow, the VCS-driven workflow and the API-driven workflow."
+      },
+      {
+        "h": "Configuring each one",
+        "p": "For the CLI, put a `cloud` block inside the `terraform` block with the `organization` and a `workspaces` selection, then run `terraform login` to get a user token and `terraform init` to connect. For VCS, an organization connects a VCS provider through OAuth, and a workspace is linked to a repository and branch. A webhook then starts a run for each new commit on that branch. For the API, you authenticate with an API token."
+      },
+      {
+        "h": "What the exam asks",
+        "p": "The `cloud` block takes `organization` and `workspaces`; `workspaces` selects by `name` or by `tags`, and the two cannot be combined. The `hostname` argument is optional and defaults to `app.terraform.io`. The CLI integration needs Terraform 1.1 or later, and a `backend \"remote\"` block is replaced by a `cloud` block. `terraform login` opens a browser, gets a token, and by default saves it in plain text in `credentials.tfrc.json`. A pull request that targets the linked branch gets a speculative plan."
+      },
+      {
+        "h": "Easy to mix up",
+        "p": "There are different API tokens: a user token carries one person's permissions, a team token belongs to a team and acts on the workspaces it can access, an organization token creates and configures workspaces and teams but cannot start runs, and an audit trail token only reads audit trails. HCP Terraform shows a token once. The `tfe` provider manages HCP Terraform resources through the API; it is not what connects a directory for runs. Last, the `terraform import` command is the exception in a remote workspace and runs on your machine, so prefer `import` blocks."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Ba cánh cửa vào cùng một workspace",
+        "p": "Các nhóm làm việc khác nhau: có nhóm chạy lệnh trong terminal, có nhóm muốn mọi thay đổi được merge đều tự triển khai, có nhóm điều khiển mọi thứ từ automation. HCP Terraform hỗ trợ cả ba trên cùng một workspace: quy trình CLI-driven, VCS-driven và API-driven."
+      },
+      {
+        "h": "Cấu hình từng cách",
+        "p": "Với CLI, đặt một `cloud` block trong `terraform` block với `organization` và phần chọn `workspaces`, rồi chạy `terraform login` để lấy user token và `terraform init` để kết nối. Với VCS, organization kết nối một nhà cung cấp VCS qua OAuth, và workspace được liên kết với một repository và nhánh. Sau đó webhook bắt đầu một run cho mỗi commit mới trên nhánh đó. Với API, bạn xác thực bằng một API token."
+      },
+      {
+        "h": "Đề hay hỏi gì",
+        "p": "`cloud` block nhận `organization` và `workspaces`; `workspaces` chọn theo `name` hoặc theo `tags`, và hai cách này không dùng chung được. Đối số `hostname` là tùy chọn và mặc định là `app.terraform.io`. Tích hợp CLI cần Terraform 1.1 trở lên, và `backend \"remote\"` được thay bằng `cloud` block. `terraform login` mở trình duyệt, lấy token, và mặc định lưu dạng văn bản thường trong `credentials.tfrc.json`. Pull request nhắm vào nhánh được liên kết sẽ nhận một speculative plan."
+      },
+      {
+        "h": "Chỗ dễ nhầm",
+        "p": "Có nhiều loại API token: user token mang quyền của một người, team token thuộc về một team và hoạt động trên các workspace team truy cập được, organization token tạo và cấu hình workspace và team nhưng không bắt đầu run được, còn audit trail token chỉ đọc audit trail. HCP Terraform chỉ hiện token một lần. Provider `tfe` quản lý resource của HCP Terraform qua API; nó không phải thứ nối một thư mục để chạy run. Cuối cùng, lệnh `terraform import` là ngoại lệ trong workspace remote và chạy trên máy của bạn, nên hãy ưu tiên `import` block."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "A token written into a file travels with the repository; a token from terraform login stays in your own CLI configuration.",
+      "vi": "Token ghi vào file sẽ đi theo repository; token từ terraform login nằm trong cấu hình CLI của riêng bạn."
+    },
+    "examples": [
+      {
+        "kind": "token-in-code",
+        "en": "Paste your API token into a `.tf` file so every teammate can run `terraform init`, and commit it. → Anyone who can read the repository holds your token and your permissions.",
+        "vi": "Dán API token vào một file `.tf` để ai trong nhóm cũng chạy được `terraform init`, rồi commit. → Ai đọc được repository đều có token và quyền của bạn."
+      },
+      {
+        "kind": "terraform-login",
+        "en": "Keep only the `cloud` block in the repository and let each person run `terraform login`. → Each person gets a token of their own, saved in their CLI configuration outside the repository.",
+        "vi": "Chỉ để `cloud` block trong repository và để mỗi người tự chạy `terraform login`. → Mỗi người có token riêng, lưu trong cấu hình CLI của họ, bên ngoài repository."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "The cloud block and the commands that connect to it",
+        "vi": "Cloud block và các lệnh để kết nối"
+      },
+      "code": "terraform {\n  cloud {\n    # optional, app.terraform.io is the default\n    hostname     = \"app.terraform.io\"\n    organization = \"demo-org\"\n\n    workspaces {\n      name = \"demo-app\"\n      # or select workspaces by label instead (not together with name):\n      # tags = { team = \"demo\" }\n    }\n  }\n}\n\n# In the terminal:\n#   terraform login     # opens a browser, saves a user token in credentials.tfrc.json\n#   terraform init      # connects the directory; offers to move existing local state\n#   terraform plan      # speculative plan on HCP Terraform\n#\n# VCS-driven instead: link the workspace to a repository and branch.\n# A commit on that branch starts a run, and a pull request gets a speculative plan."
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 860 290\" role=\"img\" aria-label=\"Three ways start a run in the same workspace: the CLI-driven workflow with a cloud block and terraform login, the VCS-driven workflow with a commit or pull request, and the API-driven workflow with tokens and API calls. The workspace then performs a run with plan, policy check and apply.\"><defs><marker id=\"arw-tf-hcp-integration\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker></defs><text x=\"430\" y=\"24\" text-anchor=\"middle\" class=\"dg-title\">THREE WAYS TO START A RUN</text><rect x=\"20\" y=\"50\" width=\"220\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"130\" y=\"73\" text-anchor=\"middle\" class=\"dg-t\">CLI-driven</text><text x=\"130\" y=\"90\" text-anchor=\"middle\" class=\"dg-t\">cloud block + login</text><rect x=\"20\" y=\"130\" width=\"220\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"130\" y=\"153\" text-anchor=\"middle\" class=\"dg-t\">VCS-driven</text><text x=\"130\" y=\"170\" text-anchor=\"middle\" class=\"dg-t\">commit or pull request</text><rect x=\"20\" y=\"210\" width=\"220\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"130\" y=\"233\" text-anchor=\"middle\" class=\"dg-t\">API-driven</text><text x=\"130\" y=\"250\" text-anchor=\"middle\" class=\"dg-t\">tokens + API calls</text><rect x=\"330\" y=\"120\" width=\"200\" height=\"70\" rx=\"9\" class=\"dg-em\"/><text x=\"430\" y=\"148\" text-anchor=\"middle\" class=\"dg-t\">Workspace</text><text x=\"430\" y=\"165\" text-anchor=\"middle\" class=\"dg-t\">config, variables, state</text><rect x=\"620\" y=\"120\" width=\"220\" height=\"70\" rx=\"9\" class=\"dg-node\"/><text x=\"730\" y=\"148\" text-anchor=\"middle\" class=\"dg-t\">Run</text><text x=\"730\" y=\"165\" text-anchor=\"middle\" class=\"dg-t\">plan, policy, apply</text><path class=\"dg-arw\" d=\"M240,78 L328,140\" marker-end=\"url(#arw-tf-hcp-integration)\"/><path class=\"dg-arw\" d=\"M240,158 L328,155\" marker-end=\"url(#arw-tf-hcp-integration)\"/><path class=\"dg-arw\" d=\"M240,238 L328,170\" marker-end=\"url(#arw-tf-hcp-integration)\"/><path class=\"dg-arw\" d=\"M530,155 L618,155\" marker-end=\"url(#arw-tf-hcp-integration)\"/></svg>",
+  "dgvi": {
+    "aria": "Ba cách bắt đầu một run trong cùng một workspace: quy trình CLI-driven với cloud block và terraform login, quy trình VCS-driven với commit hoặc pull request, và quy trình API-driven với token và lời gọi API. Workspace sau đó thực hiện một run gồm plan, kiểm tra policy và apply.",
+    "t": [
+      "BA CÁCH ĐỂ BẮT ĐẦU MỘT RUN",
+      "CLI-driven",
+      "cloud block + login",
+      "VCS-driven",
+      "commit hoặc pull request",
+      "API-driven",
+      "token + gọi API",
+      "Workspace",
+      "cấu hình, biến, state",
+      "Run",
+      "plan, policy, apply"
+    ]
+  },
+  "handsonNone": {
+    "kind": "read",
+    "reason": {
+      "en": "Connecting to HCP Terraform needs an account, an organization and, for the VCS workflow, a connected repository, which the labs in this course do not set up. Learn it by reading; the questions check the behavior described here.",
+      "vi": "Kết nối với HCP Terraform cần tài khoản, organization và, với quy trình VCS, một repository đã kết nối, mà các lab của khóa này không dựng. Hãy học bằng cách đọc; các câu hỏi kiểm tra đúng hành vi được mô tả ở đây."
+    }
+  },
+  "questionIds": [
+    "tfa-147",
+    "tfa-148",
+    "tfa-149",
+    "tfa-150"
+  ]
+}

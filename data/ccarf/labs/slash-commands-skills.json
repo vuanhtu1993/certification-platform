@@ -1,0 +1,327 @@
+{
+  "cert": "ccarf",
+  "domain": 3,
+  "status": "ready",
+  "task": "3.2",
+  "slug": "slash-commands-skills",
+  "domainLabel": {
+    "en": "Claude Code Configuration & Workflows",
+    "vi": "Cấu hình và quy trình Claude Code"
+  },
+  "objective": {
+    "en": "Skills & Commands",
+    "vi": "Skill và command"
+  },
+  "weight": "20%",
+  "title": {
+    "en": "Create and configure custom slash commands and skills",
+    "vi": "Tạo và cấu hình slash command và skill tùy chỉnh"
+  },
+  "lead": {
+    "en": "A teammate clones the repository and wants to review the billing package. Give them a shared command, keep your personal checklist under its own name, and build a skill that returns a short review with file paths. Try invoking it once with a package name and once without one.",
+    "vi": "Một đồng nghiệp vừa clone repo và cần rà soát package billing. Hãy chia sẻ một command cho cả nhóm, đặt tên riêng cho checklist cá nhân rồi viết skill trả về bản rà soát ngắn kèm đường dẫn. Thử gọi skill một lần có tên package và một lần bỏ trống."
+  },
+  "guideQuote": "Project-scoped commands in .claude/commands/ (shared via version control) vs user-scoped commands in ~/.claude/commands/ (personal). Skills in .claude/skills/ with SKILL.md files that support frontmatter configuration including context: fork, allowed-tools, and argument-hint. The context: fork frontmatter option for running skills in an isolated sub-agent context, preventing skill outputs from polluting the main conversation. Personal skill customization: creating personal variants in ~/.claude/skills/ with different names to avoid affecting teammates.",
+  "examScope": {
+    "knowledge": {
+      "en": [
+        "Project-scoped commands in .claude/commands/ (shared via version control) vs user-scoped commands in ~/.claude/commands/ (personal)",
+        "Skills in .claude/skills/ with SKILL.md files that support frontmatter configuration including context: fork, allowed-tools, and argument-hint",
+        "The context: fork frontmatter option for running skills in an isolated sub-agent context, preventing skill outputs from polluting the main conversation",
+        "Personal skill customization: creating personal variants in ~/.claude/skills/ with different names to avoid affecting teammates"
+      ],
+      "vi": [
+        "Command phạm vi project trong .claude/commands/ (chia sẻ qua quản lý phiên bản) so với command phạm vi user trong ~/.claude/commands/ (cá nhân)",
+        "Skill trong .claude/skills/ với các file SKILL.md hỗ trợ cấu hình frontmatter gồm context: fork, allowed-tools và argument-hint",
+        "Tùy chọn frontmatter context: fork để chạy skill trong một ngữ cảnh sub-agent cô lập, tránh đầu ra của skill làm nhiễu cuộc hội thoại chính",
+        "Tùy biến skill cá nhân: tạo các biến thể riêng trong ~/.claude/skills/ với tên khác nhau để tránh ảnh hưởng tới đồng nghiệp"
+      ]
+    },
+    "skills": {
+      "en": [
+        "Creating project-scoped slash commands in .claude/commands/ for team-wide availability via version control",
+        "Using context: fork to isolate skills that produce verbose output (e.g., codebase analysis) or exploratory context (e.g., brainstorming alternatives) from the main session",
+        "Configuring allowed-tools in skill frontmatter to restrict tool access during skill execution (e.g., limiting to file write operations to prevent destructive actions)",
+        "Using argument-hint frontmatter to prompt developers for required parameters when they invoke the skill without arguments",
+        "Choosing between skills (on-demand invocation for task-specific workflows) and CLAUDE.md (always-loaded universal standards)"
+      ],
+      "vi": [
+        "Tạo slash command phạm vi project trong .claude/commands/ để cả nhóm dùng chung qua quản lý phiên bản",
+        "Dùng context: fork để cô lập các skill tạo đầu ra dài dòng (ví dụ: phân tích codebase) hoặc ngữ cảnh thăm dò (ví dụ: brainstorm phương án) khỏi phiên làm việc chính",
+        "Cấu hình allowed-tools trong frontmatter của skill để giới hạn quyền truy cập tool khi skill thực thi (ví dụ: chỉ giới hạn ở thao tác ghi file để ngăn hành động phá hủy)",
+        "Dùng frontmatter argument-hint để gợi ý lập trình viên nhập tham số bắt buộc khi họ gọi skill mà không truyền đối số",
+        "Lựa chọn giữa skill (gọi theo nhu cầu cho quy trình đặc thù từng tác vụ) và CLAUDE.md (tiêu chuẩn chung luôn được nạp sẵn)"
+      ]
+    }
+  },
+  "mechanism": {
+    "en": [
+      {
+        "h": "Scope custom commands and skills: project `.claude/commands/` vs personal `~/.claude/`",
+        "p": "The exam uses a Markdown command file. Its filename gives you the slash command, and its location determines who gets it. Create the checklist below in a practice repository. A teammate who pulls your commit can invoke `/package-checklist`. A checklist saved in `~/.claude/commands/` is available only to you across projects on this machine. The command-file format still works.",
+        "syntax": "bash",
+        "code": "mkdir -p .claude/commands\ncat > .claude/commands/package-checklist.md <<'CHECKLIST'\nIdentify the package entry point and cite one import.\nCHECKLIST\ngit add .claude/commands/package-checklist.md\ngit commit --only -m \"Share the package checklist\" -- .claude/commands/package-checklist.md"
+      },
+      {
+        "h": "Choose `CLAUDE.md` (always loaded) vs on-demand skills (`SKILL.md`)",
+        "p": "Keep the rule that every package exports through `index.js` in the root `CLAUDE.md`. Claude loads that guidance at session start. A package review is an occasional procedure, so put its steps in a skill whose body loads on invocation. Use a distinct directory name for your personal variant. The current local lookup gives a same-named personal skill priority over a project skill.",
+        "syntax": "text",
+        "code": "CLAUDE.md                                     Every package exports through index.js.\n.claude/skills/review-package/SKILL.md         /review-package\n~/.claude/skills/my-package-review/SKILL.md   /my-package-review"
+      },
+      {
+        "h": "Isolate verbose skill runs with `context: fork` in frontmatter",
+        "p": "A long package survey can fill the main conversation with file reads. In `.claude/skills/review-package/SKILL.md`, put YAML frontmatter before the Markdown instructions. Set `context: fork` and choose the read-only Explore agent. The subagent starts without the conversation history. Supply the package name in the invocation and ask for two paths so its final summary gives the caller evidence to check.",
+        "syntax": "markdown",
+        "code": "---\ncontext: fork\nagent: Explore\n---\nInspect packages/$ARGUMENTS.\nReturn the entry point and one file it imports, with paths."
+      },
+      {
+        "h": "Configure tool permissions with `allowed-tools` and `disallowed-tools`",
+        "p": "The exam describes `allowed-tools` as a restriction. In current Claude Code it grants approval for the listed tools on the invoking turn. For an inline review that lists Read, Grep and Glob, Edit still follows session permissions. To remove particular tools for the skill, list them in `disallowed-tools`. The next user message clears the skill’s temporary grants and restrictions.",
+        "syntax": "markdown",
+        "code": "---\ndescription: Inspect package files during an inline review.\nallowed-tools: [Read, Grep, Glob]\ndisallowed-tools: [Edit, Write, Bash]\n---\nList imports and cite their source paths."
+      },
+      {
+        "h": "Guide invocation with `argument-hint` and handle missing parameters",
+        "p": "With `argument-hint`, autocomplete shows the expected package name while the caller types. A developer can still submit the bare command. Declare the named argument `package` so its placeholder expands to an empty string when omitted. Use that value in the skill body to return a usage message before searching. A caller who supplies `billing` gets a review of that package.",
+        "syntax": "markdown",
+        "code": "---\nargument-hint: \"[package]\"\narguments: [package]\n---\nRequested package: \"$package\"\nIf empty, return \"Usage: /review-package [package]\" immediately.\nOtherwise inspect that package."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Phân phạm vi command và skill: dự án `.claude/commands/` vs cá nhân `~/.claude/`",
+        "p": "Đề thi dùng file Markdown để định nghĩa command. Tên file xác định lệnh cần gõ, còn vị trí lưu quyết định ai dùng được. Hãy tạo checklist dưới đây trong repo thực hành. Đồng nghiệp pull commit của bạn có thể gọi `/package-checklist`. Checklist ở `~/.claude/commands/` chỉ dành cho bạn, dùng được ở nhiều dự án trên máy. Claude Code hiện vẫn hỗ trợ định dạng file command này.",
+        "syntax": "bash",
+        "code": "mkdir -p .claude/commands\ncat > .claude/commands/package-checklist.md <<'CHECKLIST'\nIdentify the package entry point and cite one import.\nCHECKLIST\ngit add .claude/commands/package-checklist.md\ngit commit --only -m \"Share the package checklist\" -- .claude/commands/package-checklist.md"
+      },
+      {
+        "h": "Chọn `CLAUDE.md` (nạp sẵn) vs skill theo nhu cầu (`SKILL.md`)",
+        "p": "Ghi quy ước mọi package đều export qua `index.js` vào `CLAUDE.md` ở thư mục gốc để Claude đọc ngay đầu phiên. Quy trình rà soát package chỉ cần khi có yêu cầu, nên đưa các bước vào skill để chúng được nạp lúc gọi. Hãy đặt tên thư mục riêng cho bản cá nhân. Theo thứ tự tra cứu hiện tại trên máy, skill cá nhân cùng tên được ưu tiên hơn skill của dự án.",
+        "syntax": "text",
+        "code": "CLAUDE.md                                     Every package exports through index.js.\n.claude/skills/review-package/SKILL.md         /review-package\n~/.claude/skills/my-package-review/SKILL.md   /my-package-review"
+      },
+      {
+        "h": "Cô lập phiên chạy skill dài bằng `context: fork` trong frontmatter",
+        "p": "Khảo sát một package lớn có thể đưa nhiều lượt đọc file vào hội thoại chính. Trong `.claude/skills/review-package/SKILL.md`, đặt YAML frontmatter trước phần chỉ dẫn Markdown. Dùng `context: fork` và chọn Explore, subagent chuyên khảo sát bằng các công cụ chỉ đọc. Subagent bắt đầu mà không có lịch sử hội thoại. Truyền tên package khi gọi và yêu cầu trả về hai đường dẫn để người đọc kiểm tra.",
+        "syntax": "markdown",
+        "code": "---\ncontext: fork\nagent: Explore\n---\nInspect packages/$ARGUMENTS.\nReturn the entry point and one file it imports, with paths."
+      },
+      {
+        "h": "Cấu hình quyền tool trong skill bằng `allowed-tools` và `disallowed-tools`",
+        "p": "Đề thi mô tả `allowed-tools` là cách giới hạn tool. Trong Claude Code hiện tại, trường này cấp quyền trước cho các tool được liệt kê trong lượt gọi skill. Với skill chạy ngay trong hội thoại và chỉ liệt kê Read, Grep, Glob, Edit vẫn theo quyền của phiên. Để loại tool cụ thể, khai báo `disallowed-tools`. Quyền cấp trước và giới hạn tạm thời này hết hiệu lực khi người dùng gửi tin nhắn kế tiếp.",
+        "syntax": "markdown",
+        "code": "---\ndescription: Inspect package files during an inline review.\nallowed-tools: [Read, Grep, Glob]\ndisallowed-tools: [Edit, Write, Bash]\n---\nList imports and cite their source paths."
+      },
+      {
+        "h": "Hướng dẫn tham số bằng `argument-hint` và xử lý khi gọi thiếu đối số",
+        "p": "Khi người dùng gõ lệnh, `argument-hint` hiển thị gợi ý về tên package trong danh sách tự hoàn thành. Họ vẫn có thể gửi lệnh mà không nhập tên. Khai báo tham số có tên `package` để placeholder của nó nhận chuỗi rỗng khi thiếu giá trị. Trong thân skill, hãy kiểm tra giá trị đó và trả về cách gọi trước khi tìm file. Truyền `billing` để rà soát đúng package này.",
+        "syntax": "markdown",
+        "code": "---\nargument-hint: \"[package]\"\narguments: [package]\n---\nRequested package: \"$package\"\nIf empty, return \"Usage: /review-package [package]\" immediately.\nOtherwise inspect that package."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "Run the Bash example in a terminal to open a disposable project in Claude Code. At the Claude Code prompt, type `/review-package` and look for `[package]` in autocomplete. Submit it empty to get usage, then enter `/review-package billing` and compare the returned paths with the two files you created.",
+      "vi": "Chạy đoạn Bash trong terminal để mở một dự án tạm bằng Claude Code. Tại dấu nhắc Claude Code, gõ `/review-package` và tìm `[package]` trong gợi ý tự hoàn thành. Gửi lệnh trống để xem cách dùng, rồi nhập `/review-package billing` và đối chiếu hai đường dẫn nhận được với hai file vừa tạo."
+    },
+    "examples": [
+      {
+        "kind": "user-scoped command",
+        "en": "Mai puts `package-checklist.md` in `~/.claude/commands/`. It works for her, but Lan cannot find `/package-checklist` after cloning the repository. Which file would Lan need to receive through Git?",
+        "vi": "Mai lưu `package-checklist.md` trong `~/.claude/commands/`. Mai chạy được nhưng Lan clone repo xong vẫn không thấy `/package-checklist`. Lan cần nhận file nào qua Git?"
+      },
+      {
+        "kind": "project-scoped command",
+        "en": "Commit `.claude/commands/package-checklist.md` and share that commit. Lan can now run the team checklist. Mai keeps her extra steps in `~/.claude/skills/my-package-review/SKILL.md` and invokes them with `/my-package-review`.",
+        "vi": "Commit `.claude/commands/package-checklist.md` và chia sẻ commit đó. Lan có thể chạy checklist chung. Mai giữ các bước bổ sung ở `~/.claude/skills/my-package-review/SKILL.md` và gọi riêng bằng `/my-package-review`."
+      },
+      {
+        "kind": "allowed-tools",
+        "en": "An inline skill lists `allowed-tools: [Read, Grep, Glob]` in a session that already permits Edit. Its author expects editing to be blocked. What happens if the skill requests Edit?",
+        "vi": "Một skill chạy ngay trong hội thoại khai `allowed-tools: [Read, Grep, Glob]`, còn phiên đã cho phép Edit. Tác giả nghĩ rằng skill không thể sửa file. Điều gì xảy ra nếu skill yêu cầu Edit?"
+      },
+      {
+        "kind": "disallowed-tools",
+        "en": "Read, Grep and Glob get preapproval on this turn. Edit remains permitted in this session. Adding `disallowed-tools: [Edit]` removes that specific tool while the skill is active. For a read-only package survey, the demo uses the Explore agent.",
+        "vi": "Read, Grep và Glob được cấp quyền trước ở lượt này. Edit vẫn được phép theo cấu hình phiên. Thêm `disallowed-tools: [Edit]` sẽ loại riêng Edit khi skill hoạt động. Trong bài thực hành, việc khảo sát chỉ đọc được giao cho Explore."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Build and try a package-review skill in a temporary project",
+        "vi": "Tạo và thử skill rà soát package trong dự án tạm"
+      },
+      "syntax": "bash",
+      "code": "# Use a fresh repository so the exercise has exactly one package.\ncd \"$(mktemp -d)\" || exit 1\ngit init -q\nmkdir -p packages/billing .claude/skills/review-package\nprintf '%s\\n' 'export { total } from \"./total.js\";' > packages/billing/index.js\nprintf '%s\\n' 'export const total = 0;' > packages/billing/total.js\n\n# Quote the delimiter so the shell preserves Claude Code's argument placeholder.\ncat > .claude/skills/review-package/SKILL.md <<'SKILL'\n---\ndescription: Find a package entry point and the local file it imports.\nargument-hint: \"[package]\"\narguments: [package]\nallowed-tools: [Read, Grep, Glob]\ncontext: fork\nagent: Explore\n---\nRequested package: \"$package\"\nIf the name is empty, return \"Usage: /review-package [package]\" and stop before searching.\nInspect only the requested package under packages/.\nReturn two paths: its index.js and the local file imported by index.js.\nSKILL\nclaude"
+    },
+    "docFigures": [
+      {
+        "src": "https://res.cloudinary.com/dv3vzmogk/image/upload/v1796011598/aha-mind/docs-crawler/code.claude.com/context-loading_rxu92s.svg",
+        "alt": "Context loading: CLAUDE.md loads at session start and stays in every request. MCP tool names load at start with full schemas deferred until use. Skills load descriptions at start, full content on invocation. Subagents get isolated context. Hooks run externally.",
+        "caption": {
+          "en": "Follow the CLAUDE.md, Skills and Subagents rows. Project guidance loads at session start, the skill body loads on invocation, and the package survey uses a separate context.",
+          "vi": "Theo dõi ba hàng CLAUDE.md, Skills và Subagents. Hướng dẫn dự án được nạp lúc bắt đầu phiên, thân skill được nạp khi gọi, còn lượt khảo sát package chạy trong ngữ cảnh riêng."
+        },
+        "doc": "code.claude.com/docs/en/features-overview.md#L206"
+      }
+    ]
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 740 184\" role=\"img\" aria-label=\"Autocomplete shows a package hint. A bare invocation returns usage. With billing, the Explore subagent returns the paths to index.js and total.js.\">\n<defs><marker id=\"slash-flow-arrow\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker></defs>\n<rect x=\"18\" y=\"18\" width=\"210\" height=\"56\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"123\" y=\"41\" text-anchor=\"middle\" class=\"dg-t\">/review-package</text>\n<text x=\"123\" y=\"61\" text-anchor=\"middle\" class=\"dg-lbl\">hint: [package]</text>\n<rect x=\"280\" y=\"18\" width=\"176\" height=\"56\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"368\" y=\"41\" text-anchor=\"middle\" class=\"dg-t\">No argument</text>\n<text x=\"368\" y=\"61\" text-anchor=\"middle\" class=\"dg-lbl\">empty name</text>\n<rect x=\"508\" y=\"18\" width=\"213\" height=\"56\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"614\" y=\"41\" text-anchor=\"middle\" class=\"dg-t\">Return usage</text>\n<text x=\"614\" y=\"61\" text-anchor=\"middle\" class=\"dg-lbl\">stop before search</text>\n<rect x=\"18\" y=\"108\" width=\"210\" height=\"56\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"123\" y=\"131\" text-anchor=\"middle\" class=\"dg-t\">/review-package billing</text>\n<text x=\"123\" y=\"151\" text-anchor=\"middle\" class=\"dg-lbl\">named package</text>\n<rect x=\"280\" y=\"108\" width=\"176\" height=\"56\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"368\" y=\"131\" text-anchor=\"middle\" class=\"dg-t\">Explore subagent</text>\n<text x=\"368\" y=\"151\" text-anchor=\"middle\" class=\"dg-lbl\">isolated file survey</text>\n<rect x=\"508\" y=\"108\" width=\"213\" height=\"56\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"614\" y=\"131\" text-anchor=\"middle\" class=\"dg-t\">Return two paths</text>\n<text x=\"614\" y=\"151\" text-anchor=\"middle\" class=\"dg-lbl\">index.js, total.js</text>\n<path class=\"dg-arw\" d=\"M228,46 H278\" marker-end=\"url(#slash-flow-arrow)\"/>\n<path class=\"dg-arw\" d=\"M456,46 H506\" marker-end=\"url(#slash-flow-arrow)\"/>\n<path class=\"dg-arw\" d=\"M228,136 H278\" marker-end=\"url(#slash-flow-arrow)\"/>\n<path class=\"dg-arw\" d=\"M456,136 H506\" marker-end=\"url(#slash-flow-arrow)\"/>\n</svg>",
+  "questionIds": [
+    "cca2-030",
+    "cca2-031",
+    "cca1-031"
+  ],
+  "dgvi": {
+    "aria": "Gợi ý tự hoàn thành hiển thị tham số package. Gọi không có tên trả về cách dùng. Khi truyền billing, subagent Explore trả về đường dẫn đến index.js và total.js.",
+    "t": [
+      "/review-package",
+      "gợi ý: [package]",
+      "Thiếu tham số",
+      "tên còn trống",
+      "Trả về cách dùng",
+      "dừng trước khi tìm",
+      "/review-package billing",
+      "package đã chọn",
+      "Subagent Explore",
+      "khảo sát tách biệt",
+      "Trả về hai đường dẫn",
+      "index.js, total.js"
+    ]
+  },
+  "coverage": [
+    {
+      "id": "K1",
+      "where": [
+        "mechanism.0",
+        "demo.examples.0",
+        "demo.examples.1"
+      ]
+    },
+    {
+      "id": "K2",
+      "where": [
+        "mechanism.2",
+        "mechanism.3",
+        "mechanism.4",
+        "demo.prompt"
+      ]
+    },
+    {
+      "id": "K3",
+      "where": [
+        "mechanism.2",
+        "demo.prompt"
+      ]
+    },
+    {
+      "id": "K4",
+      "where": [
+        "mechanism.1",
+        "demo.examples.1"
+      ]
+    },
+    {
+      "id": "S1",
+      "where": [
+        "mechanism.0",
+        "demo.examples.1"
+      ]
+    },
+    {
+      "id": "S2",
+      "where": [
+        "mechanism.2",
+        "demo.prompt"
+      ]
+    },
+    {
+      "id": "S3",
+      "where": [
+        "mechanism.3",
+        "demo.examples.2",
+        "demo.examples.3"
+      ]
+    },
+    {
+      "id": "S4",
+      "where": [
+        "mechanism.4",
+        "demo.prompt"
+      ]
+    },
+    {
+      "id": "S5",
+      "where": [
+        "mechanism.1"
+      ]
+    }
+  ],
+  "refs": [
+    {
+      "t": {
+        "en": "Project and personal commands",
+        "vi": "Command dự án và cá nhân"
+      },
+      "u": "https://code.claude.com/docs/en/claude-directory",
+      "doc": "code.claude.com/docs/en/claude-directory.md#L23-L67"
+    },
+    {
+      "t": {
+        "en": "Where skills live and the older command format",
+        "vi": "Vị trí của skill và định dạng command cũ"
+      },
+      "u": "https://code.claude.com/docs/en/skills",
+      "doc": "code.claude.com/docs/en/skills.md#L81-L101"
+    },
+    {
+      "t": {
+        "en": "Which skill runs when names collide",
+        "vi": "Skill được chọn khi trùng tên"
+      },
+      "u": "https://code.claude.com/docs/en/skills",
+      "doc": "code.claude.com/docs/en/skills.md#L122-L129"
+    },
+    {
+      "t": {
+        "en": "Skill instructions and frontmatter fields",
+        "vi": "Chỉ dẫn và các trường frontmatter của skill"
+      },
+      "u": "https://code.claude.com/docs/en/skills",
+      "doc": "code.claude.com/docs/en/skills.md#L229-L262"
+    },
+    {
+      "t": {
+        "en": "Argument substitution and omitted arguments",
+        "vi": "Thay thế giá trị tham số và xử lý tham số thiếu"
+      },
+      "u": "https://code.claude.com/docs/en/skills",
+      "doc": "code.claude.com/docs/en/skills.md#L323-L336"
+    },
+    {
+      "t": {
+        "en": "Tool preapproval and removal",
+        "vi": "Cấp quyền trước và loại tool"
+      },
+      "u": "https://code.claude.com/docs/en/skills",
+      "doc": "code.claude.com/docs/en/skills.md#L376-L380"
+    },
+    {
+      "t": {
+        "en": "Forked skills and the Explore result",
+        "vi": "Skill dùng fork và kết quả Explore"
+      },
+      "u": "https://code.claude.com/docs/en/skills",
+      "doc": "code.claude.com/docs/en/skills.md#L460-L493"
+    },
+    {
+      "t": {
+        "en": "When guidance, skills and subagents load",
+        "vi": "Thời điểm nạp hướng dẫn, skill và subagent"
+      },
+      "u": "https://code.claude.com/docs/en/features-overview",
+      "doc": "code.claude.com/docs/en/features-overview.md#L190-L206"
+    }
+  ]
+}

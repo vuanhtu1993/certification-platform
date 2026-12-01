@@ -1,0 +1,246 @@
+{
+  "cert": "ccarf",
+  "domain": 5,
+  "status": "ready",
+  "task": "5.5",
+  "slug": "confidence-calibration-review",
+  "domainLabel": {
+    "en": "Context Management & Reliability",
+    "vi": "Quản lý ngữ cảnh và độ tin cậy"
+  },
+  "objective": {
+    "en": "Design human review workflows and confidence calibration",
+    "vi": "Hiệu chuẩn confidence theo trường và phân bổ lượt kiểm tra của con người"
+  },
+  "weight": "15%",
+  "title": {
+    "en": "Design human review workflows and confidence calibration",
+    "vi": "Hiệu chuẩn confidence theo trường và phân bổ lượt kiểm tra của con người"
+  },
+  "lead": {
+    "en": "How much review can you remove when the extractor is right on 97 of 100 fields? Inspect the segments that contributed those labels, set a field-level score gate, then spend a limited review budget on current risks and a random audit of approved records.",
+    "vi": "Có thể giảm bao nhiêu lượt kiểm tra khi hệ thống trích đúng 97 trong 100 trường? Hãy xem từng nhóm đóng góp bao nhiêu nhãn, chọn ngưỡng confidence theo trường rồi phân bổ lượt kiểm cho cả hồ sơ rủi ro và mẫu ngẫu nhiên trong nhóm đã duyệt."
+  },
+  "guideQuote": "The risk that aggregate accuracy metrics (e.g., 97% overall) may mask poor performance on specific document types or fields. Stratified random sampling for measuring error rates in high-confidence extractions and detecting novel error patterns. Field-level confidence scores calibrated using labeled validation sets for routing review attention. The importance of validating accuracy by document type and field segment before automating high-confidence extractions.",
+  "examScope": {
+    "knowledge": {
+      "en": [
+        "The risk that aggregate accuracy metrics (e.g., 97% overall) may mask poor performance on specific document types or fields",
+        "Stratified random sampling for measuring error rates in high-confidence extractions and detecting novel error patterns",
+        "Field-level confidence scores calibrated using labeled validation sets for routing review attention",
+        "The importance of validating accuracy by document type and field segment before automating high-confidence extractions"
+      ],
+      "vi": [
+        "Rủi ro các chỉ số độ chính xác tổng hợp (ví dụ: 97% toàn cục) che lấp hiệu năng kém trên một số loại tài liệu hoặc trường cụ thể",
+        "Sử dụng stratified random sampling để đo tỷ lệ lỗi ở các kết quả trích xuất có confidence cao và phát hiện các dạng lỗi mới",
+        "Điểm confidence ở cấp độ trường được hiệu chuẩn (calibration) bằng tập validation có nhãn để điều hướng sự chú ý khi kiểm duyệt",
+        "Tầm quan trọng của việc kiểm chứng độ chính xác theo từng loại tài liệu và từng phân đoạn trường trước khi tự động hóa các kết quả trích xuất có confidence cao"
+      ]
+    },
+    "skills": {
+      "en": [
+        "Implementing stratified random sampling of high-confidence extractions for ongoing error rate measurement and novel pattern detection",
+        "Analyzing accuracy by document type and field to verify consistent performance across all segments before reducing human review",
+        "Having models output field-level confidence scores, then calibrating review thresholds using labeled validation sets",
+        "Routing extractions with low model confidence or ambiguous/contradictory source documents to human review, prioritizing limited reviewer capacity"
+      ],
+      "vi": [
+        "Triển khai stratified random sampling trên các kết quả trích xuất có confidence cao để đo tỷ lệ lỗi liên tục và phát hiện dạng lỗi mới",
+        "Phân tích độ chính xác theo loại tài liệu và trường nhằm xác minh hiệu năng đồng đều trên mọi phân đoạn trước khi giảm bớt lượt kiểm tra của con người",
+        "Yêu cầu model xuất điểm confidence ở cấp độ trường, sau đó hiệu chuẩn (calibration) các ngưỡng kiểm duyệt bằng tập validation có nhãn",
+        "Điều hướng các kết quả trích xuất có confidence thấp hoặc tài liệu nguồn mơ hồ/mâu thuẫn sang người kiểm duyệt, ưu tiên phân bổ năng lực kiểm duyệt có hạn"
+      ]
+    }
+  },
+  "mechanism": {
+    "en": [
+      {
+        "h": "Measure stratified accuracy by document type and field (beyond 97% aggregate)",
+        "p": "The fixture contains 90 invoice fields, all correct, and ten declaration fields, seven correct. Pooled accuracy is 97%. For each document type and field, divide correct extractions by the number of labeled values. Reading the counts beside the percentage reveals both the 70% declaration total and its small denominator. Collect more labeled declarations before reducing review.",
+        "syntax": "python",
+        "code": "segments = {(\"invoice\", \"total\"): (60, 60), (\"invoice\", \"currency\"): (30, 30),\n            (\"declaration\", \"total\"): (7, 10)}\nfor segment, (correct, count) in segments.items():\n    print(segment, correct, count, correct / count)"
+      },
+      {
+        "h": "Calibrate confidence thresholds on labeled validation sets and verify on holdout",
+        "p": "Ask the extractor for a value and a confidence score for each field. On labeled validation records, test candidate thresholds and count correct values among those retained. The demo requires two retained examples with zero observed errors to illustrate the calculation. Freeze the chosen thresholds and inspect separate holdout labels by segment. A declaration scored 0.99 can still be wrong.",
+        "syntax": "python",
+        "code": "scores = [(0.80, False), (0.92, False), (0.96, True), (0.99, True)]\nfor threshold in (0.80, 0.90, 0.95):\n    retained = [correct for score, correct in scores if score >= threshold]\n    print(threshold, sum(retained), len(retained))"
+      },
+      {
+        "h": "Audit auto-approved outputs via stratified random sampling to catch novel errors",
+        "p": "In each review period, group automatically approved records by document type, field and vendor. Draw a random sample inside every populated group so a small vendor has a chance to reveal a new layout error. Record population size, sample size, errors and the observed error pattern. A fixed seed makes this exercise repeatable. Use fresh samples for later periods.",
+        "syntax": "python",
+        "code": "from random import Random\nrng = Random(7)\ngroup = [\"i3\", \"i4\"]\nsample = rng.sample(group, 1)\nprint(\"population\", len(group), \"sample\", sample)"
+      },
+      {
+        "h": "Route ambiguous and low-confidence fields to human review while keeping audit capacity",
+        "p": "Route a contradictory or ambiguous source to a reviewer even when its field score exceeds the gate. Also queue low scores and unsupported segments. In this exercise four slots cover two random audits and two priority cases. A pending case stays in the queue. Discovering a confident currency error during an audit triggers investigation of that segment before wider automation.",
+        "syntax": "python",
+        "code": "capacity = 4\naudit_slots = 2\npriority = [\"contradictory invoice\", \"unverified segment\", \"low score\"]\nreview_now = priority[:capacity - audit_slots]\npending = priority[capacity - audit_slots:]"
+      }
+    ],
+    "vi": [
+      {
+        "h": "Đo độ chính xác phân tầng theo loại tài liệu và trường (vượt bẫy 97% tổng thể)",
+        "p": "Bộ dữ liệu có 90 trường hóa đơn đều đúng và mười trường tờ khai, trong đó bảy trường đúng. Accuracy gộp là 97%. Với từng loại tài liệu và từng trường, chia số kết quả đúng cho số giá trị có nhãn. Đọc cả tử số và mẫu số sẽ thấy trường tổng tiền của tờ khai chỉ đạt 7/10. Cần thêm tờ khai có nhãn trước khi giảm kiểm tra.",
+        "syntax": "python",
+        "code": "segments = {(\"invoice\", \"total\"): (60, 60), (\"invoice\", \"currency\"): (30, 30),\n            (\"declaration\", \"total\"): (7, 10)}\nfor segment, (correct, count) in segments.items():\n    print(segment, correct, count, correct / count)"
+      },
+      {
+        "h": "Hiệu chuẩn ngưỡng confidence trên tập validation có nhãn và kiểm trên tập holdout",
+        "p": "Yêu cầu hệ thống trả giá trị và điểm confidence cho từng trường. Trên tập validation có nhãn, thử từng ngưỡng rồi đếm kết quả đúng trong nhóm vượt ngưỡng. Demo dùng tối thiểu hai mẫu đạt ngưỡng và không có lỗi quan sát được để minh họa phép tính. Giữ nguyên ngưỡng rồi kiểm từng nhóm trên tập holdout riêng. Một tờ khai đạt 0,99 vẫn có thể sai.",
+        "syntax": "python",
+        "code": "scores = [(0.80, False), (0.92, False), (0.96, True), (0.99, True)]\nfor threshold in (0.80, 0.90, 0.95):\n    retained = [correct for score, correct in scores if score >= threshold]\n    print(threshold, sum(retained), len(retained))"
+      },
+      {
+        "h": "Kiểm tra mẫu nhóm tự duyệt bằng lấy mẫu ngẫu nhiên phân tầng để bắt lỗi mới",
+        "p": "Trong mỗi kỳ, chia kết quả tự động duyệt theo loại tài liệu, trường và nhà cung cấp. Lấy mẫu ngẫu nhiên trong từng nhóm có dữ liệu để cả nhà cung cấp ít hồ sơ cũng có cơ hội bộc lộ lỗi layout mới. Ghi quy mô nhóm, cỡ mẫu, số lỗi và dạng lỗi. Seed cố định giúp tái hiện bài tập; kỳ tiếp theo lấy mẫu mới.",
+        "syntax": "python",
+        "code": "from random import Random\nrng = Random(7)\ngroup = [\"i3\", \"i4\"]\nsample = rng.sample(group, 1)\nprint(\"population\", len(group), \"sample\", sample)"
+      },
+      {
+        "h": "Định tuyến ca mơ hồ và confidence thấp sang người kiểm, đồng thời giữ suất audit",
+        "p": "Chuyển nguồn mâu thuẫn hoặc mơ hồ cho người kiểm kể cả khi điểm của trường vượt ngưỡng. Đưa cả điểm thấp và nhóm chưa đủ bằng chứng vào hàng chờ. Bài tập có bốn suất: hai suất audit ngẫu nhiên, hai suất cho hồ sơ ưu tiên. Hồ sơ chưa được xử lý tiếp tục chờ. Khi audit phát hiện lỗi tiền tệ có điểm cao, cần điều tra nhóm đó trước khi mở rộng tự động hóa.",
+        "syntax": "python",
+        "code": "capacity = 4\naudit_slots = 2\npriority = [\"contradictory invoice\", \"unverified segment\", \"low score\"]\nreview_now = priority[:capacity - audit_slots]\npending = priority[capacity - audit_slots:]"
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "Run the seeded fixture and compare the two audit strata. The deliberately tiny validation and holdout sets illustrate routing decisions; production thresholds need representative labeled data.",
+      "vi": "Chạy fixture có seed rồi so sánh hai tầng audit. Tập validation và holdout rất nhỏ để minh họa cách định tuyến; ngưỡng vận hành cần dữ liệu có nhãn đại diện."
+    },
+    "examples": [
+      {
+        "kind": "pooled only",
+        "en": "The team sees 97% and stops reviewing declarations. Three wrong totals are hidden among the 100 labeled fields.",
+        "vi": "Đội thấy 97% rồi ngừng kiểm tờ khai. Ba tổng tiền sai nằm khuất trong 100 trường có nhãn."
+      },
+      {
+        "kind": "segment evidence",
+        "en": "Inspect the 7/10 declaration totals. Keep that segment under review while collecting more labels and investigating the failures.",
+        "vi": "Kiểm riêng tổng tiền tờ khai cho thấy chỉ đúng 7/10. Tiếp tục kiểm nhóm đó, thu thập thêm nhãn và điều tra lỗi."
+      },
+      {
+        "kind": "score only",
+        "en": "Two totals in an invoice conflict, but a 0.97 score sends it to the backend. Only low-score cases ever reach the reviewer.",
+        "vi": "Hai tổng tiền trong một hóa đơn mâu thuẫn nhưng điểm 0,97 vẫn đưa hồ sơ tới backend. Người kiểm chỉ nhận các ca có điểm thấp."
+      },
+      {
+        "kind": "review and audit",
+        "en": "Prioritize the conflicting invoice. Audit a random high-score currency field from vendor B and record the layout error beside its sample denominator.",
+        "vi": "Ưu tiên hóa đơn mâu thuẫn. Lấy ngẫu nhiên một trường tiền tệ điểm cao của nhà cung cấp B và ghi lỗi layout kèm mẫu số của nhóm được kiểm."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Measure, calibrate and spend four review slots",
+        "vi": "Đo accuracy, hiệu chuẩn và dùng bốn suất kiểm tra"
+      },
+      "syntax": "python",
+      "code": "from collections import defaultdict\nfrom random import Random\n\n# A labeled field is correct when the extracted and reference values match.\nmeasured = [(\"invoice\", \"total\", \"8\", \"8\")] * 60\nmeasured += [(\"invoice\", \"currency\", \"USD\", \"USD\")] * 30\nmeasured += [(\"declaration\", \"total\", \"8\" if i < 7 else \"0\", \"8\") for i in range(10)]\ngroups = defaultdict(list)\nfor kind, field, value, reference in measured:\n    groups[kind, field].append(value == reference)\nfor group, labels in groups.items():\n    print(group, sum(labels), \"/\", len(labels))\nassert sum(sum(labels) for labels in groups.values()) == 97\nassert sum(groups[\"declaration\", \"total\"]) == 7\n\n# Candidate score gates are local policy. Fit using labeled validation records.\nvalidation = {\"total\": [(0.80, False), (0.92, False), (0.96, True), (0.99, True)],\n              \"currency\": [(0.82, False), (0.91, True), (0.97, True)]}\ndef choose_gate(records):\n    for threshold in (0.80, 0.90, 0.95):\n        kept = [correct for score, correct in records if score >= threshold]\n        if len(kept) >= 2 and all(kept):\n            return threshold\n    return None\n\ngates = {field: choose_gate(rows) for field, rows in validation.items()}\nassert gates == {\"total\": 0.95, \"currency\": 0.90}\n# Later, separate holdout records. Inspect the denominator of every segment.\nholdout = [(\"invoice\", \"total\", 0.96, True), (\"invoice\", \"currency\", 0.92, True),\n           (\"declaration\", \"total\", 0.99, False)]\nfor kind, field, score, correct in holdout:\n    print(\"holdout\", kind, field, \"above gate\", score >= gates[field], \"correct\", correct)\n# Deployment decision after inspecting holdout: keep declarations in manual review.\nenabled = {(\"invoice\", \"total\"), (\"invoice\", \"currency\")}\n\n# New production cases. A hidden reference sheet is opened only for sampled IDs.\ncases = [\n    (\"i1\", \"invoice\", \"total\", \"A\", 0.99, \"\"), (\"i2\", \"invoice\", \"total\", \"A\", 0.98, \"\"),\n    (\"i3\", \"invoice\", \"currency\", \"B\", 0.94, \"\"), (\"i4\", \"invoice\", \"currency\", \"B\", 0.92, \"\"),\n    (\"i5\", \"invoice\", \"total\", \"A\", 0.97, \"conflicting totals\"),\n    (\"i6\", \"invoice\", \"currency\", \"B\", 0.70, \"\"), (\"d1\", \"declaration\", \"total\", \"C\", 0.99, \"\")]\nurgent, strata = [], defaultdict(list)\nfor case_id, kind, field, vendor, score, issue in cases:\n    if issue or (kind, field) not in enabled or score < gates[field]:\n        urgent.append((0 if issue else 1, case_id))\n    else:\n        strata[kind, field, vendor].append(case_id)\n\nbudget = 4\nrng = Random(7)\n# Reserve one random audit per populated stratum; carry over urgent overflow.\naudit = {s: rng.sample(sorted(ids), 1) for s, ids in sorted(strata.items())}\nslots = budget - sum(map(len, audit.values()))\nqueue = [case_id for _, case_id in sorted(urgent)]\nprint(\"review\", queue[:slots], \"pending\", queue[slots:])\nassert queue[0] == \"i5\" and len(queue[slots:]) == 1\naudit_errors = {\"i3\": \"new currency-symbol layout\", \"i4\": \"new currency-symbol layout\"}\nfor stratum, sample in audit.items():\n    errors = [audit_errors[i] for i in sample if i in audit_errors]\n    print(\"audit\", stratum, \"N\", len(strata[stratum]), \"n\", len(sample), \"errors\", len(errors), errors)"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 740 400\" role=\"img\" aria-label=\"Priority cases enter the human queue. Sample the eligible tier by segment to measure missed errors.\">\n<defs>\n<marker id=\"arw-confidence-calibration-review\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n</defs>\n<rect x=\"280\" y=\"10\" width=\"180\" height=\"40\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"370\" y=\"34\" text-anchor=\"middle\" class=\"dg-t\">Extraction + score</text>\n<rect x=\"260\" y=\"80\" width=\"220\" height=\"54\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"370\" y=\"100\" text-anchor=\"middle\" class=\"dg-t\">Risk, weak segment</text>\n<text x=\"370\" y=\"120\" text-anchor=\"middle\" class=\"dg-t\">or low score?</text>\n<rect x=\"560\" y=\"80\" width=\"150\" height=\"54\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"635\" y=\"102\" text-anchor=\"middle\" class=\"dg-t\">Queue for human</text>\n<text x=\"635\" y=\"118\" text-anchor=\"middle\" class=\"dg-t\">review</text>\n<rect x=\"280\" y=\"170\" width=\"180\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"370\" y=\"190\" text-anchor=\"middle\" class=\"dg-t\">Eligible for</text>\n<text x=\"370\" y=\"206\" text-anchor=\"middle\" class=\"dg-t\">automation</text>\n<rect x=\"260\" y=\"250\" width=\"220\" height=\"54\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"370\" y=\"270\" text-anchor=\"middle\" class=\"dg-t\">Sample by segment</text>\n<text x=\"370\" y=\"286\" text-anchor=\"middle\" class=\"dg-t\">and vendor</text>\n<rect x=\"270\" y=\"334\" width=\"200\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"370\" y=\"354\" text-anchor=\"middle\" class=\"dg-t\">Count errors</text>\n<text x=\"370\" y=\"370\" text-anchor=\"middle\" class=\"dg-t\">and sample size</text>\n<path class=\"dg-arw\" d=\"M370,50 L370,80\" marker-end=\"url(#arw-confidence-calibration-review)\"/>\n<path class=\"dg-arw\" d=\"M480,107 L560,107\" marker-end=\"url(#arw-confidence-calibration-review)\"/>\n<text x=\"520\" y=\"99\" text-anchor=\"middle\" class=\"dg-lbl\">yes</text>\n<path class=\"dg-arw\" d=\"M370,134 L370,170\" marker-end=\"url(#arw-confidence-calibration-review)\"/>\n<text x=\"392\" y=\"155\" text-anchor=\"middle\" class=\"dg-lbl\">no</text>\n<path class=\"dg-arw\" d=\"M370,220 L370,250\" marker-end=\"url(#arw-confidence-calibration-review)\"/>\n<path class=\"dg-arw\" d=\"M370,304 L370,334\" marker-end=\"url(#arw-confidence-calibration-review)\"/>\n<path class=\"dg-arw\" style=\"stroke-dasharray:4 5\" d=\"M470,359 C 520,359 520,277 480,277\" marker-end=\"url(#arw-confidence-calibration-review)\"/>\n<text x=\"535\" y=\"320\" text-anchor=\"start\" class=\"dg-lbl\">each period</text>\n</svg>",
+  "questionIds": [
+    "cca2-058"
+  ],
+  "dgvi": {
+    "aria": "Ca cần ưu tiên vào hàng chờ. Lấy mẫu theo tầng ở nhóm đủ điều kiện tự động để đo lỗi bị bỏ sót.",
+    "t": [
+      "Trích xuất + điểm",
+      "Rủi ro, nhóm yếu",
+      "hoặc điểm thấp?",
+      "Xếp hàng chờ",
+      "người kiểm",
+      "Đủ điều kiện",
+      "tự động hóa",
+      "Lấy mẫu theo nhóm",
+      "và nhà cung cấp",
+      "Đếm lỗi",
+      "và cỡ mẫu",
+      "có",
+      "không",
+      "mỗi kỳ"
+    ]
+  },
+  "refs": [
+    {
+      "t": {
+        "en": "Design and grade representative evaluations",
+        "vi": "Thiết kế và chấm bộ đánh giá đại diện"
+      },
+      "u": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests",
+      "doc": "platform.claude.com/docs/en/test-and-evaluate/develop-tests.md#L39-L59"
+    },
+    {
+      "t": {
+        "en": "Check claims against quoted evidence",
+        "vi": "Kiểm tra nhận định bằng trích đoạn nguồn"
+      },
+      "u": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations",
+      "doc": "platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations.md#L10-L17"
+    }
+  ],
+  "coverage": [
+    {
+      "id": "K1",
+      "where": [
+        "mechanism.0",
+        "demo.prompt"
+      ]
+    },
+    {
+      "id": "K2",
+      "where": [
+        "mechanism.2",
+        "demo.prompt"
+      ]
+    },
+    {
+      "id": "K3",
+      "where": [
+        "mechanism.1",
+        "demo.prompt"
+      ]
+    },
+    {
+      "id": "K4",
+      "where": [
+        "mechanism.0",
+        "mechanism.1",
+        "demo.prompt"
+      ]
+    },
+    {
+      "id": "S1",
+      "where": [
+        "mechanism.2",
+        "demo.prompt"
+      ]
+    },
+    {
+      "id": "S2",
+      "where": [
+        "mechanism.0",
+        "mechanism.1",
+        "demo.prompt"
+      ]
+    },
+    {
+      "id": "S3",
+      "where": [
+        "mechanism.1",
+        "demo.prompt"
+      ]
+    },
+    {
+      "id": "S4",
+      "where": [
+        "mechanism.3",
+        "demo.prompt"
+      ]
+    }
+  ]
+}

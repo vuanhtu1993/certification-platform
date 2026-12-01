@@ -1,0 +1,109 @@
+{
+  "cert": "ccao",
+  "domain": 5,
+  "task": "5.1",
+  "status": "ready",
+  "slug": "project-instructions-and-knowledge",
+  "domainLabel": {
+    "en": "Configuration and Knowledge Management",
+    "vi": "Cấu hình và quản lý tri thức"
+  },
+  "objective": {
+    "en": "Project setup",
+    "vi": "Thiết lập Project"
+  },
+  "weight": "12%",
+  "title": {
+    "en": "One setup, every chat",
+    "vi": "Một lần thiết lập, dùng cho mọi chat"
+  },
+  "lead": {
+    "en": "A Project has two settings — instructions and knowledge sources — that get applied automatically to every chat inside it, so nobody has to repeat themselves.",
+    "vi": "Một Project có hai phần cấu hình — chỉ dẫn và tri thức — tự động áp dụng cho mọi chat bên trong, để không ai phải lặp lại việc gõ đi gõ lại."
+  },
+  "guideQuote": "Configure Claude Projects with instructions and knowledge sources",
+  "mechanism": {
+    "en": [
+      {
+        "h": "A Project bundles chats around two settings",
+        "p": "A Claude Project is a shared workspace: every chat started inside it automatically picks up two things you configure once — custom instructions (how Claude should behave) and knowledge sources (what Claude can read). Outside a Project, each chat starts from zero and has neither."
+      },
+      {
+        "h": "Custom instructions: write the recurring rules once",
+        "p": "Whatever you'd otherwise repeat in every chat — the report format, the required sections, a client's name — belongs in the Project's custom instructions instead. Write it once there and every chat, for everyone on the team, applies it automatically, instead of each person keeping their own copy that can drift out of date."
+      },
+      {
+        "h": "Knowledge sources: the real document, not a description of it",
+        "p": "A knowledge source is an actual file you upload — a policy, a spreadsheet, a set of past proposals — that Claude can quote and reason from directly. Telling Claude to \"follow our policy\" without uploading it asks Claude to know something it was never given; it has no access to your internal documents unless you put them in the Project."
+      },
+      {
+        "h": "Scope one Project per audience so knowledge never mixes",
+        "p": "Everything uploaded to a Project sits in the same pool Claude draws from for every chat inside it. For two clients who must never see each other's material, or two teams with different rules, the safe setup is a separate Project each — with only that audience's own instructions and knowledge sources — not one shared Project with a chat-level request to \"only use one client's data.\""
+      }
+    ],
+    "vi": [
+      {
+        "h": "Một Project gom các chat quanh hai phần cấu hình",
+        "p": "Một Claude Project là một không gian làm việc dùng chung: mọi chat mở bên trong tự động lấy hai thứ bạn cấu hình một lần — chỉ dẫn tuỳ chỉnh (custom instructions, Claude nên hành xử ra sao) và tri thức (knowledge sources, Claude được đọc gì). Ngoài một Project, mỗi chat bắt đầu từ số 0 và không có cả hai thứ đó."
+      },
+      {
+        "h": "Custom instructions: viết một lần cho những gì hay lặp lại",
+        "p": "Bất cứ điều gì bạn phải nhắc lại trong từng chat — định dạng báo cáo, các mục bắt buộc, tên khách hàng — nên nằm trong custom instructions của Project thay vì gõ lại. Viết một lần ở đó, mọi chat và mọi người trong nhóm đều tự động áp dụng, thay vì mỗi người giữ một bản riêng dễ lệch dần theo thời gian."
+      },
+      {
+        "h": "Knowledge sources: tài liệu thật, không phải mô tả về nó",
+        "p": "Một knowledge source là một file thật bạn tải lên — một chính sách, một bảng tính, một tập hồ sơ cũ — mà Claude có thể trích dẫn và suy luận trực tiếp trên đó. Chỉ dặn Claude \"làm theo chính sách của tụi mình\" mà không tải file lên là đòi Claude biết một thứ nó chưa từng được đưa; nó không có quyền vào tài liệu nội bộ của bạn trừ khi bạn đưa vào Project."
+      },
+      {
+        "h": "Mỗi đối tượng một Project riêng, để tri thức không lẫn vào nhau",
+        "p": "Mọi thứ tải lên một Project đều nằm chung một kho mà Claude dựa vào cho mọi chat bên trong đó. Với hai khách hàng không được thấy tài liệu của nhau, hay hai nhóm có quy tắc khác nhau, cách an toàn là tạo riêng mỗi bên một Project — chỉ chứa đúng chỉ dẫn và tri thức của đối tượng đó — chứ không dùng chung một Project rồi dặn trong chat \"chỉ dùng dữ liệu của khách hàng này thôi\"."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "The same weekly report request plays out two ways: typed fresh into a blank chat each time, or drawn automatically from a Project already holding the format and the real client list.",
+      "vi": "Cùng một yêu cầu báo cáo hàng tuần diễn ra theo hai cách: gõ lại từ đầu vào một chat trắng mỗi lần, hoặc được lấy tự động từ một Project đã sẵn có định dạng và danh sách khách hàng thật."
+    },
+    "examples": [
+      {
+        "kind": "repeated",
+        "en": "A new chat, every Monday: \"Here's our report format... our client is Acme Corp... use this tone...\" typed out again before the actual request even starts.",
+        "vi": "Một chat mới, mỗi thứ Hai: \"Đây là định dạng báo cáo của tụi mình... khách hàng là Acme Corp... dùng giọng điệu này...\" gõ lại từ đầu trước khi yêu cầu thật sự bắt đầu."
+      },
+      {
+        "kind": "configured",
+        "en": "Inside the \"Weekly Client Reports\" Project: custom instructions already hold the format and tone, the current client list is an uploaded knowledge source — the Monday chat just says \"this week's report for Acme.\"",
+        "vi": "Bên trong Project \"Báo cáo khách hàng hàng tuần\": custom instructions đã có sẵn định dạng và giọng điệu, danh sách khách hàng hiện tại là một knowledge source đã tải lên — chat thứ Hai chỉ cần nói \"báo cáo tuần này cho Acme\"."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "A Project's custom instructions",
+        "vi": "Custom instructions của một Project"
+      },
+      "code": "# Project: Weekly Client Status Reports\n\nAlways structure reports with these sections, in this order:\nSummary, Risks, Next Steps, Budget Status.\n\nKeep each section under 100 words. Use a neutral,\nfactual tone -- no promotional language.\n\nPull client names and contract dates from the uploaded\n\"Active Clients\" spreadsheet in this Project's knowledge\nsources -- don't ask the user to repeat them."
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 780 270\" role=\"img\" aria-label=\"Custom instructions and knowledge sources are configured once inside a Project, and every chat started in that Project applies both automatically instead of retyping them.\"><defs><marker id=\"arw-project-instructions-and-knowledge\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker></defs><text x=\"390\" y=\"24\" text-anchor=\"middle\" class=\"dg-title\">TWO SETTINGS, EVERY CHAT</text><rect x=\"30\" y=\"70\" width=\"170\" height=\"46\" rx=\"9\" class=\"dg-node\"/><text x=\"115\" y=\"98\" text-anchor=\"middle\" class=\"dg-t\">Custom instructions</text><rect x=\"30\" y=\"150\" width=\"170\" height=\"46\" rx=\"9\" class=\"dg-node\"/><text x=\"115\" y=\"178\" text-anchor=\"middle\" class=\"dg-t\">Knowledge sources</text><rect x=\"290\" y=\"90\" width=\"190\" height=\"110\" rx=\"12\" class=\"dg-em\"/><text x=\"385\" y=\"140\" text-anchor=\"middle\" class=\"dg-t\">One Project</text><text x=\"385\" y=\"158\" text-anchor=\"middle\" class=\"dg-lbl\">(applies automatically)</text><rect x=\"560\" y=\"40\" width=\"190\" height=\"42\" rx=\"9\" class=\"dg-node\"/><text x=\"655\" y=\"66\" text-anchor=\"middle\" class=\"dg-t\">Chat: this week's report</text><rect x=\"560\" y=\"124\" width=\"190\" height=\"42\" rx=\"9\" class=\"dg-node\"/><text x=\"655\" y=\"150\" text-anchor=\"middle\" class=\"dg-t\">Chat: new teammate joins</text><rect x=\"560\" y=\"208\" width=\"190\" height=\"42\" rx=\"9\" class=\"dg-node\"/><text x=\"655\" y=\"234\" text-anchor=\"middle\" class=\"dg-t\">Chat: next month</text><path class=\"dg-arw\" d=\"M200,93 L288,120\" marker-end=\"url(#arw-project-instructions-and-knowledge)\"/><path class=\"dg-arw\" d=\"M200,173 L288,155\" marker-end=\"url(#arw-project-instructions-and-knowledge)\"/><path class=\"dg-arw\" d=\"M480,120 C520,80 540,61 560,61\" marker-end=\"url(#arw-project-instructions-and-knowledge)\"/><path class=\"dg-arw\" d=\"M480,145 L558,145\" marker-end=\"url(#arw-project-instructions-and-knowledge)\"/><path class=\"dg-arw\" d=\"M480,170 C520,205 540,224 560,224\" marker-end=\"url(#arw-project-instructions-and-knowledge)\"/><text x=\"385\" y=\"222\" text-anchor=\"middle\" class=\"dg-lbl\">same setup, every time</text></svg>",
+  "questionIds": [
+    "ccao-096",
+    "ccao-097",
+    "ccao-098",
+    "ccao-099"
+  ],
+  "dgvi": {
+    "aria": "Custom instructions và knowledge source được cấu hình một lần bên trong một Project, và mọi chat bắt đầu trong Project đó áp dụng cả hai tự động thay vì phải gõ lại.",
+    "t": [
+      "HAI THIẾT LẬP, MỌI CHAT",
+      "Custom instructions",
+      "Knowledge sources",
+      "Một Project",
+      "(áp dụng tự động)",
+      "Chat: báo cáo tuần này",
+      "Chat: đồng nghiệp mới vào",
+      "Chat: tháng sau",
+      "cùng thiết lập, mỗi lần"
+    ]
+  }
+}

@@ -1,0 +1,120 @@
+{
+  "cert": "ccdv",
+  "domain": 3,
+  "task": "3.1",
+  "status": "ready",
+  "slug": "claude-code-operation",
+  "domainLabel": {
+    "en": "Claude Code",
+    "vi": "Claude Code"
+  },
+  "objective": {
+    "en": "Claude Code Operation",
+    "vi": "Vận hành Claude Code"
+  },
+  "weight": "3.1%",
+  "title": {
+    "en": "Claude Code operation",
+    "vi": "Vận hành Claude Code"
+  },
+  "lead": {
+    "en": "The smallest domain by weight (3.1%), but the one about the tool you are almost certainly reading this lesson through — knowing which file a setting belongs in is the difference between a rule that follows you everywhere and one your whole team accidentally inherits.",
+    "vi": "Domain nhỏ nhất theo trọng số (3.1%), nhưng lại nói về chính công cụ bạn gần như chắc chắn đang dùng để đọc bài học này — biết một setting nên nằm ở file nào là khác biệt giữa một luật đi theo bạn khắp nơi và một luật cả team vô tình thừa hưởng."
+  },
+  "guideQuote": "Claude Code core components (Rules, Skills, Commands, Agents, Agent Memory), features (session management, built-in and custom slash commands, headless mode, streaming mode, auto-mode), the CLAUDE.md hierarchy, repository initialization, and settings.json configuration.",
+  "mechanism": {
+    "en": [
+      {
+        "h": "Five core components",
+        "p": "Claude Code is built from five kinds of named component: Rules (CLAUDE.md instructions), Skills (packaged, invokable procedures), Commands (slash commands that insert a predefined prompt), Agents (subagents — Markdown files with YAML frontmatter defining a restricted helper), and Agent Memory (state a session writes and reads back). Each one is a plain file on disk, not a hidden feature."
+      },
+      {
+        "h": "Three ways to run it: interactive, headless, streaming",
+        "p": "The everyday terminal session is interactive: a human approves each risky action as it comes up. Headless mode runs Claude Code non-interactively — for example claude -p with a prompt — which suits scripting and CI, where no one is present to click approve. Streaming mode surfaces output incrementally as it is produced, and auto-mode lets Claude keep working through a chain of actions without pausing for approval at each one."
+      },
+      {
+        "h": "The CLAUDE.md hierarchy",
+        "p": "CLAUDE.md files stack: a user-level file applies to every project that person opens, and a project-level file, checked into git, applies to everyone who clones that repository. The more specific file does not erase the broader one — Claude Code reads the hierarchy as a whole, not just the nearest file."
+      },
+      {
+        "h": "settings.json and where a rule belongs",
+        "p": "settings.json controls permissions, hooks, and other configuration, and it exists at the same layered scopes: user (~/.claude/settings.json, every project that person opens), project (.claude/settings.json, shared and committed for the whole team), and project-local (.claude/settings.local.json, personal and left out of version control). Picking the right scope decides whether a rule follows you everywhere, reaches the whole team, or stays on your machine alone."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Năm thành phần cốt lõi",
+        "p": "Claude Code được dựng từ năm loại thành phần có tên riêng: Rules (chỉ dẫn trong CLAUDE.md), Skills (quy trình đóng gói, gọi được), Commands (slash command chèn một prompt định sẵn), Agents (subagent — file Markdown có YAML frontmatter định nghĩa một helper bị giới hạn), và Agent Memory (state mà một phiên ghi ra rồi đọc lại). Mỗi thứ đều là một file thường trên đĩa, không phải một tính năng ẩn."
+      },
+      {
+        "h": "Ba cách chạy nó: tương tác, headless, streaming",
+        "p": "Phiên terminal thường ngày là tương tác: một người duyệt từng hành động rủi ro khi nó xuất hiện. Headless mode chạy Claude Code không tương tác — chẳng hạn claude -p kèm một prompt — phù hợp cho việc viết script và CI, nơi không có ai để bấm duyệt. Streaming mode hiển thị output dần dần khi nó được tạo ra, còn auto-mode để Claude tiếp tục làm qua một chuỗi hành động mà không dừng lại chờ duyệt ở mỗi bước."
+      },
+      {
+        "h": "Thứ bậc CLAUDE.md",
+        "p": "File CLAUDE.md xếp chồng lên nhau: một file cấp user áp dụng cho mọi project người đó mở, còn một file cấp project, được commit vào git, áp dụng cho bất kỳ ai clone repository đó. File cụ thể hơn không xoá bỏ file rộng hơn — Claude Code đọc toàn bộ thứ bậc đó, không chỉ đúng file gần nhất."
+      },
+      {
+        "h": "settings.json và một quy tắc nên nằm ở đâu",
+        "p": "settings.json quản lý quyền, hook, và các cấu hình khác, và nó tồn tại ở đúng các phạm vi xếp lớp tương tự: user (~/.claude/settings.json, mọi project người đó mở), project (.claude/settings.json, dùng chung và được commit cho cả team), và project-local (.claude/settings.local.json, cá nhân và không nằm trong version control). Chọn đúng phạm vi quyết định một quy tắc đi theo bạn khắp nơi, đến được cả team, hay chỉ ở lại trên máy bạn."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "Claude Code's five components sit above two parallel hierarchies: CLAUDE.md files that stack from user scope to project scope and apply together, and settings.json files that narrow from user scope to project scope to a personal, uncommitted project-local file.",
+      "vi": "Năm thành phần của Claude Code nằm trên hai thứ bậc song song: file CLAUDE.md xếp chồng từ phạm vi user tới project và áp dụng cùng nhau, và file settings.json thu hẹp dần từ phạm vi user tới project rồi tới một file project-local cá nhân, không commit."
+    },
+    "examples": [
+      {
+        "kind": "settings-scope",
+        "en": "A developer wants Claude Code to stop asking permission for a local database CLI, but only on their own machine and only in one repository. The rule goes in that repository's .claude/settings.local.json — scoped to this project, and never checked in, so teammates who clone it never inherit it.",
+        "vi": "Một lập trình viên muốn Claude Code thôi hỏi quyền cho một CLI cơ sở dữ liệu local, nhưng chỉ trên máy của họ và chỉ ở một repository. Quy tắc đó nằm trong .claude/settings.local.json của repository đó — chỉ đúng phạm vi project này, và không bao giờ được commit, nên đồng đội clone repository không thừa hưởng nó."
+      },
+      {
+        "kind": "subagent-vs-command",
+        "en": "A team wants a helper that only handles code review, with a restricted tool set Claude Code auto-matches against incoming requests. That is a subagent: a Markdown file with YAML frontmatter under .claude/agents/ — not a settings.json entry, and not a slash command, which only inserts a fixed prompt and carries no tool restrictions of its own.",
+        "vi": "Một team muốn có một helper chỉ xử lý code review, với một tập tool bị giới hạn mà Claude Code tự đối chiếu với yêu cầu đến. Đó là một subagent: một file Markdown có YAML frontmatter trong .claude/agents/ — không phải một mục trong settings.json, và cũng không phải một slash command, thứ chỉ chèn một prompt cố định và không tự mang theo giới hạn tool nào."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Where each piece of Claude Code configuration lives",
+        "vi": "Mỗi mẩu cấu hình Claude Code nằm ở đâu"
+      },
+      "code": ".claude/\n  agents/code-reviewer.md   # Agent: name + description + tools (YAML frontmatter)\n  commands/deploy.md        # Command: inserts a predefined prompt on /deploy\n  settings.json              # project-wide, committed: shared permissions, hooks\n  settings.local.json        # personal, gitignored: only on this machine\nCLAUDE.md                    # Rule: project instructions, read by every session\n~/.claude/settings.json      # user-wide: applies to every project you open\n\nclaude -p \"run the nightly report\"   # headless: no interactive approval"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 780 420\" role=\"img\" aria-label=\"Claude Code's five components sit above two parallel hierarchies: CLAUDE.md files that stack from user scope to project scope and apply together, and settings.json files that narrow from user scope to project scope to a personal, uncommitted project-local file.\">\n<defs>\n<marker id=\"arw-claude-code-operation\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n</defs>\n<text x=\"380\" y=\"18\" text-anchor=\"middle\" class=\"dg-title\">CLAUDE CODE: HIERARCHY AND COMPONENTS</text>\n\n<rect x=\"270\" y=\"30\" width=\"220\" height=\"70\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"380\" y=\"52\" text-anchor=\"middle\" class=\"dg-t\">5 core components</text>\n<text x=\"380\" y=\"69\" text-anchor=\"middle\" class=\"dg-t\">Rules, Skills, Commands</text>\n<text x=\"380\" y=\"86\" text-anchor=\"middle\" class=\"dg-t\">Agents, Agent Memory</text>\n\n<rect x=\"30\" y=\"130\" width=\"250\" height=\"60\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"155\" y=\"155\" text-anchor=\"middle\" class=\"dg-t\">~/.claude/CLAUDE.md</text>\n<text x=\"155\" y=\"172\" text-anchor=\"middle\" class=\"dg-t\">user: every project you open</text>\n\n<rect x=\"30\" y=\"230\" width=\"250\" height=\"60\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"155\" y=\"255\" text-anchor=\"middle\" class=\"dg-t\">.claude/CLAUDE.md</text>\n<text x=\"155\" y=\"272\" text-anchor=\"middle\" class=\"dg-t\">project: committed, whole team</text>\n\n<rect x=\"480\" y=\"130\" width=\"250\" height=\"60\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"605\" y=\"155\" text-anchor=\"middle\" class=\"dg-t\">~/.claude/settings.json</text>\n<text x=\"605\" y=\"172\" text-anchor=\"middle\" class=\"dg-t\">user scope</text>\n\n<rect x=\"480\" y=\"230\" width=\"250\" height=\"60\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"605\" y=\"255\" text-anchor=\"middle\" class=\"dg-t\">.claude/settings.json</text>\n<text x=\"605\" y=\"272\" text-anchor=\"middle\" class=\"dg-t\">project scope, committed</text>\n\n<rect x=\"480\" y=\"330\" width=\"250\" height=\"60\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"605\" y=\"355\" text-anchor=\"middle\" class=\"dg-t\">.claude/settings.local.json</text>\n<text x=\"605\" y=\"372\" text-anchor=\"middle\" class=\"dg-t\">this machine only, gitignored</text>\n\n<path class=\"dg-arw\" d=\"M340,100 L340,120 L155,120 L155,130\" marker-end=\"url(#arw-claude-code-operation)\"/>\n<text x=\"247\" y=\"112\" text-anchor=\"middle\" class=\"dg-lbl\">instructions</text>\n\n<path class=\"dg-arw\" d=\"M420,100 L420,120 L605,120 L605,130\" marker-end=\"url(#arw-claude-code-operation)\"/>\n<text x=\"512\" y=\"112\" text-anchor=\"middle\" class=\"dg-lbl\">permissions, hooks</text>\n\n<path class=\"dg-arw\" d=\"M155,190 L155,230\" marker-end=\"url(#arw-claude-code-operation)\"/>\n<text x=\"165\" y=\"213\" class=\"dg-lbl\">both apply</text>\n\n<path class=\"dg-arw\" d=\"M605,190 L605,230\" marker-end=\"url(#arw-claude-code-operation)\"/>\n<text x=\"615\" y=\"213\" class=\"dg-lbl\">more specific</text>\n\n<path class=\"dg-arw\" d=\"M605,290 L605,330\" marker-end=\"url(#arw-claude-code-operation)\"/>\n<text x=\"595\" y=\"313\" text-anchor=\"end\" class=\"dg-lbl\">personal, not committed</text>\n</svg>",
+  "questionIds": [
+    "ccdv-073",
+    "ccdv-074",
+    "ccdv-075",
+    "ccdv-076",
+    "ccdv-077"
+  ],
+  "dgvi": {
+    "aria": "Năm thành phần của Claude Code nằm trên hai thứ bậc song song: file CLAUDE.md xếp chồng từ phạm vi user tới phạm vi project và áp dụng cùng nhau, và file settings.json thu hẹp dần từ phạm vi user tới project rồi tới một file cá nhân, chưa commit.",
+    "t": [
+      "CLAUDE CODE: THỨ BẬC VÀ THÀNH PHẦN",
+      "5 thành phần cốt lõi",
+      "Rules, Skills, Commands",
+      "Agents, Agent Memory",
+      "~/.claude/CLAUDE.md",
+      "user: mọi project bạn mở",
+      ".claude/CLAUDE.md",
+      "project: commit, cả team",
+      "~/.claude/settings.json",
+      "phạm vi user",
+      ".claude/settings.json",
+      "phạm vi project, commit",
+      ".claude/settings.local.json",
+      "chỉ máy này, gitignored",
+      "instructions",
+      "permissions, hooks",
+      "cả hai áp dụng",
+      "cụ thể hơn",
+      "cá nhân, không commit"
+    ]
+  }
+}

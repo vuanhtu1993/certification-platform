@@ -1,0 +1,119 @@
+{
+  "cert": "ccdv",
+  "domain": 1,
+  "task": "1.1",
+  "status": "ready",
+  "slug": "workflow-vs-agent",
+  "domainLabel": {
+    "en": "Agents and Workflows",
+    "vi": "Agent và Workflow"
+  },
+  "objective": {
+    "en": "Agent Architecture",
+    "vi": "Kiến trúc agent"
+  },
+  "weight": "4.5%",
+  "title": {
+    "en": "Workflow vs Agent",
+    "vi": "Workflow và Agent"
+  },
+  "lead": {
+    "en": "The first architecture decision you make on any Claude project — and the one the exam probes most.",
+    "vi": "Quyết định kiến trúc đầu tiên của mọi dự án Claude — và cũng là điều đề thi hỏi nhiều nhất."
+  },
+  "guideQuote": "Principles, patterns, and tradeoffs of agent and workflow architecture, including the decision criteria for using a workflow versus an agent, the structure of manager/supervisor hierarchies, and the role of subagents in improving task execution.",
+  "mechanism": {
+    "en": [
+      {
+        "h": "One question decides it",
+        "p": "Before you build anything with Claude, ask: do you already know the exact steps and their order? If yes, you want a workflow. If the steps cannot be known until the task is actually running, you want an agent. Everything else follows from this."
+      },
+      {
+        "h": "What a workflow is",
+        "p": "A workflow runs Claude and its tools along a path you fix ahead of time, in ordinary code. Step one always leads to step two. The code decides the order, not the model. In return you get predictability, lower cost, and results you can repeat."
+      },
+      {
+        "h": "What an agent is",
+        "p": "An agent is handed a goal. On each turn Claude itself decides what to do next — which tool to call, whether to keep going, when the goal is met — using what the previous step returned. The path is not written in advance; it takes shape as the task runs."
+      },
+      {
+        "h": "The trade-off to weigh",
+        "p": "An agent buys flexibility for tasks a fixed path could never anticipate. You pay for that in latency and tokens, because the model reasons and calls tools over more turns, and in lower predictability. Reaching for an agent when a workflow would do is itself a design mistake."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Một câu hỏi quyết định tất cả",
+        "p": "Trước khi xây bất cứ thứ gì với Claude, hãy tự hỏi: bạn đã biết chính xác các bước và thứ tự của chúng chưa? Nếu rồi, bạn cần một workflow. Nếu các bước chỉ rõ ra khi tác vụ đang chạy, bạn cần một agent. Mọi thứ khác đều suy ra từ đây."
+      },
+      {
+        "h": "Workflow là gì",
+        "p": "Workflow cho Claude và các tool chạy theo một đường bạn định sẵn từ trước, bằng code thường. Bước một luôn dẫn tới bước hai. Code quyết định thứ tự, không phải model. Đổi lại bạn được tính dễ đoán, chi phí thấp hơn, và kết quả lặp lại được."
+      },
+      {
+        "h": "Agent là gì",
+        "p": "Agent được giao một mục tiêu. Ở mỗi lượt, chính Claude quyết định làm gì tiếp theo — gọi tool nào, có đi tiếp không, khi nào đạt mục tiêu — dựa trên kết quả bước trước trả về. Đường đi không viết sẵn; nó hình thành trong lúc tác vụ chạy."
+      },
+      {
+        "h": "Cái giá phải cân",
+        "p": "Agent đổi lấy sự linh hoạt cho những tác vụ mà đường cố định không thể lường trước. Bạn trả giá bằng độ trễ và token, vì model suy luận và gọi tool qua nhiều lượt hơn, và bằng việc khó đoán hơn. Chọn agent khi workflow là đủ, tự nó đã là một sai lầm thiết kế."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "Same job, two shapes. A workflow follows a path fixed in code (left). An agent loops — Claude acts, reads the result, and decides again — until it judges the goal met (right, in blue). That loop is the whole difference.",
+      "vi": "Cùng một việc, hai hình dạng. Workflow đi theo đường cố định trong code (trái). Agent lặp — Claude hành động, đọc kết quả, rồi quyết lại — cho tới khi tự thấy đạt mục tiêu (phải, màu xanh). Chính vòng lặp đó là toàn bộ khác biệt."
+    },
+    "examples": [
+      {
+        "kind": "workflow",
+        "en": "Read an invoice PDF → extract vendor, amount, due date → compare to a threshold → file into one of three folders. Every step and its order is known in advance.",
+        "vi": "Đọc PDF hoá đơn → trích tên nhà cung cấp, số tiền, ngày đến hạn → đối chiếu ngưỡng → xếp vào một trong ba thư mục. Mọi bước và thứ tự đều biết trước."
+      },
+      {
+        "kind": "agent",
+        "en": "A coding assistant for open-ended requests: which files to open, which tools to call, and in what order cannot be known until it starts investigating.",
+        "vi": "Trợ lý lập trình cho yêu cầu mở: mở file nào, gọi tool nào, theo thứ tự nào — không thể biết cho tới khi bắt đầu điều tra."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "The agent loop, in pseudocode",
+        "vi": "Vòng lặp agent, dạng mã giả"
+      },
+      "code": "goal = \"resolve the customer's issue\"\nwhile not claude.thinks_done(goal):\n    step = claude.decide_next_step(context)   # model picks the tool\n    result = run(step.tool, step.args)        # your code runs it\n    context.append(result)                    # feed it back\n# a workflow would have no 'while' — just fixed steps in a row"
+    }
+  },
+  "questionIds": [
+    "ccdv-001",
+    "ccdv-002",
+    "ccdv-003",
+    "ccdv-004",
+    "ccdv-006",
+    "ccdv-007"
+  ],
+  "dgvi": {
+    "aria": "Workflow chạy Claude và các tool theo một đường cố định được đặt sẵn trong code. Agent lặp giữa Claude và tool của nó — hành động, đọc kết quả, quyết định lại — cho tới khi Claude tự đánh giá đã đạt mục tiêu.",
+    "t": [
+      "WORKFLOW",
+      "Ticket vào",
+      "Phân loại",
+      "Soạn trả lời",
+      "Chuyển cho người",
+      "Xong",
+      "code đặt",
+      "thứ tự",
+      "AGENT",
+      "Giao mục tiêu",
+      "Claude quyết định",
+      "làm gì tiếp",
+      "Gọi một tool",
+      "Xong",
+      "hành động",
+      "kết quả →",
+      "quyết lại",
+      "xong?"
+    ]
+  }
+}

@@ -1,0 +1,120 @@
+{
+  "cert": "ccdv",
+  "domain": 5,
+  "task": "5.3",
+  "status": "ready",
+  "slug": "model-tier-tradeoffs",
+  "domainLabel": {
+    "en": "Model Selection and Optimization",
+    "vi": "Chọn model và tối ưu"
+  },
+  "objective": {
+    "en": "Model Selection",
+    "vi": "Chọn model"
+  },
+  "weight": "2.7%",
+  "title": {
+    "en": "Haiku, Sonnet, Opus: choosing a tier",
+    "vi": "Haiku, Sonnet, Opus: chọn cấp model"
+  },
+  "lead": {
+    "en": "Three model lines, one recurring exam question: given a task's reasoning complexity, volume, latency budget, and cost ceiling, which tier actually fits — and how do you know when a newer version of the same tier is still safe to trust.",
+    "vi": "Ba dòng model, một câu hỏi lặp lại xuyên suốt đề thi: với độ phức tạp suy luận, lưu lượng, ngân sách độ trễ và trần chi phí của một tác vụ, cấp model nào thực sự khớp — và làm sao biết một phiên bản mới của cùng cấp đó vẫn còn đáng tin."
+  },
+  "guideQuote": "Claude model capabilities (Opus vs. Sonnet vs. Haiku use cases, adaptive thinking support), tradeoffs across quality/latency/cost parameters, and breaking behavior changes across model releases when selecting models for tasks.",
+  "mechanism": {
+    "en": [
+      {
+        "h": "Three tiers trade off the same three things differently",
+        "p": "Haiku is built for the lowest cost and latency on simpler, well-defined, high-volume tasks. Sonnet balances capability against cost and latency for a broad range of production workloads and is the common default for agentic and coding work. Opus gives the deepest reasoning on the hardest, most ambiguous tasks, at the highest cost and latency."
+      },
+      {
+        "h": "Match the tier to what the task actually needs",
+        "p": "The decision runs on the task's reasoning complexity, the expected request volume, the latency the feature must meet, and the cost budget the team can sustain — not on habit, not on whichever tier an SDK ships as a default, and not on price per token alone without checking that the cheaper tier's answers are actually correct."
+      },
+      {
+        "h": "A capability ceiling looks like a prompt problem until it isn't",
+        "p": "When several rounds of clearer instructions and few-shot examples fail to close a quality gap on the hardest cases specifically, while simpler cases on the same tier keep working fine, that pattern points to the tier's reasoning ceiling rather than the prompt — the fix is moving just the hardest cases up a tier, not rewriting the prompt again."
+      },
+      {
+        "h": "A new model version is not an automatic upgrade",
+        "p": "A newer version of the same model line can change behavior even when its benchmark scores improve. Before shifting production traffic, the safe path is running the team's own evaluation set and representative prompts against the new version and comparing results to the current one — not deploying on the assumption that newer always means strictly better for this specific workflow."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Ba cấp model đánh đổi cùng ba thứ theo cách khác nhau",
+        "p": "Haiku được xây cho chi phí và độ trễ thấp nhất trên các tác vụ đơn giản, phạm vi rõ, lưu lượng cao. Sonnet cân bằng năng lực với chi phí và độ trễ cho một dải rộng khối lượng công việc production, và thường là lựa chọn mặc định cho công việc dạng agent và lập trình. Opus cho suy luận sâu nhất trên các tác vụ khó và mơ hồ nhất, đổi lại chi phí và độ trễ cao nhất."
+      },
+      {
+        "h": "Khớp cấp model với đúng cái tác vụ cần",
+        "p": "Quyết định dựa trên độ phức tạp suy luận của tác vụ, lưu lượng request dự kiến, độ trễ tính năng phải đạt, và ngân sách chi phí nhóm có thể chịu được — không dựa vào thói quen, không dựa vào cấp mặc định mà một SDK cài sẵn, và không chỉ dựa vào giá mỗi token mà không kiểm tra xem cấp rẻ hơn có thực sự trả lời đúng hay không."
+      },
+      {
+        "h": "Một trần năng lực trông giống vấn đề prompt cho tới khi không phải vậy",
+        "p": "Khi nhiều vòng chỉ dẫn rõ hơn và ví dụ few-shot vẫn không khép được khoảng cách chất lượng đúng trên những ca khó nhất, trong khi các ca đơn giản trên cùng cấp đó vẫn chạy tốt, kiểu bằng chứng đó chỉ ra trần suy luận của cấp model, không phải prompt — cách sửa là đưa riêng những ca khó nhất lên cấp cao hơn, không phải viết lại prompt lần nữa."
+      },
+      {
+        "h": "Một phiên bản model mới không tự động là bản nâng cấp",
+        "p": "Một phiên bản mới của cùng một dòng model có thể đổi hành vi ngay cả khi điểm benchmark của nó cao hơn. Trước khi chuyển lưu lượng production, cách an toàn là chạy bộ đánh giá của chính nhóm và các prompt tiêu biểu trên phiên bản mới rồi so với phiên bản hiện tại — không triển khai với giả định rằng mới hơn luôn tốt hơn hẳn cho đúng luồng này."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "The same decision — reasoning complexity, volume, latency, cost — routes a task to one of three tiers; when evidence shows the chosen tier's ceiling is the actual limit, only the hardest slice escalates, and a new version of that tier earns its place through evaluation, not assumption.",
+      "vi": "Cùng một quyết định — độ phức tạp suy luận, lưu lượng, độ trễ, chi phí — đưa một tác vụ về một trong ba cấp; khi bằng chứng cho thấy trần của cấp đã chọn mới là giới hạn thật, chỉ phần khó nhất được đưa lên cấp cao hơn, và một phiên bản mới của cấp đó phải qua đánh giá mới được tin, không phải qua giả định."
+    },
+    "examples": [
+      {
+        "kind": "haiku",
+        "en": "A chat widget answering only shipping times, return policy, and order status from a small FAQ, at hundreds of thousands of requests a day with tight margins, matches Haiku's profile exactly: narrow task, high volume, cost and latency as the explicit priorities.",
+        "vi": "Một khung chat chỉ trả lời thời gian giao hàng, chính sách đổi trả và trạng thái đơn hàng từ một FAQ nhỏ, với hàng trăm nghìn request mỗi ngày và biên lợi nhuận mỏng, khớp đúng hồ sơ của Haiku: tác vụ hẹp, lưu lượng cao, chi phí và độ trễ là ưu tiên tường minh."
+      },
+      {
+        "kind": "opus",
+        "en": "A law firm's tool cross-referencing obligations across dozens of interacting clauses in a multi-party contract, run only a handful of times a day with mistakes that are costly, matches Opus's profile instead: deep reasoning matters far more than latency or per-request cost at this volume.",
+        "vi": "Một công cụ ở hãng luật đối chiếu nghĩa vụ qua hàng chục điều khoản liên hệ nhau trong một hợp đồng nhiều bên, chỉ chạy vài lần mỗi ngày và sai sót rất tốn kém, lại khớp hồ sơ của Opus: suy luận sâu quan trọng hơn độ trễ hay chi phí mỗi request ở lưu lượng này."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "The four inputs to a model-tier decision",
+        "vi": "Bốn đầu vào của quyết định chọn cấp model"
+      },
+      "code": "# 1. reasoning complexity: lookup/format vs. multi-step inference\n# 2. expected request volume\n# 3. latency the feature must meet\n# 4. cost budget the team can sustain at that volume\n\nif task.is_narrow_and_well_defined and volume.is_high:\n    tier = \"haiku\"\nelif task.needs_deep_cross_referencing and volume.is_low:\n    tier = \"opus\"\nelse:\n    tier = \"sonnet\"   # common default: balances all four inputs"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 780 300\" role=\"img\" aria-label=\"Four inputs — reasoning complexity, request volume, latency budget, and cost budget — feed a single decision that routes a task to Haiku, Sonnet, or Opus.\">\n<defs>\n<marker id=\"arw-model-tier-tradeoffs\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n</defs>\n<rect x=\"20\" y=\"20\" width=\"190\" height=\"40\" rx=\"8\" class=\"dg-node\"/>\n<text x=\"115\" y=\"45\" text-anchor=\"middle\" class=\"dg-t\">Reasoning complexity</text>\n<rect x=\"20\" y=\"80\" width=\"190\" height=\"40\" rx=\"8\" class=\"dg-node\"/>\n<text x=\"115\" y=\"105\" text-anchor=\"middle\" class=\"dg-t\">Request volume</text>\n<rect x=\"20\" y=\"140\" width=\"190\" height=\"40\" rx=\"8\" class=\"dg-node\"/>\n<text x=\"115\" y=\"165\" text-anchor=\"middle\" class=\"dg-t\">Latency budget</text>\n<rect x=\"20\" y=\"200\" width=\"190\" height=\"40\" rx=\"8\" class=\"dg-node\"/>\n<text x=\"115\" y=\"225\" text-anchor=\"middle\" class=\"dg-t\">Cost budget</text>\n<rect x=\"270\" y=\"70\" width=\"200\" height=\"110\" rx=\"12\" class=\"dg-em\"/>\n<text x=\"370\" y=\"115\" text-anchor=\"middle\" class=\"dg-t\">Match tier</text>\n<text x=\"370\" y=\"133\" text-anchor=\"middle\" class=\"dg-t\">to the task</text>\n<text x=\"370\" y=\"155\" text-anchor=\"middle\" class=\"dg-lbl\">4 inputs → 1 choice</text>\n<rect x=\"560\" y=\"20\" width=\"200\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"660\" y=\"41\" text-anchor=\"middle\" class=\"dg-t\">Haiku</text>\n<text x=\"660\" y=\"57\" text-anchor=\"middle\" class=\"dg-lbl\">simple, high volume</text>\n<rect x=\"560\" y=\"105\" width=\"200\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"660\" y=\"126\" text-anchor=\"middle\" class=\"dg-t\">Sonnet</text>\n<text x=\"660\" y=\"142\" text-anchor=\"middle\" class=\"dg-lbl\">balanced default</text>\n<rect x=\"560\" y=\"190\" width=\"200\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"660\" y=\"211\" text-anchor=\"middle\" class=\"dg-t\">Opus</text>\n<text x=\"660\" y=\"227\" text-anchor=\"middle\" class=\"dg-lbl\">hardest reasoning</text>\n<path class=\"dg-arw\" d=\"M210,40 L270,100\" marker-end=\"url(#arw-model-tier-tradeoffs)\"/>\n<path class=\"dg-arw\" d=\"M210,100 L270,120\" marker-end=\"url(#arw-model-tier-tradeoffs)\"/>\n<path class=\"dg-arw\" d=\"M210,160 L270,140\" marker-end=\"url(#arw-model-tier-tradeoffs)\"/>\n<path class=\"dg-arw\" d=\"M210,220 L270,160\" marker-end=\"url(#arw-model-tier-tradeoffs)\"/>\n<path class=\"dg-arw\" d=\"M470,100 L560,45\" marker-end=\"url(#arw-model-tier-tradeoffs)\"/>\n<path class=\"dg-arw\" d=\"M470,125 L560,130\" marker-end=\"url(#arw-model-tier-tradeoffs)\"/>\n<path class=\"dg-arw\" d=\"M470,150 L560,215\" marker-end=\"url(#arw-model-tier-tradeoffs)\"/>\n</svg>",
+  "questionIds": [
+    "ccdv-082",
+    "ccdv-083",
+    "ccdv-085",
+    "ccdv-089",
+    "ccdv-090",
+    "ccdv-093",
+    "ccdv-084",
+    "ccdv-086",
+    "ccdv-087",
+    "ccdv-088",
+    "ccdv-092"
+  ],
+  "dgvi": {
+    "aria": "Bốn đầu vào — độ phức tạp suy luận, khối lượng request, ngân sách độ trễ, và ngân sách chi phí — đưa vào một quyết định duy nhất định tuyến một tác vụ tới Haiku, Sonnet, hoặc Opus.",
+    "t": [
+      "Độ phức tạp suy luận",
+      "Khối lượng request",
+      "Ngân sách độ trễ",
+      "Ngân sách phí",
+      "Chọn tier",
+      "cho task",
+      "4 đầu vào → 1 lựa chọn",
+      "Haiku",
+      "đơn giản, volume cao",
+      "Sonnet",
+      "mặc định cân bằng",
+      "Opus",
+      "suy luận khó nhất"
+    ]
+  }
+}

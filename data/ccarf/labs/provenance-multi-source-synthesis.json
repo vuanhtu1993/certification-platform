@@ -1,0 +1,257 @@
+{
+  "cert": "ccarf",
+  "domain": 5,
+  "status": "ready",
+  "task": "5.6",
+  "slug": "provenance-multi-source-synthesis",
+  "domainLabel": {
+    "en": "Context Management & Reliability",
+    "vi": "Quản lý ngữ cảnh và độ tin cậy"
+  },
+  "objective": {
+    "en": "Preserve information provenance and handle uncertainty in multi-source synthesis",
+    "vi": "Duy trì nguồn gốc và bằng chứng khi tổng hợp nhiều nguồn"
+  },
+  "weight": "15%",
+  "title": {
+    "en": "Preserve information provenance and handle uncertainty in multi-source synthesis",
+    "vi": "Duy trì nguồn gốc và bằng chứng khi tổng hợp nhiều nguồn"
+  },
+  "lead": {
+    "en": "Two analysts return three financial reports. Which numbers describe different quarters, and which estimates disagree about the same quarter? Keep the evidence for each claim through merging, reconciliation and rendering so a reader can answer both questions from the report.",
+    "vi": "Hai chuyên viên gửi về ba báo cáo tài chính. Số liệu nào thuộc hai quý khác nhau, và hai ước tính nào bất đồng về cùng một quý? Giữ bằng chứng của từng nhận định qua các bước gộp, đối chiếu và trình bày để người đọc trả lời được cả hai câu hỏi."
+  },
+  "guideQuote": "How source attribution is lost during summarization steps when findings are compressed without preserving claim-source mappings. The importance of structured claim-source mappings that the synthesis agent must preserve and merge when combining findings. How to handle conflicting statistics from credible sources: annotating conflicts with source attribution rather than arbitrarily selecting one value. Temporal data: requiring publication/collection dates in structured outputs to prevent temporal differences from being misinterpreted as contradictions.",
+  "examScope": {
+    "knowledge": {
+      "en": [
+        "How source attribution is lost during summarization steps when findings are compressed without preserving claim-source mappings",
+        "The importance of structured claim-source mappings that the synthesis agent must preserve and merge when combining findings",
+        "How to handle conflicting statistics from credible sources: annotating conflicts with source attribution rather than arbitrarily selecting one value",
+        "Temporal data: requiring publication/collection dates in structured outputs to prevent temporal differences from being misinterpreted as contradictions"
+      ],
+      "vi": [
+        "Cách thông tin quy nguồn (provenance) bị thất lạc trong các bước tóm tắt khi phát hiện bị nén lại mà không giữ claim-source mapping",
+        "Tầm quan trọng của các claim-source mapping có cấu trúc mà agent tổng hợp phải bảo toàn và hợp nhất khi kết hợp các phát hiện",
+        "Cách xử lý số liệu thống kê mâu thuẫn từ các nguồn đáng tin cậy: ghi chú rõ xung đột kèm thông tin quy nguồn (provenance) thay vì chọn tùy tiện một giá trị",
+        "Dữ liệu theo thời gian: yêu cầu ghi ngày công bố hoặc ngày thu thập trong đầu ra có cấu trúc để tránh hiểu nhầm chênh lệch thời điểm thành mâu thuẫn"
+      ]
+    },
+    "skills": {
+      "en": [
+        "Requiring subagents to output structured claim-source mappings (source URLs, document names, relevant excerpts) that downstream agents preserve through synthesis",
+        "Structuring reports with explicit sections distinguishing well-established findings from contested ones, preserving original source characterizations and methodological context",
+        "Completing document analysis with conflicting values included and explicitly annotated, letting the coordinator decide how to reconcile before passing to synthesis",
+        "Requiring subagents to include publication or data collection dates in structured outputs to enable correct temporal interpretation",
+        "Rendering different content types appropriately in synthesis outputs—financial data as tables, news as prose, technical findings as structured lists—rather than converting everything to a uniform format"
+      ],
+      "vi": [
+        "Yêu cầu subagent xuất ra claim-source mapping có cấu trúc (URL nguồn, tên tài liệu, trích đoạn liên quan) để các agent tuyến sau bảo toàn xuyên suốt quá trình tổng hợp",
+        "Cấu trúc báo cáo với các mục rõ ràng phân biệt phát hiện đã được xác lập vững chắc với các điểm còn tranh luận, đồng thời giữ nguyên mô tả từ nguồn gốc và bối cảnh phương pháp",
+        "Hoàn tất phân tích tài liệu có bao gồm và ghi chú rõ các giá trị mâu thuẫn, để coordinator quyết định cách đối chiếu trước khi chuyển sang bước tổng hợp",
+        "Yêu cầu subagent đính kèm ngày công bố hoặc ngày thu thập dữ liệu trong đầu ra có cấu trúc để diễn giải đúng theo mốc thời gian",
+        "Trình bày các loại nội dung khác nhau theo đúng định dạng phù hợp trong đầu ra tổng hợp—dữ liệu tài chính dạng bảng, tin tức dạng văn xuôi, phát hiện kỹ thuật dạng danh sách có cấu trúc—thay vì quy hết về một định dạng đồng nhất"
+      ]
+    }
+  },
+  "mechanism": {
+    "en": [
+      {
+        "h": "Preserve claim-source provenance (`citations`, URL, excerpt, date) at extraction",
+        "p": "Give each analyst a source registry containing document ID, URL, name, location, publication date and data period. Ask for an excerpt alongside each claim. For a Messages API request containing citable documents, enable citations on every document block. A response text block can carry several citations. Resolve its document indices against the original request before handing the findings to another agent.",
+        "syntax": "python",
+        "code": "document = {\"type\": \"document\", \"title\": \"Q2 ledger\",\n            \"source\": {\"type\": \"text\", \"media_type\": \"text/plain\",\n                       \"data\": \"Q2 revenue was USD 12m.\"},\n            \"citations\": {\"enabled\": True}}"
+      },
+      {
+        "h": "Maintain structured claim-source mappings across synthesis steps",
+        "p": "Have each subagent return a claim key with its supporting source IDs and verbatim excerpts. In the exercise both analysts confirm a June release. The coordinator keeps one release claim with two supporting entries. A theme paragraph with a combined URL list would lose which sentence came from which report. Reject a missing ID or excerpt before passing the record to synthesis.",
+        "syntax": "python",
+        "code": "evidence = {}\nfor sid in [\"A\", \"B\"]:\n    evidence[sid] = \"The June release shipped.\"\nrelease = {\"claim\": \"June release\", \"evidence\": evidence}"
+      },
+      {
+        "h": "Annotate conflicting values with attribution and reconcile temporal differences",
+        "p": "Compare the metric, entity, units, scope, method and collection period. The ledger published in July reports Q2 revenue of 12 million USD. An audit published in August estimates 14 million for Q2. Return both attributed values to the coordinator for reconciliation. The Q3 ledger reports 15 million for a later period. Record publication dates separately so the audit cannot be mistaken for a later measurement.",
+        "syntax": "python",
+        "code": "q2 = [(\"A\", \"ledger close\", 12), (\"B\", \"audit estimate\", 14)]\nq3 = [(\"C\", \"ledger close\", 15)]\nneeds_reconciliation = len({value for _, _, value in q2}) > 1\nassert needs_reconciliation and q3[0][2] == 15"
+      },
+      {
+        "h": "Render financial, news and technical findings in appropriate formats with full provenance",
+        "p": "Separate established findings from contested estimates before rendering. Put comparable financial figures in table rows with units and method, write the release as a news sentence, and present the encoding detail as a technical bullet. Append the source IDs to each item in all three formats. The evidence section lets the reader follow each ID to the document and excerpt that support the claim.",
+        "syntax": "text",
+        "code": "| Q2 | USD 12m | ledger close | [A] |\n| Q2 | USD 14m | audit estimate | [B] |\nThe June release shipped. [A] [B]\n- Exports use UTF-8. [A]"
+      }
+    ],
+    "vi": [
+      {
+        "h": "Bảo toàn nguồn gốc ngay lúc trích xuất (`citations`, URL, trích đoạn, ngày công bố)",
+        "p": "Lập danh mục nguồn gồm ID, URL, tên, vị trí, ngày công bố và kỳ dữ liệu. Yêu cầu chuyên viên gửi trích đoạn cho từng nhận định. Trong request Messages API dùng tài liệu có trích dẫn, bật citations trên từng document block. Một text block phản hồi có thể mang nhiều citation. Tra chỉ số tài liệu theo request ban đầu trước khi bàn giao phát hiện.",
+        "syntax": "python",
+        "code": "document = {\"type\": \"document\", \"title\": \"Q2 ledger\",\n            \"source\": {\"type\": \"text\", \"media_type\": \"text/plain\",\n                       \"data\": \"Q2 revenue was USD 12m.\"},\n            \"citations\": {\"enabled\": True}}"
+      },
+      {
+        "h": "Duy trì bảng ánh xạ nhận định–nguồn có cấu trúc qua các bước tổng hợp",
+        "p": "Yêu cầu mỗi subagent gửi khóa nhận định cùng ID nguồn và trích đoạn nguyên văn. Trong bài tập, hai chuyên viên cùng xác nhận bản phát hành tháng sáu. Coordinator giữ một nhận định với hai bằng chứng. Nếu gộp thành đoạn văn theo chủ đề và danh sách URL chung, quan hệ giữa câu và báo cáo sẽ mất. Phát hiện thiếu ID hoặc trích đoạn phải dừng trước bước tổng hợp.",
+        "syntax": "python",
+        "code": "evidence = {}\nfor sid in [\"A\", \"B\"]:\n    evidence[sid] = \"The June release shipped.\"\nrelease = {\"claim\": \"June release\", \"evidence\": evidence}"
+      },
+      {
+        "h": "Ghi chú số liệu mâu thuẫn kèm nguồn gốc và phân biệt chênh lệch theo kỳ đo",
+        "p": "So sánh chỉ số, đối tượng, đơn vị, phạm vi, phương pháp và kỳ thu thập. Sổ công bố tháng bảy ghi doanh thu Q2 là 12 triệu USD; kiểm toán công bố tháng tám ước tính 14 triệu cho chính Q2. Chuyển cả hai giá trị kèm nguồn cho coordinator đối chiếu. Sổ Q3 ghi 15 triệu cho kỳ sau. Lưu riêng ngày công bố để tránh coi bản kiểm toán là phép đo của kỳ mới.",
+        "syntax": "python",
+        "code": "q2 = [(\"A\", \"ledger close\", 12), (\"B\", \"audit estimate\", 14)]\nq3 = [(\"C\", \"ledger close\", 15)]\nneeds_reconciliation = len({value for _, _, value in q2}) > 1\nassert needs_reconciliation and q3[0][2] == 15"
+      },
+      {
+        "h": "Trình bày số liệu tài chính, tin tức và kỹ thuật theo định dạng phù hợp mà không rơi nguồn",
+        "p": "Tách phát hiện đã thống nhất với ước tính còn tranh luận trước khi trình bày. Dùng hàng bảng có đơn vị và phương pháp cho số tài chính, viết tin phát hành thành câu văn và đưa chi tiết encoding vào gạch đầu dòng kỹ thuật. Gắn ID nguồn vào từng mục ở cả ba định dạng. Phần bằng chứng cho phép lần về tài liệu và trích đoạn hỗ trợ nhận định.",
+        "syntax": "text",
+        "code": "| Q2 | USD 12m | ledger close | [A] |\n| Q2 | USD 14m | audit estimate | [B] |\nThe June release shipped. [A] [B]\n- Exports use UTF-8. [A]"
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "Run the local synthesis over fictional documents. Inspect each linked excerpt, the rejected orphan claim and both Q2 estimates before interpreting the Q3 figure.",
+      "vi": "Chạy tổng hợp cục bộ trên tài liệu giả lập. Kiểm từng trích đoạn, nhận định bị chặn vì mất nguồn và hai ước tính Q2 trước khi diễn giải số Q3."
+    },
+    "examples": [
+      {
+        "kind": "theme URLs",
+        "en": "The report lists A and B under “finance” and says Q2 revenue was 14 million. A reader cannot tell which source estimated that amount.",
+        "vi": "Báo cáo liệt kê A và B dưới chủ đề tài chính rồi ghi doanh thu Q2 là 14 triệu. Người đọc không biết nguồn nào ước tính số đó."
+      },
+      {
+        "kind": "claim evidence",
+        "en": "Retain 12 million with the ledger excerpt from A and 14 million with the audit estimate from B. Both rows reach the coordinator with their methods intact.",
+        "vi": "Giữ số 12 triệu cùng đoạn sổ từ A và số 14 triệu cùng ước tính kiểm toán từ B. Coordinator nhận đủ hai dòng với phương pháp đo ban đầu."
+      },
+      {
+        "kind": "publication mismatch",
+        "en": "A July release and an August publication are treated as different reporting periods. The Q2 disagreement disappears from the report.",
+        "vi": "Báo cáo tháng bảy và bản công bố tháng tám bị coi là hai kỳ đo khác nhau. Bất đồng ở Q2 biến mất khỏi báo cáo."
+      },
+      {
+        "kind": "period and method",
+        "en": "Both documents cover Q2. Show the two estimates as contested, then show the Q3 value on its own row and trace it to C.",
+        "vi": "Cả hai tài liệu đều đo Q2. Ghi hai giá trị vào phần còn tranh luận, đưa Q3 vào dòng riêng và gắn lại với nguồn C."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Merge two analyst outputs and render a traceable report",
+        "vi": "Gộp kết quả hai chuyên viên và xuất báo cáo truy được nguồn"
+      },
+      "syntax": "python",
+      "code": "from collections import defaultdict\n\n# Three fictional documents. Keep their quoted text and original metadata.\ndef source(name, published, period, method, excerpt):\n    return {\"name\": name, \"url\": \"https://example.org/\" + name, \"section\": \"1\",\n            \"published\": published, \"period\": period, \"method\": method, \"excerpt\": excerpt}\nsources = {\n    \"A\": source(\"ledger-q2\", \"2025-07-10\", \"2025-Q2\", \"ledger close\",\n                \"Q2 revenue was USD 12m. The June release shipped. Exports use UTF-8.\"),\n    \"B\": source(\"audit-q2\", \"2025-08-05\", \"2025-Q2\", \"audit estimate\",\n                \"Estimated Q2 revenue was USD 14m. The June release shipped.\"),\n    \"C\": source(\"ledger-q3\", \"2025-10-10\", \"2025-Q3\", \"ledger close\",\n                \"Q3 revenue was USD 15m.\"),\n}\n# Two analysts return claim-level evidence instead of theme paragraphs.\nledger_analyst = [(\"revenue\", 12, \"A\", \"Q2 revenue was USD 12m.\"),\n                 (\"revenue\", 15, \"C\", \"Q3 revenue was USD 15m.\"),\n                 (\"news\", \"The June release shipped.\", \"A\", \"The June release shipped.\"),\n                 (\"technical\", \"Exports use UTF-8.\", \"A\", \"Exports use UTF-8.\")]\naudit_analyst = [(\"revenue\", 14, \"B\", \"Estimated Q2 revenue was USD 14m.\"),\n                (\"news\", \"The June release shipped.\", \"B\", \"The June release shipped.\")]\n\ndef merge(rows):\n    claims = defaultdict(dict)\n    for metric, value, sid, quote in rows:\n        if sid not in sources or not quote or quote not in sources[sid][\"excerpt\"]:\n            raise ValueError(f\"Missing source or excerpt for {metric}: {sid}\")\n        period = sources[sid][\"period\"]\n        claims[metric, period, value][sid] = quote\n    return claims\n\ntry:\n    merge([(\"news\", \"Release shipped\", \"missing\", \"Release shipped\")])\nexcept ValueError as error:\n    print(\"held before publication:\", error)\nelse:\n    raise AssertionError(\"An orphan claim reached the report\")\n\nclaims = merge(ledger_analyst + audit_analyst)\nassert set(claims[\"news\", \"2025-Q2\", \"The June release shipped.\"]) == {\"A\", \"B\"}\n# All revenue records use the same entity, metric, units and scope in this fixture.\nvalues = defaultdict(set)\nfor metric, period, value in claims:\n    values[metric, period].add(value)\nassert values[\"revenue\", \"2025-Q2\"] == {12, 14}\nassert values[\"revenue\", \"2025-Q3\"] == {15}\nfor contested in (False, True):\n    print(\"\\n##\", \"Contested — coordinator review\" if contested else \"Established in supplied sources\")\n    money, paragraphs, bullets = [], [], []\n    for (metric, period, value), evidence in claims.items():\n        if (len(values[metric, period]) > 1) != contested:\n            continue\n        refs = \" \".join(f\"[{sid}]\" for sid in sorted(evidence))\n        if metric == \"revenue\":\n            methods = \", \".join(sources[sid][\"method\"] for sid in evidence)\n            money.append(f\"| {period} | {value} | {methods} | {refs} |\")\n        elif metric == \"news\":\n            paragraphs.append(f\"{value} {refs}\")\n        else:\n            bullets.append(f\"- {value} {refs}\")\n    if money:\n        print(\"| Period | USD millions | Basis | Sources |\\n|---|---:|---|---|\", *money, sep=\"\\n\")\n    print(*paragraphs, *bullets, sep=\"\\n\")\nprint(\"\\n## Evidence\")\nfor (metric, period, value), evidence in claims.items():\n    for sid, quote in evidence.items():\n        doc = sources[sid]\n        print(f\"[{sid}] {metric} / {value}: {doc['name']} §{doc['section']} \"\n              f\"({doc['published']}, {period}, {doc['method']}) {doc['url']} — {quote}\")"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 760 280\" role=\"img\" aria-label=\"Compare two disagreeing figures with matching scope, metric and units. Different data periods can be separate observations. In the same period preserve each estimate, method and source for coordinator review.\">\n<defs>\n<marker id=\"arw-provenance-multi-source-synthesis\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n</defs>\n<rect x=\"250\" y=\"10\" width=\"260\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"380\" y=\"31\" text-anchor=\"middle\" class=\"dg-t\">Subagent finding</text>\n<text x=\"380\" y=\"47\" text-anchor=\"middle\" class=\"dg-lbl\">claim + source + excerpt + period</text>\n<rect x=\"300\" y=\"100\" width=\"160\" height=\"60\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"380\" y=\"126\" text-anchor=\"middle\" class=\"dg-t\">Same metric, scope</text>\n<text x=\"380\" y=\"142\" text-anchor=\"middle\" class=\"dg-t\">and data period?</text>\n<rect x=\"40\" y=\"100\" width=\"180\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"130\" y=\"130\" text-anchor=\"middle\" class=\"dg-t\">Different periods</text>\n<rect x=\"15\" y=\"180\" width=\"230\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"130\" y=\"200\" text-anchor=\"middle\" class=\"dg-t\">Time series</text>\n<text x=\"130\" y=\"216\" text-anchor=\"middle\" class=\"dg-lbl\">cite each dated value</text>\n<rect x=\"540\" y=\"100\" width=\"180\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"630\" y=\"120\" text-anchor=\"middle\" class=\"dg-t\">Same period,</text>\n<text x=\"630\" y=\"136\" text-anchor=\"middle\" class=\"dg-t\">same metric</text>\n<rect x=\"520\" y=\"180\" width=\"220\" height=\"50\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"630\" y=\"200\" text-anchor=\"middle\" class=\"dg-t\">Values disagree</text>\n<text x=\"630\" y=\"216\" text-anchor=\"middle\" class=\"dg-lbl\">keep both estimates</text>\n<path class=\"dg-arw\" d=\"M380,60 L380,100\" marker-end=\"url(#arw-provenance-multi-source-synthesis)\"/>\n<path class=\"dg-arw\" d=\"M300,130 C 260,128 240,127 220,125\" marker-end=\"url(#arw-provenance-multi-source-synthesis)\"/>\n<text x=\"260\" y=\"90\" text-anchor=\"middle\" class=\"dg-lbl\">different periods</text>\n<path class=\"dg-arw\" d=\"M130,150 L130,180\" marker-end=\"url(#arw-provenance-multi-source-synthesis)\"/>\n<path class=\"dg-arw\" d=\"M460,130 C 500,128 520,127 540,125\" marker-end=\"url(#arw-provenance-multi-source-synthesis)\"/>\n<text x=\"500\" y=\"90\" text-anchor=\"middle\" class=\"dg-lbl\">same period</text>\n<path class=\"dg-arw\" d=\"M630,150 L630,180\" marker-end=\"url(#arw-provenance-multi-source-synthesis)\"/>\n</svg>",
+  "questionIds": [
+    "cca2-059",
+    "cca2-060"
+  ],
+  "dgvi": {
+    "aria": "Đối chiếu hai số chênh lệch với cùng phạm vi, chỉ số và đơn vị. Khác kỳ đo có thể là hai quan sát theo thời gian. Nếu cùng kỳ, giữ từng ước tính, phương pháp và nguồn cho coordinator.",
+    "t": [
+      "Phát hiện subagent",
+      "nhận định + nguồn + trích đoạn + kỳ",
+      "Cùng chỉ số, phạm vi",
+      "và kỳ đo?",
+      "Khác kỳ đo",
+      "Chuỗi thời gian",
+      "ghi nguồn từng số liệu",
+      "Cùng kỳ,",
+      "cùng chỉ số",
+      "Giá trị khác nhau",
+      "giữ cả hai ước tính",
+      "khác kỳ",
+      "cùng kỳ"
+    ]
+  },
+  "refs": [
+    {
+      "t": {
+        "en": "Document citations and source indices",
+        "vi": "Citation tài liệu và chỉ số nguồn"
+      },
+      "u": "https://platform.claude.com/docs/en/build-with-claude/citations",
+      "doc": "platform.claude.com/docs/en/build-with-claude/citations.md#L17-L55"
+    },
+    {
+      "t": {
+        "en": "Check claims against quoted evidence",
+        "vi": "Kiểm tra nhận định bằng trích đoạn nguồn"
+      },
+      "u": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations",
+      "doc": "platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations.md#L10-L17"
+    }
+  ],
+  "coverage": [
+    {
+      "id": "K1",
+      "where": [
+        "mechanism.1",
+        "demo.prompt"
+      ]
+    },
+    {
+      "id": "K2",
+      "where": [
+        "mechanism.0",
+        "mechanism.1",
+        "demo.prompt"
+      ]
+    },
+    {
+      "id": "K3",
+      "where": [
+        "mechanism.2",
+        "demo.prompt"
+      ]
+    },
+    {
+      "id": "K4",
+      "where": [
+        "mechanism.2",
+        "demo.prompt"
+      ]
+    },
+    {
+      "id": "S1",
+      "where": [
+        "mechanism.0",
+        "mechanism.1",
+        "demo.prompt"
+      ]
+    },
+    {
+      "id": "S2",
+      "where": [
+        "mechanism.2",
+        "mechanism.3",
+        "demo.prompt"
+      ]
+    },
+    {
+      "id": "S3",
+      "where": [
+        "mechanism.2",
+        "demo.prompt"
+      ]
+    },
+    {
+      "id": "S4",
+      "where": [
+        "mechanism.0",
+        "mechanism.2",
+        "demo.prompt"
+      ]
+    },
+    {
+      "id": "S5",
+      "where": [
+        "mechanism.3",
+        "demo.prompt"
+      ]
+    }
+  ]
+}

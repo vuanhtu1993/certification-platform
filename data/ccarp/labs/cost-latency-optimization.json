@@ -1,0 +1,113 @@
+{
+  "cert": "ccarp",
+  "domain": 4,
+  "task": "4.5",
+  "status": "ready",
+  "slug": "cost-latency-optimization",
+  "domainLabel": {
+    "en": "Evaluation, Testing & Optimization",
+    "vi": "Đánh giá, kiểm thử và tối ưu"
+  },
+  "objective": {
+    "en": "Cost & latency",
+    "vi": "Chi phí và độ trễ"
+  },
+  "weight": "16%",
+  "title": {
+    "en": "Optimizing token usage, latency, and cost",
+    "vi": "Tối ưu token, độ trễ và chi phí"
+  },
+  "lead": {
+    "en": "Every optimization has a cost too — the wrong fix can spend real engineering time shrinking a part of the pipeline that was never the problem.",
+    "vi": "Mọi tối ưu đều có cái giá của nó — sửa sai chỗ có thể tốn thời gian kỹ sư thật để thu nhỏ đúng phần pipeline chưa bao giờ là vấn đề."
+  },
+  "guideQuote": "Optimize token usage, latency, and cost-performance trade-offs",
+  "mechanism": {
+    "en": [
+      {
+        "h": "Instrument every stage before optimizing any of them",
+        "p": "A pipeline cost that has tripled with no feature launch to explain it could be coming from retrieval, model calls, or tool round-trips — and no one can tell which without per-stage token and latency counters on the request trace, plus a look at whether the agent has simply started looping or retrying more than before."
+      },
+      {
+        "h": "Let the token breakdown say whether it's input or output",
+        "p": "If input tokens per request are flat but output tokens have nearly doubled, the fix is in what the model is generating — tightening the system prompt and output-format instructions — not in shrinking the input, switching models, or enabling prompt caching, none of which touch the output side where the growth actually is."
+      },
+      {
+        "h": "Pick the model tier from this workload's own eval, not a benchmark",
+        "p": "A published benchmark score or a vendor's flagship label says nothing about how a specific, repeated task performs on each tier. Running the real evaluation dataset for that task against every candidate tier and comparing accuracy, latency, and cost per request is what turns tier selection into a measured trade-off instead of a guess in either direction — too small or too large."
+      },
+      {
+        "h": "Break latency into percentile × stage before choosing a fix",
+        "p": "An average that hasn't moved can still hide a growing tail of slow outliers, or a shift affecting most requests — and it says nothing about which stage is responsible. Splitting latency by p50/p95 and by pipeline stage answers both questions before any optimization — a shorter output cap, a faster model, a timeout — gets picked."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Đo từng giai đoạn trước khi tối ưu bất kỳ giai đoạn nào",
+        "p": "Một chi phí pipeline đã tăng gấp ba mà không có tính năng mới nào giải thích được có thể đến từ truy hồi, lời gọi model, hay vòng gọi tool — và không ai biết chắc là cái nào nếu thiếu bộ đếm token và latency theo từng giai đoạn gắn vào trace của request, cùng với việc xem liệu agent có đơn giản là đã bắt đầu lặp hay thử lại nhiều hơn trước hay không."
+      },
+      {
+        "h": "Để bảng phân rã token nói rõ là input hay output",
+        "p": "Nếu input token mỗi request không đổi nhưng output token gần như tăng gấp đôi, cách sửa nằm ở những gì model đang sinh ra — siết lại system prompt và chỉ dẫn định dạng đầu ra — không phải rút ngắn đầu vào, đổi model, hay bật prompt caching, vì không cái nào trong số đó chạm tới phía đầu ra, nơi mức tăng thực sự nằm ở đó."
+      },
+      {
+        "h": "Chọn model tier từ chính eval của khối lượng công việc này, không phải từ benchmark",
+        "p": "Một điểm benchmark công bố hay nhãn flagship của nhà cung cấp không nói lên gì về việc một tác vụ cụ thể, lặp lại thường xuyên hoạt động ra sao trên từng tier. Chạy chính bộ dữ liệu đánh giá của tác vụ đó qua mọi tier ứng viên rồi so sánh độ chính xác, latency và chi phí mỗi request mới biến việc chọn tier thành một đánh đổi có đo đạc, thay vì một lần đoán theo hướng này hay hướng kia — quá nhỏ hoặc quá lớn."
+      },
+      {
+        "h": "Phân rã latency theo phân vị × giai đoạn trước khi chọn cách sửa",
+        "p": "Một trung bình không đổi vẫn có thể che giấu một phần đuôi outlier đang lớn dần, hoặc một sự dịch chuyển ảnh hưởng tới đa số request — và nó không nói lên giai đoạn nào chịu trách nhiệm. Tách latency theo p50/p95 và theo từng giai đoạn pipeline trả lời cả hai câu hỏi đó trước khi bất kỳ cách tối ưu nào — giới hạn độ dài đầu ra, model nhanh hơn, một timeout — được chọn."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "The same 3x cost increase gets traced to its actual source with two different measurements: token accounting shows the growth is entirely on the output side (padding, not the input document), while a workload-specific eval shows which model tier still clears the accuracy bar at the lowest price.",
+      "vi": "Cùng một mức tăng chi phí gấp ba được truy về đúng nguồn bằng hai phép đo khác nhau: bảng token cho thấy mức tăng nằm hoàn toàn ở phía output (chèn thêm nội dung, không phải tài liệu đầu vào), còn một eval riêng cho khối lượng công việc cho thấy model tier nào vẫn đạt ngưỡng chính xác với giá thấp nhất."
+    },
+    "examples": [
+      {
+        "kind": "output-side",
+        "en": "A summarizer's input tokens per request stay flat while output tokens nearly double, traced to the model padding every summary with restated instructions. The fix is tightening the output-format instructions, not shrinking the input document or switching model tiers.",
+        "vi": "Input token mỗi request của một agent tóm tắt không đổi trong khi output token gần như tăng gấp đôi, truy ngược lại do model chèn thêm phần nhắc lại chỉ dẫn vào mọi bản tóm tắt. Cách sửa là siết lại chỉ dẫn định dạng đầu ra, không phải rút ngắn tài liệu đầu vào hay đổi model tier."
+      },
+      {
+        "kind": "workload-eval",
+        "en": "Rather than defaulting to the largest tier for a document-classification step, the team runs the real classification eval set against each candidate tier and ships the smallest one that still clears the required accuracy bar — at a fraction of the cost and latency.",
+        "vi": "Thay vì mặc định chọn tier lớn nhất cho một bước phân loại tài liệu, đội chạy chính bộ eval phân loại thật qua từng tier ứng viên rồi chọn tier nhỏ nhất vẫn đạt ngưỡng chính xác cần thiết — với chi phí và latency chỉ bằng một phần nhỏ."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Measure the stage, then optimize it",
+        "vi": "Đo đúng giai đoạn, rồi mới tối ưu"
+      },
+      "code": "trace.count([\"retrieval\", \"model_call\", \"tool_call\"])   # per-stage counters\nif output_tokens.grew and input_tokens.flat:\n    fix = \"tighten output-format instructions\"          # not input, not model\nelse:\n    fix = \"investigate retrieval or tool round-trips\"\n\nfor tier in candidate_model_tiers:\n    result[tier] = run(eval_dataset, model=tier)         # this task's own eval\nbest = min(t for t in result if result[t].accuracy >= bar)\n\nlatency_by_stage = breakdown(p50, p95, stage=[\"retrieval\",\"model\",\"tools\"])"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 560 360\" role=\"img\" aria-label=\"Retrieval, model call, and tool call stages each feed per-stage token and latency counters, which roll up into a p50/p95-by-stage breakdown, leading to a targeted fix such as an output cap, a different model tier, or a timeout.\">\n<defs>\n<marker id=\"arw-cost-latency-optimization\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n</defs>\n<text x=\"280\" y=\"22\" text-anchor=\"middle\" class=\"dg-title\">MEASURE PER STAGE, THEN PICK THE FIX</text>\n<rect x=\"20\" y=\"40\" width=\"150\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"95\" y=\"60\" text-anchor=\"middle\" class=\"dg-t\">Retrieval</text>\n<text x=\"95\" y=\"78\" text-anchor=\"middle\" class=\"dg-lbl\">chunk + index fetch</text>\n<rect x=\"200\" y=\"40\" width=\"150\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"275\" y=\"60\" text-anchor=\"middle\" class=\"dg-t\">Model call</text>\n<text x=\"275\" y=\"78\" text-anchor=\"middle\" class=\"dg-lbl\">generation, tokens</text>\n<rect x=\"380\" y=\"40\" width=\"150\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"455\" y=\"60\" text-anchor=\"middle\" class=\"dg-t\">Tool calls</text>\n<text x=\"455\" y=\"78\" text-anchor=\"middle\" class=\"dg-lbl\">round-trips, retries</text>\n<rect x=\"180\" y=\"130\" width=\"220\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"290\" y=\"150\" text-anchor=\"middle\" class=\"dg-t\">Per-stage counters</text>\n<text x=\"290\" y=\"168\" text-anchor=\"middle\" class=\"dg-lbl\">tokens + latency, each stage</text>\n<rect x=\"180\" y=\"230\" width=\"220\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"290\" y=\"250\" text-anchor=\"middle\" class=\"dg-t\">p50 / p95 by stage</text>\n<text x=\"290\" y=\"268\" text-anchor=\"middle\" class=\"dg-lbl\">tail vs typical, which stage</text>\n<rect x=\"165\" y=\"300\" width=\"250\" height=\"50\" rx=\"9\" class=\"dg-em\"/>\n<text x=\"290\" y=\"320\" text-anchor=\"middle\" class=\"dg-t\">Targeted fix</text>\n<text x=\"290\" y=\"338\" text-anchor=\"middle\" class=\"dg-lbl\">output cap / tier / timeout</text>\n<path class=\"dg-arw\" d=\"M95,90 L230,130\" marker-end=\"url(#arw-cost-latency-optimization)\"/>\n<path class=\"dg-arw\" d=\"M275,90 L280,130\" marker-end=\"url(#arw-cost-latency-optimization)\"/>\n<path class=\"dg-arw\" d=\"M455,90 L350,130\" marker-end=\"url(#arw-cost-latency-optimization)\"/>\n<path class=\"dg-arw\" d=\"M290,180 L290,230\" marker-end=\"url(#arw-cost-latency-optimization)\"/>\n<path class=\"dg-arw\" d=\"M290,280 L290,300\" marker-end=\"url(#arw-cost-latency-optimization)\"/>\n</svg>",
+  "questionIds": [
+    "ccarp-088",
+    "ccarp-091",
+    "ccarp-094",
+    "ccarp-097"
+  ],
+  "dgvi": {
+    "aria": "Các giai đoạn retrieval, gọi model, và gọi tool mỗi giai đoạn đều có bộ đếm token và độ trễ riêng, gộp lại thành bảng phân tích p50/p95 theo từng giai đoạn, dẫn tới một cách sửa đúng chỗ như giới hạn output, đổi tier model, hoặc timeout.",
+    "t": [
+      "ĐO THEO TỪNG GIAI ĐOẠN, RỒI CHỌN CÁCH SỬA",
+      "Retrieval",
+      "chunk + lấy index",
+      "Gọi model",
+      "sinh nội dung, token",
+      "Gọi tool",
+      "round-trip, retry",
+      "Bộ đếm mỗi giai đoạn",
+      "token + độ trễ, mỗi giai đoạn",
+      "p50 / p95 theo giai đoạn",
+      "tail vs thường, giai đoạn nào",
+      "Cách sửa đúng",
+      "giới hạn output / tier / timeout"
+    ]
+  }
+}

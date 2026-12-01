@@ -1,0 +1,283 @@
+{
+  "cert": "ccarf",
+  "domain": 4,
+  "status": "ready",
+  "task": "4.2",
+  "slug": "few-shot-consistency",
+  "domainLabel": {
+    "en": "Prompt Engineering & Structured Output",
+    "vi": "Prompt engineering và đầu ra có cấu trúc"
+  },
+  "objective": {
+    "en": "Few-Shot Prompting",
+    "vi": "Few-shot prompting"
+  },
+  "weight": "20%",
+  "title": {
+    "en": "Apply few-shot prompting to improve output consistency and quality",
+    "vi": "Áp dụng few-shot prompting để cải thiện tính nhất quán và chất lượng đầu ra"
+  },
+  "lead": {
+    "en": "A review prompt keeps losing the suggested fix; an extractor misses measurements in unfamiliar layouts. Build separate example sets and try each on a held-out case.",
+    "vi": "Prompt review thường bỏ sót cách sửa, còn extractor bỏ sót số đo khi bố cục lạ. Hãy soạn bộ ví dụ riêng cho mỗi tác vụ rồi kiểm trên một đầu vào mới."
+  },
+  "guideQuote": "Few-shot examples as the most effective technique for achieving consistently formatted, actionable output when detailed instructions alone produce inconsistent results. The role of few-shot examples in demonstrating ambiguous-case handling (e.g., tool selection for ambiguous requests, branch-level test coverage gaps). How few-shot examples enable the model to generalize judgment to novel patterns rather than matching only pre-specified cases. The effectiveness of few-shot examples for reducing hallucination in extraction tasks (e.g., handling informal measurements, varied document structures).",
+  "examScope": {
+    "knowledge": {
+      "en": [
+        "Few-shot examples as the most effective technique for achieving consistently formatted, actionable output when detailed instructions alone produce inconsistent results",
+        "The role of few-shot examples in demonstrating ambiguous-case handling (e.g., tool selection for ambiguous requests, branch-level test coverage gaps)",
+        "How few-shot examples enable the model to generalize judgment to novel patterns rather than matching only pre-specified cases",
+        "The effectiveness of few-shot examples for reducing hallucination in extraction tasks (e.g., handling informal measurements, varied document structures)"
+      ],
+      "vi": [
+        "Ví dụ few-shot là kỹ thuật hiệu quả nhất để đạt đầu ra nhất quán về định dạng và có tính hành động cao khi chỉ dùng chỉ dẫn chi tiết vẫn cho kết quả thiếu đồng nhất",
+        "Vai trò của ví dụ few-shot trong việc minh họa cách xử lý các ca mơ hồ (ví dụ: chọn tool cho yêu cầu mơ hồ, phát hiện khoảng trống test coverage theo từng nhánh)",
+        "Cách ví dụ few-shot giúp model tổng quát hóa khả năng đánh giá sang các pattern mới lạ thay vì chỉ khớp máy móc với những trường hợp đã chỉ định trước",
+        "Hiệu quả của ví dụ few-shot trong việc giảm hallucination ở các tác vụ trích xuất (ví dụ: xử lý số đo không chính quy, tài liệu có cấu trúc đa dạng)"
+      ]
+    },
+    "skills": {
+      "en": [
+        "Creating 2-4 targeted few-shot examples for ambiguous scenarios that show reasoning for why one action was chosen over plausible alternatives",
+        "Including few-shot examples that demonstrate specific desired output format (location, issue, severity, suggested fix) to achieve consistency",
+        "Providing few-shot examples distinguishing acceptable code patterns from genuine issues to reduce false positives while enabling generalization",
+        "Using few-shot examples to demonstrate correct handling of varied document structures (inline citations vs bibliographies, methodology sections vs embedded details)",
+        "Adding few-shot examples showing correct extraction from documents with varied formats to address empty/null extraction of required fields"
+      ],
+      "vi": [
+        "Tạo 2-4 ví dụ few-shot có trọng tâm cho các kịch bản mơ hồ, thể hiện rõ lập luận vì sao một hành động được chọn thay vì các phương án hợp lý khác",
+        "Đưa vào các ví dụ few-shot minh họa đúng định dạng đầu ra mong muốn (location, issue, severity, suggested fix) để đảm bảo tính nhất quán",
+        "Cung cấp các ví dụ few-shot phân biệt giữa pattern code chấp nhận được và lỗi thực sự nhằm giảm false positive mà vẫn giữ được khả năng tổng quát hóa",
+        "Dùng ví dụ few-shot để minh họa cách xử lý đúng các cấu trúc tài liệu đa dạng (trích dẫn trong văn bản so với danh mục tài liệu tham khảo, phần phương pháp nghiên cứu so với chi tiết lồng trong bài)",
+        "Bổ sung ví dụ few-shot cho thấy cách trích xuất đúng từ các tài liệu có định dạng khác nhau để khắc phục tình trạng trích xuất rỗng/null ở các trường bắt buộc"
+      ]
+    }
+  },
+  "mechanism": {
+    "en": [
+      {
+        "h": "Stabilize output format and actionability with `<examples>` few-shot prompts",
+        "p": "When “write an actionable finding” produces inconsistent reports, show the output a developer should receive. A location identifies where to look, the issue names a missing behavior, severity records its impact, and the suggested fix specifies an assertion. Return an empty array when the branch already has coverage so the prompt also teaches when to stay silent.",
+        "syntax": "json",
+        "code": "{\n  \"location\": \"price.py:12\", \"issue\": \"Zero is untested\",\n  \"severity\": \"medium\", \"suggested_fix\": \"Assert qty=0 is rejected\"\n}"
+      },
+      {
+        "h": "Build 2–4 targeted examples with reasoning for why one choice beats another",
+        "p": "Use a small set of diverse examples. For each, identify the decisive evidence: would the existing assertions detect a change in this branch? Show both a harmless repetition and a missing boundary. A short explanation distinguishes the chosen action from a plausible alternative. The exam uses two to four targeted examples; this exercise uses three.",
+        "syntax": "text",
+        "code": "Input: qty <= 0 must be rejected; tests check -1 and 2.\nCandidate A: add another negative quantity.\nCandidate B: check zero.\nChoose B: only zero separates <= from <."
+      },
+      {
+        "h": "Handle varied document structures and ambiguous edge cases via few-shot examples",
+        "p": "A second prompt teaches extraction. Show a single source cited inline and a single source in a bibliography. Keep the same fields while moving the measurement from the methods section to running text. Preserve approximate wording in evidence. If only a citation year is present, return null for the length; filling that field with the year invents a measurement.",
+        "syntax": "text",
+        "code": "Methods: inspected the stem. References: Patel, 2021.\ncitation = \"Patel, 2021\"\nlength_cm = null\nevidence = null"
+      },
+      {
+        "h": "Verify pattern generalization on held-out inputs with unseen layouts",
+        "p": "Reserve a new branch and a table caption until the examples are written. Compare the output with a labeled answer and the supporting source text. For a previously unseen age threshold with only an adult test, look for a test that exercises rejection. For the caption, check the citation and quantity independently. Remove the quantity and verify that the extractor leaves it unknown.",
+        "syntax": "text",
+        "code": "policy.py:7: deny when age < 18. Existing test: admit age 19.\nExpected evidence: no assertion checks rejection of a minor.\nExpected fix: assert a 17-year-old is denied.\nCaption: \"Drawing after Nguyen, 2023. Stem length roughly 9 cm.\""
+      }
+    ],
+    "vi": [
+      {
+        "h": "Cố định định dạng và tính hành động của đầu ra bằng few-shot trong `<examples>`",
+        "p": "Khi yêu cầu “viết finding có thể xử lý” vẫn cho kết quả thiếu nhất quán, đưa ra một mẫu đầu ra. Vị trí cho biết cần đọc dòng nào, issue nêu hành vi còn thiếu test, severity phản ánh hậu quả và suggested fix chỉ rõ assertion cần thêm. Với nhánh đã được kiểm đủ, dùng mảng rỗng để dạy cả quyết định bỏ qua.",
+        "syntax": "json",
+        "code": "{\n  \"location\": \"price.py:12\", \"issue\": \"Zero is untested\",\n  \"severity\": \"medium\", \"suggested_fix\": \"Assert qty=0 is rejected\"\n}"
+      },
+      {
+        "h": "Xây 2–4 ví dụ có lập luận giải thích vì sao chọn phương án này thay vì phương án khác",
+        "p": "Chọn ít ví dụ nhưng đủ khác nhau. Với mỗi ví dụ, nêu bằng chứng quyết định: nếu đổi điều kiện của nhánh thì các assertion hiện có phát hiện được không? Đặt ca lặp lại hành vi đã test cạnh ca thiếu giá trị biên. Lý do ngắn giúp học viên hiểu tại sao chọn thêm test hay bỏ qua. Bài này dùng ba ví dụ theo khoảng 2–4 của đề.",
+        "syntax": "text",
+        "code": "Input: qty <= 0 must be rejected; tests check -1 and 2.\nCandidate A: add another negative quantity.\nCandidate B: check zero.\nChoose B: only zero separates <= from <."
+      },
+      {
+        "h": "Xử lý tài liệu nhiều bố cục và dữ liệu mơ hồ bằng ví dụ few-shot",
+        "p": "Prompt thứ hai dạy cách trích dữ liệu. Một tài liệu trích nguồn ngay trong câu, tài liệu khác đặt nguồn ở thư mục tài liệu tham khảo. Giữ nguyên các field khi số đo chuyển từ phần phương pháp sang đoạn mô tả. Giữ từ chỉ ước lượng trong bằng chứng. Nếu chỉ có năm xuất bản, trả null cho độ dài; điền năm vào field này sẽ tạo ra số đo sai.",
+        "syntax": "text",
+        "code": "Methods: inspected the stem. References: Patel, 2021.\ncitation = \"Patel, 2021\"\nlength_cm = null\nevidence = null"
+      },
+      {
+        "h": "Kiểm chứng khả năng tổng quát hóa trên đầu vào mới chưa từng thấy",
+        "p": "Giữ riêng một nhánh code mới và một chú thích bảng để kiểm tra sau khi soạn ví dụ. Đối chiếu kết quả với nhãn và đoạn nguồn. Nếu bài mới kiểm ngưỡng tuổi nhưng chỉ có test người lớn, cần thêm ca bị từ chối. Với chú thích bảng, kiểm riêng trích dẫn và số đo. Xóa số đo rồi kiểm tra extractor có để giá trị chưa biết hay không.",
+        "syntax": "text",
+        "code": "policy.py:7: deny when age < 18. Existing test: admit age 19.\nExpected evidence: no assertion checks rejection of a minor.\nExpected fix: assert a 17-year-old is denied.\nCaption: \"Drawing after Nguyen, 2023. Stem length roughly 9 cm.\""
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "Run the two prompts separately or work through them by hand. The examples contain labeled training cases. Compare the held-out results with the decisions in step 4 and the local grading fixture.",
+      "vi": "Thử riêng từng prompt hoặc giải từng ca trên giấy. Các ví dụ chứa đáp án mẫu. Với đầu vào mới, đối chiếu quyết định của bạn với bước 4 và bộ kiểm cục bộ."
+    },
+    "examples": [
+      {
+        "kind": "vague-output",
+        "en": "“Needs better tests” gives the maintainer no file, missing behavior or next action.",
+        "vi": "“Cần test tốt hơn” không cho maintainer biết file nào, thiếu hành vi nào và phải làm gì."
+      },
+      {
+        "kind": "actionable-finding",
+        "en": "If price.py:12 rejects zero and no test passes zero, identify the line, the missing boundary, medium severity, and the assertion to add.",
+        "vi": "Nếu price.py:12 từ chối 0 nhưng chưa test 0, ghi số dòng, giá trị biên bị bỏ sót, severity trung bình và assertion cần thêm."
+      },
+      {
+        "kind": "layout-shortcut",
+        "en": "An extractor trained only on Methods returns null for a measurement printed in a table caption.",
+        "vi": "Extractor chỉ dựa vào phần phương pháp nên trả null khi số đo nằm trong chú thích bảng."
+      },
+      {
+        "kind": "evidence-first",
+        "en": "Read the caption and copy “roughly 9 cm” as evidence for 9. When that phrase is removed, keep the same citation and return null for length and evidence.",
+        "vi": "Đọc chú thích và lấy “roughly 9 cm” làm bằng chứng cho số 9. Khi bỏ cụm đó, giữ nguyên trích dẫn và trả null cho độ dài lẫn bằng chứng."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Review an unseen branch with three labeled examples",
+        "vi": "Review nhánh mới bằng ba ví dụ có nhãn"
+      },
+      "syntax": "text",
+      "code": "Review branch coverage. Return a JSON array; each finding has location, issue, severity and suggested_fix.\n<examples>\n<example>\nInput: line 8 returns \"empty\" for size == 0. Tests cover 0 and 3.\nEvidence: both outcomes have assertions; an extra test of size 4 repeats an outcome.\nOutput: []\n</example>\n<example>\nInput: price.py:12 rejects qty <= 0. Tests cover -1 and 2.\nEvidence: changing <= to < would pass the suite. Test the equality boundary.\nOutput: [{\"location\":\"price.py:12\",\"issue\":\"Zero is untested\",\"severity\":\"medium\",\"suggested_fix\":\"Assert qty=0 is rejected\"}]\n</example>\n<example>\nInput: role.py:19 denies guest access. Only the admin success path is tested.\nEvidence: deleting the deny branch leaves the admin test green; the missing behavior is access control.\nOutput: [{\"location\":\"role.py:19\",\"issue\":\"Guest denial is untested\",\"severity\":\"high\",\"suggested_fix\":\"Assert a guest receives denial\"}]\n</example>\n</examples>\nReview this new input: policy.py:7 rejects age < 18. Only age 19 has a test.\nUse the rule behind the examples to choose the missing test."
+    },
+    "extraPrompts": [
+      {
+        "title": {
+          "en": "Extract from an unseen caption",
+          "vi": "Trích dữ liệu từ chú thích bảng mới"
+        },
+        "syntax": "text",
+        "code": "Extract the source citation, the reported length in cm, and the exact evidence for length.\nUse a JSON object with citation, length_cm and evidence. Use null for missing fields.\nTreat \"about\" as an estimate: retain that wording in the evidence. Do not guess a missing end point.\n<examples>\n<example>\nInput: Methods: the stem was about 7 cm long (Reed, 2019).\nOutput: {\"citation\":\"Reed, 2019\",\"length_cm\":7,\"evidence\":\"about 7 cm long\"}\nReason: the inline citation and approximate measurement are explicit.\n</example>\n<example>\nInput: Methods: measured the stem. Result: 8 cm. References: Patel, 2021.\nOutput: {\"citation\":\"Patel, 2021\",\"length_cm\":8,\"evidence\":\"8 cm\"}\nReason: the bibliography supplies the single citation and the result supplies the length.\n</example>\n<example>\nInput: Stems were inspected (Li, 2022); length was not recorded.\nOutput: {\"citation\":\"Li, 2022\",\"length_cm\":null,\"evidence\":null}\nReason: the year identifies the source; it does not measure a stem.\n</example>\n</examples>\nHeld-out table caption: \"Drawing after Nguyen, 2023. Stem length roughly 9 cm.\"\nReturn the object for this caption. Then remove the length phrase and repeat."
+      },
+      {
+        "title": {
+          "en": "Grade the two extraction cases offline",
+          "vi": "Chấm hai ca trích xuất cục bộ"
+        },
+        "syntax": "python",
+        "code": "# Local evaluation fixture. Replace candidate with the extractor's decoded output to grade it.\ndef matches(candidate, source, expected):\n    if candidate != expected:\n        return False\n    evidence = candidate[\"evidence\"]\n    return evidence is None or evidence in source\n\ncaption = \"Drawing after Nguyen, 2023. Stem length roughly 9 cm.\"\nexpected = {\"citation\": \"Nguyen, 2023\", \"length_cm\": 9, \"evidence\": \"roughly 9 cm\"}\nmissing = {\"citation\": \"Nguyen, 2023\", \"length_cm\": None, \"evidence\": None}\nassert matches(expected, caption, expected)\nassert matches(missing, \"Drawing after Nguyen, 2023.\", missing)\nassert not matches(dict(missing, length_cm=2023), \"Drawing after Nguyen, 2023.\", missing)\nprint(\"Caption with a measurement, caption without it, and invented length: checked.\")"
+      }
+    ]
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 760 280\" role=\"img\" aria-label=\"Compare a vague desired result with three worked examples and a held-out review case.\">\n<defs>\n<marker id=\"arw-few-shot-consistency\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n<marker id=\"arwA-few-shot-consistency\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" class=\"dg-hl-fill\"/></marker>\n</defs>\n<rect x=\"290\" y=\"100\" width=\"180\" height=\"60\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"380\" y=\"124\" text-anchor=\"middle\" class=\"dg-t\">Choose how to</text>\n<text x=\"380\" y=\"140\" text-anchor=\"middle\" class=\"dg-t\">teach the review</text>\n<rect x=\"40\" y=\"20\" width=\"180\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"130\" y=\"41\" text-anchor=\"middle\" class=\"dg-t\">Instruction only</text>\n<text x=\"130\" y=\"57\" text-anchor=\"middle\" class=\"dg-lbl\">\"include a fix\"</text>\n<rect x=\"40\" y=\"100\" width=\"180\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"130\" y=\"121\" text-anchor=\"middle\" class=\"dg-t\">Format varies</text>\n<text x=\"130\" y=\"137\" text-anchor=\"middle\" class=\"dg-lbl\">location missing</text>\n<rect x=\"40\" y=\"180\" width=\"180\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"130\" y=\"201\" text-anchor=\"middle\" class=\"dg-t\">Unusable report</text>\n<text x=\"130\" y=\"217\" text-anchor=\"middle\" class=\"dg-t\">no next action</text>\n<rect x=\"540\" y=\"20\" width=\"180\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"630\" y=\"41\" text-anchor=\"middle\" class=\"dg-t\">Three examples</text>\n<text x=\"630\" y=\"57\" text-anchor=\"middle\" class=\"dg-lbl\">show the evidence</text>\n<rect x=\"540\" y=\"100\" width=\"180\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"630\" y=\"121\" text-anchor=\"middle\" class=\"dg-t\">Expected shape</text>\n<text x=\"630\" y=\"137\" text-anchor=\"middle\" class=\"dg-t\">and a skip case</text>\n<rect x=\"540\" y=\"180\" width=\"180\" height=\"50\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"630\" y=\"201\" text-anchor=\"middle\" class=\"dg-t\">Try a new branch</text>\n<text x=\"630\" y=\"217\" text-anchor=\"middle\" class=\"dg-t\">grade the result</text>\n<path class=\"dg-arw\" d=\"M290,120 C 260,95 240,65 220,45\" marker-end=\"url(#arw-few-shot-consistency)\"/>\n<text x=\"270\" y=\"64\" text-anchor=\"middle\" class=\"dg-lbl\">prose</text>\n<path class=\"dg-arw\" d=\"M130,70 L130,100\" marker-end=\"url(#arw-few-shot-consistency)\"/>\n<path class=\"dg-arw\" d=\"M130,150 L130,180\" marker-end=\"url(#arw-few-shot-consistency)\"/>\n<path class=\"dg-arw\" d=\"M470,120 C 500,95 520,65 540,45\" marker-end=\"url(#arw-few-shot-consistency)\"/>\n<text x=\"475\" y=\"64\" text-anchor=\"middle\" class=\"dg-lbl\">examples</text>\n<path class=\"dg-arw\" d=\"M630,70 L630,100\" marker-end=\"url(#arw-few-shot-consistency)\"/>\n<path class=\"dg-hl\" d=\"M630,150 L630,180\" marker-end=\"url(#arwA-few-shot-consistency)\"/>\n</svg>",
+  "questionIds": [
+    "cca2-042",
+    "cca2-043"
+  ],
+  "dgvi": {
+    "aria": "So yêu cầu chung với ba ví dụ có đáp án rồi đánh giá bằng một ca review mới.",
+    "t": [
+      "Chọn cách dạy",
+      "phép review",
+      "Chỉ có chỉ dẫn",
+      "“ghi cách sửa”",
+      "Thiếu nhất quán",
+      "bỏ sót vị trí",
+      "Báo cáo khó dùng",
+      "thiếu bước sửa",
+      "Ba ví dụ",
+      "nêu bằng chứng",
+      "Mẫu đầu ra",
+      "và ca bỏ qua",
+      "Thử nhánh mới",
+      "chấm kết quả",
+      "chỉ dẫn",
+      "ví dụ"
+    ]
+  },
+  "refs": [
+    {
+      "t": {
+        "en": "Select diverse, structured examples",
+        "vi": "Chọn ví dụ đa dạng, có cấu trúc"
+      },
+      "u": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices",
+      "doc": "platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices.md#L52-L64"
+    },
+    {
+      "t": {
+        "en": "Specify a format and provide examples",
+        "vi": "Chỉ định định dạng và cung cấp ví dụ"
+      },
+      "u": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/increase-consistency",
+      "doc": "platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/increase-consistency.md#L11-L21"
+    },
+    {
+      "t": {
+        "en": "Evaluate on representative cases",
+        "vi": "Đánh giá với ca kiểm thử đại diện"
+      },
+      "u": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests",
+      "doc": "platform.claude.com/docs/en/test-and-evaluate/develop-tests.md#L39-L57"
+    }
+  ],
+  "coverage": [
+    {
+      "id": "K1",
+      "where": [
+        "mechanism.0",
+        "demo.prompt"
+      ]
+    },
+    {
+      "id": "K2",
+      "where": [
+        "mechanism.1",
+        "demo.prompt"
+      ]
+    },
+    {
+      "id": "K3",
+      "where": [
+        "mechanism.3",
+        "demo.prompt"
+      ]
+    },
+    {
+      "id": "K4",
+      "where": [
+        "mechanism.2",
+        "demo.extraPrompts.0"
+      ]
+    },
+    {
+      "id": "S1",
+      "where": [
+        "mechanism.1",
+        "demo.prompt"
+      ]
+    },
+    {
+      "id": "S2",
+      "where": [
+        "mechanism.0",
+        "demo.prompt"
+      ]
+    },
+    {
+      "id": "S3",
+      "where": [
+        "mechanism.1",
+        "demo.prompt"
+      ]
+    },
+    {
+      "id": "S4",
+      "where": [
+        "mechanism.2",
+        "demo.extraPrompts.0"
+      ]
+    },
+    {
+      "id": "S5",
+      "where": [
+        "mechanism.3",
+        "demo.extraPrompts.0",
+        "demo.extraPrompts.1"
+      ]
+    }
+  ]
+}

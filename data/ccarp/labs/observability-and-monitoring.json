@@ -1,0 +1,114 @@
+{
+  "cert": "ccarp",
+  "domain": 4,
+  "task": "4.6",
+  "status": "ready",
+  "slug": "observability-and-monitoring",
+  "domainLabel": {
+    "en": "Evaluation, Testing & Optimization",
+    "vi": "Đánh giá, kiểm thử và tối ưu"
+  },
+  "objective": {
+    "en": "Observability",
+    "vi": "Khả năng quan sát"
+  },
+  "weight": "16%",
+  "title": {
+    "en": "Monitoring with logging and observability",
+    "vi": "Giám sát bằng logging và observability"
+  },
+  "lead": {
+    "en": "By the time a customer reports the problem, the system has usually already been broken for days — the fix is catching it in the logs before that.",
+    "vi": "Đến khi khách hàng báo lỗi thì hệ thống thường đã hỏng được vài ngày rồi — cách sửa là bắt được nó trong log trước khi tới lúc đó."
+  },
+  "guideQuote": "Monitor system performance using logging and observability tools",
+  "mechanism": {
+    "en": [
+      {
+        "h": "Give every request one ID that follows it everywhere",
+        "p": "When an orchestrator and its subagents each log to their own service, tracing one failed request means manually cross-referencing timestamps across every store — hours of work that gets worse as more subagents are added. Assigning a shared trace ID where the request enters the system, and propagating it into every subagent and tool call, turns that reconstruction into a single lookup."
+      },
+      {
+        "h": "Log two tiers: light for everyone, heavy for the ones that matter",
+        "p": "Full request/response payloads for every request at high volume multiply storage cost several times over — but turning detailed logging off entirely removes exactly the evidence needed to diagnose a failure. The affordable middle: lightweight summary metrics for every request, with full-payload capture triggered automatically by an error, a safety flag, or an anomaly detector."
+      },
+      {
+        "h": "Move from periodic sampling to continuous online scoring",
+        "p": "A weekly manual spot-check on a small sample can leave a real regression running for days before anyone notices it — exactly the gap that matters. An automated check that scores a property like groundedness against retrieved context in near real time, alerting when the aggregate score crosses a threshold, catches the same class of regression inside hours instead of at the next scheduled review."
+      },
+      {
+        "h": "Decide the minimum schema before launch, not after the first incident",
+        "p": "Reconstructing a failed request from logs alone — without reproducing it — needs three things captured at the time it happened: the shared trace ID, per-call token/latency/outcome for every model and tool call, and a snapshot of the context or tool inputs and outputs the agent actually used at each step. Anything less and some failures can only be explained by guessing."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Gắn cho mỗi request một ID duy nhất đi theo nó khắp nơi",
+        "p": "Khi một orchestrator và các subagent của nó mỗi con ghi log về dịch vụ riêng, truy vết một request lỗi nghĩa là đối chiếu thủ công timestamp trên mọi kho log — mất hàng giờ, và càng tệ hơn khi thêm subagent. Gán một trace ID dùng chung tại điểm request đi vào hệ thống, rồi lan truyền nó vào mọi subagent và mọi lời gọi tool, biến việc dựng lại đó thành một lượt tra cứu duy nhất."
+      },
+      {
+        "h": "Ghi log hai tầng: nhẹ cho tất cả, nặng cho những cái đáng giá",
+        "p": "Ghi toàn bộ payload request/response cho mọi request ở lưu lượng cao khiến chi phí lưu trữ tăng lên nhiều lần — nhưng tắt hẳn log chi tiết lại xoá mất đúng bằng chứng cần để chẩn đoán một lỗi. Điểm cân bằng chấp nhận được: metric tóm tắt nhẹ cho mọi request, còn việc ghi đầy đủ payload được kích hoạt tự động bởi một lỗi, một cờ an toàn, hoặc một bộ phát hiện bất thường."
+      },
+      {
+        "h": "Chuyển từ lấy mẫu định kỳ sang chấm điểm online liên tục",
+        "p": "Một đợt kiểm tra thủ công hàng tuần trên một mẫu nhỏ có thể để một sự suy giảm thật chạy suốt nhiều ngày trước khi ai đó nhận ra — đúng khoảng trống quan trọng nhất. Một bộ kiểm tra tự động chấm một thuộc tính như groundedness so với ngữ cảnh truy hồi gần như thời gian thực, cảnh báo khi điểm tổng hợp vượt ngưỡng, bắt được đúng loại suy giảm đó trong vài giờ thay vì phải chờ tới lần rà soát định kỳ tiếp theo."
+      },
+      {
+        "h": "Quyết định schema tối thiểu trước khi ra mắt, không phải sau sự cố đầu tiên",
+        "p": "Dựng lại một request thất bại chỉ từ log, không cần tái hiện sự cố, cần sẵn ba thứ được ghi lại ngay lúc nó xảy ra: trace ID dùng chung, số token/latency/kết quả cho từng lời gọi model và tool, và một bản chụp ngữ cảnh hoặc input/output của tool mà agent thực sự dùng ở mỗi bước. Thiếu bất kỳ thứ nào trong ba, một số lỗi chỉ có thể giải thích được bằng cách đoán."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "A multi-agent research pipeline goes from hours of manual timestamp cross-referencing to a single trace-ID lookup, while a customer-facing assistant's groundedness moves from a once-a-week 50-conversation spot-check to a continuous score that pages the team within the hour.",
+      "vi": "Một pipeline nghiên cứu đa agent đi từ hàng giờ đối chiếu timestamp thủ công xuống còn một lượt tra cứu theo trace ID, trong khi groundedness của một trợ lý hướng tới khách hàng đi từ một đợt kiểm tra thủ công 50 cuộc hội thoại mỗi tuần sang một điểm số liên tục báo động đội trong vòng một giờ."
+    },
+    "examples": [
+      {
+        "kind": "no-trace-id",
+        "en": "Three subagents (search, analysis, synthesis) each log independently. A wrong final answer takes hours to trace because engineers manually cross-reference timestamps across three separate log stores.",
+        "vi": "Ba subagent (search, analysis, synthesis) mỗi con ghi log độc lập. Một câu trả lời cuối sai mất hàng giờ để truy vết vì kỹ sư phải đối chiếu thủ công timestamp trên ba kho log riêng biệt."
+      },
+      {
+        "kind": "trace-id",
+        "en": "A shared trace ID assigned when the request enters the orchestrator, and propagated into every subagent and tool call, turns the same investigation into one query against structured logs keyed by that ID.",
+        "vi": "Một trace ID dùng chung được gán khi request đi vào orchestrator, rồi lan truyền vào mọi subagent và mọi lời gọi tool, biến đúng cuộc điều tra đó thành một lượt truy vấn duy nhất trên log có cấu trúc được khoá theo ID đó."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Minimum schema + two-tier logging + an online check",
+        "vi": "Schema tối thiểu + log hai tầng + kiểm tra online"
+      },
+      "code": "trace_id = new_id()                       # assigned once, at request entry\nlog_summary(trace_id, tokens, latency, outcome)     # every request, always\n\nif error or safety_flag or anomaly_detected(request):\n    log_full_payload(trace_id, context_snapshot, tool_io)  # the expensive tier\n\nscore = groundedness_score(response, retrieved_ctx)  # near real time\nif rolling_avg(score) < threshold:\n    alert_team()                          # hours, not a week-later escalation"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 760 300\" role=\"img\" aria-label=\"A request enters an orchestrator that assigns a shared trace ID, propagated into a search subagent, an analysis subagent, and tool calls, all of whose structured logs key on that ID; the logs feed an online scorer that alerts the team when its threshold is breached.\">\n<defs>\n<marker id=\"arw-observability-and-monitoring\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n</defs>\n<text x=\"380\" y=\"22\" text-anchor=\"middle\" class=\"dg-title\">TRACE ID IN, STRUCTURED LOGS OUT, SCORED ONLINE</text>\n<rect x=\"20\" y=\"40\" width=\"120\" height=\"44\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"80\" y=\"67\" text-anchor=\"middle\" class=\"dg-t\">Request</text>\n<rect x=\"180\" y=\"40\" width=\"180\" height=\"44\" rx=\"9\" class=\"dg-em\"/>\n<text x=\"270\" y=\"60\" text-anchor=\"middle\" class=\"dg-t\">Orchestrator</text>\n<text x=\"270\" y=\"78\" text-anchor=\"middle\" class=\"dg-lbl\">assign trace_id</text>\n<rect x=\"8\" y=\"120\" width=\"180\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"98\" y=\"142\" text-anchor=\"middle\" class=\"dg-t\">Subagent: search</text>\n<text x=\"98\" y=\"160\" text-anchor=\"middle\" class=\"dg-lbl\">logs tagged w/ trace_id</text>\n<rect x=\"192\" y=\"120\" width=\"180\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"282\" y=\"142\" text-anchor=\"middle\" class=\"dg-t\">Subagent: analysis</text>\n<text x=\"282\" y=\"160\" text-anchor=\"middle\" class=\"dg-lbl\">logs tagged w/ trace_id</text>\n<rect x=\"376\" y=\"120\" width=\"180\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"466\" y=\"142\" text-anchor=\"middle\" class=\"dg-t\">Tool calls</text>\n<text x=\"466\" y=\"160\" text-anchor=\"middle\" class=\"dg-lbl\">logs tagged w/ trace_id</text>\n<rect x=\"150\" y=\"210\" width=\"260\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"280\" y=\"230\" text-anchor=\"middle\" class=\"dg-t\">Structured logs</text>\n<text x=\"280\" y=\"248\" text-anchor=\"middle\" class=\"dg-lbl\">summary always + full on flag</text>\n<rect x=\"470\" y=\"210\" width=\"220\" height=\"50\" rx=\"9\" class=\"dg-em\"/>\n<text x=\"580\" y=\"230\" text-anchor=\"middle\" class=\"dg-t\">Online scorer</text>\n<text x=\"580\" y=\"248\" text-anchor=\"middle\" class=\"dg-lbl\">alert if score &lt; threshold</text>\n<path class=\"dg-arw\" d=\"M140,62 L180,62\" marker-end=\"url(#arw-observability-and-monitoring)\"/>\n<path class=\"dg-arw\" d=\"M270,84 L98,120\" marker-end=\"url(#arw-observability-and-monitoring)\"/>\n<path class=\"dg-arw\" d=\"M270,84 L282,120\" marker-end=\"url(#arw-observability-and-monitoring)\"/>\n<path class=\"dg-arw\" d=\"M270,84 L466,120\" marker-end=\"url(#arw-observability-and-monitoring)\"/>\n<path class=\"dg-arw\" d=\"M98,170 L200,210\" marker-end=\"url(#arw-observability-and-monitoring)\"/>\n<path class=\"dg-arw\" d=\"M282,170 L280,210\" marker-end=\"url(#arw-observability-and-monitoring)\"/>\n<path class=\"dg-arw\" d=\"M466,170 L360,210\" marker-end=\"url(#arw-observability-and-monitoring)\"/>\n<path class=\"dg-arw\" d=\"M410,235 L470,235\" marker-end=\"url(#arw-observability-and-monitoring)\"/>\n</svg>",
+  "questionIds": [
+    "ccarp-087",
+    "ccarp-090",
+    "ccarp-093",
+    "ccarp-096"
+  ],
+  "dgvi": {
+    "aria": "Một request đi vào một orchestrator gán một trace ID chung, được truyền vào một search subagent, một analysis subagent, và các lời gọi tool, tất cả log có cấu trúc của chúng đều khoá theo ID đó; các log này đưa vào một bộ chấm điểm online cảnh báo đội khi ngưỡng của nó bị vượt qua.",
+    "t": [
+      "TRACE ID VÀO, LOG CÓ CẤU TRÚC RA, CHẤM ĐIỂM ONLINE",
+      "Request",
+      "Orchestrator",
+      "gán trace_id",
+      "Subagent: search",
+      "log gắn trace_id",
+      "Subagent: analysis",
+      "log gắn trace_id",
+      "Gọi tool",
+      "log gắn trace_id",
+      "Log có cấu trúc",
+      "luôn tóm tắt + đầy đủ khi có flag",
+      "Chấm điểm online",
+      "cảnh báo nếu score &lt; threshold"
+    ]
+  }
+}

@@ -1,0 +1,116 @@
+{
+  "cert": "tfa",
+  "domain": 2,
+  "task": "2.2",
+  "code": "2b",
+  "status": "ready",
+  "slug": "tf-provider-role",
+  "domainLabel": {
+    "en": "Terraform fundamentals",
+    "vi": "Nền tảng Terraform"
+  },
+  "objective": {
+    "en": "Describe how Terraform uses providers",
+    "vi": "Mô tả cách Terraform dùng provider"
+  },
+  "title": {
+    "en": "What a provider does between your code and the cloud",
+    "vi": "Provider làm gì ở giữa code của bạn và cloud"
+  },
+  "lead": {
+    "en": "Terraform core plans the work, and a provider plugin carries it out: it supplies the resource types and data sources and calls the platform's API. The `provider` block only tells the plugin how to connect.",
+    "vi": "Terraform core lập kế hoạch công việc, còn provider plugin thực hiện nó: cung cấp các loại resource và data source và gọi API của nền tảng. Khối `provider` chỉ nói cho plugin cách kết nối."
+  },
+  "guideQuote": "Describe how Terraform uses providers",
+  "mechanism": {
+    "en": [
+      {
+        "h": "Core does not know any cloud",
+        "p": "Terraform core reads your configuration, builds the dependency graph, compares it with the state and produces a plan. It has no built-in knowledge of AWS, Azure or any other platform. Without a provider, Terraform cannot manage any infrastructure."
+      },
+      {
+        "h": "A provider adds types and talks to the API",
+        "p": "A provider is a plugin that adds resource types, such as `aws_instance`, and data sources, such as `aws_ami`. For each one it implements create, read, update and delete through the platform's API. Most providers cover a cloud or SaaS platform, and a few offer local utilities, such as random values. The Registry lists them in tiers shown as badges: Official, Partner and Community."
+      },
+      {
+        "h": "How a resource finds its provider",
+        "p": "The first word of the resource type is the provider's local name, so `aws_s3_bucket` uses the `aws` provider. With no `provider` argument, the resource uses that provider's default configuration. The `provider` block holds connection settings such as `region` and `profile`, and these arguments may use variables but not attributes that are only known after apply."
+      },
+      {
+        "h": "Easy to mix up",
+        "p": "Keep three places apart: `required_providers` says which plugin and version to download, the `provider` block says how it connects, and the resource says what to build. Where state is stored is a different setting, the backend. Provider versions move on their own schedule, so upgrading the CLI does not upgrade a provider. Keep credentials out of the code and use a profile or the environment."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Core không biết cloud nào cả",
+        "p": "Terraform core đọc cấu hình, dựng đồ thị phụ thuộc, so với state và tạo ra plan. Nó không có sẵn hiểu biết về AWS, Azure hay nền tảng nào khác. Không có provider thì Terraform không quản lý được hạ tầng nào."
+      },
+      {
+        "h": "Provider thêm các loại và nói chuyện với API",
+        "p": "Provider là plugin bổ sung các loại resource, như `aws_instance`, và các data source, như `aws_ami`. Với mỗi loại, nó cài đặt tạo, đọc, cập nhật và xóa qua API của nền tảng. Phần lớn provider phục vụ một cloud hoặc nền tảng SaaS, và vài cái cung cấp tiện ích cục bộ, như giá trị ngẫu nhiên. Registry xếp provider theo các hạng hiển thị bằng huy hiệu: Official, Partner và Community."
+      },
+      {
+        "h": "Resource tìm provider của mình thế nào",
+        "p": "Từ đầu tiên của loại resource là tên cục bộ của provider, nên `aws_s3_bucket` dùng provider `aws`. Không có đối số `provider`, resource dùng cấu hình mặc định của provider đó. Khối `provider` chứa thiết lập kết nối như `region` và `profile`, và các đối số này được dùng biến nhưng không được dùng thuộc tính chỉ biết sau khi apply."
+      },
+      {
+        "h": "Chỗ dễ nhầm",
+        "p": "Hãy tách ba nơi: `required_providers` nói tải plugin nào ở phiên bản nào, khối `provider` nói nó kết nối ra sao, còn resource nói cần dựng gì. Nơi lưu state là thiết lập khác, gọi là backend. Provider có lịch phát hành riêng, nên nâng cấp CLI không nâng cấp provider. Đừng đặt thông tin xác thực trong code, hãy dùng profile hoặc biến môi trường."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "Putting a setting in the wrong block fails at once: the registry address belongs in required_providers and the connection settings belong in the provider block.",
+      "vi": "Đặt thiết lập sai khối thì lỗi ngay: địa chỉ registry thuộc về required_providers còn thiết lập kết nối thuộc về khối provider."
+    },
+    "examples": [
+      {
+        "kind": "wrong-block",
+        "en": "Write `source = \"hashicorp/aws\"` inside `provider \"aws\"` and `region` inside `required_providers`. → Terraform rejects both: each block accepts only its own arguments.",
+        "vi": "Viết `source = \"hashicorp/aws\"` trong `provider \"aws\"` và `region` trong `required_providers`. → Terraform từ chối cả hai: mỗi khối chỉ nhận các đối số của riêng nó."
+      },
+      {
+        "kind": "right-block",
+        "en": "Put `source` and `version` in `required_providers` and `region` and `profile` in `provider \"aws\"`. → `init` knows what to download, and the plugin knows where to connect.",
+        "vi": "Đặt `source` và `version` trong `required_providers`, còn `region` và `profile` trong `provider \"aws\"`. → `init` biết cần tải gì, và plugin biết kết nối tới đâu."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Which block holds what",
+        "vi": "Khối nào chứa gì"
+      },
+      "code": "terraform {\n  required_providers {\n    aws = {\n      source  = \"hashicorp/aws\"   # which plugin to download\n      version = \"~> 6.0\"\n    }\n  }\n}\n\nprovider \"aws\" {                  # how that plugin connects to AWS\n  region  = var.region\n  profile = var.aws_profile\n}\n\n# the prefix \"aws\" in the type selects the default aws configuration\nresource \"aws_s3_bucket\" \"logs\" {\n  bucket = \"demo-logs-bucket\"\n}\n\n# a data source also comes from the provider, and only reads\ndata \"aws_ssm_parameter\" \"al2023\" {\n  name = \"/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-arm64\"\n}"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 860 240\" role=\"img\" aria-label=\"Your configuration is read by Terraform core, which makes a plan. The AWS provider plugin turns the plan into calls to the AWS API. The provider block supplies the plugin with connection settings such as region and profile.\"><defs><marker id=\"arw-tf-provider-role\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker></defs><text x=\"430\" y=\"24\" text-anchor=\"middle\" class=\"dg-title\">WHO DOES WHAT</text><rect x=\"20\" y=\"70\" width=\"180\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"110\" y=\"93\" text-anchor=\"middle\" class=\"dg-t\">Your configuration</text><text x=\"110\" y=\"110\" text-anchor=\"middle\" class=\"dg-t\">aws_instance.web</text><rect x=\"230\" y=\"70\" width=\"180\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"320\" y=\"93\" text-anchor=\"middle\" class=\"dg-t\">Terraform core</text><text x=\"320\" y=\"110\" text-anchor=\"middle\" class=\"dg-t\">graph, plan, state</text><rect x=\"440\" y=\"70\" width=\"180\" height=\"56\" rx=\"9\" class=\"dg-em\"/><text x=\"530\" y=\"93\" text-anchor=\"middle\" class=\"dg-t\">AWS provider plugin</text><text x=\"530\" y=\"110\" text-anchor=\"middle\" class=\"dg-t\">hashicorp/aws</text><rect x=\"650\" y=\"70\" width=\"190\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"745\" y=\"93\" text-anchor=\"middle\" class=\"dg-t\">AWS API</text><text x=\"745\" y=\"110\" text-anchor=\"middle\" class=\"dg-t\">instance is created</text><path class=\"dg-arw\" marker-end=\"url(#arw-tf-provider-role)\" d=\"M200,98 L228,98\"/><path class=\"dg-arw\" marker-end=\"url(#arw-tf-provider-role)\" d=\"M410,98 L438,98\"/><path class=\"dg-arw\" marker-end=\"url(#arw-tf-provider-role)\" d=\"M620,98 L648,98\"/><rect x=\"330\" y=\"170\" width=\"400\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"530\" y=\"193\" text-anchor=\"middle\" class=\"dg-t\">provider block</text><text x=\"530\" y=\"210\" text-anchor=\"middle\" class=\"dg-t\">region, profile, default_tags</text><path class=\"dg-arw\" marker-end=\"url(#arw-tf-provider-role)\" d=\"M530,170 L530,128\"/></svg>",
+  "dgvi": {
+    "aria": "Terraform core đọc cấu hình của bạn và tạo ra plan. Plugin provider AWS biến plan thành các lệnh gọi API của AWS. Khối provider đưa cho plugin các thiết lập kết nối như region và profile.",
+    "t": [
+      "AI LÀM VIỆC GÌ",
+      "Cấu hình của bạn",
+      "aws_instance.web",
+      "Terraform core",
+      "đồ thị, plan, state",
+      "Plugin provider AWS",
+      "hashicorp/aws",
+      "API của AWS",
+      "máy được tạo ra",
+      "khối provider",
+      "region, profile, default_tags"
+    ]
+  },
+  "handson": "ans-01",
+  "handsonNote": {
+    "en": "Read `providers.tf` in the lab: the `provider \"aws\"` block sets `region` and `profile` from variables, `allowed_account_ids` stops the run if the profile points at another account, and `default_tags` tags every resource. The output of `terraform init` in the first step names the provider it installs, `hashicorp/aws`.",
+    "vi": "Đọc `providers.tf` trong lab: khối `provider \"aws\"` đặt `region` và `profile` từ biến, `allowed_account_ids` dừng việc chạy nếu profile trỏ sang tài khoản khác, và `default_tags` gắn tag cho mọi resource. Kết quả của `terraform init` ở bước đầu có nêu provider được cài là `hashicorp/aws`."
+  },
+  "questionIds": [
+    "tfa-017",
+    "tfa-018",
+    "tfa-019",
+    "tfa-020"
+  ]
+}

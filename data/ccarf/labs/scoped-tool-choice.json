@@ -1,0 +1,316 @@
+{
+  "cert": "ccarf",
+  "domain": 2,
+  "task": "2.3",
+  "status": "ready",
+  "slug": "scoped-tool-choice",
+  "domainLabel": {
+    "en": "Tool Design & MCP Integration",
+    "vi": "Thiết kế tool và tích hợp MCP"
+  },
+  "objective": {
+    "en": "Role-scoped tools and tool choice",
+    "vi": "Bộ tool theo vai trò và cách cấu hình tool_choice"
+  },
+  "weight": "18%",
+  "title": {
+    "en": "Distribute tools appropriately across agents and configure tool choice",
+    "vi": "Phân bổ tool theo vai trò của từng agent và cấu hình tool_choice"
+  },
+  "lead": {
+    "en": "Decide which tools each agent can use, then decide what the model must do on a particular request. Give research the web search tool and synthesis a narrow fact checker. On each request, choose whether Claude may answer directly, must request one of the available tools, or must request a specific tool first.",
+    "vi": "Trước hết, chọn bộ tool cho từng agent. Agent nghiên cứu được tìm trên web; agent tổng hợp có thể kiểm tra nhanh một dữ kiện. Sau đó, với từng request, chọn xem Claude được trả lời trực tiếp, buộc phải yêu cầu một tool trong bộ đã cấp, hay phải yêu cầu đích danh một tool trước."
+  },
+  "guideQuote": "The principle that giving an agent access to too many tools (e.g., 18 instead of 4-5) degrades tool selection reliability by increasing decision complexity. Why agents with tools outside their specialization tend to misuse them (e.g., a synthesis agent attempting web searches). Scoped tool access: giving agents only the tools needed for their role, with limited cross-role tools for specific high-frequency needs. tool_choice configuration options: \"auto\", \"any\", and forced tool selection ({\"type\": \"tool\", \"name\": \"...\"}).",
+  "examScope": {
+    "knowledge": {
+      "en": [
+        "The principle that giving an agent access to too many tools (e.g., 18 instead of 4-5) degrades tool selection reliability by increasing decision complexity",
+        "Why agents with tools outside their specialization tend to misuse them (e.g., a synthesis agent attempting web searches)",
+        "Scoped tool access: giving agents only the tools needed for their role, with limited cross-role tools for specific high-frequency needs",
+        "tool_choice configuration options: \"auto\", \"any\", and forced tool selection ({\"type\": \"tool\", \"name\": \"...\"})"
+      ],
+      "vi": [
+        "Nguyên lý rằng cấp cho agent quá nhiều tool (ví dụ: 18 thay vì 4-5) làm giảm độ tin cậy khi chọn tool do tăng độ phức tạp trong quyết định",
+        "Tại sao agent có các tool ngoài chuyên môn dễ dùng sai mục đích (ví dụ: agent tổng hợp lại tự thực hiện tìm kiếm web)",
+        "Cấp quyền tool theo phạm vi (scoped tool access): chỉ giao cho agent đúng các tool cần cho vai trò của nó, kèm một số ít tool liên vai trò cho nhu cầu tần suất cao",
+        "Các tùy chọn cấu hình tool_choice: \"auto\", \"any\" và ép chọn tool cụ thể ({\"type\": \"tool\", \"name\": \"...\"})"
+      ]
+    },
+    "skills": {
+      "en": [
+        "Restricting each subagent's tool set to those relevant to its role, preventing cross-specialization misuse",
+        "Replacing generic tools with constrained alternatives (e.g., replacing fetch_url with load_document that validates document URLs)",
+        "Providing scoped cross-role tools for high-frequency needs (e.g., a verify_fact tool for the synthesis agent) while routing complex cases through the coordinator",
+        "Using tool_choice forced selection to ensure a specific tool is called first (e.g., forcing extract_metadata before enrichment tools), then processing subsequent steps in follow-up turns",
+        "Setting tool_choice: \"any\" to guarantee the model calls a tool rather than returning conversational text"
+      ],
+      "vi": [
+        "Giới hạn bộ tool của từng subagent chỉ gồm những tool đúng với vai trò, ngăn việc dùng chéo ngoài chuyên môn",
+        "Thay thế tool tổng quát bằng các phương án có ràng buộc (ví dụ: thay fetch_url bằng load_document có kiểm tra hợp lệ URL tài liệu)",
+        "Cung cấp tool liên vai trò có phạm vi hẹp cho nhu cầu tần suất cao (ví dụ: tool verify_fact cho agent tổng hợp) đồng thời điều phối các ca phức tạp qua coordinator",
+        "Dùng chế độ ép chọn tool_choice để đảm bảo một tool cụ thể được gọi trước tiên (ví dụ: ép gọi extract_metadata trước các tool làm giàu dữ liệu), rồi xử lý các bước tiếp theo ở những lượt sau",
+        "Thiết lập tool_choice: \"any\" để đảm bảo mô hình gọi một tool thay vì trả về văn bản hội thoại thông thường"
+      ]
+    }
+  },
+  "mechanism": {
+    "en": [
+      {
+        "h": "Limit tools per role (4–5 vs 18) to prevent misuse",
+        "p": "Scoped tool access restricts each subagent to the tools required for its role. In the exam scenario, giving an agent 18 tools instead of 4–5 increases decision complexity and degrades selection reliability, tempting a synthesis agent to run web searches already completed by research. In Claude Code, list each subagent’s allowed tools in its `tools` field.",
+        "syntax": "python",
+        "code": "role_tools = {\n    \"research\": [\"search_web\", \"load_document\", \"find_sources\", \"save_citation\"],\n    \"synthesis\": [\"load_document\", \"read_notes\", \"format_report\", \"verify_fact\"],\n}\n# Only these registered definitions go into the role's Messages API request.\ntools = [registry[name] for name in role_tools[role]]"
+      },
+      {
+        "h": "Constrain generic tools (`fetch_url` → `load_document`)",
+        "p": "A constrained tool alternative replaces a broad, general-purpose tool with a narrower interface that enforces input boundaries in code. Instead of giving synthesis a generic `fetch_url` that can follow arbitrary links, `load_document` validates an exact URL against an approved document catalog and returns the stored record—rejecting unlisted pages even on the same hostname.",
+        "syntax": "python",
+        "code": "documents = {\"https://docs.example.org/report\": {\"title\": \"Annual report\", \"year\": 2025}}\ndef load_document(url):\n    if url not in documents:\n        raise ValueError(\"Supply a document URL from the approved catalog.\")\n    return documents[url]"
+      },
+      {
+        "h": "Scoped cross-role tools (`verify_fact`) with coordinator escalation",
+        "p": "Following the principle of least privilege, a scoped cross-role tool grants one narrow capability for a high-frequency need without handing over another role’s full toolkit. Giving synthesis `verify_fact` handles routine date or title checks directly, avoiding coordinator round-trips. When reports conflict or need deeper investigation, synthesis escalates the claim and citations to the coordinator to assign research.",
+        "syntax": "python",
+        "code": "def verify_fact(url, field):\n    record = load_document(url)\n    if field not in {\"year\", \"title\"} or field not in record:\n        return {\"status\": \"needs_research\", \"source\": url, \"field\": field}\n    return {\"status\": \"found\", \"value\": record[field], \"source\": url}\n# Synthesis returns unresolved questions to its coordinator."
+      },
+      {
+        "h": "Configure `tool_choice`: `auto`, `any`, or forced `tool`",
+        "p": "The `tool_choice` parameter controls whether Claude must call a tool on a request: `auto` allows a direct answer, `any` guarantees a tool call rather than conversational text, and `{\"type\": \"tool\", \"name\": \"...\"}` forces one named tool (docs also support `none` to disable tools). Check model and manual extended-thinking compatibility before using forced modes; this demo uses Claude Sonnet 4.6.",
+        "syntax": "python",
+        "code": "choices = {\n    \"optional\": {\"type\": \"auto\"},\n    \"required\": {\"type\": \"any\"},\n    \"metadata_first\": {\"type\": \"tool\", \"name\": \"extract_metadata\"},\n}"
+      },
+      {
+        "h": "Force a prerequisite tool, then resume with `auto`",
+        "p": "To enforce call order, force `extract_metadata` on turn one, execute the client tool, preserve the assistant’s content, and return a user `tool_result` linked to that call’s `tool_use_id`. On the follow-up request, switch `tool_choice` back to `auto` so Claude can call enrichment or answer. Because `tool_choice` is per-request, leaving it forced across turns traps the agent in `extract_metadata`.",
+        "syntax": "python",
+        "code": "messages.append({\"role\": \"assistant\", \"content\": reply.content})\nmessages.append({\"role\": \"user\", \"content\": [{\n    \"type\": \"tool_result\", \"tool_use_id\": call.id, \"content\": metadata,\n}]})\n# Metadata extraction succeeded. Enrichment is now eligible.\nreply = client.messages.create(**settings, messages=messages, tool_choice={\"type\": \"auto\"})"
+      }
+    ],
+    "vi": [
+      {
+        "h": "Giới hạn bộ tool theo vai trò (4–5 so với 18) để tránh dùng sai",
+        "p": "Cấp tool theo phạm vi vai trò (scoped tool access) giới hạn mỗi subagent chỉ dùng đúng các tool thuộc nhiệm vụ của nó. Trong kịch bản đề thi, cấp 18 tool thay vì 4–5 tool làm tăng độ phức tạp lựa chọn và giảm độ tin cậy, khiến agent tổng hợp dễ tự tìm lại web dù agent nghiên cứu đã làm. Trong Claude Code, khai báo danh sách này ở trường `tools` của subagent.",
+        "syntax": "python",
+        "code": "role_tools = {\n    \"research\": [\"search_web\", \"load_document\", \"find_sources\", \"save_citation\"],\n    \"synthesis\": [\"load_document\", \"read_notes\", \"format_report\", \"verify_fact\"],\n}\n# Only these registered definitions go into the role's Messages API request.\ntools = [registry[name] for name in role_tools[role]]"
+      },
+      {
+        "h": "Thay tool tổng quát bằng tool có ràng buộc (`fetch_url` → `load_document`)",
+        "p": "Thay thế bằng tool có ràng buộc là việc đổi một tool tổng quát nhiều quyền sang giao diện hẹp tự kiểm tra điều kiện đầu vào bằng code. Thay vì cấp `fetch_url` cho phép mở liên kết tùy ý, `load_document` kiểm tra URL khớp chính xác với danh mục tài liệu đã duyệt rồi mới trả bản ghi—từ chối mọi trang ngoài danh mục dù cùng tên miền.",
+        "syntax": "python",
+        "code": "documents = {\"https://docs.example.org/report\": {\"title\": \"Annual report\", \"year\": 2025}}\ndef load_document(url):\n    if url not in documents:\n        raise ValueError(\"Supply a document URL from the approved catalog.\")\n    return documents[url]"
+      },
+      {
+        "h": "Tool xuyên vai trò có giới hạn (`verify_fact`) và đẩy ca phức tạp lên coordinator",
+        "p": "Theo nguyên tắc đặc quyền tối thiểu (least privilege), tool xuyên vai trò có giới hạn chỉ mở một năng lực hẹp cho nhu cầu lặp lại thường xuyên mà không cấp cả bộ tool của vai trò khác. Cấp `verify_fact` giúp agent tổng hợp kiểm tra nhanh ngày hoặc tiêu đề, tránh vòng lặp qua coordinator; còn ca mâu thuẫn phức tạp vẫn chuyển lên coordinator để giao agent nghiên cứu.",
+        "syntax": "python",
+        "code": "def verify_fact(url, field):\n    record = load_document(url)\n    if field not in {\"year\", \"title\"} or field not in record:\n        return {\"status\": \"needs_research\", \"source\": url, \"field\": field}\n    return {\"status\": \"found\", \"value\": record[field], \"source\": url}\n# Synthesis returns unresolved questions to its coordinator."
+      },
+      {
+        "h": "Cấu hình `tool_choice`: `auto`, `any`, hoặc ép chọn `tool`",
+        "p": "Tham số `tool_choice` quyết định Claude có bắt buộc gọi tool ở request hiện tại hay không: `auto` cho phép trả lời trực tiếp, `any` đảm bảo gọi một tool thay vì trả lời văn bản hội thoại, còn `{\"type\": \"tool\", \"name\": \"...\"}` ép gọi đích danh một tool (docs còn có `none` để tắt mọi tool). Kiểm tra hỗ trợ của model và manual extended thinking trước khi ép gọi; demo dùng Claude Sonnet 4.6.",
+        "syntax": "python",
+        "code": "choices = {\n    \"optional\": {\"type\": \"auto\"},\n    \"required\": {\"type\": \"any\"},\n    \"metadata_first\": {\"type\": \"tool\", \"name\": \"extract_metadata\"},\n}"
+      },
+      {
+        "h": "Ép gọi tool tiên quyết ở lượt đầu, rồi chuyển về `auto`",
+        "p": "Để đảm bảo thứ tự gọi, ép chọn `extract_metadata` ở lượt đầu, chạy client tool, giữ nguyên nội dung phản hồi của assistant rồi gửi lại user message chứa `tool_result` gắn đúng `tool_use_id`. Ở lượt tiếp theo, chuyển `tool_choice` về `auto` để Claude chọn tool bổ sung hoặc trả lời. Vì `tool_choice` áp dụng theo từng request, giữ nguyên chế độ ép cả phiên sẽ khóa agent mãi ở `extract_metadata`.",
+        "syntax": "python",
+        "code": "messages.append({\"role\": \"assistant\", \"content\": reply.content})\nmessages.append({\"role\": \"user\", \"content\": [{\n    \"type\": \"tool_result\", \"tool_use_id\": call.id, \"content\": metadata,\n}]})\n# Metadata extraction succeeded. Enrichment is now eligible.\nreply = client.messages.create(**settings, messages=messages, tool_choice={\"type\": \"auto\"})"
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "Run the Python demo with the anthropic package and ANTHROPIC_API_KEY. With `auto`, Claude may answer directly. With `any`, it must request one of the supplied tools. The script argument `first` sets `tool_choice` to `{\"type\":\"tool\",\"name\":\"extract_metadata\"}` for the first request. After the application returns the metadata, the next request uses `auto`.",
+      "vi": "Chạy demo Python với gói anthropic và biến ANTHROPIC_API_KEY. Với `auto`, Claude có thể trả lời trực tiếp. Với `any`, Claude phải yêu cầu một tool trong bộ đã cấp. Đối số `first` của script đặt `tool_choice` thành `{\"type\":\"tool\",\"name\":\"extract_metadata\"}` ở request đầu. Khi ứng dụng trả kết quả metadata, request tiếp theo dùng `auto`."
+    },
+    "examples": [
+      {
+        "kind": "shared tool set",
+        "en": "Research has already cited the release report. Given all 18 tools, synthesis searches the web again, finds a different edition and spends a turn reconciling a discrepancy it introduced.",
+        "vi": "Agent nghiên cứu đã dẫn nguồn báo cáo phát hành. Được cấp cả 18 tool, agent tổng hợp tìm lại trên web, gặp một ấn bản khác và mất thêm một lượt để giải quyết chênh lệch do chính nó tạo ra."
+      },
+      {
+        "kind": "role-scoped tools",
+        "en": "Which role should search for a new edition? Grant web search to research. Let synthesis open the cited report and check its date with the four tools in its own list.",
+        "vi": "Vai trò nào nên tìm ấn bản mới? Cấp quyền tìm trên web cho agent nghiên cứu. Với bốn tool trong danh sách của mình, agent tổng hợp có thể mở báo cáo đã dẫn nguồn và kiểm tra ngày."
+      },
+      {
+        "kind": "unrestricted fetch",
+        "en": "The report links to a reader comment. Synthesis follows it with `fetch_url` and treats a suggested correction as a verified publication date.",
+        "vi": "Báo cáo có liên kết đến bình luận của độc giả. Agent tổng hợp dùng `fetch_url` để mở bình luận rồi lấy ngày độc giả đề xuất làm ngày xuất bản đã xác minh."
+      },
+      {
+        "kind": "scoped verification",
+        "en": "An unlisted comment URL fails the `load_document` check. Use `verify_fact` for one field in the approved record. If two approved records disagree, give the coordinator both citations and the disputed field so research can resolve it.",
+        "vi": "URL bình luận ngoài danh mục sẽ bị `load_document` từ chối. Dùng `verify_fact` để kiểm tra một trường trong bản ghi đã duyệt. Nếu hai bản ghi mâu thuẫn, gửi cả hai trích dẫn cùng trường còn tranh cãi cho coordinator để agent nghiên cứu xác minh."
+      },
+      {
+        "kind": "any (no ordering)",
+        "en": "An ingestion pipeline needs metadata first and supplies two tools. Setting `any` allows Claude to choose `enrich_topic` immediately. Which configuration would enforce the prerequisite?",
+        "vi": "Quy trình nhập tài liệu cần metadata trước và cung cấp hai tool. Với `any`, Claude có thể chọn ngay `enrich_topic`. Cấu hình nào sẽ bảo đảm bước tiên quyết?"
+      },
+      {
+        "kind": "forced tool selection",
+        "en": "Set `tool_choice` to `{\"type\":\"tool\",\"name\":\"extract_metadata\"}`. Execute the call and send its result. On the next request use `auto` so Claude can select enrichment when the task needs it.",
+        "vi": "Đặt `tool_choice` thành `{\"type\":\"tool\",\"name\":\"extract_metadata\"}`. Chạy tool rồi gửi kết quả. Ở request tiếp theo, dùng `auto` để Claude có thể chọn bước bổ sung thông tin khi nhiệm vụ yêu cầu."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Compare auto, any and forced selection of extract_metadata",
+        "vi": "So sánh auto, any và chế độ ép chọn extract_metadata"
+      },
+      "syntax": "python",
+      "code": "# Save as choice.py and run it three times: python choice.py auto, then any, then first.\nimport argparse\nimport json\nfrom anthropic import Anthropic\n\nparser = argparse.ArgumentParser()\nparser.add_argument(\"mode\", choices=[\"auto\", \"any\", \"first\"])\nmode = parser.parse_args().mode\nprompts = {\n    \"auto\": \"Explain in one sentence what document metadata is.\",\n    \"any\": \"Read one catalog detail about the current report: its title or its topic.\",\n    \"first\": \"Give the current report's title and enrich it with a catalog topic.\",\n}\ndocument = {\"title\": \"Annual river survey\", \"year\": 2025, \"collection\": \"water\"}\ntopics = {\"water\": \"Freshwater ecology\"}\noutputs = {\n    \"extract_metadata\": lambda: {\"title\": document[\"title\"], \"year\": document[\"year\"]},\n    \"enrich_topic\": lambda: {\"topic\": topics[document[\"collection\"]]},\n}\ndescriptions = {\n    \"extract_metadata\": \"Read the title and publication year of the current report.\",\n    \"enrich_topic\": \"Look up the current report's topic in its collection catalog.\",\n}\nsettings = {\n    \"model\": \"claude-sonnet-4-6\", \"max_tokens\": 512,\n    \"tools\": [{\"name\": name, \"description\": desc,\n               \"input_schema\": {\"type\": \"object\", \"properties\": {}, \"additionalProperties\": False}}\n              for name, desc in descriptions.items()],\n}\nclient = Anthropic()\nmessages = [{\"role\": \"user\", \"content\": prompts[mode]}]\nchoice = {\"type\": \"tool\", \"name\": \"extract_metadata\"} if mode == \"first\" else {\"type\": mode}\nneeds_metadata = mode == \"first\"\nfor turn in range(5):\n    # One call per response makes the order visible in this exercise.\n    reply = client.messages.create(**settings, messages=messages,\n                                   tool_choice={**choice, \"disable_parallel_tool_use\": True})\n    if reply.stop_reason == \"end_turn\" and not needs_metadata:\n        print(\" \".join(block.text for block in reply.content if block.type == \"text\"))\n        break\n    if reply.stop_reason != \"tool_use\":\n        raise RuntimeError(f\"Workflow stopped: {reply.stop_reason}\")\n    call, = [block for block in reply.content if block.type == \"tool_use\"]\n    result = {\"type\": \"tool_result\", \"tool_use_id\": call.id}\n    if call.name not in outputs or call.input or (needs_metadata and call.name != \"extract_metadata\"):\n        result.update(content=\"Invalid call for this step. Check the tool and its inputs.\", is_error=True)\n    else:\n        result[\"content\"] = json.dumps(outputs[call.name]())\n        needs_metadata = False\n    print(call.name, result[\"content\"])\n    messages.append({\"role\": \"assistant\", \"content\": reply.content})\n    messages.append({\"role\": \"user\", \"content\": [result]})\n    if not needs_metadata:\n        choice = {\"type\": \"auto\"}\nelse:\n    raise RuntimeError(\"Stopped after five requests.\")"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 740 300\" role=\"img\" aria-label=\"A coordinator delegates to three role-scoped subagents with four to five tools each; the synthesis agent escalates only its rare complex verifications back to the coordinator. Below, one agent's first turn forces a specific tool before tool_choice returns to automatic.\">\n<defs>\n<marker id=\"arw-scoped-tool-choice\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n</defs>\n<rect x=\"290\" y=\"14\" width=\"160\" height=\"44\" rx=\"10\" class=\"dg-node\"/>\n<text x=\"370\" y=\"32\" text-anchor=\"middle\" class=\"dg-t\">Coordinator</text>\n<text x=\"370\" y=\"48\" text-anchor=\"middle\" class=\"dg-lbl\">delegates by role</text>\n<rect x=\"40\" y=\"110\" width=\"180\" height=\"56\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"130\" y=\"132\" text-anchor=\"middle\" class=\"dg-t\">Research agent</text>\n<text x=\"130\" y=\"150\" text-anchor=\"middle\" class=\"dg-lbl\">4 tools</text>\n<rect x=\"260\" y=\"110\" width=\"240\" height=\"66\" rx=\"9\" class=\"dg-em\"/>\n<text x=\"380\" y=\"132\" text-anchor=\"middle\" class=\"dg-t\">Synthesis agent</text>\n<text x=\"380\" y=\"150\" text-anchor=\"middle\" class=\"dg-lbl\">4 tools incl. verify_fact</text>\n<text x=\"380\" y=\"164\" text-anchor=\"middle\" class=\"dg-lbl\">(one scoped cross-role tool)</text>\n<rect x=\"540\" y=\"110\" width=\"180\" height=\"56\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"630\" y=\"132\" text-anchor=\"middle\" class=\"dg-t\">Report agent</text>\n<text x=\"630\" y=\"150\" text-anchor=\"middle\" class=\"dg-lbl\">4 tools</text>\n<rect x=\"140\" y=\"220\" width=\"220\" height=\"54\" rx=\"9\" class=\"dg-em\"/>\n<text x=\"250\" y=\"242\" text-anchor=\"middle\" class=\"dg-t\">Turn 1: tool_choice forced</text>\n<text x=\"250\" y=\"258\" text-anchor=\"middle\" class=\"dg-lbl\">name: \"extract_metadata\"</text>\n<rect x=\"450\" y=\"220\" width=\"220\" height=\"54\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"560\" y=\"242\" text-anchor=\"middle\" class=\"dg-t\">Turn 2+: tool_choice auto</text>\n<text x=\"560\" y=\"258\" text-anchor=\"middle\" class=\"dg-lbl\">enrich or answer</text>\n<path class=\"dg-arw\" d=\"M330,58 L130,110\" marker-end=\"url(#arw-scoped-tool-choice)\"/>\n<path class=\"dg-arw\" d=\"M370,58 L380,110\" marker-end=\"url(#arw-scoped-tool-choice)\"/>\n<path class=\"dg-arw\" d=\"M410,58 L630,110\" marker-end=\"url(#arw-scoped-tool-choice)\"/>\n<text x=\"125\" y=\"75\" text-anchor=\"middle\" class=\"dg-lbl\">delegate, self-contained prompt</text>\n<path class=\"dg-arw\" style=\"stroke-dasharray:4 5\" d=\"M500,140 L515,140 L515,58 L450,58\" marker-end=\"url(#arw-scoped-tool-choice)\"/>\n<text x=\"494\" y=\"94\" text-anchor=\"end\" class=\"dg-lbl\">complex case →</text>\n<text x=\"494\" y=\"106\" text-anchor=\"end\" class=\"dg-lbl\">coordinator</text>\n<path class=\"dg-arw\" d=\"M360,247 L450,247\" marker-end=\"url(#arw-scoped-tool-choice)\"/>\n<text x=\"405\" y=\"236\" text-anchor=\"middle\" class=\"dg-lbl\">result returned</text>\n</svg>",
+  "questionIds": [
+    "cca2-021",
+    "cca1-018",
+    "cca2-022"
+  ],
+  "dgvi": {
+    "aria": "Một coordinator giao việc cho ba subagent giới hạn theo vai trò, mỗi con có bốn tới năm tool; agent tổng hợp chỉ đẩy lên coordinator những lần xác minh phức tạp hiếm gặp. Bên dưới, lượt đầu của một agent buộc dùng một tool cụ thể trước khi tool_choice trở lại tự động.",
+    "t": [
+      "Coordinator",
+      "giao việc theo vai trò",
+      "Agent nghiên cứu",
+      "4 tool",
+      "Agent tổng hợp",
+      "4 tool, gồm verify_fact",
+      "(một tool xuyên vai trò, giới hạn)",
+      "Agent báo cáo",
+      "4 tool",
+      "Lượt 1: tool_choice ép buộc",
+      "name: \"extract_metadata\"",
+      "Lượt 2+: tool_choice auto",
+      "bổ sung hoặc trả lời",
+      "giao việc, prompt tự đủ thông tin",
+      "case phức tạp →",
+      "coordinator",
+      "đã trả kết quả"
+    ]
+  },
+  "coverage": [
+    {
+      "id": "K1",
+      "where": [
+        "mechanism.0",
+        "demo.examples.0",
+        "demo.examples.1"
+      ]
+    },
+    {
+      "id": "K2",
+      "where": [
+        "mechanism.0",
+        "demo.examples.0"
+      ]
+    },
+    {
+      "id": "K3",
+      "where": [
+        "mechanism.0",
+        "mechanism.2"
+      ]
+    },
+    {
+      "id": "K4",
+      "where": [
+        "mechanism.3",
+        "demo.prompt"
+      ]
+    },
+    {
+      "id": "S1",
+      "where": [
+        "mechanism.0",
+        "demo.examples.1"
+      ]
+    },
+    {
+      "id": "S2",
+      "where": [
+        "mechanism.1",
+        "demo.examples.2",
+        "demo.examples.3"
+      ]
+    },
+    {
+      "id": "S3",
+      "where": [
+        "mechanism.2",
+        "demo.examples.3"
+      ]
+    },
+    {
+      "id": "S4",
+      "where": [
+        "mechanism.4",
+        "demo.examples.5",
+        "demo.prompt"
+      ]
+    },
+    {
+      "id": "S5",
+      "where": [
+        "mechanism.3",
+        "demo.examples.4",
+        "demo.prompt"
+      ]
+    }
+  ],
+  "refs": [
+    {
+      "t": {
+        "en": "Subagent tool allowlists",
+        "vi": "Danh sách tool được phép cho subagent"
+      },
+      "u": "https://code.claude.com/docs/en/sub-agents",
+      "doc": "code.claude.com/docs/en/sub-agents.md#L278-L284"
+    },
+    {
+      "t": {
+        "en": "Tool selection as catalogs grow",
+        "vi": "Lựa chọn tool khi danh mục tăng"
+      },
+      "u": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool",
+      "doc": "platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool.md#L171-L185"
+    },
+    {
+      "t": {
+        "en": "Tool choices and model restrictions",
+        "vi": "Chế độ chọn tool và giới hạn theo model"
+      },
+      "u": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools",
+      "doc": "platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools.md#L66-L92"
+    },
+    {
+      "t": {
+        "en": "Tool choice modes for Sonnet 4.6",
+        "vi": "Các chế độ chọn tool của Sonnet 4.6"
+      },
+      "u": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview",
+      "doc": "platform.claude.com/docs/en/agents-and-tools/tool-use/overview.md#L373-L388"
+    },
+    {
+      "t": {
+        "en": "Limiting a response to one call",
+        "vi": "Giới hạn số lần gọi tool trong mỗi phản hồi"
+      },
+      "u": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use",
+      "doc": "platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use.md#L31-L41"
+    },
+    {
+      "t": {
+        "en": "Executing client tools and returning results",
+        "vi": "Chạy client tool và trả kết quả"
+      },
+      "u": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls",
+      "doc": "platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls.md#L13-L37"
+    }
+  ]
+}

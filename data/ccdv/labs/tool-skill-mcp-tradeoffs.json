@@ -1,0 +1,110 @@
+{
+  "cert": "ccdv",
+  "domain": 8,
+  "task": "8.3",
+  "status": "ready",
+  "slug": "tool-skill-mcp-tradeoffs",
+  "domainLabel": {
+    "en": "Tools and MCPs",
+    "vi": "Tool và MCP"
+  },
+  "objective": {
+    "en": "Agentic Customization",
+    "vi": "Tuỳ biến agentic"
+  },
+  "weight": "4.1%",
+  "title": {
+    "en": "Built-in tools, custom tools, Skills & MCP",
+    "vi": "Built-in tool, custom tool, Skill và MCP"
+  },
+  "lead": {
+    "en": "The exam's last word on tools: given a capability Claude needs, do you reach for something Anthropic already built, teach Claude a procedure, wire up a custom function, or stand up something other applications can share — and this task is entirely about making that call correctly.",
+    "vi": "Lời cuối của đề thi về tool: với một năng lực Claude cần, bạn dùng thứ Anthropic đã xây sẵn, dạy Claude một quy trình, tự nối một hàm riêng, hay dựng thứ mà ứng dụng khác cũng dùng chung được — task này hoàn toàn là về việc đưa ra đúng lựa chọn đó."
+  },
+  "guideQuote": "Tradeoffs among built-in Tools, custom Tools, Skills, and MCPs for selecting and applying the appropriate approach for a given use case.",
+  "mechanism": {
+    "en": [
+      {
+        "h": "Built-in first, if Anthropic already operates it",
+        "p": "When a built-in tool already covers the need — web search, for instance — using it means Anthropic runs the execution and result formatting, and you neither host nor maintain that logic yourself. Reimplementing it as a custom tool just duplicates work that already exists."
+      },
+      {
+        "h": "Static procedure, no external call → Skill",
+        "p": "A fixed, multi-step procedure with no live system to call — a style guide, a formatting convention, worked examples — is procedural knowledge Claude loads and follows. That is exactly what a Skill is for, and it is the wrong job for a tool, since nothing here is an action or a data fetch."
+      },
+      {
+        "h": "Private logic, one application → custom tool",
+        "p": "Logic tightly coupled to your own backend and schema, used by only one application, fits a custom tool defined directly through the Messages API's tools parameter — no extra infrastructure required."
+      },
+      {
+        "h": "Shared across applications, or already maintained elsewhere → MCP server",
+        "p": "A capability several independent Claude applications all need, unmodified, is the strongest case for an MCP server: build it once and every MCP-compatible host can connect, instead of three teams maintaining three copies. And when a partner already publishes a maintained MCP server for their own product, connecting to it beats rebuilding the same integration from scratch."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Built-in trước, nếu Anthropic đã vận hành sẵn",
+        "p": "Khi một built-in tool đã đáp ứng đủ nhu cầu — ví dụ web search — dùng nó nghĩa là Anthropic vận hành phần thực thi và định dạng kết quả, còn bạn không phải host hay bảo trì logic đó. Viết lại nó thành custom tool chỉ làm lại công việc đã có sẵn."
+      },
+      {
+        "h": "Quy trình tĩnh, không gọi hệ thống ngoài → Skill",
+        "p": "Một quy trình nhiều bước cố định, không có hệ thống sống nào cần gọi — một style guide, một quy ước định dạng, vài ví dụ mẫu — là tri thức về quy trình Claude nạp và làm theo. Đó đúng là việc của Skill, và là việc sai chỗ cho một tool, vì ở đây không có gì là một hành động hay một lần lấy dữ liệu."
+      },
+      {
+        "h": "Logic riêng, một ứng dụng → custom tool",
+        "p": "Logic gắn chặt với backend và schema của riêng bạn, chỉ một ứng dụng dùng, hợp với một custom tool định nghĩa trực tiếp qua tham số tools của Messages API — không cần thêm hạ tầng nào."
+      },
+      {
+        "h": "Dùng chung nhiều ứng dụng, hoặc đã có nơi khác bảo trì → MCP server",
+        "p": "Một năng lực mà nhiều ứng dụng Claude độc lập đều cần, giữ nguyên không đổi, là lý lẽ mạnh nhất cho một MCP server: xây một lần và mọi host tương thích MCP đều nối được, thay vì ba team bảo trì ba bản sao. Và khi một đối tác đã sẵn xuất bản một MCP server được bảo trì cho sản phẩm của chính họ, kết nối tới nó tốt hơn xây lại từ đầu cùng một tích hợp đó."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "The same question — what does Claude need? — routes to four different mechanisms depending on the answer: a built-in tool when Anthropic already runs it, a Skill for static procedure, a custom tool for private one-app logic, and an MCP server for anything shared or already maintained elsewhere.",
+      "vi": "Cùng một câu hỏi — Claude cần gì? — dẫn tới bốn cơ chế khác nhau tuỳ câu trả lời: built-in tool khi Anthropic đã vận hành sẵn, Skill cho quy trình tĩnh, custom tool cho logic riêng một ứng dụng, và MCP server cho bất cứ gì dùng chung hoặc đã có nơi khác bảo trì."
+    },
+    "examples": [
+      {
+        "kind": "duplicated",
+        "en": "A team needs Claude to search the live web, so they write and host their own search-API wrapper as a custom tool — recreating execution and result formatting that the built-in web search tool already provides.",
+        "vi": "Một team cần Claude tìm kiếm web trực tiếp, nên họ tự viết và tự host một wrapper gọi search API dưới dạng custom tool — làm lại đúng phần thực thi và định dạng kết quả mà built-in web search tool đã có sẵn."
+      },
+      {
+        "kind": "matched",
+        "en": "Three separate Claude applications all need the same internal ticketing lookup. Instead of three custom tools, one MCP server exposes it once, and every application's MCP client connects to the same instance.",
+        "vi": "Ba ứng dụng Claude riêng biệt đều cần cùng một chức năng tra cứu ticketing nội bộ. Thay vì ba custom tool, một MCP server cấp năng lực đó đúng một lần, và MCP client của mọi ứng dụng đều nối vào cùng một instance."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Four use cases, four mechanisms",
+        "vi": "Bốn use case, bốn cơ chế"
+      },
+      "code": "# Already built-in (Anthropic runs it) -> use the built-in tool\ntools = [{\"type\": \"web_search_20250305\", \"name\": \"web_search\"}]\n\n# Static procedure, no external call -> Skill\n# .claude/skills/release-notes-style/SKILL.md\n\n# Private logic, one app, tied to your schema -> custom tool\ntools += [{\"name\": \"get_order_status\", \"input_schema\": {\"...\": \"...\"}}]\n\n# Shared across apps, or a partner already maintains it -> MCP server\nclient.connect(transport=\"http\", url=\"https://mcp.partner.com/crm\")"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 830 240\" role=\"img\" aria-label=\"A central question about what capability Claude needs fans out to four outcomes: use a built-in tool when Anthropic already runs it, package static procedure as a Skill, wire private single-app logic as a custom tool, or build or connect to an MCP server for anything shared across applications.\">\n<defs>\n<marker id=\"arw-tool-skill-mcp-tradeoffs\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n</defs>\n<rect x=\"330\" y=\"20\" width=\"160\" height=\"60\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"410\" y=\"46\" text-anchor=\"middle\" class=\"dg-t\">What does Claude</text>\n<text x=\"410\" y=\"62\" text-anchor=\"middle\" class=\"dg-t\">need?</text>\n<rect x=\"20\" y=\"150\" width=\"160\" height=\"60\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"100\" y=\"173\" text-anchor=\"middle\" class=\"dg-t\">Built-in exists?</text>\n<text x=\"100\" y=\"189\" text-anchor=\"middle\" class=\"dg-lbl\">→ use built-in tool</text>\n<rect x=\"210\" y=\"150\" width=\"160\" height=\"60\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"290\" y=\"173\" text-anchor=\"middle\" class=\"dg-t\">Static knowledge?</text>\n<text x=\"290\" y=\"189\" text-anchor=\"middle\" class=\"dg-lbl\">→ package as Skill</text>\n<rect x=\"400\" y=\"150\" width=\"180\" height=\"60\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"490\" y=\"173\" text-anchor=\"middle\" class=\"dg-t\">Private, one app?</text>\n<text x=\"490\" y=\"189\" text-anchor=\"middle\" class=\"dg-lbl\">→ custom tool</text>\n<rect x=\"610\" y=\"150\" width=\"200\" height=\"60\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"710\" y=\"173\" text-anchor=\"middle\" class=\"dg-t\">Shared / 3rd-party?</text>\n<text x=\"710\" y=\"189\" text-anchor=\"middle\" class=\"dg-lbl\">→ MCP server</text>\n<path class=\"dg-arw\" d=\"M370,80 L100,150\" marker-end=\"url(#arw-tool-skill-mcp-tradeoffs)\"/>\n<path class=\"dg-arw\" d=\"M400,80 L290,150\" marker-end=\"url(#arw-tool-skill-mcp-tradeoffs)\"/>\n<path class=\"dg-arw\" d=\"M420,80 L490,150\" marker-end=\"url(#arw-tool-skill-mcp-tradeoffs)\"/>\n<path class=\"dg-arw\" d=\"M450,80 L710,150\" marker-end=\"url(#arw-tool-skill-mcp-tradeoffs)\"/>\n</svg>",
+  "questionIds": [
+    "ccdv-145",
+    "ccdv-147",
+    "ccdv-149",
+    "ccdv-150"
+  ],
+  "dgvi": {
+    "aria": "Một câu hỏi trung tâm về việc Claude cần năng lực gì rẽ thành bốn hướng: dùng một built-in tool khi Anthropic đã vận hành sẵn nó, đóng gói một quy trình tĩnh thành một Skill, nối logic riêng của một app thành một custom tool, hoặc xây dựng hay kết nối một MCP server cho bất cứ gì dùng chung giữa các ứng dụng.",
+    "t": [
+      "Claude cần",
+      "gì?",
+      "Có built-in sẵn?",
+      "→ dùng built-in tool",
+      "Kiến thức tĩnh?",
+      "→ đóng gói thành Skill",
+      "Riêng, một app?",
+      "→ custom tool",
+      "Dùng chung / bên thứ 3?",
+      "→ MCP server"
+    ]
+  }
+}

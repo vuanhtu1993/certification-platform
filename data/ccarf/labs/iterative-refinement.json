@@ -1,0 +1,298 @@
+{
+  "cert": "ccarf",
+  "domain": 3,
+  "status": "ready",
+  "task": "3.5",
+  "slug": "iterative-refinement",
+  "domainLabel": {
+    "en": "Claude Code Configuration & Workflows",
+    "vi": "Cấu hình và quy trình Claude Code"
+  },
+  "objective": {
+    "en": "Refinement Loop",
+    "vi": "Vòng lặp tinh chỉnh"
+  },
+  "weight": "20%",
+  "title": {
+    "en": "Apply iterative refinement techniques for progressive improvement",
+    "vi": "Tinh chỉnh qua từng vòng dựa trên kết quả kiểm thử và phản hồi"
+  },
+  "lead": {
+    "en": "A migration turns a missing state code into the text `\"NONE\"`. What would you send Claude so the next revision preserves missing values and still processes a full batch on time? Start with three records, run them through both versions and use the failing output to write your feedback.",
+    "vi": "Một script migration biến mã bang bị thiếu thành chuỗi `\"NONE\"`. Bạn sẽ gửi gì cho Claude để bản sửa giữ nguyên giá trị thiếu và vẫn xử lý xong cả batch đúng hạn? Hãy bắt đầu với ba bản ghi, chạy qua cả hai phiên bản rồi dùng kết quả test thất bại để viết phản hồi."
+  },
+  "guideQuote": "Concrete input/output examples as the most effective way to communicate expected transformations when prose descriptions are interpreted inconsistently. Test-driven iteration: writing test suites first, then iterating by sharing test failures to guide progressive improvement. The interview pattern: having Claude ask questions to surface considerations the developer may not have anticipated before implementing. When to provide all issues in a single message (interacting problems) versus fixing them sequentially (independent problems).",
+  "examScope": {
+    "knowledge": {
+      "en": [
+        "Concrete input/output examples as the most effective way to communicate expected transformations when prose descriptions are interpreted inconsistently",
+        "Test-driven iteration: writing test suites first, then iterating by sharing test failures to guide progressive improvement",
+        "The interview pattern: having Claude ask questions to surface considerations the developer may not have anticipated before implementing",
+        "When to provide all issues in a single message (interacting problems) versus fixing them sequentially (independent problems)"
+      ],
+      "vi": [
+        "Ví dụ đầu vào/đầu ra cụ thể là cách hiệu quả nhất để truyền đạt phép biến đổi kỳ vọng khi mô tả bằng văn xuôi dễ bị hiểu không nhất quán",
+        "Lặp theo định hướng kiểm thử (test-driven iteration): viết bộ test trước, sau đó tinh chỉnh qua từng vòng bằng cách chia sẻ các ca test thất bại để dẫn hướng cải thiện dần",
+        "Mẫu phỏng vấn (interview pattern): để Claude đặt câu hỏi nhằm làm rõ những điểm cần cân nhắc mà lập trình viên có thể chưa lường trước khi triển khai",
+        "Khi nào nên đưa toàn bộ vấn đề trong một tin nhắn duy nhất (các lỗi có tương tác qua lại) so với sửa tuần tự từng vấn đề (các lỗi độc lập)"
+      ]
+    },
+    "skills": {
+      "en": [
+        "Providing 2-3 concrete input/output examples to clarify transformation requirements when natural language descriptions produce inconsistent results",
+        "Writing test suites covering expected behavior, edge cases, and performance requirements before implementation, then iterating by sharing test failures",
+        "Using the interview pattern to surface design considerations (e.g., cache invalidation strategies, failure modes) before implementing solutions in unfamiliar domains",
+        "Providing specific test cases with example input and expected output to fix edge case handling (e.g., null values in migration scripts)",
+        "Addressing multiple interacting issues in a single detailed message when fixes interact, versus sequential iteration for independent issues"
+      ],
+      "vi": [
+        "Cung cấp 2-3 ví dụ đầu vào/đầu ra cụ thể để làm rõ yêu cầu biến đổi dữ liệu khi mô tả bằng ngôn ngữ tự nhiên cho kết quả thiếu nhất quán",
+        "Viết bộ test bao quát hành vi kỳ vọng, edge case và yêu cầu hiệu năng trước khi triển khai, rồi lặp qua từng vòng bằng cách chia sẻ kết quả test thất bại",
+        "Áp dụng mẫu phỏng vấn để làm rõ các cân nhắc thiết kế (ví dụ: chiến lược vô hiệu hóa cache, các kịch bản lỗi) trước khi triển khai giải pháp ở miền kiến thức lạ",
+        "Cung cấp các test case cụ thể gồm đầu vào mẫu và đầu ra kỳ vọng để sửa cách xử lý edge case (ví dụ: giá trị null trong script migration)",
+        "Giải quyết nhiều vấn đề có liên hệ với nhau trong cùng một tin nhắn chi tiết khi các bản sửa tác động lẫn nhau, thay vì lặp tuần tự cho các vấn đề độc lập"
+      ]
+    }
+  },
+  "mechanism": {
+    "en": [
+      {
+        "h": "Clarify ambiguous requirements with 2–3 input/output examples",
+        "p": "Two versions of a migration disagree about what “clean the state code” means. Give Claude three input/output pairs it can compare field by field. The first shows trimming and capitalization, the second shows that an already normalized value stays stable, and the third establishes what to store when a record has no state code.",
+        "syntax": "text",
+        "code": "<examples>\n  <example>Input: \" ca \"   Output: \"CA\"</example>\n  <example>Input: \"NY\"     Output: \"NY\"</example>\n  <example>Input: null     Output: null</example>\n</examples>"
+      },
+      {
+        "h": "Drive iteration with test-first specifications and measurable criteria",
+        "p": "Test-driven iteration starts with checks the next implementation must pass. Turn the examples into value assertions, then add a performance requirement with a workload, a clock and a threshold. For this exercise the team allows one second for 10,000 in-memory conversions. Keep the same suite for every revision so a fix for missing values also gets checked against the original requirements.",
+        "syntax": "python",
+        "code": "from time import perf_counter\n\ndef check_batch(convert):\n    rows = [\" ca \"] * 10_000\n    start = perf_counter()\n    actual = [convert(row) for row in rows]\n    elapsed = perf_counter() - start\n    assert actual == [\"CA\"] * 10_000\n    assert elapsed <= 1.0, f\"{elapsed:.3f}s for 10,000 rows\""
+      },
+      {
+        "h": "Feed failing inputs (`expected` vs `actual`) back for targeted fixes",
+        "p": "The legacy converter calls `str()` on every value. In Python a missing JSON value becomes `None`, so uppercasing its string representation produces a region named `NONE`. Send Claude the failing input, expected output and actual output. Ask it to preserve the missing value and rerun the entire suite, including the timing check.",
+        "syntax": "text",
+        "code": "Input (JSON): null\nExpected (JSON): null\nActual (JSON): \"NONE\"\nPreserve null before converting text. Rerun all migration tests."
+      },
+      {
+        "h": "Use the interview pattern to surface edge cases in unfamiliar domains",
+        "p": "Ask Claude to interview you about the cache while the design is still open. Invalidation determines when a saved value becomes unusable. Failure handling determines where a read goes when the cache is unavailable. An owner who needs the latest committed profile and accepts a slower database read has supplied two decisions you can write into the spec and test.",
+        "syntax": "text",
+        "code": "Claude: After a profile edit, when must a new read see it?\nOwner: As soon as the edit is committed.\nClaude: If the cache is down, may a read query the database?\nOwner: Yes. A slower response is acceptable.\nSpec: Invalidate the profile entry on commit. On cache outage, read the database."
+      },
+      {
+        "h": "Batch interacting issues together vs iterate sequentially on independent fixes",
+        "p": "This exam pattern asks you to trace dependencies before choosing how to report defects. An alias lookup consumes the key produced by normalization. One detailed message can specify both stages and their shared acceptance case. A progress label and a function docstring have separate readers and checks. Send those corrections in successive turns and verify each result.",
+        "syntax": "text",
+        "code": "Together: trim and uppercase the lookup key before expanding the alias.\nCase: \" cal \" → \"CAL\" → \"CA\". Keep the final code \"CA\".\nTurn 1: change the progress label to \"batches\". Check a two-batch run.\nTurn 2: rename the documented parameter to \"state\". Check the function signature."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Làm rõ yêu cầu mơ hồ bằng 2–3 cặp ví dụ đầu vào/đầu ra",
+        "p": "Hai phiên bản của script migration hiểu yêu cầu “chuẩn hóa mã bang” theo hai cách. Hãy đưa cho Claude ba cặp đầu vào và đầu ra để đối chiếu từng giá trị. Cặp đầu thể hiện cách bỏ khoảng trắng và viết hoa. Cặp thứ hai giữ nguyên mã đã chuẩn hóa. Cặp cuối quy định giá trị cần lưu khi bản ghi thiếu mã bang.",
+        "syntax": "text",
+        "code": "<examples>\n  <example>Input: \" ca \"   Output: \"CA\"</example>\n  <example>Input: \"NY\"     Output: \"NY\"</example>\n  <example>Input: null     Output: null</example>\n</examples>"
+      },
+      {
+        "h": "Dẫn dắt vòng lặp bằng test viết trước và tiêu chí đo được",
+        "p": "Với test-driven iteration, trước hết hãy xác định các phép kiểm mà phiên bản tiếp theo phải vượt qua. Chuyển các ví dụ thành test so sánh giá trị, rồi thêm yêu cầu hiệu năng có khối lượng dữ liệu, cách đo và ngưỡng đạt. Bài tập cho phép xử lý 10.000 giá trị trong bộ nhớ trong một giây. Chạy lại cả bộ test sau mỗi lần sửa.",
+        "syntax": "python",
+        "code": "from time import perf_counter\n\ndef check_batch(convert):\n    rows = [\" ca \"] * 10_000\n    start = perf_counter()\n    actual = [convert(row) for row in rows]\n    elapsed = perf_counter() - start\n    assert actual == [\"CA\"] * 10_000\n    assert elapsed <= 1.0, f\"{elapsed:.3f}s for 10,000 rows\""
+      },
+      {
+        "h": "Phản hồi ca lỗi cụ thể (`expected` vs `actual`) để sửa đúng điểm sai",
+        "p": "Hàm cũ gọi `str()` cho mọi giá trị. Trong Python, giá trị JSON `null` được biểu diễn bằng `None`. Nếu đổi nó thành chuỗi rồi viết hoa, hàm sẽ tạo ra mã bang `NONE`. Gửi cho Claude đầu vào, kết quả mong đợi và kết quả thực tế. Yêu cầu giữ nguyên giá trị thiếu rồi chạy lại cả bộ test, kể cả phép đo thời gian.",
+        "syntax": "text",
+        "code": "Đầu vào (JSON): null\nMong đợi (JSON): null\nThực tế (JSON): \"NONE\"\nGiữ nguyên null trước khi xử lý chuỗi. Chạy lại toàn bộ test migration."
+      },
+      {
+        "h": "Dùng mẫu phỏng vấn (interview pattern) để làm rõ ca biên ở miền chưa quen",
+        "p": "Khi thiết kế còn chưa rõ, hãy yêu cầu Claude đặt câu hỏi về cache. Chính sách invalidation xác định khi nào giá trị đã lưu mất hiệu lực. Cách xử lý sự cố xác định nơi đọc dữ liệu khi cache ngừng hoạt động. Yêu cầu đọc được hồ sơ vừa cập nhật và chấp nhận truy vấn database chậm hơn cho ta hai quyết định để viết vào đặc tả và kiểm thử.",
+        "syntax": "text",
+        "code": "Claude: Sau khi sửa hồ sơ, khi nào người đọc cần thấy giá trị mới?\nChủ hệ thống: Ngay sau khi commit thay đổi.\nClaude: Khi cache ngừng hoạt động, có thể đọc database không?\nChủ hệ thống: Được, trả lời chậm hơn cũng chấp nhận được.\nĐặc tả: Vô hiệu hóa mục cache khi commit. Đọc database nếu cache gặp sự cố."
+      },
+      {
+        "h": "Gộp các lỗi tương tác trong một lượt phản hồi vs sửa tuần tự các lỗi độc lập",
+        "p": "Trong tình huống đề thi này, hãy lần theo dữ liệu trước khi chọn cách báo lỗi. Bước tra bí danh dùng chính khóa do bước chuẩn hóa tạo ra. Một phản hồi chi tiết có thể mô tả cả hai bước và ca kiểm thử chung. Nhãn trong log và tên tham số trong docstring có cách kiểm tra riêng. Gửi lần lượt hai yêu cầu và xác nhận từng kết quả.",
+        "syntax": "text",
+        "code": "Gửi chung: bỏ khoảng trắng và viết hoa khóa trước khi tra bí danh.\nCa cần đạt: \" cal \" → \"CAL\" → \"CA\". Mã cuối cùng là \"CA\".\nLượt 1: đổi nhãn tiến độ thành \"batches\". Chạy thử hai batch.\nLượt 2: đổi tên tham số trong docstring thành \"state\". Đối chiếu với chữ ký hàm."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "Choose the evidence that will resolve the uncertainty. For the migration, save the Python example as `migration_lab.py` and run `python3 migration_lab.py`. Read the first failure and write your message before comparing it with the revised converter.",
+      "vi": "Hãy chọn bằng chứng giúp giải quyết điểm còn mơ hồ. Với bài migration, lưu ví dụ Python thành `migration_lab.py` rồi chạy `python3 migration_lab.py`. Đọc lỗi đầu tiên và viết phản hồi của bạn trước khi đối chiếu với hàm đã sửa."
+    },
+    "examples": [
+      {
+        "kind": "ambiguous-prose",
+        "en": "The instruction says “clean state codes.” One revision writes an empty string for a missing code and the next writes `\"NONE\"`. Which input would distinguish both implementations from the required behavior?",
+        "vi": "Yêu cầu chỉ ghi “chuẩn hóa mã bang”. Với mã bị thiếu, phiên bản đầu ghi chuỗi rỗng và phiên bản kế tiếp ghi `\"NONE\"`. Đầu vào nào giúp phân biệt cả hai cách xử lý với hành vi mong đợi?"
+      },
+      {
+        "kind": "input-output-examples",
+        "en": "Give Claude all three pairs in the first step. The `null` pair distinguishes both revisions, and the string pairs preserve the behavior clients already use.",
+        "vi": "Đưa cho Claude cả ba cặp ở bước đầu. Cặp `null` chỉ ra lỗi ở cả hai phiên bản. Hai cặp chuỗi giữ lại hành vi mà ứng dụng gọi hàm đang dùng."
+      },
+      {
+        "kind": "assumed-cache-policy",
+        "en": "The proposed cache expires entries every ten minutes and returns an error during an outage. A customer saves a profile and immediately reads the old value from cache. Which two decisions should the owner make before implementation?",
+        "vi": "Thiết kế đề xuất cho mục cache hết hạn sau mười phút và trả lỗi khi cache gặp sự cố. Khách hàng vừa lưu hồ sơ đã đọc phải giá trị cũ từ cache. Người phụ trách cần quyết định hai điều gì trước khi triển khai?"
+      },
+      {
+        "kind": "interview-pattern",
+        "en": "The owner requires a fresh read after a committed edit and permits database reads during a cache outage. Record invalidation on commit and database fallback in the spec. Test each decision by editing a cached profile and by disabling the cache.",
+        "vi": "Người phụ trách yêu cầu đọc được dữ liệu mới ngay sau khi commit và cho phép đọc database khi cache gặp sự cố. Ghi cả hai quyết định vào đặc tả. Kiểm thử bằng cách sửa một hồ sơ đã lưu trong cache và mô phỏng cache ngừng hoạt động."
+      },
+      {
+        "kind": "separate-interacting-issues",
+        "en": "An import receives `\" cal \"`. One ticket asks for trimming and uppercasing, another asks for an alias lookup for `CAL`. The lookup currently runs first. What input will it see if the team only fixes normalization at the end?",
+        "vi": "Đầu vào của trình nhập là `\" cal \"`. Một phiếu yêu cầu bỏ khoảng trắng và viết hoa, phiếu khác yêu cầu tra bí danh `CAL`. Hiện tại bước tra cứu chạy trước. Nó sẽ nhận được khóa nào nếu nhóm chỉ sửa bước chuẩn hóa ở cuối?"
+      },
+      {
+        "kind": "interacting-issues",
+        "en": "Send one message with the intermediate and final values. The lookup must receive `\"CAL\"` and emit `\"CA\"`. A migration test with `\" cal \"` detects a pipeline that performs the operations in the wrong order.",
+        "vi": "Gửi một phản hồi nêu cả giá trị trung gian và kết quả cuối. Bước tra cứu cần nhận `\"CAL\"` và trả `\"CA\"`. Test migration với `\" cal \"` sẽ phát hiện trường hợp thực hiện hai bước sai thứ tự."
+      },
+      {
+        "kind": "combined-independent-issues",
+        "en": "A progress message calls two batches “2 rows” and a docstring calls the parameter `region` although the signature says `state`. Which check for the first correction depends on the second?",
+        "vi": "Log tiến độ ghi “2 rows” cho hai batch, còn docstring gọi tham số là `region` trong khi chữ ký hàm dùng `state`. Việc kiểm tra bản sửa thứ nhất có phụ thuộc vào bản sửa thứ hai hay không?"
+      },
+      {
+        "kind": "sequential-iteration",
+        "en": "Each correction has its own check. Request the label change, run two batches and inspect the log. Then request the docstring change and compare the documented name with the signature.",
+        "vi": "Mỗi lỗi có một phép kiểm riêng. Yêu cầu sửa nhãn, chạy hai batch rồi đọc log. Sau đó yêu cầu sửa docstring và đối chiếu tên tham số với chữ ký hàm."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Run the migration tests before and after the null fix",
+        "vi": "Chạy test migration trước và sau khi sửa ca null"
+      },
+      "syntax": "python",
+      "code": "from json import dumps\nfrom time import perf_counter\n\n# Define acceptance criteria before changing the converter.\ndef check(convert):\n    failures = []\n    for raw, expected in [(\" ca \", \"CA\"), (\"NY\", \"NY\"), (None, None)]:\n        actual = convert(raw)\n        if actual != expected:\n            failures.append(f\"input={dumps(raw)} expected={dumps(expected)} actual={dumps(actual)}\")\n\n    rows = [\" ca \"] * 10_000\n    start = perf_counter()\n    actual = [convert(row) for row in rows]\n    elapsed = perf_counter() - start\n    print(f\"{len(rows)} rows in {elapsed:.4f}s (budget 1.0s)\")\n    if actual != [\"CA\"] * len(rows) or elapsed > 1.0:\n        failures.append(\"10,000-row batch missed its output or time target\")\n    return failures\n\ndef legacy(state):\n    return str(state).strip().upper()\n\n# Confirm the precise failure that the next revision needs to fix.\nred = check(legacy)\nprint(\"RED\", *red, sep=\"\\n\")\nif red != ['input=null expected=null actual=\"NONE\"']:\n    raise SystemExit(\"Inspect the baseline before continuing\")\n\ndef revised(state):\n    if state is None:\n        return None\n    return legacy(state)\n\n# The previous passing cases and the time budget still apply.\ngreen = check(revised)\nif green:\n    raise SystemExit(\"\\n\".join(green))\nprint(\"GREEN: three value cases and the batch check passed\")"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 740 260\" role=\"img\" aria-label=\"A stuck refinement loop branches on its symptom: prose being reinterpreted routes to concrete input output examples, regressing edge cases route to a test suite written before implementation with failing tests fed back each round, and an unfamiliar domain routes to the interview pattern before any code is written.\">\n<defs>\n<marker id=\"arw-iterative-refinement\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n<marker id=\"arwA-iterative-refinement\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" class=\"dg-hl-fill\"/></marker>\n</defs>\n<rect x=\"280\" y=\"10\" width=\"180\" height=\"50\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"370\" y=\"30\" text-anchor=\"middle\" class=\"dg-t\">Refinement loop</text>\n<text x=\"370\" y=\"46\" text-anchor=\"middle\" class=\"dg-t\">is stuck -- why?</text>\n<rect x=\"20\" y=\"130\" width=\"200\" height=\"54\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"120\" y=\"152\" text-anchor=\"middle\" class=\"dg-t\">Prose reinterpreted</text>\n<text x=\"120\" y=\"168\" text-anchor=\"middle\" class=\"dg-lbl\">each round differs</text>\n<rect x=\"270\" y=\"130\" width=\"200\" height=\"54\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"370\" y=\"152\" text-anchor=\"middle\" class=\"dg-t\">Old cases regress</text>\n<text x=\"370\" y=\"168\" text-anchor=\"middle\" class=\"dg-lbl\">\"looked off\" each time</text>\n<rect x=\"520\" y=\"130\" width=\"200\" height=\"54\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"620\" y=\"152\" text-anchor=\"middle\" class=\"dg-t\">Unfamiliar domain</text>\n<text x=\"620\" y=\"168\" text-anchor=\"middle\" class=\"dg-lbl\">unknown considerations</text>\n<rect x=\"20\" y=\"220\" width=\"200\" height=\"34\" rx=\"8\" class=\"dg-node\"/>\n<text x=\"120\" y=\"242\" text-anchor=\"middle\" class=\"dg-t\">2-3 I/O examples</text>\n<rect x=\"270\" y=\"220\" width=\"200\" height=\"34\" rx=\"8\" class=\"dg-node\"/>\n<text x=\"370\" y=\"242\" text-anchor=\"middle\" class=\"dg-t\">Tests first, iterate on fails</text>\n<rect x=\"520\" y=\"220\" width=\"200\" height=\"34\" rx=\"8\" class=\"dg-node\"/>\n<text x=\"620\" y=\"242\" text-anchor=\"middle\" class=\"dg-t\">Interview pattern first</text>\n<path class=\"dg-arw\" d=\"M320,60 C 260,85 180,105 120,130\" marker-end=\"url(#arw-iterative-refinement)\"/>\n<path class=\"dg-hl\" d=\"M370,60 L370,130\" marker-end=\"url(#arwA-iterative-refinement)\"/>\n<path class=\"dg-arw\" d=\"M420,60 C 480,85 560,105 620,130\" marker-end=\"url(#arw-iterative-refinement)\"/>\n<path class=\"dg-arw\" d=\"M120,184 L120,220\" marker-end=\"url(#arw-iterative-refinement)\"/>\n<path class=\"dg-arw\" d=\"M370,184 L370,220\" marker-end=\"url(#arw-iterative-refinement)\"/>\n<path class=\"dg-arw\" d=\"M620,184 L620,220\" marker-end=\"url(#arw-iterative-refinement)\"/>\n</svg>",
+  "questionIds": [
+    "cca2-036",
+    "cca2-037"
+  ],
+  "dgvi": {
+    "aria": "Một vòng lặp tinh chỉnh bị kẹt rẽ nhánh theo triệu chứng của nó: văn xuôi bị diễn giải lại thì đi tới các ví dụ input output cụ thể, các ca biên bị regression thì đi tới một bộ test viết trước khi code với các test thất bại được đưa lại mỗi vòng, và một lĩnh vực lạ thì đi tới pattern phỏng vấn trước khi viết bất kỳ dòng code nào.",
+    "t": [
+      "Vòng lặp tinh chỉnh",
+      "bị kẹt -- vì sao?",
+      "Văn xuôi bị diễn giải lại",
+      "mỗi vòng mỗi khác",
+      "Ca cũ bị regression",
+      "\"thấy sai sai\" mỗi lần",
+      "Lĩnh vực lạ",
+      "yếu tố chưa biết",
+      "2-3 ví dụ I/O",
+      "Test trước, lặp theo ca fail",
+      "Pattern phỏng vấn trước"
+    ]
+  },
+  "coverage": [
+    {
+      "id": "K1",
+      "where": [
+        "mechanism.0",
+        "demo.examples.0",
+        "demo.examples.1"
+      ]
+    },
+    {
+      "id": "K2",
+      "where": [
+        "mechanism.1",
+        "mechanism.2",
+        "demo.prompt"
+      ]
+    },
+    {
+      "id": "K3",
+      "where": [
+        "mechanism.3",
+        "demo.examples.3"
+      ]
+    },
+    {
+      "id": "K4",
+      "where": [
+        "mechanism.4",
+        "demo.examples.5",
+        "demo.examples.7"
+      ]
+    },
+    {
+      "id": "S1",
+      "where": [
+        "mechanism.0",
+        "demo.examples.1"
+      ]
+    },
+    {
+      "id": "S2",
+      "where": [
+        "mechanism.1",
+        "demo.prompt"
+      ]
+    },
+    {
+      "id": "S3",
+      "where": [
+        "mechanism.3",
+        "demo.examples.2",
+        "demo.examples.3"
+      ]
+    },
+    {
+      "id": "S4",
+      "where": [
+        "mechanism.2",
+        "demo.prompt"
+      ]
+    },
+    {
+      "id": "S5",
+      "where": [
+        "mechanism.4",
+        "demo.examples.4",
+        "demo.examples.5",
+        "demo.examples.6",
+        "demo.examples.7"
+      ]
+    }
+  ],
+  "refs": [
+    {
+      "t": {
+        "en": "Prompting best practices · Representative examples",
+        "vi": "Prompting best practices · Chọn ví dụ tiêu biểu"
+      },
+      "u": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices",
+      "doc": "platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices.md#L52-L60"
+    },
+    {
+      "t": {
+        "en": "Best practices for Claude Code · Give Claude a check to run",
+        "vi": "Best practices for Claude Code · Giao cho Claude phép kiểm có thể chạy"
+      },
+      "u": "https://code.claude.com/docs/en/best-practices",
+      "doc": "code.claude.com/docs/en/best-practices.md#L134-L153"
+    },
+    {
+      "t": {
+        "en": "Best practices for Claude Code · Interview before writing the spec",
+        "vi": "Best practices for Claude Code · Phỏng vấn trước khi viết đặc tả"
+      },
+      "u": "https://code.claude.com/docs/en/best-practices",
+      "doc": "code.claude.com/docs/en/best-practices.md#L89-L91"
+    }
+  ]
+}

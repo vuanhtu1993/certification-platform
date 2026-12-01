@@ -1,0 +1,111 @@
+{
+  "cert": "ccdv",
+  "domain": 2,
+  "task": "2.1",
+  "status": "ready",
+  "slug": "requirements-functional-infra",
+  "domainLabel": {
+    "en": "Applications and Integration",
+    "vi": "Ứng dụng và tích hợp"
+  },
+  "objective": {
+    "en": "Understanding Requirements",
+    "vi": "Hiểu yêu cầu"
+  },
+  "weight": "3.4%",
+  "title": {
+    "en": "Functional vs. infrastructure requirements",
+    "vi": "Yêu cầu chức năng và yêu cầu hạ tầng"
+  },
+  "lead": {
+    "en": "Before any Claude application gets built, someone has to turn a stakeholder's plain-language goal into requirements a solution architecture can actually satisfy — and the exam checks whether you can tell which kind of requirement you're looking at.",
+    "vi": "Trước khi bất kỳ ứng dụng Claude nào được xây, ai đó phải chuyển mục tiêu bằng lời của một stakeholder thành các yêu cầu mà một kiến trúc giải pháp thực sự đáp ứng được — và đề thi kiểm tra xem bạn có phân biệt được đang nhìn vào loại yêu cầu nào không."
+  },
+  "guideQuote": "Functional and infrastructure requirements based on business requirements and solution architecture.",
+  "mechanism": {
+    "en": [
+      {
+        "h": "A business requirement is the stakeholder's own words",
+        "p": "It states a goal in plain language — cut wait time, keep patient data in-region, classify every claim — without saying yet how the system will do it. Everything else in this task starts from that sentence."
+      },
+      {
+        "h": "A functional requirement says what the system must do",
+        "p": "It translates the business goal into an observable, testable behavior: classify each claim into one of three outcomes within 5 seconds, draft a reply to every incoming ticket automatically. If a reviewer can't check whether it happened, it isn't stated as a functional requirement yet."
+      },
+      {
+        "h": "An infrastructure requirement says what the environment must provide",
+        "p": "It states a condition about where or how the system runs — deployment region, network boundary, storage encryption, request capacity — so the functional behavior actually holds up in production. It describes the surrounding environment, not the system's own behavior."
+      },
+      {
+        "h": "Both requirements have to trace back, and get sized, before launch",
+        "p": "A solution architecture satisfies both at once: a functional requirement with no path back to a business goal is scope creep, and an infrastructure requirement — like a concurrency target — treated as something to size later, only if problems appear, fails the requirement just as surely as never writing it down."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Business requirement là lời của chính stakeholder",
+        "p": "Nó nêu một mục tiêu bằng ngôn ngữ thường: giảm thời gian chờ, giữ dữ liệu bệnh nhân trong vùng, phân loại mọi claim — mà chưa nói hệ thống sẽ làm điều đó bằng cách nào. Mọi thứ khác trong task này đều bắt đầu từ đúng câu nói đó."
+      },
+      {
+        "h": "Functional requirement nói hệ thống phải LÀM gì",
+        "p": "Nó dịch mục tiêu nghiệp vụ thành một hành vi quan sát được, kiểm chứng được: phân loại mỗi claim vào một trong ba kết quả trong 5 giây, tự động soạn phản hồi cho mọi ticket đến. Nếu một reviewer không kiểm tra được việc đó có xảy ra hay không, nó chưa được viết thành functional requirement."
+      },
+      {
+        "h": "Infrastructure requirement nói MÔI TRƯỜNG phải cung cấp gì",
+        "p": "Nó nêu một điều kiện về nơi hay cách hệ thống chạy — vùng triển khai, ranh giới mạng, mã hoá lưu trữ, năng lực chịu request — để hành vi chức năng đó thực sự đứng vững trên production. Nó mô tả môi trường xung quanh, không phải hành vi của chính hệ thống."
+      },
+      {
+        "h": "Cả hai loại yêu cầu đều phải lần được về gốc, và được tính quy mô, trước khi launch",
+        "p": "Một kiến trúc giải pháp đáp ứng cả hai cùng lúc: một functional requirement không lần được về mục tiêu nghiệp vụ nào là scope creep, còn một infrastructure requirement — như một mục tiêu concurrency — bị coi là thứ để tính sau, chỉ khi có vấn đề xuất hiện, sẽ thất bại y như chưa từng viết nó ra."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "One business goal branches into two different kinds of requirement — one about behavior, one about environment — and both have to reach a tested solution architecture before launch, not get discovered after.",
+      "vi": "Một mục tiêu nghiệp vụ tách thành hai loại yêu cầu khác nhau — một về hành vi, một về môi trường — và cả hai phải tới được một kiến trúc giải pháp đã kiểm thử trước khi launch, không phải bị phát hiện ra sau đó."
+    },
+    "examples": [
+      {
+        "kind": "functional",
+        "en": "\"Classify each incoming claim as approved, denied, or needs-review within 5 seconds\" names an outcome and a check: stakeholders can watch it happen and verify it, which is exactly what makes it a functional requirement.",
+        "vi": "\"Phân loại mỗi claim đến vào approved, denied, hoặc needs-review trong vòng 5 giây\" nêu tên một kết quả và một cách kiểm tra: stakeholder có thể quan sát và xác nhận nó xảy ra — đúng là thứ khiến nó thành một functional requirement."
+      },
+      {
+        "kind": "infrastructure",
+        "en": "\"Patient records must never leave the hospital's private cloud tenant, including during inference\" says nothing about what the triage assistant does — it constrains where inference is allowed to run at all, which is an infrastructure requirement.",
+        "vi": "\"Hồ sơ bệnh nhân không được rời khỏi cloud tenant riêng của bệnh viện, kể cả lúc inference\" không nói gì về việc trợ lý triage làm gì — nó ràng buộc nơi inference được phép chạy, đây là một infrastructure requirement."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Splitting one business goal into both requirement types",
+        "vi": "Tách một mục tiêu nghiệp vụ thành cả hai loại yêu cầu"
+      },
+      "code": "# Business requirement (stakeholder's own words)\n\"Reduce average customer wait time on the support channel.\"\n\n# -> Functional requirement: observable system behavior\ndef handle_ticket(ticket):\n    return draft_reply(ticket)   # fires automatically, no human starts it\n\n# -> Infrastructure requirement: environment/capacity condition\ndeploy_region = ticketing_db.region      # low latency to a dependency\nconcurrent_requests_supported >= 300     # sized + load-tested pre-launch"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 740 320\" role=\"img\" aria-label=\"A business requirement branches into a functional requirement, an observable system behavior, and an infrastructure requirement, an environment condition, and both must reach a solution architecture that satisfies each before launch.\">\n<defs>\n<marker id=\"arw-requirements-functional-infra\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n</defs>\n<rect x=\"270\" y=\"20\" width=\"200\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"370\" y=\"42\" text-anchor=\"middle\" class=\"dg-t\">Business requirement</text>\n<text x=\"370\" y=\"58\" text-anchor=\"middle\" class=\"dg-lbl\">stakeholder's words</text>\n<rect x=\"40\" y=\"140\" width=\"210\" height=\"60\" rx=\"10\" class=\"dg-node\"/>\n<text x=\"145\" y=\"163\" text-anchor=\"middle\" class=\"dg-t\">Functional requirement</text>\n<text x=\"145\" y=\"179\" text-anchor=\"middle\" class=\"dg-lbl\">observable behavior</text>\n<rect x=\"480\" y=\"140\" width=\"220\" height=\"60\" rx=\"10\" class=\"dg-node\"/>\n<text x=\"590\" y=\"163\" text-anchor=\"middle\" class=\"dg-t\">Infrastructure requirement</text>\n<text x=\"590\" y=\"179\" text-anchor=\"middle\" class=\"dg-lbl\">environment condition</text>\n<rect x=\"260\" y=\"250\" width=\"220\" height=\"50\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"370\" y=\"272\" text-anchor=\"middle\" class=\"dg-t\">Solution architecture</text>\n<text x=\"370\" y=\"288\" text-anchor=\"middle\" class=\"dg-lbl\">must satisfy both</text>\n<path class=\"dg-arw\" d=\"M370,70 L145,140\" marker-end=\"url(#arw-requirements-functional-infra)\"/>\n<path class=\"dg-arw\" d=\"M370,70 L590,140\" marker-end=\"url(#arw-requirements-functional-infra)\"/>\n<text x=\"370\" y=\"105\" text-anchor=\"middle\" class=\"dg-lbl\">derives</text>\n<path class=\"dg-arw\" d=\"M145,200 L320,250\" marker-end=\"url(#arw-requirements-functional-infra)\"/>\n<path class=\"dg-arw\" d=\"M590,200 L420,250\" marker-end=\"url(#arw-requirements-functional-infra)\"/>\n<text x=\"370\" y=\"220\" text-anchor=\"middle\" class=\"dg-lbl\">trace back, size before launch</text>\n</svg>",
+  "questionIds": [
+    "ccdv-057",
+    "ccdv-058",
+    "ccdv-059",
+    "ccdv-071",
+    "ccdv-072"
+  ],
+  "dgvi": {
+    "aria": "Một yêu cầu kinh doanh rẽ thành một yêu cầu chức năng — hành vi hệ thống quan sát được — và một yêu cầu hạ tầng — điều kiện môi trường, và cả hai phải tới được một kiến trúc giải pháp thỏa mãn từng cái trước khi launch.",
+    "t": [
+      "Yêu cầu kinh doanh",
+      "lời của stakeholder",
+      "Yêu cầu chức năng",
+      "hành vi quan sát được",
+      "Yêu cầu hạ tầng",
+      "điều kiện môi trường",
+      "Kiến trúc giải pháp",
+      "phải thỏa mãn cả hai",
+      "suy ra",
+      "truy vết lại, đo trước khi launch"
+    ]
+  }
+}

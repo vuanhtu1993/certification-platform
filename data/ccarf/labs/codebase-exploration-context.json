@@ -1,0 +1,303 @@
+{
+  "cert": "ccarf",
+  "domain": 5,
+  "status": "ready",
+  "task": "5.4",
+  "slug": "codebase-exploration-context",
+  "domainLabel": {
+    "en": "Context Management & Reliability",
+    "vi": "Quản lý ngữ cảnh và độ tin cậy"
+  },
+  "objective": {
+    "en": "Codebase Exploration",
+    "vi": "Khám phá codebase"
+  },
+  "weight": "15%",
+  "title": {
+    "en": "Manage context effectively in large codebase exploration",
+    "vi": "Quản lý ngữ cảnh khi khảo sát codebase lớn"
+  },
+  "lead": {
+    "en": "An earlier search found the refund entry point. Later the coordinator describes a “typical service layer” and cannot name the file. Keep the source locations, isolate the next search, and make phase two resumable even if the first process exits.",
+    "vi": "Lần tra cứu trước đã tìm ra điểm vào của luồng hoàn tiền. Sau đó coordinator nói về “tầng service thường gặp” nhưng không chỉ ra được tên file. Hãy giữ lại vị trí nguồn, tách riêng lượt tra cứu kế tiếp và thiết kế để phase hai tiếp tục được khi tiến trình đầu đã dừng."
+  },
+  "guideQuote": "Context degradation in extended sessions: models start giving inconsistent answers and referencing \"typical patterns\" rather than specific classes discovered earlier. The role of scratchpad files for persisting key findings across context boundaries. Subagent delegation for isolating verbose exploration output while the main agent coordinates high-level understanding. Structured state persistence for crash recovery: each agent exports state to a known location, and the coordinator loads a manifest on resume.",
+  "examScope": {
+    "knowledge": {
+      "en": [
+        "Context degradation in extended sessions: models start giving inconsistent answers and referencing \"typical patterns\" rather than specific classes discovered earlier",
+        "The role of scratchpad files for persisting key findings across context boundaries",
+        "Subagent delegation for isolating verbose exploration output while the main agent coordinates high-level understanding",
+        "Structured state persistence for crash recovery: each agent exports state to a known location, and the coordinator loads a manifest on resume"
+      ],
+      "vi": [
+        "Suy giảm ngữ cảnh trong các phiên kéo dài: model bắt đầu trả lời thiếu nhất quán và nhắc tới các \"mẫu điển hình\" thay vì những class cụ thể đã tìm thấy trước đó",
+        "Vai trò của các file scratchpad trong việc lưu giữ bền vững những phát hiện chính qua các ranh giới ngữ cảnh",
+        "Ủy quyền cho subagent để cô lập đầu ra khảo sát dài dòng trong khi agent chính điều phối bức tranh tổng thể",
+        "Lưu trữ bền vững trạng thái có cấu trúc để phục hồi sau sự cố: mỗi agent xuất trạng thái ra một vị trí xác định trước, và coordinator nạp manifest khi tiếp tục lại"
+      ]
+    },
+    "skills": {
+      "en": [
+        "Spawning subagents to investigate specific questions (e.g., \"find all test files,\" \"trace refund flow dependencies\") while the main agent preserves high-level coordination",
+        "Having agents maintain scratchpad files recording key findings, referencing them for subsequent questions to counteract context degradation",
+        "Summarizing key findings from one exploration phase before spawning sub-agents for the next phase, injecting summaries into initial context",
+        "Designing crash recovery using structured agent state exports (manifests) that the coordinator loads on resume and injects into agent prompts",
+        "Using /compact to reduce context usage during extended exploration sessions when context fills with verbose discovery output"
+      ],
+      "vi": [
+        "Khởi tạo subagent để điều tra các câu hỏi cụ thể (ví dụ: \"tìm tất cả các file test\", \"truy vết phụ thuộc của luồng hoàn tiền\") trong khi agent chính giữ vai trò điều phối cấp cao",
+        "Cho agent duy trì các file scratchpad ghi lại những phát hiện chính và tham chiếu lại chúng cho các câu hỏi sau nhằm chống suy giảm ngữ cảnh",
+        "Tóm tắt các phát hiện chính từ một giai đoạn khảo sát trước khi khởi tạo subagent cho giai đoạn tiếp theo, nạp bản tóm tắt vào ngữ cảnh ban đầu",
+        "Thiết kế cơ chế phục hồi sau sự cố bằng cách xuất trạng thái agent có cấu trúc (manifest) để coordinator nạp lại khi tiếp tục và đưa vào prompt của agent",
+        "Sử dụng /compact để giảm mức sử dụng ngữ cảnh trong các phiên khảo sát kéo dài khi ngữ cảnh bị lấp đầy bởi đầu ra tìm kiếm dài dòng"
+      ]
+    }
+  },
+  "mechanism": {
+    "en": [
+      {
+        "h": "Offload verbose codebase searches to read-only `Explore` subagents",
+        "p": "When the answer drifts from a verified class or function to a generic architecture, ask for the exact path and symbol again. Delegate two focused searches to the read-only Explore subagent. The coordinator receives concise findings and keeps its own context available for decisions. Explore starts with a separate context and needs a task message that names what to find.",
+        "syntax": "text",
+        "code": "Use Explore to list the refund tests. Return paths and test names.\nUse Explore to trace refund() to the ledger. Return the caller and callee.\nFor each claim include the source path so the coordinator can verify it."
+      },
+      {
+        "h": "Persist key file paths and symbol conclusions to scratchpad files across phases",
+        "p": "Store each verified finding with the path and symbol that produced it. A later question about the refund flow can now start from the edge recorded in the scratchpad. Reopen the files when the checkout changes. In this exercise Explore returns its findings, and the coordinator writes the notes because Explore has read-only access.",
+        "syntax": "text",
+        "code": "state/tests.json   tests/test_refunds.py • test_refund\nstate/refund.json  refunds.py:refund → ledger.py:credit\nEvidence: refunds.py imports credit from ledger and calls credit(amount)."
+      },
+      {
+        "h": "Pass structured phase summaries into follow-up subagent prompts",
+        "p": "The next worker must decide which path the existing refund test exercises. Send it the test location, the verified call edge and one question about coverage. A fresh subagent receives the delegation message. A fork inherits the parent conversation; choose a fresh worker here so the detailed discovery transcript stays outside its starting context.",
+        "syntax": "text",
+        "code": "Phase 1 verified refunds.py:refund → ledger.py:credit.\nRead tests/test_refunds.py, especially test_refund.\nWhich input exercises that edge and what outcome is asserted?"
+      },
+      {
+        "h": "Recover multi-phase workflows from crashes using state manifests and artifacts",
+        "p": "Crash recovery in this exam scenario uses an application manifest. Each completed unit exports a structured artifact at a known path before its manifest entry changes to done. On restart the coordinator reads the manifest from disk and checks the artifact. Restore the verified findings, rerun a unit whose artifact is missing and inject recovered evidence into the pending task.",
+        "syntax": "json",
+        "code": "{\n  \"tests\": {\"status\": \"done\", \"artifact\": \"state/tests.json\"},\n  \"refund\": {\"status\": \"done\", \"artifact\": \"state/refund.json\"},\n  \"coverage\": {\"status\": \"pending\", \"artifact\": \"state/coverage.json\"}\n}"
+      },
+      {
+        "h": "Compress long exploration sessions with `/compact` and focus instructions",
+        "p": "Once verbose searches fill the conversation, write the verified edge and outstanding question to the scratchpad. Run a focused compaction and use the summary to continue the current session. Consult the saved notes for exact paths and symbols after compaction. A compacted summary can omit details. Process recovery in the fixture depends on the separate files and manifest.",
+        "syntax": "text",
+        "code": "/compact Focus on the refund entry point, its ledger dependency and open coverage questions.\nRead state/refund.json and state/tests.json.\nWhich test exercises refund(4), and what does it assert?"
+      }
+    ],
+    "vi": [
+      {
+        "h": "Giao bước tìm kiếm dung lượng lớn cho subagent `Explore` chỉ đọc",
+        "p": "Khi câu trả lời chuyển từ class hoặc hàm đã xác minh sang mô tả kiến trúc chung, yêu cầu lại đúng path và symbol. Giao hai lượt tra cứu cụ thể cho Explore, subagent có quyền chỉ đọc. Coordinator nhận phần tóm tắt và giữ chỗ cho quyết định tiếp theo. Explore có ngữ cảnh riêng nên prompt phải ghi rõ đối tượng cần tìm.",
+        "syntax": "text",
+        "code": "Use Explore to list the refund tests. Return paths and test names.\nUse Explore to trace refund() to the ledger. Return the caller and callee.\nFor each claim include the source path so the coordinator can verify it."
+      },
+      {
+        "h": "Lưu đường dẫn file và kết luận trọng tâm vào file scratchpad giữa các giai đoạn",
+        "p": "Giữ từng phát hiện cùng path và symbol làm căn cứ. Khi gặp câu hỏi tiếp theo về hoàn tiền, có thể bắt đầu từ quan hệ gọi đã ghi trong scratchpad. Mở lại file nếu checkout đã thay đổi. Trong bài này Explore trả về phát hiện và coordinator ghi chú xuống đĩa vì Explore chỉ có quyền đọc.",
+        "syntax": "text",
+        "code": "state/tests.json   tests/test_refunds.py • test_refund\nstate/refund.json  refunds.py:refund → ledger.py:credit\nEvidence: refunds.py imports credit from ledger and calls credit(amount)."
+      },
+      {
+        "h": "Truyền bản tóm tắt có cấu trúc của giai đoạn trước vào prompt subagent kế tiếp",
+        "p": "Worker kế tiếp cần xác định test hiện có chạy qua đường gọi nào. Truyền vị trí test, quan hệ gọi đã xác minh và một câu hỏi về coverage. Subagent mới nhận thông điệp giao việc. Fork kế thừa hội thoại của phiên cha; trong bài này dùng worker mới để log khảo sát dài nằm ngoài ngữ cảnh khởi đầu.",
+        "syntax": "text",
+        "code": "Phase 1 verified refunds.py:refund → ledger.py:credit.\nRead tests/test_refunds.py, especially test_refund.\nWhich input exercises that edge and what outcome is asserted?"
+      },
+      {
+        "h": "Khôi phục quy trình đa giai đoạn sau sự cố bằng manifest trạng thái và artifact",
+        "p": "Theo tình huống đề, ứng dụng dùng manifest để phục hồi sau crash. Mỗi đơn vị công việc xuất artifact có cấu trúc ra path cố định trước khi đổi trạng thái sang done. Sau khi khởi động lại, coordinator đọc manifest từ đĩa và kiểm tra artifact. Nó nạp phát hiện đã ghi, chạy lại task thiếu artifact và đưa bằng chứng khôi phục vào task còn chờ.",
+        "syntax": "json",
+        "code": "{\n  \"tests\": {\"status\": \"done\", \"artifact\": \"state/tests.json\"},\n  \"refund\": {\"status\": \"done\", \"artifact\": \"state/refund.json\"},\n  \"coverage\": {\"status\": \"pending\", \"artifact\": \"state/coverage.json\"}\n}"
+      },
+      {
+        "h": "Nén phiên khảo sát dài bằng lệnh `/compact` kèm chỉ dẫn trọng tâm",
+        "p": "Khi log tra cứu chiếm phần lớn hội thoại, ghi quan hệ gọi đã xác minh và câu hỏi còn mở vào scratchpad. Chạy lệnh nén có trọng tâm để tiếp tục phiên hiện tại bằng bản tóm tắt. Sau nén, đối chiếu path và symbol chính xác với ghi chú đã lưu vì bản tóm tắt có thể lược mất chi tiết. Fixture phục hồi tiến trình từ file và manifest riêng.",
+        "syntax": "text",
+        "code": "/compact Focus on the refund entry point, its ledger dependency and open coverage questions.\nRead state/refund.json and state/tests.json.\nWhich test exercises refund(4), and what does it assert?"
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "Paste the shell block into a terminal. It creates a temporary Git repository and ends the first coordinator process with exit 75. Predict which task the new process will restore, rerun or start. Python workers model the Explore handoff locally.",
+      "vi": "Chạy khối shell trong terminal. Nó tạo repo Git tạm và dừng tiến trình coordinator đầu bằng mã 75. Hãy dự đoán task nào được nạp lại, chạy lại hoặc chạy lần đầu. Worker Python mô phỏng bàn giao của Explore trên máy."
+    },
+    "examples": [
+      {
+        "kind": "unverified-pattern",
+        "en": "After a long search the coordinator claims refunds are dispatched by a typical queue worker. It cannot name a queue or point to a caller in this checkout.",
+        "vi": "Sau một lượt khảo sát dài, coordinator khẳng định hoàn tiền đi qua một queue worker thường gặp. Nó không nêu được tên queue hay vị trí caller trong checkout."
+      },
+      {
+        "kind": "recorded-edge",
+        "en": "Read the worker’s scratchpad and follow refunds.py to ledger.py. Use the verified function names and the actual test path in the next worker’s prompt.",
+        "vi": "Đọc scratchpad và lần từ refunds.py đến ledger.py. Ghi tên hàm đã xác minh và path test vào prompt của worker tiếp theo."
+      },
+      {
+        "kind": "unchecked-completion",
+        "en": "After a crash the coordinator trusts the done marker alone. When tests.json is missing, the next worker guesses where coverage is tested.",
+        "vi": "Sau crash, coordinator chỉ tin nhãn done. Khi tests.json bị thiếu, worker sau phải đoán vị trí bài test."
+      },
+      {
+        "kind": "verified-artifact",
+        "en": "Restore refund.json, recompute the missing test list and run only the pending coverage investigation. The resulting prompt contains the exact module edge and test path.",
+        "vi": "Nạp lại refund.json, lập lại danh sách test còn thiếu rồi chạy phần khảo sát coverage đang chờ. Prompt nhận đúng quan hệ gọi giữa module và path test."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Restart the coordinator with an empty memory and one missing artifact",
+        "vi": "Khởi động lại coordinator với bộ nhớ trống và một artifact thiếu"
+      },
+      "syntax": "bash",
+      "code": "set -eu\nproject=$(mktemp -d)\ncd \"$project\"\ngit init -q\nmkdir -p tests state\nprintf 'from ledger import credit\\ndef refund(amount):\\n    return credit(amount)\\n' > refunds.py\nprintf 'def credit(amount):\\n    return amount\\n' > ledger.py\nprintf 'from refunds import refund\\ndef test_refund():\\n    assert refund(4) == 4\\n' > tests/test_refunds.py\ncat > coordinator.py <<'PY'\nimport json\nimport sys\nfrom pathlib import Path\n\nstate = Path(\"state\")\nmanifest = state / \"manifest.json\"\n\ndef write_json(path, value):\n    tmp = path.with_suffix(\".tmp\")\n    tmp.write_text(json.dumps(value, indent=2))\n    tmp.replace(path)\n\ndef run(task, previous):\n    # Local workers stand in for Explore. The coordinator writes their results.\n    if task == \"tests\":\n        return {\"files\": sorted(str(p) for p in Path(\"tests\").glob(\"test_*.py\"))}\n    if task == \"refund\":\n        assert \"from ledger import credit\" in Path(\"refunds.py\").read_text()\n        assert \"def credit(\" in Path(\"ledger.py\").read_text()\n        return {\"edge\": \"refunds.py:refund -> ledger.py:credit\"}\n    prompt = \"Check coverage using \" + json.dumps(previous)\n    assert \"tests/test_refunds.py\" in prompt and \"ledger.py:credit\" in prompt\n    test = Path(previous[\"tests\"][\"files\"][0]).read_text()\n    assert \"assert refund(4) == 4\" in test\n    return {\"phase2_prompt\": prompt, \"covered\": \"test_refund exercises refund(4)\"}\n\ntasks = json.loads(manifest.read_text()) if manifest.exists() else {\n    task: {\"status\": \"pending\", \"artifact\": f\"state/{task}.json\"}\n    for task in (\"tests\", \"refund\", \"coverage\")\n}\nnotes = {}\nfor task, entry in tasks.items():\n    path = Path(entry[\"artifact\"])\n    if entry[\"status\"] == \"done\" and path.is_file():\n        notes[task] = json.loads(path.read_text())\n        print(\"Restored\", task)\n        continue\n    print(\"Recover missing artifact\" if entry[\"status\"] == \"done\" else \"Run\", task)\n    notes[task] = run(task, notes)\n    write_json(path, notes[task])\n    entry[\"status\"] = \"done\"\n    write_json(manifest, tasks)\n    if task == \"refund\" and \"--interrupt\" in sys.argv:\n        sys.exit(75)  # End this process after phase 1 has checkpointed.\nprint(notes[\"coverage\"])\nPY\npython3 coordinator.py --interrupt || test \"$?\" -eq 75\n# Remove an artifact in this disposable fixture to exercise the missing-file branch.\nmv state/tests.json state/tests.saved\npython3 coordinator.py\ncat state/refund.json"
+    },
+    "docFigures": [
+      {
+        "src": "https://res.cloudinary.com/dv3vzmogk/image/upload/v1796011598/aha-mind/docs-crawler/code.claude.com/context-loading_rxu92s.svg",
+        "alt": "Context loading: CLAUDE.md loads at session start and stays in every request. MCP tool names load at start with full schemas deferred until use. Skills load descriptions at start, full content on invocation. Subagents get isolated context. Hooks run externally.",
+        "caption": {
+          "en": "The subagent row shows why the coordinator needs the findings returned by Explore. The manifest in this exercise is a separate application file.",
+          "vi": "Hàng subagent cho thấy vì sao coordinator cần Explore trả lại phát hiện. Manifest trong bài tập là file riêng của ứng dụng."
+        },
+        "doc": "code.claude.com/docs/en/features-overview.md#L206"
+      }
+    ]
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 740 240\" role=\"img\" aria-label=\"Verbose discovery output is isolated in an Explore subagent that returns a summary injected into the next phase's context, while an agent's incremental state export is collected into a manifest the coordinator loads and injects back in on resume.\">\n<defs>\n<marker id=\"arw-codebase-exploration-context\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n<marker id=\"arwA-codebase-exploration-context\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" class=\"dg-hl-fill\"/></marker>\n</defs>\n<rect x=\"10\" y=\"40\" width=\"190\" height=\"44\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"105\" y=\"59\" text-anchor=\"middle\" class=\"dg-t\">Verbose discovery</text>\n<text x=\"105\" y=\"75\" text-anchor=\"middle\" class=\"dg-lbl\">Grep, dir listing, reads</text>\n<rect x=\"230\" y=\"40\" width=\"160\" height=\"44\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"310\" y=\"59\" text-anchor=\"middle\" class=\"dg-t\">Explore subagent</text>\n<text x=\"310\" y=\"75\" text-anchor=\"middle\" class=\"dg-lbl\">isolated context</text>\n<rect x=\"420\" y=\"40\" width=\"170\" height=\"44\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"505\" y=\"66\" text-anchor=\"middle\" class=\"dg-t\">Summary</text>\n<rect x=\"20\" y=\"170\" width=\"170\" height=\"44\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"105\" y=\"189\" text-anchor=\"middle\" class=\"dg-t\">Agent finishes</text>\n<text x=\"105\" y=\"205\" text-anchor=\"middle\" class=\"dg-t\">a work unit</text>\n<rect x=\"215\" y=\"170\" width=\"190\" height=\"44\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"310\" y=\"189\" text-anchor=\"middle\" class=\"dg-t\">Export state</text>\n<text x=\"310\" y=\"205\" text-anchor=\"middle\" class=\"dg-lbl\">known location, per unit</text>\n<rect x=\"420\" y=\"170\" width=\"170\" height=\"44\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"505\" y=\"196\" text-anchor=\"middle\" class=\"dg-t\">Manifest</text>\n<rect x=\"560\" y=\"95\" width=\"170\" height=\"50\" rx=\"9\" class=\"dg-em\"/>\n<text x=\"645\" y=\"117\" text-anchor=\"middle\" class=\"dg-t\">Next context</text>\n<text x=\"645\" y=\"133\" text-anchor=\"middle\" class=\"dg-lbl\">coordinator/resume</text>\n<path class=\"dg-arw\" d=\"M200,62 L230,62\" marker-end=\"url(#arw-codebase-exploration-context)\"/>\n<path class=\"dg-arw\" d=\"M390,62 L420,62\" marker-end=\"url(#arw-codebase-exploration-context)\"/>\n<path class=\"dg-hl\" d=\"M590,62 C 612,62 600,80 600,95\" marker-end=\"url(#arwA-codebase-exploration-context)\"/>\n<text x=\"605\" y=\"25\" text-anchor=\"middle\" class=\"dg-lbl hl\">injected into prompt</text>\n<path class=\"dg-arw\" d=\"M190,192 L215,192\" marker-end=\"url(#arw-codebase-exploration-context)\"/>\n<path class=\"dg-arw\" d=\"M405,192 L420,192\" marker-end=\"url(#arw-codebase-exploration-context)\"/>\n<path class=\"dg-arw\" style=\"stroke-dasharray:4 5\" d=\"M590,192 C 612,192 600,160 600,145\" marker-end=\"url(#arw-codebase-exploration-context)\"/>\n<text x=\"605\" y=\"232\" text-anchor=\"middle\" class=\"dg-lbl\">loaded on resume</text>\n</svg>",
+  "questionIds": [
+    "cca2-052",
+    "cca2-053",
+    "cca2-054"
+  ],
+  "dgvi": {
+    "aria": "Đầu ra khám phá dài dòng được cô lập trong một Explore subagent chỉ trả về một bản tóm tắt được chèn vào ngữ cảnh của giai đoạn tiếp theo, trong khi trạng thái xuất từng phần của một agent được gom vào một manifest mà coordinator nạp lại và chèn vào khi resume.",
+    "t": [
+      "Khám phá dài dòng",
+      "Grep, liệt kê dir, đọc file",
+      "Explore subagent",
+      "context cô lập",
+      "Tóm tắt",
+      "Agent hoàn thành",
+      "một work unit",
+      "Xuất trạng thái",
+      "vị trí cố định, theo unit",
+      "Manifest",
+      "Context tiếp",
+      "coordinator/resume",
+      "chèn vào prompt",
+      "nạp khi resume"
+    ]
+  },
+  "coverage": [
+    {
+      "id": "K1",
+      "where": [
+        "mechanism.0",
+        "demo.examples.0"
+      ]
+    },
+    {
+      "id": "K3",
+      "where": [
+        "mechanism.0",
+        "demo.examples.0"
+      ]
+    },
+    {
+      "id": "S1",
+      "where": [
+        "mechanism.0",
+        "demo.examples.0"
+      ]
+    },
+    {
+      "id": "K2",
+      "where": [
+        "mechanism.1",
+        "demo.examples.1",
+        "demo.prompt"
+      ]
+    },
+    {
+      "id": "S2",
+      "where": [
+        "mechanism.1",
+        "demo.examples.1",
+        "demo.prompt"
+      ]
+    },
+    {
+      "id": "S3",
+      "where": [
+        "mechanism.2",
+        "demo.prompt"
+      ]
+    },
+    {
+      "id": "K4",
+      "where": [
+        "mechanism.3",
+        "demo.prompt"
+      ]
+    },
+    {
+      "id": "S4",
+      "where": [
+        "mechanism.3",
+        "demo.prompt"
+      ]
+    },
+    {
+      "id": "S5",
+      "where": [
+        "mechanism.4"
+      ]
+    }
+  ],
+  "refs": [
+    {
+      "t": {
+        "en": "Built-in Explore capabilities",
+        "vi": "Khả năng của Explore"
+      },
+      "u": "https://code.claude.com/docs/en/sub-agents",
+      "doc": "code.claude.com/docs/en/sub-agents.md#L19-L39"
+    },
+    {
+      "t": {
+        "en": "What a subagent receives",
+        "vi": "Ngữ cảnh subagent nhận được"
+      },
+      "u": "https://code.claude.com/docs/en/sub-agents",
+      "doc": "code.claude.com/docs/en/sub-agents.md#L588-L600"
+    },
+    {
+      "t": {
+        "en": "Exploration in large repositories",
+        "vi": "Khảo sát repo lớn"
+      },
+      "u": "https://code.claude.com/docs/en/large-codebases",
+      "doc": "code.claude.com/docs/en/large-codebases.md#L7-L24"
+    },
+    {
+      "t": {
+        "en": "Compaction and focused summaries",
+        "vi": "Nén ngữ cảnh và tóm tắt có trọng tâm"
+      },
+      "u": "https://code.claude.com/docs/en/context-window",
+      "doc": "code.claude.com/docs/en/context-window.md#L93-L119"
+    },
+    {
+      "t": {
+        "en": "Where subagent context lives",
+        "vi": "Ngữ cảnh riêng của subagent"
+      },
+      "u": "https://code.claude.com/docs/en/features-overview",
+      "doc": "code.claude.com/docs/en/features-overview.md#L193-L206"
+    }
+  ]
+}

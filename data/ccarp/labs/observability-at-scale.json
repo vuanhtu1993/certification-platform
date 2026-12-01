@@ -1,0 +1,108 @@
+{
+  "cert": "ccarp",
+  "domain": 3,
+  "task": "3.4",
+  "status": "ready",
+  "slug": "observability-at-scale",
+  "domainLabel": {
+    "en": "Integration",
+    "vi": "Tích hợp"
+  },
+  "objective": {
+    "en": "Observability at scale",
+    "vi": "Giám sát quy mô lớn"
+  },
+  "weight": "19%",
+  "title": {
+    "en": "Choosing a monitoring strategy that scales",
+    "vi": "Chọn chiến lược giám sát mở rộng theo quy mô"
+  },
+  "lead": {
+    "en": "At a few hundred conversations a day, logging everything is easy; at a few million, the same habit either bankrupts your storage budget or buries the ten turns that actually matter — and neither failure shows up on an infrastructure dashboard.",
+    "vi": "Ở vài trăm cuộc hội thoại mỗi ngày, ghi log mọi thứ là chuyện dễ; ở vài triệu, cùng thói quen đó hoặc làm chi phí lưu trữ vượt ngân sách, hoặc chôn vùi đúng mười lượt thực sự quan trọng — và cả hai kiểu thất bại đều không hiện lên trên dashboard hạ tầng."
+  },
+  "guideQuote": "Analyze observability challenges and select monitoring strategies at scale",
+  "mechanism": {
+    "en": [
+      {
+        "h": "Full-fidelity logging doesn't scale",
+        "p": "Logging every prompt, tool call, and response for every turn is fine at low volume, but at millions of conversations a day storage cost rivals compute cost and the useful signal drowns in noise."
+      },
+      {
+        "h": "Sample the routine, keep the exceptional",
+        "p": "Apply statistical sampling to healthy, routine turns, but always capture the full trace for turns that trip a guardrail, return a tool error, or fall outside expected confidence or latency thresholds — tagged with a correlation ID tying a session's turns together."
+      },
+      {
+        "h": "Infrastructure metrics don't see content failures",
+        "p": "Latency, uptime, error rate, and throughput can all stay perfectly healthy while the agent confidently gives a wrong answer — a content-quality failure with no system-health symptom at all."
+      },
+      {
+        "h": "Add application-level quality signals",
+        "p": "Retrieval-relevance scores, groundedness checks against retrieved sources, and a sampled, graded accuracy score on a rolling basis close that gap — with their own alert thresholds, not folded into infrastructure alerting."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Ghi log đầy đủ không mở rộng được theo quy mô",
+        "p": "Ghi log toàn bộ prompt, lời gọi tool, và câu trả lời cho mọi lượt là ổn ở lưu lượng thấp, nhưng ở hàng triệu cuộc hội thoại mỗi ngày, chi phí lưu trữ tăng ngang chi phí compute và tín hiệu hữu ích bị chôn trong nhiễu."
+      },
+      {
+        "h": "Lấy mẫu phần bình thường, giữ nguyên phần bất thường",
+        "p": "Áp dụng lấy mẫu thống kê cho các lượt khoẻ mạnh, bình thường, nhưng luôn ghi log đầy đủ cho những lượt chạm guardrail, tool trả lỗi, hoặc điểm confidence/latency nằm ngoài ngưỡng kỳ vọng — gắn kèm một correlation ID nối các lượt trong cùng phiên lại với nhau."
+      },
+      {
+        "h": "Chỉ số hạ tầng không thấy được lỗi nội dung",
+        "p": "Latency, uptime, tỷ lệ lỗi, và throughput đều có thể vẫn khoẻ mạnh trong khi agent tự tin đưa ra một câu trả lời sai — một lỗi về chất lượng nội dung không có triệu chứng nào ở tầng sức khoẻ hệ thống cả."
+      },
+      {
+        "h": "Bổ sung tín hiệu chất lượng ở tầng ứng dụng",
+        "p": "Điểm liên quan của kết quả truy hồi, kiểm tra groundedness đối chiếu với nguồn đã truy hồi, và một điểm chính xác được chấm trên mẫu lấy định kỳ đóng đúng khoảng trống đó — với ngưỡng cảnh báo riêng, không gộp chung vào cảnh báo hạ tầng."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "4 million conversations a day make full-per-turn logging rival compute cost, while p50/p99 latency, uptime, and error rate all stayed normal through a two-day incident of confidently wrong shipping dates — a content failure invisible to every infrastructure metric.",
+      "vi": "4 triệu cuộc hội thoại/ngày khiến việc ghi log đầy đủ tốn ngang compute, trong khi p50/p99 latency, uptime, tỷ lệ lỗi đều bình thường suốt sự cố mốc giao hàng lỗi thời — một lỗi nội dung vô hình với mọi chỉ số hạ tầng."
+    },
+    "examples": [
+      {
+        "kind": "cost-and-noise",
+        "en": "Logging the full trace of every one of 4 million daily turns makes storage rival compute cost, while on-call engineers can't find the handful of turns that mattered after an incident.",
+        "vi": "Ghi log đầy đủ cho cả 4 triệu lượt mỗi ngày khiến chi phí lưu trữ ngang chi phí compute, trong khi kỹ sư trực ca không tìm ra đúng vài lượt quan trọng sau một sự cố."
+      },
+      {
+        "kind": "blind-spot",
+        "en": "p50/p99 latency, error rate, uptime, and throughput all stayed normal for two days while the agent confidently gave outdated shipping timeframes — a content failure invisible to every infrastructure metric.",
+        "vi": "Latency p50/p99, tỷ lệ lỗi, uptime và throughput đều bình thường suốt hai ngày trong khi agent tự tin đưa ra mốc thời gian giao hàng đã lỗi thời — một lỗi nội dung vô hình với mọi chỉ số hạ tầng."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "A sampling policy for logging at scale",
+        "vi": "Chính sách lấy mẫu log ở quy mô lớn"
+      },
+      "code": "# Sampling policy: cheap by default, full trace when it matters\ndef should_log_full_trace(turn):\n    if turn.tripped_guardrail or turn.tool_error:\n        return True\n    if turn.confidence < THRESHOLD or turn.latency_ms > SLA_MS:\n        return True\n    return random() < SAMPLE_RATE   # e.g. 1% of routine turns"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 740 290\" role=\"img\" aria-label=\"Every turn can be watched two ways: infrastructure golden signals such as latency and uptime can stay green while a content-quality failure passes through hidden, while application-level signals such as retrieval relevance and groundedness catch exactly that kind of failure and fire an alert.\">\n<defs>\n<marker id=\"arw-observability-at-scale\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n</defs>\n<text x=\"370\" y=\"20\" text-anchor=\"middle\" class=\"dg-title\">TWO LAYERS OF OBSERVABILITY</text>\n<rect x=\"290\" y=\"30\" width=\"160\" height=\"44\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"370\" y=\"57\" text-anchor=\"middle\" class=\"dg-t\">Every turn, at scale</text>\n<path class=\"dg-arw\" d=\"M320,74 L140,116\" marker-end=\"url(#arw-observability-at-scale)\"/>\n<path class=\"dg-arw\" d=\"M420,74 L595,116\" marker-end=\"url(#arw-observability-at-scale)\"/>\n<rect x=\"20\" y=\"120\" width=\"240\" height=\"44\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"140\" y=\"147\" text-anchor=\"middle\" class=\"dg-t\">Infra golden signals</text>\n<text x=\"140\" y=\"186\" text-anchor=\"middle\" class=\"dg-lbl\">latency, uptime, error rate</text>\n<rect x=\"460\" y=\"120\" width=\"270\" height=\"44\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"595\" y=\"147\" text-anchor=\"middle\" class=\"dg-t\">App-level quality signals</text>\n<text x=\"595\" y=\"186\" text-anchor=\"middle\" class=\"dg-lbl\">relevance, groundedness, accuracy</text>\n<path class=\"dg-arw\" d=\"M250,164 L250,206\" marker-end=\"url(#arw-observability-at-scale)\"/>\n<path class=\"dg-arw\" d=\"M468,164 L468,206\" marker-end=\"url(#arw-observability-at-scale)\"/>\n<rect x=\"20\" y=\"210\" width=\"240\" height=\"44\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"140\" y=\"237\" text-anchor=\"middle\" class=\"dg-t\">Stays green</text>\n<text x=\"140\" y=\"276\" text-anchor=\"middle\" class=\"dg-lbl\">content failure hidden</text>\n<rect x=\"460\" y=\"210\" width=\"270\" height=\"44\" rx=\"9\" class=\"dg-em\"/>\n<text x=\"595\" y=\"237\" text-anchor=\"middle\" class=\"dg-t\">Alert fires</text>\n<text x=\"595\" y=\"276\" text-anchor=\"middle\" class=\"dg-lbl\">content failure caught</text>\n</svg>",
+  "questionIds": [
+    "ccarp-058",
+    "ccarp-061"
+  ],
+  "dgvi": {
+    "aria": "Mỗi lượt có thể được theo dõi theo hai cách: các golden signal hạ tầng như độ trễ và uptime có thể vẫn xanh trong khi một lỗi chất lượng nội dung trôi qua mà không bị phát hiện, trong khi các tín hiệu cấp ứng dụng như độ liên quan retrieval và tính có căn cứ bắt đúng loại lỗi đó và kích hoạt cảnh báo.",
+    "t": [
+      "HAI TẦNG CỦA OBSERVABILITY",
+      "Mọi lượt, ở quy mô lớn",
+      "Golden signal hạ tầng",
+      "latency, uptime, error rate",
+      "Tín hiệu chất lượng ứng dụng",
+      "relevance, groundedness, accuracy",
+      "Vẫn xanh",
+      "lỗi nội dung bị ẩn",
+      "Cảnh báo bật",
+      "lỗi nội dung bị bắt"
+    ]
+  }
+}

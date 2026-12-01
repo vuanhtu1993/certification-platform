@@ -1,0 +1,120 @@
+{
+  "cert": "tfa",
+  "domain": 5,
+  "task": "5.1",
+  "code": "5a",
+  "status": "ready",
+  "slug": "tf-module-sources",
+  "domainLabel": {
+    "en": "Terraform modules",
+    "vi": "Module Terraform"
+  },
+  "objective": {
+    "en": "Explain how Terraform sources modules",
+    "vi": "Giải thích cách Terraform lấy module từ đâu (sourcing)"
+  },
+  "title": {
+    "en": "Where a module's code comes from",
+    "vi": "Code của một module đến từ đâu"
+  },
+  "lead": {
+    "en": "The `source` argument of a `module` block tells Terraform where to fetch the module: a local folder, a registry, a Git repository or another remote place, and `terraform init` downloads it.",
+    "vi": "Đối số `source` của `module` block cho Terraform biết lấy module ở đâu: một thư mục cục bộ, một registry, một kho Git hay nơi từ xa khác, và `terraform init` sẽ tải nó về."
+  },
+  "guideQuote": "Explain how Terraform sources modules",
+  "mechanism": {
+    "en": [
+      {
+        "h": "The same building block, kept in different places",
+        "p": "A module is a folder of `.tf` files that you want to reuse instead of copying. Where that folder lives depends on who shares it: next to your root configuration, in a registry that a whole company uses, or in a Git repository. The `module` block does not care which; it names the place in its `source` argument and Terraform fetches the code from there."
+      },
+      {
+        "h": "The prefix tells Terraform which kind of place it is",
+        "p": "A local path starts with `./` or `../`. A registry address has three parts, `<NAMESPACE>/<NAME>/<PROVIDER>`, and a private registry adds its hostname in front, such as `app.terraform.io/example_corp/vpc/aws`. A Git repository is written as `git::https://example.com/vpc.git`. Terraform can also read GitHub, Bitbucket, HTTP URLs and S3 or GCS buckets. `terraform init` fetches every module block; run it again after you add a module or change a `source`."
+      },
+      {
+        "h": "Details the exam likes",
+        "p": "For Git sources, `?ref=` selects a branch, tag or commit, and without it Terraform uses the default branch. A `//` marks a subdirectory inside the package, with query parameters after it, as in `git::https://example.com/vpc.git//modules/subnets?ref=v1.2.0`. In Terraform 1.12 the `source` must be a literal string: no variables, no expressions. The `version` argument is for registry modules only; the next lesson covers it."
+      },
+      {
+        "h": "Easy to mix up",
+        "p": "`modules/network` without `./` is not a local path, and `hashicorp/modules/network` looks like a registry address because it has three parts. A private registry address is the public one with a hostname added. A `source` that points to a Git repository is not pinned until you add `?ref=`, so a fresh `init` follows the default branch."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Cùng một khối xây dựng, cất ở nhiều nơi khác nhau",
+        "p": "Module là một thư mục các file `.tf` mà bạn muốn dùng lại thay vì chép. Thư mục đó nằm ở đâu tùy vào ai dùng chung: cạnh cấu hình gốc, trong một registry cả công ty dùng, hoặc trong một kho Git. `module` block không quan tâm điều đó; nó chỉ gọi tên nơi lấy trong đối số `source` và Terraform tải code từ đó về."
+      },
+      {
+        "h": "Tiền tố cho Terraform biết đó là loại nơi nào",
+        "p": "Đường dẫn cục bộ bắt đầu bằng `./` hoặc `../`. Địa chỉ registry có ba phần, `<NAMESPACE>/<NAME>/<PROVIDER>`, còn private registry thêm hostname ở đầu, như `app.terraform.io/example_corp/vpc/aws`. Kho Git viết dạng `git::https://example.com/vpc.git`. Terraform còn đọc được GitHub, Bitbucket, URL HTTP và bucket S3 hay GCS. `terraform init` tải mọi module block; hãy chạy lại sau khi thêm module hoặc đổi `source`."
+      },
+      {
+        "h": "Những chi tiết đề hay hỏi",
+        "p": "Với nguồn Git, `?ref=` chọn nhánh, tag hoặc commit, và nếu không có thì Terraform dùng nhánh mặc định. Dấu `//` đánh dấu một thư mục con trong gói, tham số truy vấn đặt sau nó, như `git::https://example.com/vpc.git//modules/subnets?ref=v1.2.0`. Trong Terraform 1.12, `source` phải là chuỗi cố định: không biến, không biểu thức. Đối số `version` chỉ dành cho module trên registry; bài sau sẽ nói về nó."
+      },
+      {
+        "h": "Chỗ dễ nhầm",
+        "p": "`modules/network` không có `./` thì không phải đường dẫn cục bộ, và `hashicorp/modules/network` trông như địa chỉ registry vì có ba phần. Địa chỉ private registry chính là địa chỉ công khai cộng thêm hostname. Một `source` trỏ tới kho Git chưa được ghim cho đến khi bạn thêm `?ref=`, nên một lần `init` mới sẽ theo nhánh mặc định."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "A source is only an address: the prefix decides which kind of place Terraform looks in, so a missing `./` changes the meaning.",
+      "vi": "Source chỉ là một địa chỉ: tiền tố quyết định Terraform tìm ở loại nơi nào, nên thiếu `./` là đổi nghĩa."
+    },
+    "examples": [
+      {
+        "kind": "missing-prefix",
+        "en": "Write `source = \"modules/network\"` for a folder in your project and run `terraform init`. → Terraform does not accept it as a local path, so init reports an error instead of installing the module.",
+        "vi": "Viết `source = \"modules/network\"` cho một thư mục trong dự án rồi chạy `terraform init`. → Terraform không nhận đó là đường dẫn cục bộ, nên init báo lỗi thay vì cài module."
+      },
+      {
+        "kind": "local-prefix",
+        "en": "Write `source = \"./modules/network\"` and run `terraform init`. → Terraform treats it as a local folder and installs the module call.",
+        "vi": "Viết `source = \"./modules/network\"` rồi chạy `terraform init`. → Terraform coi đó là thư mục cục bộ và cài lời gọi module."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Four kinds of source in one configuration",
+        "vi": "Bốn loại source trong một cấu hình"
+      },
+      "code": "# local folder: must start with ./ or ../\nmodule \"network\" {\n  source = \"./modules/network\"\n}\n\n# public registry: NAMESPACE/NAME/PROVIDER, plus a version\nmodule \"vpc\" {\n  source  = \"terraform-aws-modules/vpc/aws\"\n  version = \"~> 6.0\"\n}\n\n# private registry: HOSTNAME/NAMESPACE/NAME/PROVIDER\nmodule \"vpc_corp\" {\n  source  = \"app.terraform.io/example_corp/vpc/aws\"\n  version = \"~> 1.0\"\n}\n\n# Git: ?ref= picks a branch, tag or commit; // picks a subdirectory\nmodule \"subnets\" {\n  source = \"git::https://example.com/vpc.git//modules/subnets?ref=v1.2.0\"\n}\n\n# source must be a literal string: source = var.path is rejected.\n# After adding a module or changing a source, run:\n#   terraform init"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 860 272\" role=\"img\" aria-label=\"A module block names its source as a literal string. The prefix of the source decides where Terraform fetches the code: a local folder, a registry, a Git repository, or another remote place such as an HTTP URL, an S3 bucket or a GCS bucket. Terraform init then downloads and installs the module.\"><defs><marker id=\"arw-tf-module-sources\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker></defs><text x=\"430\" y=\"24\" text-anchor=\"middle\" class=\"dg-title\">THE SOURCE DECIDES WHERE THE CODE COMES FROM</text><rect x=\"20\" y=\"100\" width=\"190\" height=\"60\" rx=\"9\" class=\"dg-em\"/><text x=\"115\" y=\"124\" text-anchor=\"middle\" class=\"dg-t\">module block</text><text x=\"115\" y=\"141\" text-anchor=\"middle\" class=\"dg-t\">source = literal string</text><rect x=\"300\" y=\"44\" width=\"270\" height=\"44\" rx=\"9\" class=\"dg-node\"/><text x=\"435\" y=\"63\" text-anchor=\"middle\" class=\"dg-t\">Local folder</text><text x=\"435\" y=\"79\" text-anchor=\"middle\" class=\"dg-t\">starts with ./ or ../</text><rect x=\"300\" y=\"100\" width=\"270\" height=\"44\" rx=\"9\" class=\"dg-node\"/><text x=\"435\" y=\"119\" text-anchor=\"middle\" class=\"dg-t\">Registry, public or private</text><text x=\"435\" y=\"135\" text-anchor=\"middle\" class=\"dg-t\">NAMESPACE/NAME/PROVIDER</text><rect x=\"300\" y=\"156\" width=\"270\" height=\"44\" rx=\"9\" class=\"dg-node\"/><text x=\"435\" y=\"175\" text-anchor=\"middle\" class=\"dg-t\">Git repository</text><text x=\"435\" y=\"191\" text-anchor=\"middle\" class=\"dg-t\">git::https://...?ref=TAG</text><rect x=\"300\" y=\"212\" width=\"270\" height=\"44\" rx=\"9\" class=\"dg-node\"/><text x=\"435\" y=\"231\" text-anchor=\"middle\" class=\"dg-t\">Other remote places</text><text x=\"435\" y=\"247\" text-anchor=\"middle\" class=\"dg-t\">HTTP URL, S3 bucket, GCS bucket</text><rect x=\"650\" y=\"120\" width=\"190\" height=\"60\" rx=\"9\" class=\"dg-node\"/><text x=\"745\" y=\"144\" text-anchor=\"middle\" class=\"dg-t\">terraform init</text><text x=\"745\" y=\"161\" text-anchor=\"middle\" class=\"dg-t\">downloads and installs</text><path class=\"dg-arw\" marker-end=\"url(#arw-tf-module-sources)\" d=\"M210,125 L298,66\"/><path class=\"dg-arw\" marker-end=\"url(#arw-tf-module-sources)\" d=\"M210,130 L298,122\"/><path class=\"dg-arw\" marker-end=\"url(#arw-tf-module-sources)\" d=\"M210,135 L298,178\"/><path class=\"dg-arw\" marker-end=\"url(#arw-tf-module-sources)\" d=\"M210,150 L298,234\"/><path class=\"dg-arw\" marker-end=\"url(#arw-tf-module-sources)\" d=\"M570,66 L648,135\"/><path class=\"dg-arw\" marker-end=\"url(#arw-tf-module-sources)\" d=\"M570,122 L648,143\"/><path class=\"dg-arw\" marker-end=\"url(#arw-tf-module-sources)\" d=\"M570,178 L648,157\"/><path class=\"dg-arw\" marker-end=\"url(#arw-tf-module-sources)\" d=\"M570,234 L648,166\"/></svg>",
+  "dgvi": {
+    "aria": "Một module block ghi source dưới dạng chuỗi cố định. Tiền tố của source quyết định Terraform tải code từ đâu: thư mục cục bộ, registry, kho Git, hoặc nơi từ xa khác như URL HTTP, bucket S3 hay bucket GCS. Sau đó terraform init tải về và cài module.",
+    "t": [
+      "SOURCE QUYẾT ĐỊNH CODE ĐẾN TỪ ĐÂU",
+      "module block",
+      "source = chuỗi cố định",
+      "Thư mục cục bộ",
+      "bắt đầu bằng ./ hoặc ../",
+      "Registry, công khai hoặc riêng",
+      "NAMESPACE/NAME/PROVIDER",
+      "Kho Git",
+      "git::https://...?ref=TAG",
+      "Nơi từ xa khác",
+      "URL HTTP, bucket S3, bucket GCS",
+      "terraform init",
+      "tải về và cài đặt"
+    ]
+  },
+  "handsonNone": {
+    "kind": "planned",
+    "reason": {
+      "en": "A lab is planned that calls one small module from a local folder and from a Git source, then reads what terraform init records for each call. No date is set.",
+      "vi": "Sẽ có một lab gọi một module nhỏ từ thư mục cục bộ và từ nguồn Git, rồi đọc xem terraform init ghi lại gì cho từng lời gọi. Chưa có ngày."
+    }
+  },
+  "questionIds": [
+    "tfa-091",
+    "tfa-092",
+    "tfa-093",
+    "tfa-094"
+  ]
+}

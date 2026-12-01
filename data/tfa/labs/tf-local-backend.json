@@ -1,0 +1,116 @@
+{
+  "cert": "tfa",
+  "domain": 6,
+  "task": "6.1",
+  "code": "6a",
+  "status": "ready",
+  "slug": "tf-local-backend",
+  "domainLabel": {
+    "en": "Terraform state management",
+    "vi": "Quản lý state"
+  },
+  "objective": {
+    "en": "Describe the local backend",
+    "vi": "Mô tả backend local"
+  },
+  "title": {
+    "en": "Where Terraform keeps state when you configure nothing",
+    "vi": "Terraform lưu state ở đâu khi bạn không cấu hình gì"
+  },
+  "lead": {
+    "en": "A backend decides where state is stored. With no backend block, Terraform uses the local backend and writes a file called `terraform.tfstate` on your own machine, which is simple but not shared with anyone.",
+    "vi": "Backend quyết định nơi lưu state. Không có backend block thì Terraform dùng backend local và ghi một file tên `terraform.tfstate` ngay trên máy bạn, đơn giản nhưng không chia sẻ cho ai."
+  },
+  "guideQuote": "Describe the local backend",
+  "mechanism": {
+    "en": [
+      {
+        "h": "State has to be kept somewhere",
+        "p": "Terraform must remember which real object belongs to which address in your code, so it records that in the state. A backend is the part that decides where the state is stored and how operations such as `plan` and `apply` run. If you configure nothing, Terraform still needs an answer, so it uses a default."
+      },
+      {
+        "h": "The default is the local backend",
+        "p": "The local backend stores state as a file on disk. Unless you say otherwise, the file is `terraform.tfstate` in the root module, the directory where you run Terraform. A `backend \"local\"` block is optional: you write one only to change its arguments. `path` moves the state file, and `workspace_dir` sets the directory for workspaces other than the default one."
+      },
+      {
+        "h": "What the exam asks about it",
+        "p": "The key facts: no backend block means local; the file name is `terraform.tfstate` by default; `path` changes it. The state is plain text and may contain secret values from your configuration, so keep it out of Git. Locking uses system calls on your own machine, so it cannot coordinate with a teammate who runs Terraform on another computer."
+      },
+      {
+        "h": "Easy to mix up",
+        "p": "Local state is fine for learning or one person, but a team ends up with one state file per laptop, and each person's Terraform does not know what the others created. That is why teams move to a remote backend. Do not confuse the state file with `.terraform/terraform.tfstate`, which only caches backend settings. And `data \"terraform_remote_state\"` is a data source that reads another configuration's root outputs: it takes backend-style arguments but does not change where your own state is stored."
+      }
+    ],
+    "vi": [
+      {
+        "h": "State phải được cất ở đâu đó",
+        "p": "Terraform cần nhớ object thật nào ứng với địa chỉ nào trong code của bạn, nên nó ghi điều đó vào state. Backend là phần quyết định state được lưu ở đâu và các thao tác như `plan`, `apply` chạy thế nào. Nếu bạn không cấu hình gì, Terraform vẫn cần một câu trả lời, nên nó dùng mặc định."
+      },
+      {
+        "h": "Mặc định là backend local",
+        "p": "Backend local lưu state thành một file trên đĩa. Nếu bạn không nói gì khác, file đó là `terraform.tfstate` trong root module, tức thư mục bạn chạy Terraform. `backend \"local\"` block là tùy chọn: bạn chỉ viết khi muốn đổi các đối số của nó. `path` dời file state đi nơi khác, còn `workspace_dir` đặt thư mục cho các workspace không phải bản mặc định."
+      },
+      {
+        "h": "Đề hay hỏi gì về nó",
+        "p": "Các ý chính: không có backend block nghĩa là local; tên file mặc định là `terraform.tfstate`; `path` đổi nó. State là văn bản thường và có thể chứa giá trị bí mật từ cấu hình, nên đừng đưa lên Git. Việc khóa dùng lệnh hệ thống trên chính máy bạn, nên không phối hợp được với đồng nghiệp chạy Terraform ở máy khác."
+      },
+      {
+        "h": "Chỗ dễ nhầm",
+        "p": "State local ổn khi học hoặc làm một mình, nhưng một đội sẽ có mỗi laptop một file state, và Terraform của mỗi người không biết những người khác đã tạo gì. Vì vậy các đội chuyển sang remote backend. Đừng nhầm file state với `.terraform/terraform.tfstate`, nơi chỉ lưu bộ nhớ đệm thiết lập backend. Còn `data \"terraform_remote_state\"` là một data source đọc output cấp root của cấu hình khác: nó nhận đối số giống backend nhưng không đổi nơi lưu state của chính bạn."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "Two laptops that both use the local backend each build their own picture of the infrastructure; one shared backend gives them a single picture.",
+      "vi": "Hai laptop cùng dùng backend local thì mỗi máy dựng một bức tranh riêng về hạ tầng; một backend dùng chung cho họ một bức tranh duy nhất."
+    },
+    "examples": [
+      {
+        "kind": "local-two-laptops",
+        "en": "Two engineers run `terraform apply` on the same configuration, each with the default local backend. → Each laptop has its own `terraform.tfstate`, so each Terraform is unaware of what the other created and may try to create it again.",
+        "vi": "Hai kỹ sư chạy `terraform apply` trên cùng một cấu hình, mỗi người dùng backend local mặc định. → Mỗi laptop có `terraform.tfstate` riêng, nên Terraform của mỗi người không biết người kia đã tạo gì và có thể cố tạo lại."
+      },
+      {
+        "kind": "shared-backend",
+        "en": "Both engineers point the configuration at one remote backend, such as an S3 bucket. → They read and write the same state, so a plan on either machine sees what the other applied.",
+        "vi": "Cả hai trỏ cấu hình vào cùng một remote backend, như một bucket S3. → Họ đọc và ghi cùng một state, nên plan trên máy nào cũng thấy những gì người kia đã apply."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "The default, the explicit form, and a data source that is not a backend",
+        "vi": "Mặc định, dạng viết rõ, và một data source không phải backend"
+      },
+      "code": "# Nothing configured: Terraform uses the local backend and writes ./terraform.tfstate\n\n# The same backend written out, with the state file moved:\nterraform {\n  backend \"local\" {\n    path = \"state/demo.tfstate\"\n  }\n}\n\n# A DATA SOURCE (not a backend block): read the root outputs of another\n# configuration's local state. Your own state stays where it is.\ndata \"terraform_remote_state\" \"network\" {\n  backend = \"local\"\n\n  config = {\n    path = \"${path.module}/../network/terraform.tfstate\"\n  }\n}\n# use it as: data.terraform_remote_state.network.outputs.vpc_id"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 860 240\" role=\"img\" aria-label=\"Laptop A runs terraform apply and writes its own terraform.tfstate file in its working directory. Laptop B also runs terraform apply and writes a separate state file that does not know about A. Both applies create objects in the same real infrastructure.\"><defs><marker id=\"arw-tf-local-backend\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker></defs><text x=\"430\" y=\"24\" text-anchor=\"middle\" class=\"dg-title\">LOCAL BACKEND: ONE STATE FILE PER MACHINE</text><rect x=\"20\" y=\"70\" width=\"200\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"120\" y=\"93\" text-anchor=\"middle\" class=\"dg-t\">Laptop A</text><text x=\"120\" y=\"110\" text-anchor=\"middle\" class=\"dg-t\">runs terraform apply</text><rect x=\"330\" y=\"70\" width=\"200\" height=\"56\" rx=\"9\" class=\"dg-em\"/><text x=\"430\" y=\"93\" text-anchor=\"middle\" class=\"dg-t\">terraform.tfstate</text><text x=\"430\" y=\"110\" text-anchor=\"middle\" class=\"dg-t\">in the working directory</text><rect x=\"640\" y=\"70\" width=\"200\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"740\" y=\"93\" text-anchor=\"middle\" class=\"dg-t\">Real infrastructure</text><text x=\"740\" y=\"110\" text-anchor=\"middle\" class=\"dg-t\">created by apply</text><rect x=\"20\" y=\"170\" width=\"200\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"120\" y=\"193\" text-anchor=\"middle\" class=\"dg-t\">Laptop B</text><text x=\"120\" y=\"210\" text-anchor=\"middle\" class=\"dg-t\">runs terraform apply</text><rect x=\"330\" y=\"170\" width=\"200\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"430\" y=\"193\" text-anchor=\"middle\" class=\"dg-t\">Its own state file</text><text x=\"430\" y=\"210\" text-anchor=\"middle\" class=\"dg-t\">does not know about A</text><path class=\"dg-arw\" d=\"M220,98 L328,98\" marker-end=\"url(#arw-tf-local-backend)\"/><path class=\"dg-arw\" d=\"M530,98 L638,98\" marker-end=\"url(#arw-tf-local-backend)\"/><path class=\"dg-arw\" d=\"M220,198 L328,198\" marker-end=\"url(#arw-tf-local-backend)\"/><path class=\"dg-arw\" d=\"M530,198 L640,128\" marker-end=\"url(#arw-tf-local-backend)\"/></svg>",
+  "dgvi": {
+    "aria": "Laptop A chạy terraform apply và ghi file terraform.tfstate riêng trong thư mục làm việc của nó. Laptop B cũng chạy terraform apply và ghi một file state tách biệt, không biết gì về A. Cả hai lần apply cùng tạo object trong một hạ tầng thật.",
+    "t": [
+      "BACKEND LOCAL: MỖI MÁY MỘT FILE STATE",
+      "Laptop A",
+      "chạy terraform apply",
+      "terraform.tfstate",
+      "trong thư mục làm việc",
+      "Hạ tầng thật",
+      "do apply tạo ra",
+      "Laptop B",
+      "chạy terraform apply",
+      "File state riêng",
+      "không biết gì về A"
+    ]
+  },
+  "handson": "ans-03",
+  "handsonNote": {
+    "en": "Open `main.tf` in the lab. Its first block is `data \"terraform_remote_state\" \"network\"` with `backend = \"local\"` and a `path` to the `terraform.tfstate` of lab 2, which is why lab 2 must still be running. This is a data source, not a backend block: it only reads lab 2's root outputs, such as `app_vpc_id`, and the lab's own state stays in the default local backend (`terraform.tf` has no backend block). After the apply step, look for `terraform.tfstate` in the lab folder.",
+    "vi": "Mở `main.tf` trong lab. Block đầu tiên là `data \"terraform_remote_state\" \"network\"` với `backend = \"local\"` và `path` trỏ tới `terraform.tfstate` của lab 2, nên lab 2 phải còn đang chạy. Đây là data source chứ không phải backend block: nó chỉ đọc các output cấp root của lab 2, như `app_vpc_id`, còn state của chính lab này vẫn nằm trong backend local mặc định (`terraform.tf` không có backend block). Sau bước apply, hãy tìm `terraform.tfstate` trong thư mục lab."
+  },
+  "questionIds": [
+    "tfa-107",
+    "tfa-108",
+    "tfa-109",
+    "tfa-110"
+  ]
+}

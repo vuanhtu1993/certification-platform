@@ -1,0 +1,113 @@
+{
+  "cert": "tfa",
+  "domain": 3,
+  "task": "3.1",
+  "code": "3a",
+  "status": "ready",
+  "slug": "tf-core-workflow",
+  "domainLabel": {
+    "en": "Core Terraform workflow",
+    "vi": "Quy trình làm việc cốt lõi"
+  },
+  "objective": {
+    "en": "Describe the Terraform workflow",
+    "vi": "Mô tả quy trình làm việc của Terraform"
+  },
+  "title": {
+    "en": "Write, plan, apply: the loop behind every change",
+    "vi": "Viết, plan, apply: vòng lặp đứng sau mọi thay đổi"
+  },
+  "lead": {
+    "en": "Terraform has one loop for every change to infrastructure: write the configuration, plan to see what would happen, and apply once you approve. Teams add version control and pull requests around the same three stages.",
+    "vi": "Terraform có một vòng lặp cho mọi thay đổi hạ tầng: viết cấu hình, plan để xem điều sẽ xảy ra, rồi apply khi bạn đã duyệt. Các nhóm thêm version control và pull request xung quanh chính ba giai đoạn đó."
+  },
+  "guideQuote": "Describe the Terraform workflow",
+  "mechanism": {
+    "en": [
+      {
+        "h": "Infrastructure changes all the time",
+        "p": "Servers get resized, buckets get added, rules get tightened. Changing real infrastructure by hand is hard to review and hard to repeat. Terraform answers with one loop that you run for every change, whether you work alone or in a large team."
+      },
+      {
+        "h": "The three stages",
+        "p": "Write: you author the configuration in files, ideally kept in a version control repository, and run `terraform init` to set up the providers. You can run plans while you edit to catch mistakes early. Plan: you review the proposed changes before anything is touched. Apply: after a final check you approve, and Terraform provisions the infrastructure. Then the loop starts again for the next change."
+      },
+      {
+        "h": "How a team uses it",
+        "p": "Each person works on a branch of the repository. The pull request is the main review point: a speculative plan, one that only describes the effect of a change, is attached so reviewers can judge it. After the merge, the team reviews the final plan, because it can differ from the earlier one through merge order or manual changes. HCP Terraform can store variables and state centrally and run these plans automatically."
+      },
+      {
+        "h": "Easy to mix up",
+        "p": "`init`, `validate` and `fmt` help along the way, but the official core workflow names three stages: write, plan, apply. The loop is not a one-time setup; it repeats for every change. And apply does not roll back: if it fails halfway, the state records what was already done, and you fix the error and apply again."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Hạ tầng thay đổi liên tục",
+        "p": "Máy chủ được đổi cỡ, bucket được thêm, quy tắc được siết chặt. Sửa hạ tầng thật bằng tay thì khó review và khó lặp lại. Terraform trả lời bằng một vòng lặp bạn chạy cho mọi thay đổi, dù bạn làm một mình hay trong một nhóm lớn."
+      },
+      {
+        "h": "Ba giai đoạn",
+        "p": "Write (viết): bạn soạn cấu hình trong các file, tốt nhất lưu trong repo version control, và chạy `terraform init` để thiết lập provider. Bạn có thể chạy plan trong lúc sửa để bắt lỗi sớm. Plan: bạn xem xét các thay đổi đề xuất trước khi có gì bị đụng tới. Apply: sau một lần kiểm tra cuối bạn duyệt, và Terraform tạo hạ tầng. Rồi vòng lặp bắt đầu lại cho thay đổi tiếp theo."
+      },
+      {
+        "h": "Nhóm dùng nó thế nào",
+        "p": "Mỗi người làm trên một nhánh của repo. Pull request là điểm review chính: người ta đính kèm một speculative plan, tức plan chỉ mô tả tác động của thay đổi, để người review đánh giá. Sau khi gộp, nhóm xem lại plan cuối cùng, vì nó có thể khác plan trước do thứ tự gộp hoặc thay đổi bằng tay. HCP Terraform có thể lưu biến và state tập trung và chạy các plan này tự động."
+      },
+      {
+        "h": "Chỗ dễ nhầm",
+        "p": "`init`, `validate` và `fmt` hỗ trợ trên đường đi, nhưng quy trình cốt lõi chính thức nêu ba giai đoạn: write, plan, apply. Vòng lặp không phải thiết lập một lần; nó lặp lại cho mỗi thay đổi. Và apply không hoàn tác: nếu lỗi giữa chừng, state ghi lại những gì đã làm, bạn sửa lỗi rồi apply lại."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "Editing the real infrastructure by hand leaves no review and drifts from the code; going through the loop gives every change a plan, a reviewer and a record.",
+      "vi": "Sửa hạ tầng thật bằng tay thì không có review và lệch khỏi code; đi qua vòng lặp thì mỗi thay đổi có plan, có người review và có bản ghi."
+    },
+    "examples": [
+      {
+        "kind": "console-edit",
+        "en": "Change a setting by hand in the cloud console. → Nobody reviews it, the code no longer matches the real object, and the next plan proposes to change it back.",
+        "vi": "Đổi một thiết lập bằng tay trong console của cloud. → Không ai review, code không còn khớp với object thật, và plan lần sau đề xuất đổi nó về lại."
+      },
+      {
+        "kind": "the-loop",
+        "en": "Edit the code on a branch, attach the plan to a pull request, merge, review the final plan, then apply. → The change is reviewed, recorded in version control, and applied exactly as planned.",
+        "vi": "Sửa code trên một nhánh, đính kèm plan vào pull request, gộp, xem lại plan cuối cùng, rồi apply. → Thay đổi được review, ghi trong version control và được apply đúng như đã plan."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "One pass through the loop",
+        "vi": "Một lượt đi qua vòng lặp"
+      },
+      "code": "# 1. Write: edit the .tf files on a branch, then prepare and check them\nterraform init\nterraform fmt\nterraform validate\n\n# 2. Plan: preview the change (nothing is changed yet)\nterraform plan\n\n# 3. Apply: read the plan again, then type yes to approve\nterraform apply"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 860 210\" role=\"img\" aria-label=\"The core Terraform workflow is a loop of three stages: write the configuration, plan to review the proposed changes, and apply to provision the infrastructure. After apply the loop repeats for the next change.\"><defs><marker id=\"arw-tf-core-workflow\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker></defs><text x=\"430\" y=\"24\" text-anchor=\"middle\" class=\"dg-title\">THE CORE WORKFLOW</text><rect x=\"20\" y=\"60\" width=\"240\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"140\" y=\"83\" text-anchor=\"middle\" class=\"dg-t\">1. Write</text><text x=\"140\" y=\"100\" text-anchor=\"middle\" class=\"dg-t\">config kept in version control</text><rect x=\"310\" y=\"60\" width=\"240\" height=\"56\" rx=\"9\" class=\"dg-em\"/><text x=\"430\" y=\"83\" text-anchor=\"middle\" class=\"dg-t\">2. Plan</text><text x=\"430\" y=\"100\" text-anchor=\"middle\" class=\"dg-t\">review the proposed changes</text><rect x=\"600\" y=\"60\" width=\"240\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"720\" y=\"83\" text-anchor=\"middle\" class=\"dg-t\">3. Apply</text><text x=\"720\" y=\"100\" text-anchor=\"middle\" class=\"dg-t\">provision after approval</text><path class=\"dg-arw\" d=\"M260,88 L308,88\" marker-end=\"url(#arw-tf-core-workflow)\"/><path class=\"dg-arw\" d=\"M550,88 L598,88\" marker-end=\"url(#arw-tf-core-workflow)\"/><path class=\"dg-arw\" d=\"M720,116 L720,176 L140,176 L140,118\" marker-end=\"url(#arw-tf-core-workflow)\"/><text x=\"430\" y=\"168\" text-anchor=\"middle\" class=\"dg-lbl\">repeat for every change</text></svg>",
+  "dgvi": {
+    "aria": "Quy trình cốt lõi của Terraform là một vòng lặp ba giai đoạn: viết cấu hình, plan để xem các thay đổi đề xuất, và apply để tạo hạ tầng. Sau apply, vòng lặp lặp lại cho thay đổi tiếp theo.",
+    "t": [
+      "QUY TRÌNH CỐT LÕI",
+      "1. Viết",
+      "code lưu trong version control",
+      "2. Plan",
+      "xem các thay đổi đề xuất",
+      "3. Apply",
+      "tạo hạ tầng sau khi được duyệt",
+      "lặp lại cho mỗi thay đổi"
+    ]
+  },
+  "handson": "ans-01",
+  "handsonNote": {
+    "en": "The lab walks through the whole loop on real code: reading the files is the write stage, steps 2 to 4 run `init`, `plan` and `apply`, and the Teardown ends with `terraform destroy`. Notice that step 4 applies the saved `tfplan` file, so what you reviewed in step 3 is exactly what gets created.",
+    "vi": "Lab đi qua cả vòng lặp trên code thật: đọc các file là giai đoạn write, bước 2 đến 4 chạy `init`, `plan` và `apply`, và phần Teardown kết thúc bằng `terraform destroy`. Để ý bước 4 apply file `tfplan` đã lưu, nên thứ bạn xem ở bước 3 chính là thứ được tạo ra."
+  },
+  "questionIds": [
+    "tfa-029",
+    "tfa-030",
+    "tfa-031",
+    "tfa-032"
+  ]
+}

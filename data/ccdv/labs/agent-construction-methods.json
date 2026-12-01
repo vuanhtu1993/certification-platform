@@ -1,0 +1,117 @@
+{
+  "cert": "ccdv",
+  "domain": 1,
+  "task": "1.2",
+  "status": "ready",
+  "slug": "agent-construction-methods",
+  "domainLabel": {
+    "en": "Agents and Workflows",
+    "vi": "Agent và workflow"
+  },
+  "objective": {
+    "en": "Agent Construction with Claude",
+    "vi": "Xây agent với Claude"
+  },
+  "weight": "5.3%",
+  "title": {
+    "en": "Constructing Claude agents",
+    "vi": "Xây dựng agent Claude"
+  },
+  "lead": {
+    "en": "Task 1.1 tells you whether to build a workflow or an agent; this task is about the concrete tools for building that agent — write the loop yourself or reuse the Agent SDK, run it on your infrastructure or Anthropic's, and bolt on hooks wherever a rule can't be left to chance.",
+    "vi": "Task 1.1 giúp bạn quyết định xây workflow hay agent; task này nói về công cụ cụ thể để dựng agent đó — tự viết vòng lặp hay dùng lại Agent SDK, chạy trên hạ tầng của bạn hay của Anthropic, và gắn thêm hook ở bất cứ đâu một luật không được phép may rủi."
+  },
+  "guideQuote": "Methods, tools, and platforms for constructing Claude agents, including the Claude Agent SDK, custom agent loops and harnesses, managed agent deployment models (self-hosted vs. Anthropic-hosted), and hooks for deterministic actions.",
+  "mechanism": {
+    "en": [
+      {
+        "h": "Two ways to write the loop",
+        "p": "Building a Claude agent means running some version of the tool-use loop, but you can write that loop two ways. A custom agent loop calls the Messages API directly: you read stop_reason, execute tools yourself, and append tool_result blocks by hand, with full control over every detail. The Claude Agent SDK instead gives you that loop, tool orchestration, permission handling, and context management as ready-made infrastructure, so you build on top of it instead of reimplementing it."
+      },
+      {
+        "h": "Who runs it: self-hosted vs Anthropic-hosted",
+        "p": "Once the loop exists, something has to run it and execute its tools somewhere. In a self-hosted deployment, you own and operate the agent loop and its execution environment on your own infrastructure. In an Anthropic-hosted (managed) deployment, Anthropic runs the loop and provides a managed sandbox instead — your application just submits a task and reads back the result."
+      },
+      {
+        "h": "Hooks: certainty instead of a suggestion",
+        "p": "A prompt instruction like 'never run destructive commands' is still just a suggestion Claude might follow — its failure rate is never exactly zero. A hook is your own code that runs at a fixed point in the agent's lifecycle, such as right before a tool executes, and it can allow, modify, or block the action outright, independent of whatever the model itself decided."
+      },
+      {
+        "h": "Picking a method for the job at hand",
+        "p": "These choices are not mutually exclusive: a self-hosted deployment can run either a custom loop or the Agent SDK, and hooks attach to either one. Reach for the SDK when you would otherwise rebuild loop, tool, and permission plumbing from scratch; reach for a custom loop when your needs are narrow enough that the SDK's abstraction would only get in the way; and add hooks wherever a rule must hold every time, not just most of the time."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Hai cách viết vòng lặp",
+        "p": "Dựng một agent Claude nghĩa là chạy một phiên bản nào đó của tool-use loop, nhưng bạn có thể viết vòng lặp đó theo hai cách. Một custom agent loop gọi thẳng Messages API: bạn tự đọc stop_reason, tự thực thi tool, và tự nối các khối tool_result vào, với toàn quyền kiểm soát từng chi tiết. Claude Agent SDK thì cấp sẵn vòng lặp đó, điều phối tool, xử lý quyền, và quản lý context như hạ tầng dựng sẵn, để bạn xây tiếp trên đó thay vì làm lại từ đầu."
+      },
+      {
+        "h": "Ai chạy nó: self-hosted và Anthropic-hosted",
+        "p": "Một khi vòng lặp đã có, phải có gì đó chạy nó và thực thi tool của nó ở đâu đó. Ở self-hosted, bạn sở hữu và tự vận hành vòng lặp agent cùng môi trường thực thi trên hạ tầng của mình. Ở Anthropic-hosted (managed), Anthropic chạy vòng lặp và cấp sẵn một sandbox được quản lý thay bạn — ứng dụng của bạn chỉ cần gửi tác vụ và nhận kết quả về."
+      },
+      {
+        "h": "Hook: sự chắc chắn thay vì một gợi ý",
+        "p": "Một chỉ dẫn kiểu 'không bao giờ chạy lệnh phá hoại' vẫn chỉ là một gợi ý mà Claude có thể làm theo — tỷ lệ trượt của nó không bao giờ bằng 0. Hook là code của riêng bạn, chạy tại một điểm cố định trong vòng đời của agent, chẳng hạn ngay trước khi một tool thực thi, và nó có thể cho phép, sửa đổi, hoặc chặn hẳn hành động đó, độc lập với bất cứ điều gì bản thân model đã quyết định."
+      },
+      {
+        "h": "Chọn cách nào cho đúng việc",
+        "p": "Các lựa chọn này không loại trừ nhau: một triển khai self-hosted có thể chạy cả custom loop lẫn Agent SDK, và hook gắn được vào cả hai. Dùng SDK khi nếu không bạn sẽ phải dựng lại từ đầu phần vòng lặp, điều phối tool và quản lý quyền; dùng custom loop khi nhu cầu của bạn đủ hẹp để lớp trừu tượng của SDK chỉ gây vướng; và thêm hook ở bất cứ đâu một luật phải đúng mọi lần, không chỉ hầu hết các lần."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "The diagram splits agent construction into two independent choices: how the loop itself gets built — hand-rolled or via the Agent SDK — and, separately, hooks as a deterministic layer that wraps either kind of loop no matter which one you picked.",
+      "vi": "Sơ đồ tách việc dựng agent thành hai lựa chọn độc lập: bản thân vòng lặp được dựng ra sao — tự viết tay hay qua Agent SDK — và, tách riêng, hook như một lớp tất định bọc quanh vòng lặp dù bạn chọn cách nào."
+    },
+    "examples": [
+      {
+        "kind": "custom-loop",
+        "en": "A two-person team ships one narrow agent with a single internal tool. A roughly 50-line loop written directly against the Messages API is enough, and pulling in the Agent SDK would add infrastructure the team does not need yet.",
+        "vi": "Một team hai người phát hành một agent hẹp với đúng một tool nội bộ. Một vòng lặp khoảng 50 dòng viết thẳng trên Messages API là đủ, và kéo Agent SDK vào chỉ thêm hạ tầng mà team chưa cần đến."
+      },
+      {
+        "kind": "anthropic-hosted",
+        "en": "A startup with no infrastructure team wants to ship a coding agent fast. Instead of standing up and securing its own sandboxed execution environment, it submits tasks to an Anthropic-hosted managed agent and lets Anthropic operate the loop and sandbox.",
+        "vi": "Một startup không có team hạ tầng muốn phát hành một coding agent thật nhanh. Thay vì tự dựng và bảo mật môi trường thực thi sandbox của riêng mình, họ gửi tác vụ cho một managed agent Anthropic-hosted và để Anthropic vận hành vòng lặp cùng sandbox."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Custom loop vs Agent SDK, with a hook",
+        "vi": "Custom loop và Agent SDK, kèm một hook"
+      },
+      "code": "# Custom loop: you own every step (Messages API only)\nwhile True:\n    r = client.messages.create(model=M, tools=TOOLS, messages=messages)\n    if r.stop_reason != \"tool_use\": break\n    messages += [r, tool_result(run_tool(r))]\n\n# Claude Agent SDK: loop + tools + permissions come built in\nagent = ClaudeSDKClient(\n    hooks={\"PreToolUse\": [block_if(is_destructive_command)]},\n)\nresult = await agent.query(\"migrate the billing service\")"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 780 370\" role=\"img\" aria-label=\"Building a Claude agent branches into a custom agent loop written directly against the Messages API or the Claude Agent SDK's built-in loop, tools and permissions; either path can be wrapped with hooks that deterministically allow, modify or block a tool call regardless of which loop built it.\">\n<defs>\n<marker id=\"arw-agent-construction-methods\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n</defs>\n<text x=\"390\" y=\"20\" text-anchor=\"middle\" class=\"dg-title\">CONSTRUCTING A CLAUDE AGENT</text>\n\n<g class=\"dg-shift\" transform=\"translate(0,30)\"><rect x=\"20\" y=\"135\" width=\"180\" height=\"70\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"110\" y=\"164\" text-anchor=\"middle\" class=\"dg-t\">Build a</text>\n<text x=\"110\" y=\"181\" text-anchor=\"middle\" class=\"dg-t\">Claude agent</text>\n\n<rect x=\"350\" y=\"20\" width=\"220\" height=\"70\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"460\" y=\"45\" text-anchor=\"middle\" class=\"dg-t\">Custom agent loop</text>\n<text x=\"460\" y=\"62\" text-anchor=\"middle\" class=\"dg-t\">hand-rolled, Messages API</text>\n<text x=\"460\" y=\"79\" text-anchor=\"middle\" class=\"dg-lbl\">self- or Anthropic-hosted</text>\n\n<rect x=\"350\" y=\"250\" width=\"220\" height=\"70\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"460\" y=\"275\" text-anchor=\"middle\" class=\"dg-t\">Claude Agent SDK</text>\n<text x=\"460\" y=\"292\" text-anchor=\"middle\" class=\"dg-t\">loop + tools + perms built-in</text>\n<text x=\"460\" y=\"309\" text-anchor=\"middle\" class=\"dg-lbl\">self- or Anthropic-hosted</text>\n\n<rect x=\"630\" y=\"135\" width=\"130\" height=\"70\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"695\" y=\"160\" text-anchor=\"middle\" class=\"dg-t\">Hooks</text>\n<text x=\"695\" y=\"177\" text-anchor=\"middle\" class=\"dg-t\">deterministic</text>\n<text x=\"695\" y=\"194\" text-anchor=\"middle\" class=\"dg-t\">allow / block</text>\n\n<path class=\"dg-arw\" d=\"M200,155 L270,155 L270,55 L350,55\" marker-end=\"url(#arw-agent-construction-methods)\"/>\n<text x=\"280\" y=\"109\" class=\"dg-lbl\">write it yourself</text>\n\n<path class=\"dg-arw\" d=\"M200,185 L270,185 L270,285 L350,285\" marker-end=\"url(#arw-agent-construction-methods)\"/>\n<text x=\"280\" y=\"239\" class=\"dg-lbl\">reuse the SDK</text>\n\n<path class=\"dg-arw\" d=\"M570,55 L600,55 L600,155 L630,155\" marker-end=\"url(#arw-agent-construction-methods)\"/>\n<text x=\"610\" y=\"109\" class=\"dg-lbl\">wrap with a hook</text>\n\n<path class=\"dg-arw\" d=\"M570,285 L600,285 L600,185 L630,185\" marker-end=\"url(#arw-agent-construction-methods)\"/>\n<text x=\"610\" y=\"239\" class=\"dg-lbl\">wrap with a hook</text>\n</g>\n</svg>",
+  "questionIds": [
+    "ccdv-008",
+    "ccdv-009",
+    "ccdv-010",
+    "ccdv-011",
+    "ccdv-015"
+  ],
+  "dgvi": {
+    "aria": "Xây một agent Claude rẽ thành hai nhánh: một agent loop tự viết trực tiếp trên Messages API, hoặc loop, tool và quyền có sẵn của Claude Agent SDK; cả hai nhánh đều có thể được bọc bằng hook để cho phép, sửa hoặc chặn một lệnh gọi tool một cách tất định, bất kể loop nào dựng ra nó.",
+    "t": [
+      "DỰNG MỘT AGENT CLAUDE",
+      "Dựng một",
+      "agent Claude",
+      "Agent loop tự viết",
+      "viết tay, Messages API",
+      "tự host hoặc Anthropic host",
+      "Claude Agent SDK",
+      "loop + tool + quyền có sẵn",
+      "tự host hoặc Anthropic host",
+      "Hooks",
+      "tất định",
+      "cho phép / chặn",
+      "tự viết",
+      "dùng lại SDK",
+      "bọc bằng hook",
+      "bọc bằng hook"
+    ]
+  }
+}

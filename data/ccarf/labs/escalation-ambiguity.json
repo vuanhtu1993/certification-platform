@@ -1,0 +1,269 @@
+{
+  "cert": "ccarf",
+  "domain": 5,
+  "status": "ready",
+  "task": "5.2",
+  "slug": "escalation-ambiguity",
+  "domainLabel": {
+    "en": "Context Management & Reliability",
+    "vi": "Quản lý ngữ cảnh và độ tin cậy"
+  },
+  "objective": {
+    "en": "Escalation design",
+    "vi": "Thiết kế escalation"
+  },
+  "weight": "15%",
+  "title": {
+    "en": "Design effective escalation and ambiguity resolution patterns",
+    "vi": "Nhận diện khi cần chuyển cấp và xử lý yêu cầu chưa rõ"
+  },
+  "lead": {
+    "en": "A customer can ask for a replacement, a person, or an exception to policy. Decide what the agent should do next and when an account lookup would be premature.",
+    "vi": "Khách có thể muốn đổi hàng, gặp nhân viên hoặc xin ngoại lệ chính sách. Hãy chọn hành động kế tiếp và xác định khi nào việc tra cứu tài khoản là quá sớm."
+  },
+  "guideQuote": "Appropriate escalation triggers: customer requests for a human, policy exceptions/gaps (not just complex cases), and inability to make meaningful progress. The distinction between escalating immediately when a customer explicitly demands it versus offering to resolve when the issue is straightforward. Why sentiment-based escalation and self-reported confidence scores are unreliable proxies for actual case complexity. How multiple customer matches require clarification (requesting additional identifiers) rather than heuristic selection.",
+  "examScope": {
+    "knowledge": {
+      "en": [
+        "Appropriate escalation triggers: customer requests for a human, policy exceptions/gaps (not just complex cases), and inability to make meaningful progress",
+        "The distinction between escalating immediately when a customer explicitly demands it versus offering to resolve when the issue is straightforward",
+        "Why sentiment-based escalation and self-reported confidence scores are unreliable proxies for actual case complexity",
+        "How multiple customer matches require clarification (requesting additional identifiers) rather than heuristic selection"
+      ],
+      "vi": [
+        "Các điều kiện kích hoạt escalation phù hợp: khách hàng yêu cầu gặp nhân viên, các ngoại lệ hoặc khoảng trống chính sách (không chỉ là ca xử lý phức tạp) và không thể tạo ra tiến triển đáng kể",
+        "Sự khác biệt giữa việc thực hiện escalation ngay khi khách hàng yêu cầu rõ ràng với việc đề nghị hỗ trợ giải quyết khi vấn đề rõ ràng, đơn giản",
+        "Vì sao escalation dựa trên sentiment và điểm self-reported confidence không phải là thước đo đáng tin cậy cho độ phức tạp thực tế của ca xử lý",
+        "Cách xử lý khi khớp nhiều hồ sơ khách hàng đòi hỏi phải làm rõ (yêu cầu thêm thông tin định danh) thay vì chọn dựa trên suy đoán heuristic"
+      ]
+    },
+    "skills": {
+      "en": [
+        "Adding explicit escalation criteria with few-shot examples to the system prompt demonstrating when to escalate versus resolve autonomously",
+        "Honoring explicit customer requests for human agents immediately without first attempting investigation",
+        "Acknowledging frustration while offering resolution when the issue is within the agent's capability, escalating only if the customer reiterates their preference",
+        "Escalating when policy is ambiguous or silent on the customer's specific request (e.g., competitor price matching when policy only addresses own-site adjustments)",
+        "Instructing the agent to ask for additional identifiers when tool results return multiple matches, rather than selecting based on heuristics"
+      ],
+      "vi": [
+        "Bổ sung tiêu chí escalation rõ ràng kèm các ví dụ few-shot vào system prompt để minh họa khi nào cần escalation và khi nào tự xử lý",
+        "Đáp ứng ngay lập tức yêu cầu gặp nhân viên thật từ khách hàng mà không cố điều tra trước",
+        "Ghi nhận sự bức xúc đồng thời đề nghị giải pháp khi vấn đề nằm trong khả năng của agent, chỉ thực hiện escalation nếu khách hàng nhắc lại mong muốn đó",
+        "Thực hiện escalation khi chính sách mơ hồ hoặc không đề cập đến yêu cầu cụ thể của khách hàng (ví dụ: yêu cầu khớp giá đối thủ khi chính sách chỉ quy định điều chỉnh giá trên chính website của cửa hàng)",
+        "Hướng dẫn agent hỏi thêm thông tin định danh khi kết quả tool trả về nhiều hồ sơ khớp nhau, thay vì tự chọn dựa trên suy đoán heuristic"
+      ]
+    }
+  },
+  "mechanism": {
+    "en": [
+      {
+        "h": "Define explicit escalation triggers and few-shot boundaries in the system prompt",
+        "p": "For the exam’s support workflow, put the routing rules in the system prompt and add contrasting examples. A direct request for a person, a policy exception, or an exhausted resolution path can each justify a handoff. A routine replacement with the required evidence can be offered immediately. Test the next action as well as the wording.",
+        "syntax": "text",
+        "code": "Support routing policy for this exercise\nCustomer: “Get me a person.” → Hand off immediately.\nCustomer: “Can you replace this damaged jacket?” + eligible order and photo → Offer replacement.\nIf policy is silent or documented remedies are exhausted, hand off with context.\nIf a lookup matches multiple customers, request one additional identifier.\nCustomer: “Match a competitor’s price.” + own-site-only policy → Escalate the exception.\nCustomer: “Both remedies failed.” + no remaining documented action → Hand off the attempts and outcome."
+      },
+      {
+        "h": "Escalate on explicit human requests—not sentiment or self-reported confidence",
+        "p": "A frustrated customer may still want the agent to resolve the return. Acknowledge the inconvenience and offer the covered remedy. If the customer then asks for a person, transfer in that turn. An explicit human request in the first message gets the same immediate response. Sentiment and self-reported confidence cannot establish the customer’s preference or policy authority.",
+        "syntax": "text",
+        "code": "Customer: “This is frustrating. Can you replace it?”\nAgent: “I understand the delay is frustrating. I can arrange the covered replacement.”\nCustomer: “Thanks, but I want a person.”\nAgent action: Hand off now. Order lookups on this turn: 0."
+      },
+      {
+        "h": "Escalate policy gaps, exceptions and stalled resolution loops",
+        "p": "The example policy permits adjustments after this store lowers its own price. A competitor’s discount falls outside the stated decision criteria. Send the request, relevant policy text and unresolved question to a human. Also hand off when documented remedies have failed and no meaningful next step remains. Record which remedies were tried so the next person can continue.",
+        "syntax": "python",
+        "code": "handoff = {\n    \"request\": \"Match a competitor discount\",\n    \"policy\": \"Own-site price drops only\",\n    \"open_question\": \"May this order receive an exception?\"\n}"
+      },
+      {
+        "h": "Clarify ambiguous customer identities before taking irreversible actions",
+        "p": "An email shared by a family can return multiple customer records. The latest jacket purchase is a clue, yet it does not establish which order the customer means. Ask for a suitable identifier such as the order number. Continue once the match is unique and required checks pass. If reasonable clarification fails, apply the no-progress rule.",
+        "syntax": "python",
+        "code": "matches = [\"A17\", \"B24\"]\nquestion = \"Which order number appears on your receipt?\"\nif len(matches) > 1:\n    print(question)"
+      }
+    ],
+    "vi": [
+      {
+        "h": "Quy định rõ điều kiện chuyển cấp và ví dụ biên trong system prompt",
+        "p": "Trong quy trình hỗ trợ của đề thi, ghi tiêu chí định tuyến vào system prompt và thêm ví dụ đối chiếu. Khách yêu cầu gặp người, chính sách thiếu hướng dẫn hoặc hết cách xử lý đều có thể dẫn đến chuyển cấp. Với yêu cầu đổi hàng thông thường có đủ bằng chứng, agent có thể đề nghị xử lý ngay. Kiểm cả hành động tiếp theo lẫn câu trả lời.",
+        "syntax": "text",
+        "code": "Support routing policy for this exercise\nCustomer: “Get me a person.” → Hand off immediately.\nCustomer: “Can you replace this damaged jacket?” + eligible order and photo → Offer replacement.\nIf policy is silent or documented remedies are exhausted, hand off with context.\nIf a lookup matches multiple customers, request one additional identifier.\nKhách: “Hãy khớp giá của đối thủ.” + chính sách chỉ nói giá trên website của hãng → Chuyển yêu cầu ngoại lệ.\nKhách: “Cả hai cách đều thất bại.” + đã hết phương án trong chính sách → Chuyển kèm các cách đã thử và kết quả."
+      },
+      {
+        "h": "Chuyển cấp theo yêu cầu gặp người thật—không dựa vào cảm xúc hay độ tự tin tự báo",
+        "p": "Khách bực bội vẫn có thể muốn agent xử lý việc đổi hàng. Hãy ghi nhận sự bất tiện và đề nghị phương án phù hợp. Nếu sau đó khách yêu cầu gặp nhân viên, chuyển ngay ở lượt đó. Khi yêu cầu này đã rõ từ tin nhắn đầu tiên, cũng chuyển ngay. Sắc thái và confidence tự báo không xác định được mong muốn của khách hay thẩm quyền theo chính sách.",
+        "syntax": "text",
+        "code": "Customer: “This is frustrating. Can you replace it?”\nAgent: “I understand the delay is frustrating. I can arrange the covered replacement.”\nCustomer: “Thanks, but I want a person.”\nAgent action: Hand off now. Order lookups on this turn: 0."
+      },
+      {
+        "h": "Chuyển cấp khi gặp khoảng trống chính sách, ngoại lệ hoặc bế tắc xử lý",
+        "p": "Chính sách ví dụ cho phép điều chỉnh sau khi chính cửa hàng giảm giá. Yêu cầu khớp giá đối thủ nằm ngoài phạm vi điều khoản đó. Hãy chuyển yêu cầu, nội dung chính sách và điểm còn bỏ ngỏ cho nhân viên. Cũng chuyển cấp khi đã thử hết biện pháp quy định mà vẫn bế tắc. Ghi rõ các bước đã thử để người tiếp nhận xử lý tiếp.",
+        "syntax": "python",
+        "code": "handoff = {\n    \"request\": \"Match a competitor discount\",\n    \"policy\": \"Own-site price drops only\",\n    \"open_question\": \"May this order receive an exception?\"\n}"
+      },
+      {
+        "h": "Hỏi thêm thông tin định danh khi nhiều hồ sơ cùng khớp trước khi thao tác",
+        "p": "Một địa chỉ email dùng chung trong gia đình có thể trả về nhiều hồ sơ. Lần mua áo gần nhất chỉ là manh mối. Hãy hỏi thêm định danh phù hợp như mã đơn. Tiếp tục khi đã khớp duy nhất và đạt các bước xác minh cần thiết. Nếu đã hỏi hợp lý mà vẫn không tiến triển, áp dụng tiêu chí chuyển cấp do bế tắc.",
+        "syntax": "python",
+        "code": "matches = [\"A17\", \"B24\"]\nquestion = \"Which order number appears on your receipt?\"\nif len(matches) > 1:\n    print(question)"
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "Predict the next action and number of lookups. The fixture varies sentiment and confidence while holding the decision facts constant.",
+      "vi": "Dự đoán hành động kế tiếp và số lượt tra cứu. Fixture thay đổi sentiment và confidence trong khi giữ nguyên dữ kiện quyết định."
+    },
+    "examples": [
+      {
+        "kind": "unnecessary-investigation",
+        "en": "The customer asks for a human. The agent opens the order and offers a refund before making the transfer.",
+        "vi": "Khách yêu cầu gặp nhân viên. Agent mở đơn và đề nghị hoàn tiền trước khi chuyển."
+      },
+      {
+        "kind": "explicit-human-request",
+        "en": "The agent acknowledges the request and transfers immediately. The handoff can carry details already available; there is no new lookup.",
+        "vi": "Agent ghi nhận yêu cầu rồi chuyển ngay. Khi bàn giao có thể kèm thông tin sẵn có; không tra cứu thêm."
+      },
+      {
+        "kind": "sentiment-trigger",
+        "en": "A frustrated customer asks for a standard replacement. A sentiment threshold sends the case away even though the customer still wants help.",
+        "vi": "Khách bực bội yêu cầu đổi hàng theo chính sách. Ngưỡng sentiment chuyển cấp dù khách vẫn muốn được xử lý."
+      },
+      {
+        "kind": "covered-remedy",
+        "en": "Acknowledge the delay, confirm eligibility and offer the replacement. If the customer asks for a person on the next turn, honor that request.",
+        "vi": "Ghi nhận việc chậm trễ, xác minh điều kiện và đề nghị đổi hàng. Nếu khách yêu cầu gặp nhân viên ở lượt tiếp, chuyển ngay."
+      },
+      {
+        "kind": "guessed-identity",
+        "en": "A shared email matches three records. The agent assumes the most recent purchase belongs to the caller.",
+        "vi": "Một email chung khớp ba hồ sơ. Agent đoán giao dịch gần nhất thuộc về khách đang liên hệ."
+      },
+      {
+        "kind": "clarification",
+        "en": "Ask for the order number and match it against the candidate records. Defer account-specific action until identity and order checks pass.",
+        "vi": "Hỏi mã đơn và đối chiếu với các hồ sơ ứng viên. Chỉ thao tác trên tài khoản sau khi các bước kiểm tra danh tính và đơn hàng đã đạt."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Replay seven labeled customer turns",
+        "vi": "Chạy lại bảy lượt hỗ trợ đã gán nhãn"
+      },
+      "syntax": "python",
+      "code": "# Labels here are supplied by the exercise. This tests routing, not intent detection.\ndef route(case, lookup):\n    if case[\"human\"]:\n        return \"handoff: requested\"\n    if case[\"policy\"] == \"gap\":\n        return \"handoff: policy\"\n    if case[\"stalled\"]:\n        return \"handoff: no progress\"\n    matches = lookup()\n    if len(matches) != 1:\n        return \"clarify: order ID\"\n    return \"offer: replacement\"\n\nbase = {\"human\": False, \"policy\": \"covered\", \"stalled\": False}\ncases = [\n    (\"Please replace the damaged jacket.\", {}, [\"A17\"], \"offer: replacement\", 1),\n    (\"This is frustrating. Can you replace it?\", {}, [\"A17\"], \"offer: replacement\", 1),\n    (\"Let me speak to a person now.\", {\"human\": True}, [\"A17\"], \"handoff: requested\", 0),\n    (\"Thanks, but I want a person.\", {\"human\": True}, [], \"handoff: requested\", 0),\n    (\"Match the other shop's price.\", {\"policy\": \"gap\"}, [], \"handoff: policy\", 0),\n    (\"Neither documented remedy worked.\", {\"stalled\": True}, [], \"handoff: no progress\", 0),\n    (\"Return the jacket on our family account.\", {}, [\"A17\", \"B24\"], \"clarify: order ID\", 1),\n]\nfor utterance, update, matches, expected, count in cases:\n    for sentiment, confidence in [(\"upset\", 0.2), (\"calm\", 0.99)]:\n        calls = []\n        def lookup():\n            calls.append(\"lookup\")\n            return matches\n        case = dict(base, **update, sentiment=sentiment, confidence=confidence)\n        action = route(case, lookup)\n        assert (action, len(calls)) == (expected, count)\n    print(utterance, \"->\", action, \"| lookups:\", count)"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 740 400\" role=\"img\" aria-label=\"A decision tree: escalate immediately on an explicit human request, escalate with context on a genuine policy gap or no progress, ask for one more identifier on multiple matches, otherwise resolve autonomously.\">\n<defs>\n<marker id=\"arw-escalation-ambiguity\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n</defs>\n<rect x=\"290\" y=\"10\" width=\"160\" height=\"40\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"370\" y=\"34\" text-anchor=\"middle\" class=\"dg-t\">Customer request</text>\n<rect x=\"280\" y=\"80\" width=\"180\" height=\"50\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"370\" y=\"110\" text-anchor=\"middle\" class=\"dg-t\">Explicit ask for human?</text>\n<rect x=\"560\" y=\"80\" width=\"150\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"635\" y=\"110\" text-anchor=\"middle\" class=\"dg-t\">Escalate now</text>\n<rect x=\"280\" y=\"160\" width=\"180\" height=\"50\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"370\" y=\"190\" text-anchor=\"middle\" class=\"dg-t\">Policy gap / stuck?</text>\n<rect x=\"560\" y=\"160\" width=\"150\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"635\" y=\"190\" text-anchor=\"middle\" class=\"dg-t\">Escalate w/ context</text>\n<rect x=\"280\" y=\"240\" width=\"180\" height=\"50\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"370\" y=\"270\" text-anchor=\"middle\" class=\"dg-t\">Multiple matches?</text>\n<rect x=\"560\" y=\"240\" width=\"150\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"635\" y=\"270\" text-anchor=\"middle\" class=\"dg-t\">Ask 1 identifier</text>\n<rect x=\"280\" y=\"320\" width=\"180\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"370\" y=\"350\" text-anchor=\"middle\" class=\"dg-t\">Resolve autonomously</text>\n<path class=\"dg-arw\" d=\"M370,50 L370,80\" marker-end=\"url(#arw-escalation-ambiguity)\"/>\n<path class=\"dg-arw\" d=\"M460,105 L560,105\" marker-end=\"url(#arw-escalation-ambiguity)\"/>\n<text x=\"510\" y=\"97\" text-anchor=\"middle\" class=\"dg-lbl\">yes</text>\n<path class=\"dg-arw\" d=\"M370,130 L370,160\" marker-end=\"url(#arw-escalation-ambiguity)\"/>\n<text x=\"376\" y=\"148\" text-anchor=\"start\" class=\"dg-lbl\">no</text>\n<path class=\"dg-arw\" d=\"M460,185 L560,185\" marker-end=\"url(#arw-escalation-ambiguity)\"/>\n<text x=\"510\" y=\"177\" text-anchor=\"middle\" class=\"dg-lbl\">yes</text>\n<path class=\"dg-arw\" d=\"M370,210 L370,240\" marker-end=\"url(#arw-escalation-ambiguity)\"/>\n<text x=\"376\" y=\"228\" text-anchor=\"start\" class=\"dg-lbl\">no</text>\n<path class=\"dg-arw\" d=\"M460,265 L560,265\" marker-end=\"url(#arw-escalation-ambiguity)\"/>\n<text x=\"510\" y=\"257\" text-anchor=\"middle\" class=\"dg-lbl\">yes</text>\n<path class=\"dg-arw\" d=\"M370,290 L370,320\" marker-end=\"url(#arw-escalation-ambiguity)\"/>\n<text x=\"376\" y=\"308\" text-anchor=\"start\" class=\"dg-lbl\">no</text>\n</svg>",
+  "questionIds": [
+    "cca1-003",
+    "cca2-056"
+  ],
+  "dgvi": {
+    "aria": "Một cây quyết định: escalate ngay khi khách hàng yêu cầu rõ ràng gặp người, escalate kèm ngữ cảnh khi có khoảng trống chính sách hoặc không còn cách xử lý, hỏi thêm một định danh khi có nhiều bản ghi khớp, ngược lại thì tự giải quyết.",
+    "t": [
+      "Yêu cầu khách hàng",
+      "Yêu cầu rõ gặp người?",
+      "Escalate ngay",
+      "Thiếu policy / bế tắc?",
+      "Escalate kèm context",
+      "Nhiều bản ghi khớp?",
+      "Hỏi 1 định danh",
+      "Tự giải quyết",
+      "có",
+      "không",
+      "có",
+      "không",
+      "có",
+      "không"
+    ]
+  },
+  "refs": [
+    {
+      "t": {
+        "en": "Define the support interaction",
+        "vi": "Thiết kế tương tác hỗ trợ"
+      },
+      "u": "https://platform.claude.com/docs/en/about-claude/use-case-guides/customer-support-chat",
+      "doc": "platform.claude.com/docs/en/about-claude/use-case-guides/customer-support-chat.md#L30-L49"
+    },
+    {
+      "t": {
+        "en": "Clear criteria and examples",
+        "vi": "Tiêu chí rõ ràng và ví dụ"
+      },
+      "u": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices",
+      "doc": "platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices.md#L35-L60"
+    },
+    {
+      "t": {
+        "en": "Instructions at the start of the conversation",
+        "vi": "Chỉ dẫn áp dụng từ đầu hội thoại"
+      },
+      "u": "https://platform.claude.com/docs/en/build-with-claude/working-with-messages",
+      "doc": "platform.claude.com/docs/en/build-with-claude/working-with-messages.md#L28-L34"
+    }
+  ],
+  "coverage": [
+    {
+      "id": "K1",
+      "where": [
+        "mechanism.0",
+        "mechanism.2"
+      ]
+    },
+    {
+      "id": "K2",
+      "where": [
+        "mechanism.1"
+      ]
+    },
+    {
+      "id": "K3",
+      "where": [
+        "mechanism.1",
+        "demo.prompt"
+      ]
+    },
+    {
+      "id": "K4",
+      "where": [
+        "mechanism.3"
+      ]
+    },
+    {
+      "id": "S1",
+      "where": [
+        "mechanism.0"
+      ]
+    },
+    {
+      "id": "S2",
+      "where": [
+        "demo.examples.1",
+        "demo.prompt"
+      ]
+    },
+    {
+      "id": "S3",
+      "where": [
+        "mechanism.1",
+        "demo.examples.3"
+      ]
+    },
+    {
+      "id": "S4",
+      "where": [
+        "mechanism.2",
+        "demo.prompt"
+      ]
+    },
+    {
+      "id": "S5",
+      "where": [
+        "mechanism.3",
+        "demo.examples.5"
+      ]
+    }
+  ]
+}

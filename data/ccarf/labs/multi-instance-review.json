@@ -1,0 +1,259 @@
+{
+  "cert": "ccarf",
+  "domain": 4,
+  "status": "ready",
+  "task": "4.6",
+  "slug": "multi-instance-review",
+  "domainLabel": {
+    "en": "Prompt Engineering & Structured Output",
+    "vi": "Prompt engineering và đầu ra có cấu trúc"
+  },
+  "objective": {
+    "en": "Multi-Instance Review",
+    "vi": "Review đa instance"
+  },
+  "weight": "20%",
+  "title": {
+    "en": "Design multi-instance and multi-pass review architectures",
+    "vi": "Tổ chức review độc lập và kiểm tra theo nhiều lượt"
+  },
+  "lead": {
+    "en": "A generated change renames a field in a producer. Give a fresh reviewer enough evidence to verify the requirement, connect the producer to its consumer, then decide which findings need human judgment.",
+    "vi": "Một thay đổi đổi tên trường ở bên tạo dữ liệu. Hãy giao bằng chứng cho reviewer mới để kiểm yêu cầu, lần theo trường đến bên sử dụng và chọn finding cần người kiểm tra."
+  },
+  "guideQuote": "Self-review limitations: a model retains reasoning context from generation, making it less likely to question its own decisions in the same session. Independent review instances (without prior reasoning context) are more effective at catching subtle issues than self-review instructions or extended thinking. Multi-pass review: splitting large reviews into per-file local analysis passes plus cross-file integration passes to avoid attention dilution and contradictory findings.",
+  "examScope": {
+    "knowledge": {
+      "en": [
+        "Self-review limitations: a model retains reasoning context from generation, making it less likely to question its own decisions in the same session",
+        "Independent review instances (without prior reasoning context) are more effective at catching subtle issues than self-review instructions or extended thinking",
+        "Multi-pass review: splitting large reviews into per-file local analysis passes plus cross-file integration passes to avoid attention dilution and contradictory findings"
+      ],
+      "vi": [
+        "Hạn chế của tự review (self-review): model vẫn giữ ngữ cảnh lập luận từ quá trình sinh code, khiến nó ít có khả năng tự chất vấn quyết định của chính mình trong cùng phiên",
+        "Các instance review độc lập (không có ngữ cảnh lập luận trước đó) phát hiện lỗi tinh vi hiệu quả hơn so với chỉ dẫn tự review hoặc bật suy nghĩ mở rộng (extended thinking)",
+        "Review nhiều lượt (multi-pass review): tách các đợt review lớn thành các lượt phân tích cục bộ theo từng file kết hợp với các lượt tích hợp xuyên file để tránh phân tán chú ý và các finding mâu thuẫn nhau"
+      ]
+    },
+    "skills": {
+      "en": [
+        "Using a second independent Claude instance to review generated code without the generator's reasoning context",
+        "Splitting large multi-file reviews into focused per-file passes for local issues plus separate integration passes for cross-file data flow analysis",
+        "Running verification passes where the model self-reports confidence alongside each finding to enable calibrated review routing"
+      ],
+      "vi": [
+        "Dùng một instance Claude độc lập thứ hai để review code đã sinh mà không mang theo ngữ cảnh lập luận của phiên sinh code",
+        "Chia nhỏ các đợt review nhiều file lớn thành các lượt chuyên sâu theo từng file để tìm lỗi cục bộ, kết hợp với các lượt tích hợp riêng để phân tích luồng dữ liệu xuyên file",
+        "Chạy các lượt xác minh trong đó model tự báo cáo độ tin cậy (self-reported confidence) kèm theo từng finding để phục vụ việc định tuyến review có hiệu chỉnh"
+      ]
+    }
+  },
+  "mechanism": {
+    "en": [
+      {
+        "h": "Eliminate self-review bias with an independent fresh-context reviewer instance",
+        "p": "An earlier explanation can anchor the generating session to its chosen design. Asking that same session to think longer still leaves the explanation in context. Start a fresh review with the requirement, diff, tests and severity rubric. A fork copies conversation history. A fresh instance or a specifically prompted isolated subagent can assess the change from the supplied evidence.",
+        "code": "# Inputs to an independent reviewer\nRequirement: A reader must retrieve a positive account ID.\nDiff: Producer now emits account_id; inspect the downstream reader.\nTests: zero ID must be rejected; ID 7 must reach the caller.\nRubric: report reproducible failures with path, line and observation.",
+        "syntax": "markdown"
+      },
+      {
+        "h": "Run focused per-file local review passes to preserve attention depth",
+        "p": "First ask one reviewer per file to inspect its local contract and record the line, expected behavior and observed behavior. In this example the producer accepts zero despite a positive-ID requirement. A single-file pass can reproduce that defect. Whether an output field rename breaks a caller remains an open question until the caller is inspected.",
+        "code": "def produce(account_id):\n    if account_id < 0:\n        raise ValueError(\"positive ID required\")\n    return {\"account_id\": account_id}\nprint(produce(0))  # Requirement: reject zero.",
+        "syntax": "python"
+      },
+      {
+        "h": "Follow up with a cross-file integration pass for shared contracts",
+        "p": "Run a separate integration pass on the handoff. Trace the key the producer writes and the key the reader expects. Pass a valid ID through both functions to test the competing claims that the rename is safe or breaks the reader. Merge reports with the same underlying failure and retain both locations as evidence.",
+        "code": "def read_id(payload):\n    return payload[\"id\"]\n# Is the rename compatible with this consumer?\nread_id({\"account_id\": 7})  # Reproduces KeyError(\"id\").",
+        "syntax": "python"
+      },
+      {
+        "h": "Route findings by evidence rather than trusting self-reported confidence alone",
+        "p": "In this exam exercise a verification pass records a confidence label and the test output for each finding. Compare earlier high-confidence findings with human labels to estimate precision in that bucket. A reviewer can sound certain with no reproducer. Route that claim to a person for investigation; retain confirmed failures with evidence and a narrower claim scope.",
+        "code": "labels = [True, False, True]  # human verdicts for prior high-confidence claims\nprecision = sum(labels) / len(labels)\nprint(f\"confirmed in this sample: {sum(labels)}/{len(labels)}\")\n# A new high-confidence claim still needs evidence.",
+        "syntax": "python"
+      }
+    ],
+    "vi": [
+      {
+        "h": "Khử thiên kiến tự kiểm tra bằng một phiên review độc lập có ngữ cảnh mới",
+        "p": "Lập luận trước đó có thể khiến phiên viết code tiếp tục bám vào thiết kế đã chọn. Yêu cầu suy nghĩ lâu hơn trong phiên cũ vẫn giữ lập luận đó trong ngữ cảnh. Mở phiên review mới, cung cấp yêu cầu, diff, test và rubric severity. Fork sao chép lịch sử hội thoại; phiên mới hoặc subagent có ngữ cảnh độc lập có thể đánh giá từ bằng chứng được giao.",
+        "code": "# Inputs to an independent reviewer\nRequirement: A reader must retrieve a positive account ID.\nDiff: Producer now emits account_id; inspect the downstream reader.\nTests: zero ID must be rejected; ID 7 must reach the caller.\nRubric: report reproducible failures with path, line and observation.",
+        "syntax": "markdown"
+      },
+      {
+        "h": "Chạy lượt review cục bộ theo từng file để giữ độ tập trung",
+        "p": "Ở lượt đầu, mỗi reviewer kiểm một file và ghi dòng liên quan, hành vi mong đợi và hành vi quan sát được. Trong ví dụ, producer chấp nhận 0 dù yêu cầu ID phải dương. Có thể tái hiện lỗi ngay tại file này. Để biết đổi tên field có ảnh hưởng caller hay không còn phải xem nơi sử dụng.",
+        "code": "def produce(account_id):\n    if account_id < 0:\n        raise ValueError(\"positive ID required\")\n    return {\"account_id\": account_id}\nprint(produce(0))  # Requirement: reject zero.",
+        "syntax": "python"
+      },
+      {
+        "h": "Tiếp nối bằng lượt review tích hợp xuyên file để kiểm hợp đồng giữa các module",
+        "p": "Chạy lượt tích hợp riêng tại điểm giao dữ liệu. Lần theo tên trường producer ghi và tên reader đọc. Cho một ID hợp lệ đi qua cả hai hàm để phân xử hai nhận định trái ngược về việc đổi tên. Gộp những báo cáo cùng nguyên nhân và giữ cả hai vị trí làm bằng chứng.",
+        "code": "def read_id(payload):\n    return payload[\"id\"]\n# Is the rename compatible with this consumer?\nread_id({\"account_id\": 7})  # Reproduces KeyError(\"id\").",
+        "syntax": "python"
+      },
+      {
+        "h": "Định tuyến finding theo bằng chứng thay vì chỉ tin độ tự tin tự báo cáo",
+        "p": "Trong tình huống đề thi, lượt xác minh lưu confidence tự báo và kết quả test cho từng finding. So các finding từng được đánh giá confidence cao với nhãn của người kiểm để tính precision của nhóm. Reviewer có thể rất tự tin dù chưa tái hiện được lỗi. Chuyển ca thiếu bằng chứng cho người điều tra và lưu ca đã xác nhận kèm bằng chứng.",
+        "code": "labels = [True, False, True]  # human verdicts for prior high-confidence claims\nprecision = sum(labels) / len(labels)\nprint(f\"confirmed in this sample: {sum(labels)}/{len(labels)}\")\n# A new high-confidence claim still needs evidence.",
+        "syntax": "python"
+      }
+    ]
+  },
+  "demo": {
+    "examples": [
+      {
+        "kind": "resume generator",
+        "en": "The reviewer resumes the session that approved the rename and repeats its earlier justification without reading the consumer. More thinking time leaves the earlier assumptions available.",
+        "vi": "Reviewer tiếp tục phiên đã duyệt đổi tên rồi nhắc lại lý do cũ mà chưa đọc consumer. Tăng thời gian suy nghĩ vẫn giữ các giả định trước đó."
+      },
+      {
+        "kind": "fresh verification",
+        "en": "Open a fresh instance with the diff, requirement, test and rubric. Ask it to name the field the reader accesses and show the result of passing a produced record to it.",
+        "vi": "Mở instance mới với diff, yêu cầu, test và rubric. Yêu cầu chỉ ra field reader truy cập và kết quả khi truyền bản ghi từ producer sang reader."
+      },
+      {
+        "kind": "confidence alone",
+        "en": "A reviewer calls a caching regression high confidence. Its report includes no failing input and no cache code. Automatically escalating it as a confirmed bug overstates the evidence.",
+        "vi": "Reviewer cho rằng cache bị lỗi với confidence cao. Báo cáo thiếu input gây lỗi và phần code về cache. Gắn ngay nhãn bug đã xác nhận sẽ đánh giá quá mức bằng chứng."
+      },
+      {
+        "kind": "evidence review",
+        "en": "Send the cache claim to a person to obtain a reproducer. Record the field mismatch separately with both paths and the observed KeyError.",
+        "vi": "Chuyển nhận định về cache cho người kiểm tìm cách tái hiện. Ghi riêng lỗi lệch field cùng hai đường dẫn và KeyError đã quan sát."
+      }
+    ],
+    "caption": {
+      "en": "Run the offline reviewer fixture. Compare the zero-ID result with the valid-ID round trip; then reconcile the sample reviewer reports using their evidence. The routing labels are application policy.",
+      "vi": "Chạy fixture review offline. Đối chiếu ca ID bằng 0 và ca ID hợp lệ đi qua cả hai file, rồi hợp nhất báo cáo theo bằng chứng. Các nhãn định tuyến do ứng dụng quy định."
+    },
+    "prompt": {
+      "title": {
+        "en": "Replay local and integration findings",
+        "vi": "Tái hiện finding cục bộ và liên file"
+      },
+      "syntax": "python",
+      "code": "from pathlib import Path\nfrom tempfile import TemporaryDirectory\nfrom runpy import run_path\n\nwith TemporaryDirectory() as tmp:\n    root = Path(tmp)\n    (root / \"producer.py\").write_text(\n        'def produce(n):\\n    if n < 0: raise ValueError(\"positive ID required\")\\n    return {\"account_id\": n}\\n')\n    (root / \"consumer.py\").write_text('def read_id(row):\\n    return row[\"id\"]\\n')\n    produce = run_path(str(root / \"producer.py\"))[\"produce\"]\n    read_id = run_path(str(root / \"consumer.py\"))[\"read_id\"]\n    observed = {}\n    try:\n        produce(0)\n    except ValueError:\n        pass\n    else:\n        observed[\"zero\"] = \"producer.py:2 accepted zero\"\n    try:\n        read_id(produce(7))\n    except KeyError as err:\n        observed[\"rename\"] = f\"producer.py:3 -> consumer.py:2 missing {err}\"\n\n# Offline verification reports; the third tuple field gives the reported verdict.\nreports = [(\"zero\", \"high\", \"broken\"), (\"rename\", \"low\", \"safe\"),\n           (\"rename\", \"high\", \"broken\"), (\"cache\", \"high\", \"broken\")]\nfor issue in dict.fromkeys(row[0] for row in reports):\n    claims = [(confidence, verdict) for key, confidence, verdict in reports if key == issue]\n    print(issue, claims, observed.get(issue, \"human review: missing evidence\"))\nassert set(observed) == {\"zero\", \"rename\"}"
+    },
+    "docFigures": [
+      {
+        "src": "https://res.cloudinary.com/dv3vzmogk/image/upload/v1796011598/aha-mind/docs-crawler/code.claude.com/context-loading_rxu92s.svg",
+        "alt": "Context loading: CLAUDE.md loads at session start and stays in every request. MCP tool names load at start with full schemas deferred until use. Skills load descriptions at start, full content on invocation. Subagents get isolated context. Hooks run externally.",
+        "caption": {
+          "en": "Follow the subagent row. For independent review, select a fresh context and provide the review evidence. A conversation fork inherits history.",
+          "vi": "Xem hàng subagent. Khi cần review độc lập, chọn ngữ cảnh mới và cung cấp bằng chứng cần kiểm. Fork hội thoại sẽ kế thừa lịch sử."
+        },
+        "doc": "code.claude.com/docs/en/features-overview.md#L206"
+      }
+    ]
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 760 280\" role=\"img\" aria-label=\"Compare reviewing in the same context with testing a field contract in a fresh review.\">\n<defs>\n<marker id=\"arw-multi-instance-review\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n<marker id=\"arwA-multi-instance-review\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" class=\"dg-hl-fill\"/></marker>\n</defs>\n<rect x=\"290\" y=\"100\" width=\"180\" height=\"60\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"380\" y=\"124\" text-anchor=\"middle\" class=\"dg-t\">same session or</text>\n<text x=\"380\" y=\"140\" text-anchor=\"middle\" class=\"dg-t\">fresh instance?</text>\n<rect x=\"40\" y=\"20\" width=\"180\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"130\" y=\"41\" text-anchor=\"middle\" class=\"dg-t\">Resume generating</text>\n<text x=\"130\" y=\"57\" text-anchor=\"middle\" class=\"dg-lbl\">session, review own diff</text>\n<rect x=\"40\" y=\"100\" width=\"180\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"130\" y=\"121\" text-anchor=\"middle\" class=\"dg-t\">Prior assumptions</text>\n<text x=\"130\" y=\"137\" text-anchor=\"middle\" class=\"dg-lbl\">remain visible</text>\n<rect x=\"40\" y=\"180\" width=\"180\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"130\" y=\"199\" text-anchor=\"middle\" class=\"dg-t\">Recheck caller</text>\n<text x=\"130\" y=\"219\" text-anchor=\"middle\" class=\"dg-t\">for missed issues</text>\n<rect x=\"540\" y=\"20\" width=\"180\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"630\" y=\"41\" text-anchor=\"middle\" class=\"dg-t\">Fresh instance</text>\n<text x=\"630\" y=\"57\" text-anchor=\"middle\" class=\"dg-lbl\">diff, tests, rubric</text>\n<rect x=\"540\" y=\"100\" width=\"180\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"630\" y=\"121\" text-anchor=\"middle\" class=\"dg-t\">Trace shared</text>\n<text x=\"630\" y=\"137\" text-anchor=\"middle\" class=\"dg-t\">field contract</text>\n<rect x=\"540\" y=\"180\" width=\"180\" height=\"50\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"630\" y=\"201\" text-anchor=\"middle\" class=\"dg-t\">Independent review</text>\n<text x=\"630\" y=\"217\" text-anchor=\"middle\" class=\"dg-lbl\">verify with tests</text>\n<path class=\"dg-arw\" d=\"M290,120 C 260,95 240,58 220,35\" marker-end=\"url(#arw-multi-instance-review)\"/>\n<text x=\"270\" y=\"64\" text-anchor=\"middle\" class=\"dg-lbl\">same</text>\n<path class=\"dg-arw\" d=\"M130,70 L130,100\" marker-end=\"url(#arw-multi-instance-review)\"/>\n<path class=\"dg-arw\" d=\"M130,150 L130,180\" marker-end=\"url(#arw-multi-instance-review)\"/>\n<path class=\"dg-arw\" d=\"M470,120 C 500,95 520,65 540,45\" marker-end=\"url(#arw-multi-instance-review)\"/>\n<text x=\"490\" y=\"64\" text-anchor=\"middle\" class=\"dg-lbl\">fresh</text>\n<path class=\"dg-arw\" d=\"M630,70 L630,100\" marker-end=\"url(#arw-multi-instance-review)\"/>\n<path class=\"dg-hl\" d=\"M630,150 L630,180\" marker-end=\"url(#arwA-multi-instance-review)\"/>\n</svg>",
+  "questionIds": [
+    "cca2-050",
+    "cca2-051"
+  ],
+  "dgvi": {
+    "aria": "Đối chiếu review trong cùng ngữ cảnh với việc kiểm hợp đồng field trong phiên review mới.",
+    "t": [
+      "cùng session hay",
+      "instance mới?",
+      "Resume session",
+      "sinh ra, tự review diff",
+      "Giả định trước",
+      "vẫn trong ngữ cảnh",
+      "Kiểm caller",
+      "để tìm lỗi còn sót",
+      "Instance mới",
+      "diff, test, rubric",
+      "Lần theo",
+      "hợp đồng field",
+      "Review độc lập",
+      "xác minh bằng test",
+      "cùng",
+      "mới"
+    ]
+  },
+  "coverage": [
+    {
+      "id": "K1",
+      "where": [
+        "mechanism.0",
+        "demo.examples.0"
+      ]
+    },
+    {
+      "id": "K2",
+      "where": [
+        "mechanism.0",
+        "demo.examples.1"
+      ]
+    },
+    {
+      "id": "K3",
+      "where": [
+        "mechanism.1",
+        "mechanism.2"
+      ]
+    },
+    {
+      "id": "S1",
+      "where": [
+        "mechanism.0",
+        "demo.examples.1"
+      ]
+    },
+    {
+      "id": "S2",
+      "where": [
+        "mechanism.1",
+        "mechanism.2",
+        "demo.prompt"
+      ]
+    },
+    {
+      "id": "S3",
+      "where": [
+        "mechanism.3",
+        "demo.examples.2",
+        "demo.examples.3",
+        "demo.prompt"
+      ]
+    }
+  ],
+  "refs": [
+    {
+      "t": {
+        "en": "Forked and fresh contexts",
+        "vi": "Ngữ cảnh fork và ngữ cảnh mới"
+      },
+      "u": "https://code.claude.com/docs/en/sub-agents",
+      "doc": "code.claude.com/docs/en/sub-agents.md#L675-L684"
+    },
+    {
+      "t": {
+        "en": "Independent review",
+        "vi": "Review độc lập"
+      },
+      "u": "https://code.claude.com/docs/en/best-practices",
+      "doc": "code.claude.com/docs/en/best-practices.md#L343-L354"
+    },
+    {
+      "t": {
+        "en": "Review an independent diff",
+        "vi": "Review diff bằng phiên riêng"
+      },
+      "u": "https://code.claude.com/docs/en/ultrareview",
+      "doc": "code.claude.com/docs/en/ultrareview.md#L7-L15"
+    },
+    {
+      "t": {
+        "en": "Context loading diagram",
+        "vi": "Sơ đồ nạp ngữ cảnh"
+      },
+      "u": "https://code.claude.com/docs/en/features-overview",
+      "doc": "code.claude.com/docs/en/features-overview.md#L193-L206"
+    }
+  ]
+}

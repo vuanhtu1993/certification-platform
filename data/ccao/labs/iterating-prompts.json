@@ -1,0 +1,110 @@
+{
+  "cert": "ccao",
+  "domain": 1,
+  "task": "1.3",
+  "status": "ready",
+  "slug": "iterating-prompts",
+  "domainLabel": {
+    "en": "Prompting and Task Execution",
+    "vi": "Viết prompt và thực thi tác vụ"
+  },
+  "objective": {
+    "en": "Iterating prompts",
+    "vi": "Lặp lại và tinh chỉnh prompt"
+  },
+  "weight": "14%",
+  "title": {
+    "en": "When the first draft still isn't right",
+    "vi": "Khi bản nháp đầu vẫn chưa đúng"
+  },
+  "lead": {
+    "en": "A wrong number, a missing item, a tone that's off — the fix isn't starting over, it's telling Claude exactly what's wrong and what you want instead.",
+    "vi": "Một con số sai, một mục còn thiếu, một giọng điệu chưa đúng — cách sửa không phải là làm lại từ đầu, mà là nói rõ với Claude đúng chỗ nào sai và bạn muốn gì thay vào đó."
+  },
+  "guideQuote": "Iterate prompts to improve output quality",
+  "mechanism": {
+    "en": [
+      {
+        "h": "A bad draft is information, not a dead end",
+        "p": "Once Claude's draft comes back wrong, you now know something you didn't before: exactly which part missed the mark. Throwing that away — by repeating the identical prompt or opening a brand-new chat — discards the one thing that makes the next attempt better than a guess."
+      },
+      {
+        "h": "Stay in the same conversation",
+        "p": "Iterating means continuing in the same thread, where Claude can see both the earlier draft and your critique of it. A new chat with the same original prompt has no memory of what went wrong, so any improvement is down to chance rather than a correction."
+      },
+      {
+        "h": "Name the exact problem and the target, not \"make it better\"",
+        "p": "\"Make it better\" doesn't say which dimension is off, so Claude may end up changing parts that were already fine. Effective feedback names what's wrong — too long, too formal, missing the compliance session — and describes what you want instead, so Claude has something concrete to revise toward."
+      },
+      {
+        "h": "If the same error survives two rounds, supply the missing fact",
+        "p": "When \"try again\" doesn't fix a recurring error, the real problem is usually that Claude never had the correct information — the right figure, the required item, the actual decision criteria. Give it that fact directly and ask Claude to rebuild from it; repeating the same vague request a third time won't produce new information Claude doesn't have."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Một bản nháp tệ là thông tin, không phải ngõ cụt",
+        "p": "Khi bản nháp của Claude ra sai, bạn vừa biết thêm một điều mình chưa biết trước đó: đúng chỗ nào đã trật. Vứt bỏ điều đó — bằng cách lặp lại y nguyên prompt hoặc mở một đoạn chat mới — là bỏ đi đúng thứ khiến lần sau tốt hơn một lần đoán mò."
+      },
+      {
+        "h": "Ở lại trong cùng cuộc hội thoại",
+        "p": "Lặp lại (iterate) nghĩa là tiếp tục trong cùng một luồng, nơi Claude nhìn thấy cả bản nháp cũ lẫn phản hồi của bạn về nó. Một đoạn chat mới với đúng prompt gốc không hề nhớ gì về chỗ đã sai, nên có cải thiện hay không cũng chỉ là may rủi chứ không phải một lần sửa có chủ đích."
+      },
+      {
+        "h": "Chỉ rõ đúng chỗ sai và kết quả mong muốn, đừng chỉ nói \"làm tốt hơn\"",
+        "p": "\"Làm tốt hơn\" không nói rõ khía cạnh nào đang lệch, nên Claude có thể sửa nhầm cả những phần vốn đã ổn. Phản hồi hiệu quả gọi tên đúng chỗ sai — quá dài, quá trang trọng, thiếu buổi đào tạo tuân thủ — và mô tả kết quả bạn muốn thay vào đó, để Claude có một đích cụ thể để sửa theo."
+      },
+      {
+        "h": "Nếu cùng một lỗi vẫn còn sau hai lượt, hãy cung cấp dữ kiện còn thiếu",
+        "p": "Khi \"làm lại đi\" không sửa được một lỗi cứ lặp lại, vấn đề thật thường là Claude chưa từng có đúng thông tin — con số đúng, mục bắt buộc, tiêu chí quyết định thật sự. Đưa thẳng dữ kiện đó và yêu cầu Claude dựng lại từ đó; lặp lại y nguyên yêu cầu mơ hồ lần thứ ba không tạo ra thông tin mới nào mà Claude chưa có."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "The same missing detail can survive two polite rounds of \"try again,\" or disappear in one round once you name it. The difference isn't effort — it's whether Claude actually received the one fact it was missing.",
+      "vi": "Cùng một chi tiết còn thiếu có thể sống sót qua hai lượt \"làm lại đi\" lịch sự, hoặc biến mất ngay trong một lượt khi bạn gọi tên nó. Khác biệt không nằm ở nỗ lực — mà ở việc Claude có thực sự nhận được đúng dữ kiện nó đang thiếu hay không."
+    },
+    "examples": [
+      {
+        "kind": "vague retry",
+        "en": "After a training agenda comes back missing the required compliance session, the reply is just \"add anything missing.\" → the same version comes back again, because Claude still doesn't know which item is required.",
+        "vi": "Sau khi chương trình đào tạo thiếu buổi tuân thủ bắt buộc, phản hồi chỉ là \"thêm bất cứ thứ gì còn thiếu.\" → phiên bản y hệt quay lại, vì Claude vẫn không biết mục nào là bắt buộc."
+      },
+      {
+        "kind": "targeted feedback",
+        "en": "\"The compliance session is a required agenda item under company policy — it needs a 45-minute slot. Rebuild the agenda to include it.\" → the exact missing fact, stated once, and the rebuilt agenda has it.",
+        "vi": "\"Buổi tuân thủ là mục bắt buộc trong chương trình theo chính sách công ty — cần một khung 45 phút. Dựng lại chương trình để có mục này.\" → đúng dữ kiện còn thiếu, nói ra một lần, và chương trình dựng lại có ngay mục đó."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Feedback that names the problem and the target",
+        "vi": "Phản hồi chỉ rõ chỗ sai và kết quả mong muốn"
+      },
+      "code": "The draft is missing something: company policy requires a\ncompliance session on this agenda, and it isn't in your draft.\n\n- Add a 45-minute \"Compliance & Policy Review\" session\n- Keep every other session in the draft as-is\n- Rebuild the full agenda with this session included\n\nDon't just note that it's missing — include it in the\nrebuilt agenda."
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 760 260\" role=\"img\" aria-label=\"Claude drafts an output; you compare it to what you actually wanted; if it matches, you use it, and if not, you give feedback naming the exact problem and the target, looping back for Claude to redraft.\"><defs><marker id=\"arw-iterating-prompts\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker><marker id=\"arwA-iterating-prompts\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" class=\"dg-hl-fill\"/></marker></defs><text x=\"380\" y=\"24\" text-anchor=\"middle\" class=\"dg-title\">ITERATE: NAME THE GAP, THEN REDRAFT</text><rect x=\"40\" y=\"100\" width=\"170\" height=\"50\" rx=\"9\" class=\"dg-node\"/><text x=\"125\" y=\"130\" text-anchor=\"middle\" class=\"dg-t\">Claude drafts</text><rect x=\"300\" y=\"85\" width=\"220\" height=\"80\" rx=\"10\" class=\"dg-em\"/><text x=\"410\" y=\"118\" text-anchor=\"middle\" class=\"dg-t\">Compare to what</text><text x=\"410\" y=\"136\" text-anchor=\"middle\" class=\"dg-t\">you actually wanted</text><rect x=\"580\" y=\"100\" width=\"150\" height=\"50\" rx=\"9\" class=\"dg-node\"/><text x=\"655\" y=\"130\" text-anchor=\"middle\" class=\"dg-t\">Use it</text><path class=\"dg-arw\" d=\"M210,125 L298,125\" marker-end=\"url(#arw-iterating-prompts)\"/><path class=\"dg-arw\" d=\"M520,125 L578,125\" marker-end=\"url(#arw-iterating-prompts)\"/><text x=\"550\" y=\"112\" text-anchor=\"middle\" class=\"dg-lbl\">matches</text><path class=\"dg-hl\" d=\"M410,165 C410,215 125,215 125,152\" marker-end=\"url(#arwA-iterating-prompts)\"/><text x=\"270\" y=\"228\" text-anchor=\"middle\" class=\"dg-lbl hl\">no — name what's wrong + what you want,</text><text x=\"270\" y=\"242\" text-anchor=\"middle\" class=\"dg-lbl hl\">then Claude redrafts</text></svg>",
+  "questionIds": [
+    "ccao-005",
+    "ccao-006",
+    "ccao-015",
+    "ccao-016",
+    "ccao-017",
+    "ccao-018"
+  ],
+  "dgvi": {
+    "aria": "Claude soạn một bản đầu ra; bạn so nó với cái bạn thực sự muốn; nếu khớp thì dùng, nếu không thì bạn góp ý nêu đúng vấn đề và mục tiêu, quay lại để Claude soạn lại.",
+    "t": [
+      "LẶP LẠI: GỌI TÊN CHỖ THIẾU, RỒI SOẠN LẠI",
+      "Claude soạn",
+      "So với cái",
+      "bạn thực sự muốn",
+      "Dùng nó",
+      "khớp",
+      "không — nêu sai gì + muốn gì,",
+      "rồi Claude soạn lại"
+    ]
+  }
+}

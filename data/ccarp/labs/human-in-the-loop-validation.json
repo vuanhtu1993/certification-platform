@@ -1,0 +1,115 @@
+{
+  "cert": "ccarp",
+  "domain": 5,
+  "task": "5.3",
+  "status": "ready",
+  "slug": "human-in-the-loop-validation",
+  "domainLabel": {
+    "en": "Governance, Safety & Risk Management",
+    "vi": "Quản trị, an toàn và quản lý rủi ro"
+  },
+  "objective": {
+    "en": "Human-in-the-loop",
+    "vi": "Con người trong vòng lặp"
+  },
+  "weight": "14%",
+  "title": {
+    "en": "Human-in-the-loop validation",
+    "vi": "Xác thực có con người trong vòng lặp"
+  },
+  "lead": {
+    "en": "Automating a workflow and controlling its risk pull in opposite directions unless the human checkpoint is placed by what the action actually risks, not by what's easiest to build or what volume allows.",
+    "vi": "Tự động hoá một quy trình và kiểm soát rủi ro của nó kéo về hai hướng ngược nhau, trừ khi chốt kiểm soát của con người được đặt theo đúng rủi ro thực sự của hành động, chứ không theo thứ dễ xây hay khối lượng cho phép."
+  },
+  "guideQuote": "Apply human-in-the-loop validation strategies",
+  "mechanism": {
+    "en": [
+      {
+        "h": "Judge the checkpoint by the action's risk, not by convenience",
+        "p": "Whether a step needs synchronous human approval should be decided by properties of the action itself: is it irreversible, how much financial, legal, safety, or reputational exposure follows if the model is wrong, does a regulation or contract require sign-off. Whether the team has time to build a review screen this sprint is a resourcing constraint, not a risk signal."
+      },
+      {
+        "h": "Autonomous below a risk-scaled threshold, synchronous above it",
+        "p": "A workflow authorized up to a ceiling doesn't need a human on every case below it — it needs the line drawn well under the ceiling, with anything above that line, or anything irreversible regardless of amount, blocked for a real-time approval before it executes."
+      },
+      {
+        "h": "At scale, sample instead of reviewing everything",
+        "p": "Once volume makes 100% review infeasible, meaningful oversight comes from a stratified random sample that over-weights high-severity and low-confidence decisions, not from routing every case to a queue that quietly backs up for days, and not from waiting for a user to appeal, which only catches the errors someone happens to notice."
+      },
+      {
+        "h": "Track disagreement, not just approvals",
+        "p": "The signal that a human-in-the-loop design is still working is the rate at which reviewers actually overrule the model — a rising disagreement rate is what tells an architect to tighten the autonomy threshold before the next incident, not after it."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Đánh giá chốt kiểm soát theo rủi ro của hành động, không theo sự tiện lợi",
+        "p": "Việc một bước có cần phê duyệt đồng bộ của con người hay không nên được quyết định bởi thuộc tính của chính hành động đó: có thể hoàn tác không, mức phơi nhiễm tài chính, pháp lý, an toàn hay uy tín nếu model sai là bao nhiêu, có quy định hay hợp đồng nào yêu cầu ký duyệt không. Việc đội có đủ thời gian xây màn hình xét duyệt trong sprint này hay không là một ràng buộc nguồn lực, không phải một tín hiệu rủi ro."
+      },
+      {
+        "h": "Tự chủ dưới một ngưỡng theo mức rủi ro, đồng bộ khi vượt ngưỡng",
+        "p": "Một quy trình được phép hoạt động tới một trần không cần con người can thiệp ở mọi trường hợp dưới trần đó — nó cần một ranh giới được vẽ thấp hơn hẳn trần, với bất cứ điều gì vượt ranh giới đó, hoặc bất cứ điều gì không thể hoàn tác bất kể số tiền, bị chặn lại chờ phê duyệt theo thời gian thực trước khi thực thi."
+      },
+      {
+        "h": "Ở quy mô lớn, lấy mẫu thay vì xét duyệt tất cả",
+        "p": "Khi khối lượng khiến xét duyệt 100% bất khả thi, giám sát có ý nghĩa đến từ một mẫu ngẫu nhiên phân tầng ưu tiên các quyết định mức độ nghiêm trọng cao và độ tin cậy thấp, không phải từ việc chuyển mọi trường hợp vào một hàng đợi âm thầm dồn ứ nhiều ngày, và không phải từ việc chờ người dùng khiếu nại, vì cách đó chỉ bắt được những lỗi ai đó tình cờ nhận ra."
+      },
+      {
+        "h": "Theo dõi tỷ lệ bất đồng, không chỉ số lượt duyệt",
+        "p": "Tín hiệu cho biết một thiết kế human-in-the-loop còn hoạt động thật sự là tần suất reviewer thực sự bác bỏ model — một tỷ lệ bất đồng đang tăng lên là điều báo cho kiến trúc sư biết cần siết lại ngưỡng tự chủ trước khi sự cố tiếp theo xảy ra, không phải sau đó."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "A $5,000 refund ceiling splits into two zones: most refunds clear autonomously under a lower, risk-scaled line, while anything above it — or anything that can't be undone — stops for a real-time human decision; at higher volume, a stratified sample keeps the review honest instead of quietly turning into a rubber stamp.",
+      "vi": "Một trần hoàn tiền 5.000 USD được chia thành hai vùng: phần lớn khoản hoàn tiền được xử lý tự chủ dưới một ngưỡng thấp hơn, theo mức rủi ro, còn bất cứ khoản nào vượt ngưỡng đó — hoặc không thể hoàn tác — sẽ dừng lại chờ quyết định của con người theo thời gian thực; ở khối lượng lớn hơn, một mẫu phân tầng giữ cho việc xét duyệt thực chất thay vì âm thầm biến thành duyệt theo quán tính."
+    },
+    "examples": [
+      {
+        "kind": "criteria",
+        "en": "Choosing where to place a checkpoint by whether the action is irreversible, its financial/legal/safety exposure, and whether a regulation requires sign-off — not by whether the team has sprint capacity to build a review screen this quarter.",
+        "vi": "Chọn nơi đặt chốt kiểm soát dựa trên việc hành động có thể hoàn tác hay không, mức phơi nhiễm tài chính/pháp lý/an toàn của nó, và liệu quy định có yêu cầu ký duyệt hay không — không dựa trên việc đội có đủ năng lực sprint để xây màn hình xét duyệt trong quý này hay không."
+      },
+      {
+        "kind": "scale",
+        "en": "A moderation system handling 2M posts a day can't review all of them; a stratified random sample over-weighted toward high-severity and low-confidence cases, tracked by disagreement rate, gives oversight that's actually live instead of a queue that silently backs up for days.",
+        "vi": "Một hệ thống kiểm duyệt xử lý 2 triệu bài đăng mỗi ngày không thể xét duyệt hết; một mẫu ngẫu nhiên phân tầng ưu tiên nhóm mức độ nghiêm trọng cao và độ tin cậy thấp, theo dõi qua tỷ lệ bất đồng, mang lại giám sát thực sự sống thay vì một hàng đợi âm thầm dồn ứ nhiều ngày."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Where the checkpoint goes",
+        "vi": "Chốt kiểm soát nên nằm ở đâu"
+      },
+      "code": "def needs_human(action):\n    if action.irreversible or action.amount > RISK_THRESHOLD:\n        return True                      # below THRESHOLD: full autonomy\n    if action.category in REGULATED_CATEGORIES:\n        return True                      # sign-off required by rule\n    return False\n\n# At scale: even autonomous decisions get sampled, not skipped\nif random_stratified(action, weight=\"severity,low_confidence\"):\n    queue_for_review(action)\n    track(disagreement_rate)             # signal to tighten the threshold"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 760 346\" role=\"img\" aria-label=\"An agent about to act checks its action against a risk-scaled threshold: below it, the agent executes autonomously and is still sampled for review; above the threshold, or for any irreversible action, the workflow stops for synchronous human approval instead of continuing on its own.\">\n<defs>\n<marker id=\"arw-human-in-the-loop-validation\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n</defs>\n<text x=\"380\" y=\"22\" text-anchor=\"middle\" class=\"dg-title\">RISK-SCALED HUMAN-IN-THE-LOOP</text>\n<g class=\"dg-shift\" transform=\"translate(0,30)\"><rect x=\"20\" y=\"115\" width=\"170\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"105\" y=\"134\" text-anchor=\"middle\" class=\"dg-t\">Agent about</text>\n<text x=\"105\" y=\"150\" text-anchor=\"middle\" class=\"dg-t\">to act</text>\n<path class=\"dg-arw\" d=\"M190,144 L220,144\" marker-end=\"url(#arw-human-in-the-loop-validation)\"/>\n<rect x=\"220\" y=\"100\" width=\"210\" height=\"88\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"325\" y=\"128\" text-anchor=\"middle\" class=\"dg-t\">Risk-scaled</text>\n<text x=\"325\" y=\"144\" text-anchor=\"middle\" class=\"dg-t\">threshold?</text>\n<text x=\"325\" y=\"163\" text-anchor=\"middle\" class=\"dg-lbl\">irreversible / cost /</text>\n<text x=\"325\" y=\"176\" text-anchor=\"middle\" class=\"dg-lbl\">legal / regulatory</text>\n<path class=\"dg-arw\" d=\"M430,115 L460,115 L460,57 L520,57\" marker-end=\"url(#arw-human-in-the-loop-validation)\"/>\n<text x=\"512\" y=\"47\" text-anchor=\"end\" class=\"dg-lbl\">below threshold</text>\n<rect x=\"520\" y=\"30\" width=\"190\" height=\"55\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"615\" y=\"53\" text-anchor=\"middle\" class=\"dg-t\">Executes</text>\n<text x=\"615\" y=\"69\" text-anchor=\"middle\" class=\"dg-t\">autonomously</text>\n<path class=\"dg-arw\" d=\"M430,173 L460,173 L460,222 L520,222\" marker-end=\"url(#arw-human-in-the-loop-validation)\"/>\n<text x=\"452\" y=\"201\" text-anchor=\"end\" class=\"dg-lbl\">above / irreversible</text>\n<rect x=\"520\" y=\"195\" width=\"190\" height=\"55\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"615\" y=\"218\" text-anchor=\"middle\" class=\"dg-t\">Synchronous</text>\n<text x=\"615\" y=\"234\" text-anchor=\"middle\" class=\"dg-t\">human approval</text>\n<path class=\"dg-arw\" d=\"M710,57 L735,57 L735,286 L430,286\" marker-end=\"url(#arw-human-in-the-loop-validation)\"/>\n<text x=\"728\" y=\"140\" text-anchor=\"end\" class=\"dg-lbl\">sampled for review</text>\n<rect x=\"220\" y=\"236\" width=\"210\" height=\"60\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"325\" y=\"260\" text-anchor=\"middle\" class=\"dg-t\">Stratified sample</text>\n<text x=\"325\" y=\"276\" text-anchor=\"middle\" class=\"dg-t\">+ disagreement rate</text>\n</g>\n</svg>",
+  "questionIds": [
+    "ccarp-106",
+    "ccarp-107",
+    "ccarp-108"
+  ],
+  "dgvi": {
+    "aria": "Một agent chuẩn bị hành động kiểm tra hành động đó với một ngưỡng theo mức rủi ro: dưới ngưỡng thì agent thực thi tự chủ và vẫn được lấy mẫu để review; trên ngưỡng, hoặc với bất kỳ hành động nào không thể hoàn tác, workflow dừng lại chờ phê duyệt đồng bộ từ con người thay vì tự tiếp tục.",
+    "t": [
+      "HUMAN-IN-THE-LOOP THEO MỨC RỦI RO",
+      "Agent sắp",
+      "làm",
+      "Theo rủi ro",
+      "ngưỡng?",
+      "không hoàn tác / chi phí /",
+      "pháp lý / quy định",
+      "dưới ngưỡng",
+      "Thực thi",
+      "tự chủ",
+      "vượt / không hoàn tác",
+      "Đồng bộ",
+      "người phê duyệt",
+      "lấy mẫu để review",
+      "Mẫu phân tầng",
+      "+ tỷ lệ bất đồng"
+    ]
+  }
+}

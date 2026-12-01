@@ -1,0 +1,118 @@
+{
+  "cert": "tfa",
+  "domain": 8,
+  "task": "8.1",
+  "code": "8a",
+  "status": "ready",
+  "slug": "tf-hcp-create-infra",
+  "domainLabel": {
+    "en": "HCP Terraform",
+    "vi": "HCP Terraform"
+  },
+  "objective": {
+    "en": "Use HCP Terraform to create infrastructure",
+    "vi": "Dùng HCP Terraform để tạo hạ tầng"
+  },
+  "title": {
+    "en": "Running plan and apply on a shared service",
+    "vi": "Chạy plan và apply trên một dịch vụ dùng chung"
+  },
+  "lead": {
+    "en": "With a `cloud` block in your configuration, `terraform plan` and `terraform apply` become runs on HCP Terraform: they execute on its machines, keep the state in a workspace, and wait for someone to confirm before anything changes.",
+    "vi": "Khi cấu hình có `cloud` block, `terraform plan` và `terraform apply` trở thành các run trên HCP Terraform: chúng chạy trên máy của dịch vụ, state nằm trong một workspace, và chờ người xác nhận trước khi có gì thay đổi."
+  },
+  "guideQuote": "Use HCP Terraform to create infrastructure",
+  "mechanism": {
+    "en": [
+      {
+        "h": "Why run Terraform on a shared service",
+        "p": "If Terraform only runs on laptops, the state file, the cloud credentials and the approvals end up scattered across people's machines. HCP Terraform is a service that runs Terraform for you. It keeps the state, the variables and the history of each workspace in one place, so a team works on the same infrastructure in the same way."
+      },
+      {
+        "h": "The CLI-driven workflow",
+        "p": "You add a `cloud` block to the configuration, run `terraform login` once to get a token, and run `terraform init` to connect the directory to a workspace. After that, `terraform plan` and `terraform apply` start runs on HCP Terraform, and the progress streams back to your terminal. Every run plans first, then by default waits for a user with permission to confirm the apply. A workspace can be set to auto-apply successful plans."
+      },
+      {
+        "h": "What the exam asks about runs",
+        "p": "A run goes through stages: it waits in the queue, plans, passes any policy checks, waits in Needs Confirmation if auto-apply is off, and then applies. In the CLI-driven workflow, `terraform plan` starts a speculative plan, a preview that cannot be applied. A workspace has an execution mode: remote runs Terraform on HCP Terraform's disposable virtual machines, local runs it on your machine and uses the workspace only for state, and agent runs it on a private agent."
+      },
+      {
+        "h": "Easy to mix up",
+        "p": "Because a remote run happens on HCP Terraform's machines, it cannot see the environment variables of your laptop. Provider credentials go into the workspace as environment variables, marked sensitive, or into a variable set. In local mode the opposite is true: the run happens on your machine and HCP Terraform does not evaluate workspace variables. A workspace also allows one active run at a time, and the next run waits until the pending plan is applied or discarded."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Vì sao chạy Terraform trên một dịch vụ dùng chung",
+        "p": "Nếu Terraform chỉ chạy trên laptop, file state, credential của cloud và việc duyệt thay đổi bị rải khắp máy của mọi người. HCP Terraform là dịch vụ chạy Terraform thay bạn. Nó giữ state, biến và lịch sử của từng workspace ở một chỗ, để cả nhóm làm việc trên cùng hạ tầng theo cùng một cách."
+      },
+      {
+        "h": "Quy trình CLI-driven",
+        "p": "Bạn thêm `cloud` block vào cấu hình, chạy `terraform login` một lần để lấy token, và chạy `terraform init` để nối thư mục với một workspace. Sau đó `terraform plan` và `terraform apply` bắt đầu các run trên HCP Terraform, và tiến trình được gửi về terminal của bạn. Mỗi run luôn plan trước, rồi mặc định chờ người có quyền xác nhận apply. Workspace có thể đặt để tự apply các plan thành công."
+      },
+      {
+        "h": "Đề hay hỏi gì về run",
+        "p": "Một run đi qua các giai đoạn: chờ trong hàng đợi, plan, qua các policy check, chờ ở Needs Confirmation nếu auto-apply tắt, rồi apply. Trong quy trình CLI-driven, `terraform plan` bắt đầu một speculative plan, bản xem trước không thể apply. Workspace có chế độ thực thi: remote chạy Terraform trên các máy ảo dùng một lần của HCP Terraform, local chạy trên máy của bạn và chỉ dùng workspace để lưu state, còn agent chạy trên một agent riêng."
+      },
+      {
+        "h": "Chỗ dễ nhầm",
+        "p": "Vì run remote diễn ra trên máy của HCP Terraform, nó không thấy biến môi trường trên laptop của bạn. Credential của provider được đặt vào workspace dưới dạng biến môi trường, đánh dấu sensitive, hoặc vào một variable set. Ở chế độ local thì ngược lại: run chạy trên máy bạn và HCP Terraform không đưa biến của workspace vào run. Mỗi workspace cũng chỉ có một run hoạt động tại một thời điểm, run sau chờ đến khi plan đang đợi được apply hoặc hủy."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "The configuration is the same in both cases, but a remote run executes on HCP Terraform, so the credentials must be stored where that run can read them.",
+      "vi": "Cấu hình giống nhau ở cả hai trường hợp, nhưng run remote thực thi trên HCP Terraform, nên credential phải được lưu ở nơi run đó đọc được."
+    },
+    "examples": [
+      {
+        "kind": "credentials-on-laptop",
+        "en": "Export the cloud credentials in your laptop shell and run `terraform apply` against a remote workspace. → The run executes on HCP Terraform's machine, which cannot see your shell, so the provider fails to authenticate.",
+        "vi": "Xuất credential của cloud trong shell trên laptop rồi chạy `terraform apply` với workspace remote. → Run thực thi trên máy của HCP Terraform, máy đó không thấy shell của bạn, nên provider không xác thực được."
+      },
+      {
+        "kind": "credentials-in-workspace",
+        "en": "Store the credentials in the workspace as sensitive environment variables, then run `terraform apply`. → The run reads them on HCP Terraform, plans, and waits in Needs Confirmation until you confirm.",
+        "vi": "Lưu credential vào workspace dưới dạng biến môi trường sensitive, rồi chạy `terraform apply`. → Run đọc chúng trên HCP Terraform, plan xong và chờ ở Needs Confirmation cho đến khi bạn xác nhận."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "A cloud block, and the commands that start runs",
+        "vi": "Một cloud block, và các lệnh bắt đầu run"
+      },
+      "code": "terraform {\n  cloud {\n    organization = \"demo-org\"\n\n    workspaces {\n      name = \"demo-app\"\n    }\n  }\n}\n\nprovider \"aws\" {\n  region = \"ap-northeast-1\"\n}\n\nresource \"aws_s3_bucket\" \"logs\" {\n  bucket = \"demo-logs-bucket\"\n}\n\n# In the terminal:\n#   terraform login     # once: opens a browser and saves a user token\n#   terraform init      # connects this directory to the workspace\n#   terraform plan      # speculative plan: a preview that cannot be applied\n#   terraform apply     # starts a run, then waits for you to confirm"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 860 240\" role=\"img\" aria-label=\"A terraform apply typed in your terminal makes HCP Terraform queue a run. The plan executes on a virtual machine of the service and its output streams back to the terminal. A user then confirms and the apply runs. The workspace stores the state, the variables and the run history.\"><defs><marker id=\"arw-tf-hcp-create-infra\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker></defs><text x=\"430\" y=\"24\" text-anchor=\"middle\" class=\"dg-title\">ONE COMMAND, A RUN ON THE SERVICE</text><rect x=\"20\" y=\"70\" width=\"180\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"110\" y=\"93\" text-anchor=\"middle\" class=\"dg-t\">Your terminal</text><text x=\"110\" y=\"110\" text-anchor=\"middle\" class=\"dg-t\">terraform apply</text><rect x=\"230\" y=\"70\" width=\"180\" height=\"56\" rx=\"9\" class=\"dg-em\"/><text x=\"320\" y=\"93\" text-anchor=\"middle\" class=\"dg-t\">HCP Terraform</text><text x=\"320\" y=\"110\" text-anchor=\"middle\" class=\"dg-t\">queues a run</text><rect x=\"440\" y=\"70\" width=\"180\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"530\" y=\"93\" text-anchor=\"middle\" class=\"dg-t\">Plan on its own VM</text><text x=\"530\" y=\"110\" text-anchor=\"middle\" class=\"dg-t\">output streams back</text><rect x=\"650\" y=\"70\" width=\"190\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"745\" y=\"93\" text-anchor=\"middle\" class=\"dg-t\">You confirm</text><text x=\"745\" y=\"110\" text-anchor=\"middle\" class=\"dg-t\">then the apply runs</text><path class=\"dg-arw\" d=\"M200,98 L228,98\" marker-end=\"url(#arw-tf-hcp-create-infra)\"/><path class=\"dg-arw\" d=\"M410,98 L438,98\" marker-end=\"url(#arw-tf-hcp-create-infra)\"/><path class=\"dg-arw\" d=\"M620,98 L648,98\" marker-end=\"url(#arw-tf-hcp-create-infra)\"/><rect x=\"230\" y=\"170\" width=\"180\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"320\" y=\"193\" text-anchor=\"middle\" class=\"dg-t\">Workspace stores</text><text x=\"320\" y=\"210\" text-anchor=\"middle\" class=\"dg-t\">state, variables, runs</text><path class=\"dg-arw\" d=\"M320,126 L320,168\" marker-end=\"url(#arw-tf-hcp-create-infra)\"/></svg>",
+  "dgvi": {
+    "aria": "Lệnh terraform apply gõ trong terminal của bạn làm HCP Terraform xếp một run vào hàng. Phần plan chạy trên một máy ảo của dịch vụ và đầu ra được gửi về terminal. Sau đó một người dùng xác nhận và apply chạy. Workspace lưu state, biến và lịch sử run.",
+    "t": [
+      "MỘT LỆNH, MỘT RUN TRÊN DỊCH VỤ",
+      "Terminal của bạn",
+      "terraform apply",
+      "HCP Terraform",
+      "xếp một run vào hàng",
+      "Plan trên VM riêng",
+      "đầu ra gửi về lại",
+      "Bạn xác nhận",
+      "rồi apply chạy",
+      "Workspace lưu",
+      "state, biến, lịch sử"
+    ]
+  },
+  "handsonNone": {
+    "kind": "read",
+    "reason": {
+      "en": "This topic needs an HCP Terraform account and organization, which the labs in this course do not set up. Learn it by reading; the questions check the behavior described here.",
+      "vi": "Phần này cần một tài khoản và organization HCP Terraform, mà các lab của khóa này không dựng. Hãy học bằng cách đọc; các câu hỏi kiểm tra đúng hành vi được mô tả ở đây."
+    }
+  },
+  "questionIds": [
+    "tfa-135",
+    "tfa-136",
+    "tfa-137",
+    "tfa-138"
+  ]
+}

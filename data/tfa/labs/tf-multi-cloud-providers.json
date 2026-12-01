@@ -1,0 +1,118 @@
+{
+  "cert": "tfa",
+  "domain": 1,
+  "task": "1.3",
+  "code": "1c",
+  "status": "ready",
+  "slug": "tf-multi-cloud-providers",
+  "domainLabel": {
+    "en": "Infrastructure as Code (IaC) with Terraform",
+    "vi": "Hạ tầng dưới dạng code (IaC) với Terraform"
+  },
+  "objective": {
+    "en": "Explain how Terraform manages multi-cloud, hybrid cloud, and service-agnostic workflows",
+    "vi": "Giải thích cách Terraform quản lý quy trình multi-cloud, hybrid cloud và service-agnostic"
+  },
+  "title": {
+    "en": "One workflow for many clouds, data centers and services",
+    "vi": "Một quy trình cho nhiều cloud, data center và dịch vụ"
+  },
+  "lead": {
+    "en": "Terraform does not know any cloud itself: providers, plugins that call each platform's API, let one configuration and one workflow cover AWS, Azure, a data center or a SaaS product.",
+    "vi": "Bản thân Terraform không biết cloud nào: các provider, plugin gọi API của từng nền tảng, cho phép một cấu hình và một quy trình bao phủ AWS, Azure, data center hay một sản phẩm SaaS."
+  },
+  "guideQuote": "Explain how Terraform manages multi-cloud, hybrid cloud, and service-agnostic workflows",
+  "mechanism": {
+    "en": [
+      {
+        "h": "Every platform has its own way of working",
+        "p": "Each cloud provider has its own interfaces, tools and workflows, and a company that uses two of them, or a cloud plus a data center, ends up learning and maintaining several. Dependencies that cross platforms, such as a DNS record that must point at a server in another cloud, are especially hard to coordinate by hand."
+      },
+      {
+        "h": "Providers: the plugin per platform",
+        "p": "Terraform manages resources through the APIs of platforms, and providers are the plugins that do the talking. Each provider supplies the resource types for its platform, is versioned on its own, and is usually downloaded from the Terraform Registry when you run `terraform init`. One configuration can declare several providers, so resources from different platforms live together and Terraform tracks the dependencies between them. The workflow is the same for all of them: write, plan, apply."
+      },
+      {
+        "h": "What the exam asks: three words",
+        "p": "Multi-cloud: resources in more than one cloud, in one configuration and one workflow. Hybrid: the same idea with an on-premises platform that has an API, for example VMware vSphere, next to a public cloud. Service-agnostic: a provider can be written for any service with an accessible API, so DNS entries and SaaS features are managed like compute and storage."
+      },
+      {
+        "h": "Easy to mix up",
+        "p": "A shared workflow is not portable code. Every resource type belongs to one provider, so moving from AWS to Azure means rewriting the resources with Azure resource types, while the language and the commands stay the same. Each provider also needs its own credentials. And nothing is installed on the managed servers: Terraform works through the platform's API."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Mỗi nền tảng có cách làm riêng",
+        "p": "Mỗi nhà cung cấp cloud có giao diện, công cụ và quy trình riêng, và công ty dùng hai cloud, hoặc một cloud cộng một data center, cuối cùng phải học và duy trì nhiều bộ. Các phụ thuộc đi qua nhiều nền tảng, như một bản ghi DNS phải trỏ tới server ở cloud khác, đặc biệt khó phối hợp bằng tay."
+      },
+      {
+        "h": "Provider: plugin cho từng nền tảng",
+        "p": "Terraform quản lý resource qua API của các nền tảng, và provider là plugin đảm nhiệm việc đó. Mỗi provider cung cấp các resource type cho nền tảng của nó, có phiên bản riêng, và thường được tải từ Terraform Registry khi bạn chạy `terraform init`. Một cấu hình có thể khai báo nhiều provider, nên resource của các nền tảng khác nhau nằm chung và Terraform theo dõi phụ thuộc giữa chúng. Quy trình giống nhau cho tất cả: viết, plan, apply."
+      },
+      {
+        "h": "Đề hay hỏi gì: ba thuật ngữ",
+        "p": "Multi-cloud: resource ở nhiều hơn một cloud, trong một cấu hình và một quy trình. Hybrid: cùng ý tưởng đó với một nền tảng on-premises có API, ví dụ VMware vSphere, đặt cạnh cloud công cộng. Service-agnostic: có thể viết provider cho bất kỳ dịch vụ nào có API truy cập được, nên bản ghi DNS và tính năng SaaS được quản lý giống như compute và lưu trữ."
+      },
+      {
+        "h": "Chỗ dễ nhầm",
+        "p": "Quy trình dùng chung không có nghĩa là code mang đi được. Mỗi resource type thuộc về một provider, nên chuyển từ AWS sang Azure nghĩa là viết lại các resource bằng resource type của Azure, trong khi ngôn ngữ và lệnh vẫn như cũ. Mỗi provider cũng cần thông tin xác thực riêng. Và không có gì được cài trên server được quản lý: Terraform làm việc qua API của nền tảng."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "Reusing an AWS resource block for Azure does not work, because the resource type belongs to the AWS provider; a second provider and its own resource types fit in the same configuration.",
+      "vi": "Dùng lại block resource AWS cho Azure không được, vì resource type thuộc provider AWS; thêm provider thứ hai cùng resource type của nó thì vẫn nằm trong cùng cấu hình."
+    },
+    "examples": [
+      {
+        "kind": "reuse-aws-block",
+        "en": "Copy an `aws_s3_bucket` block and expect it to create a storage account in Azure. → Terraform has no such conversion: the type belongs to the AWS provider and still talks to AWS.",
+        "vi": "Chép block `aws_s3_bucket` và mong nó tạo một storage account trên Azure. → Terraform không có phép chuyển đổi nào: resource type thuộc provider AWS và vẫn nói chuyện với AWS."
+      },
+      {
+        "kind": "two-providers",
+        "en": "Declare the AWS and Azure providers and write each resource with its own types. → One configuration, one plan and one apply cover both clouds.",
+        "vi": "Khai báo provider AWS và Azure rồi viết mỗi resource bằng resource type của nó. → Một cấu hình, một plan và một apply bao phủ cả hai cloud."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Two providers in one configuration",
+        "vi": "Hai provider trong một cấu hình"
+      },
+      "code": "terraform {\n  required_providers {\n    aws = {\n      source = \"hashicorp/aws\"\n    }\n    azurerm = {\n      source = \"hashicorp/azurerm\"\n    }\n  }\n}\n\nprovider \"aws\" {\n  region = \"ap-northeast-1\"\n}\n\nprovider \"azurerm\" {\n  features {}\n  # the subscription comes from ARM_SUBSCRIPTION_ID\n}\n\nresource \"aws_s3_bucket\" \"logs\" {\n  bucket = \"demo-logs-bucket\"\n}\n\nresource \"azurerm_resource_group\" \"logs\" {\n  name     = \"demo-logs-rg\"\n  location = \"japaneast\"\n}\n\n# one terraform plan and one terraform apply cover both resources;\n# an on-premises platform such as vSphere is added the same way: one more provider"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 860 270\" role=\"img\" aria-label=\"One configuration goes to Terraform, which uses the same plan and apply steps with several providers. The AWS provider calls a public cloud API, the vSphere provider calls an on-premises platform, and a DNS or SaaS provider calls the API of any service.\"><defs><marker id=\"arw-tf-multi-cloud-providers\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker></defs><text x=\"430\" y=\"24\" text-anchor=\"middle\" class=\"dg-title\">ONE WORKFLOW, MANY PLATFORMS</text><rect x=\"20\" y=\"120\" width=\"170\" height=\"56\" rx=\"9\" class=\"dg-em\"/><text x=\"105\" y=\"143\" text-anchor=\"middle\" class=\"dg-t\">One configuration</text><text x=\"105\" y=\"160\" text-anchor=\"middle\" class=\"dg-t\">any mix of providers</text><rect x=\"230\" y=\"120\" width=\"170\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"315\" y=\"143\" text-anchor=\"middle\" class=\"dg-t\">Terraform</text><text x=\"315\" y=\"160\" text-anchor=\"middle\" class=\"dg-t\">same plan and apply</text><rect x=\"520\" y=\"44\" width=\"320\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"680\" y=\"67\" text-anchor=\"middle\" class=\"dg-t\">AWS provider</text><text x=\"680\" y=\"84\" text-anchor=\"middle\" class=\"dg-t\">public cloud API</text><rect x=\"520\" y=\"120\" width=\"320\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"680\" y=\"143\" text-anchor=\"middle\" class=\"dg-t\">vSphere provider</text><text x=\"680\" y=\"160\" text-anchor=\"middle\" class=\"dg-t\">on-premises platform</text><rect x=\"520\" y=\"196\" width=\"320\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"680\" y=\"219\" text-anchor=\"middle\" class=\"dg-t\">DNS or SaaS provider</text><text x=\"680\" y=\"236\" text-anchor=\"middle\" class=\"dg-t\">any service with an API</text><path class=\"dg-arw\" d=\"M190,148 L228,148\" marker-end=\"url(#arw-tf-multi-cloud-providers)\"/><path class=\"dg-arw\" d=\"M402,140 L518,72\" marker-end=\"url(#arw-tf-multi-cloud-providers)\"/><path class=\"dg-arw\" d=\"M402,148 L518,148\" marker-end=\"url(#arw-tf-multi-cloud-providers)\"/><path class=\"dg-arw\" d=\"M402,156 L518,224\" marker-end=\"url(#arw-tf-multi-cloud-providers)\"/></svg>",
+  "dgvi": {
+    "aria": "Một cấu hình đi vào Terraform, dùng cùng các bước plan và apply với nhiều provider. Provider AWS gọi API của cloud công cộng, provider vSphere gọi nền tảng on-premises, và provider DNS hoặc SaaS gọi API của bất kỳ dịch vụ nào.",
+    "t": [
+      "MỘT QUY TRÌNH, NHIỀU NỀN TẢNG",
+      "Một cấu hình",
+      "trộn provider tùy ý",
+      "Terraform",
+      "cùng plan và apply",
+      "Provider AWS",
+      "API cloud công cộng",
+      "Provider vSphere",
+      "nền tảng on-premises",
+      "Provider DNS hoặc SaaS",
+      "dịch vụ nào có API cũng được"
+    ]
+  },
+  "handsonNone": {
+    "kind": "read",
+    "reason": {
+      "en": "This objective is a concept: how providers let one workflow cover several platforms. Reading the lesson and the sample configuration is enough; running it would need accounts on more than one platform.",
+      "vi": "Mục tiêu này là khái niệm: provider cho phép một quy trình bao phủ nhiều nền tảng ra sao. Đọc bài và cấu hình mẫu là đủ; chạy thật sẽ cần tài khoản trên nhiều hơn một nền tảng."
+    }
+  },
+  "questionIds": [
+    "tfa-009",
+    "tfa-010",
+    "tfa-011",
+    "tfa-012"
+  ]
+}

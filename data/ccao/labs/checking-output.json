@@ -1,0 +1,110 @@
+{
+  "cert": "ccao",
+  "domain": 2,
+  "task": "2.1",
+  "status": "ready",
+  "slug": "checking-output",
+  "domainLabel": {
+    "en": "Output Evaluation and Validation",
+    "vi": "Đánh giá và kiểm chứng đầu ra"
+  },
+  "objective": {
+    "en": "Validating output",
+    "vi": "Kiểm chứng đầu ra"
+  },
+  "weight": "21%",
+  "title": {
+    "en": "Checking Claude's output",
+    "vi": "Kiểm chứng đầu ra của Claude"
+  },
+  "lead": {
+    "en": "The heaviest domain on the exam — because a fluent, confident answer can still be wrong.",
+    "vi": "Domain nặng ký nhất trong đề — vì một câu trả lời trôi chảy, tự tin vẫn có thể sai."
+  },
+  "guideQuote": "Evaluate Claude-generated outputs for accuracy and completeness",
+  "mechanism": {
+    "en": [
+      {
+        "h": "Read the output for accuracy and completeness",
+        "p": "Before using anything Claude produces, check it against what you actually know: does every number, date, and claim match the source material, and does the output cover everything the task asked for? A summary that's fluent and well-organized can still drop a section or misstate a figure, so fluency is not the thing to check for."
+      },
+      {
+        "h": "Watch for hallucination, inconsistency, and bias",
+        "p": "A hallucination is a fabricated detail stated as if it were fact — a specific-looking citation or number that traces to nothing you actually gave Claude. An internal inconsistency is the output contradicting itself, such as stating two different dates for the same event. A bias shows up as the same underlying fact described more favorably for one group than another. All three can sit inside confident, polished writing, so tone tells you nothing about which of these is present."
+      },
+      {
+        "h": "Fact-check claims against a real source, don't trust confidence",
+        "p": "A confident tone is not evidence of accuracy — a model can state a fabricated number exactly as smoothly as a correct one. For anything with real consequences, trace specific claims back to the original document, ask Claude to quote the exact sentence a claim came from, or check an outside authoritative source before treating the claim as fact."
+      },
+      {
+        "h": "Match the level of human review to the stakes",
+        "p": "Not every output needs the same scrutiny. A low-stakes task with no external risk — sorting a list you already have, drafting an internal note — needs only a quick glance to confirm nothing was dropped or changed. A task with real financial, legal, or safety consequences needs a person to actually verify the content before it's used, not just skim it for tone."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Đọc để kiểm tra độ chính xác và đầy đủ",
+        "p": "Trước khi dùng bất cứ thứ gì Claude tạo ra, đối chiếu với những gì bạn thực sự biết: mọi con số, ngày tháng, khẳng định có khớp với tài liệu gốc không, và đầu ra có bao quát hết những gì tác vụ yêu cầu không? Một bản tóm tắt viết trôi chảy, trình bày gọn gàng vẫn có thể thiếu một phần hoặc nói sai một con số, nên sự trôi chảy không phải là thứ cần kiểm tra."
+      },
+      {
+        "h": "Cảnh giác với hallucination, mâu thuẫn nội tại và thiên kiến",
+        "p": "Hallucination là một chi tiết bịa ra nhưng được nói như thật — một trích dẫn hay con số nghe rất cụ thể nhưng không lần ra được từ bất cứ thứ gì bạn thực sự đưa cho Claude. Mâu thuẫn nội tại là đầu ra tự mâu thuẫn với chính nó, ví dụ nêu hai ngày khác nhau cho cùng một sự kiện. Thiên kiến (bias) thể hiện khi cùng một sự kiện gốc lại được mô tả có lợi hơn cho nhóm này so với nhóm khác. Cả ba đều có thể nằm gọn trong một đoạn văn tự tin, trau chuốt, nên giọng điệu không nói lên được điều nào trong số đó đang xảy ra."
+      },
+      {
+        "h": "Kiểm chứng khẳng định với nguồn thật, đừng tin vào sự tự tin",
+        "p": "Giọng điệu tự tin không phải là bằng chứng cho độ chính xác — model có thể nói một con số bịa ra trơn tru y hệt một con số đúng. Với bất cứ điều gì có hậu quả thật, hãy lần khẳng định đó về đúng tài liệu gốc, yêu cầu Claude trích nguyên câu mà khẳng định đó lấy ra từ đâu, hoặc kiểm tra một nguồn có thẩm quyền bên ngoài trước khi coi đó là sự thật."
+      },
+      {
+        "h": "Cân mức rà soát của con người theo mức độ hậu quả",
+        "p": "Không phải đầu ra nào cũng cần soi kỹ như nhau. Một tác vụ rủi ro thấp, không có rủi ro ra bên ngoài — sắp xếp lại một danh sách đã có sẵn, soạn một ghi chú nội bộ — chỉ cần liếc qua xác nhận không có gì bị rơi hay đổi. Một tác vụ có hậu quả tài chính, pháp lý hay an toàn thật cần một người thực sự kiểm chứng nội dung trước khi dùng, chứ không chỉ đọc lướt xem giọng văn có ổn không."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "Asking Claude to show where a claim came from turns a hard-to-check paragraph into something you can actually verify. It doesn't remove the need to check — it makes the check fast, because you're confirming a quoted sentence instead of hunting through the whole source yourself.",
+      "vi": "Yêu cầu Claude chỉ ra một khẳng định lấy từ đâu biến một đoạn văn khó kiểm chứng thành thứ bạn thật sự kiểm lại được. Việc này không xoá bỏ nhu cầu kiểm tra — nó chỉ làm việc kiểm tra nhanh hơn, vì bạn chỉ cần đối chiếu đúng câu được trích, thay vì tự lục lại toàn bộ tài liệu gốc."
+    },
+    "examples": [
+      {
+        "kind": "unchecked",
+        "en": "\"Summarize this contract.\" → a fluent five-bullet summary with no way to tell which bullet, if any, is a guess.",
+        "vi": "\"Tóm tắt hợp đồng này.\" → một bản tóm tắt năm gạch đầu dòng trôi chảy, không cách nào biết gạch đầu dòng nào, nếu có, là Claude đoán."
+      },
+      {
+        "kind": "checked",
+        "en": "Same request, plus: \"For every figure or clause you mention, quote the exact sentence it came from; write 'not stated' if you can't find one.\" → each claim now points to something you can check in seconds.",
+        "vi": "Cùng yêu cầu đó, thêm: \"Với mỗi con số hay điều khoản bạn nêu, trích nguyên câu nó lấy ra từ đâu; ghi 'không thấy nêu' nếu không tìm được.\" → mỗi khẳng định giờ trỏ tới một chỗ bạn kiểm được trong vài giây."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Asking Claude to cite its source",
+        "vi": "Yêu cầu Claude trích nguồn cho từng khẳng định"
+      },
+      "code": "Task: Summarize the attached vendor contract into five bullet points\nfor a renewal negotiation.\n\nBefore you answer: for every number, date, or clause you mention,\nquote the exact sentence from the contract it came from, in\nparentheses right after the claim. If you can't find a supporting\nsentence, write \"not stated in the document\" instead of guessing."
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 800 250\" role=\"img\" aria-label=\"Claude drafts an output, you check it for accuracy and citations, and anything that fails the check loops back for Claude to re-draft with sources before it is used.\"><defs><marker id=\"arw-checking-output\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker><marker id=\"arwA-checking-output\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" class=\"dg-hl-fill\"/></marker></defs><text x=\"400\" y=\"24\" text-anchor=\"middle\" class=\"dg-title\">CHECK BEFORE YOU USE IT</text><rect x=\"20\" y=\"108\" width=\"160\" height=\"48\" rx=\"10\" class=\"dg-node\"/><text x=\"100\" y=\"136\" text-anchor=\"middle\" class=\"dg-t\">Claude drafts output</text><rect x=\"340\" y=\"88\" width=\"220\" height=\"88\" rx=\"10\" class=\"dg-node\"/><text x=\"450\" y=\"126\" text-anchor=\"middle\" class=\"dg-t\">You check:</text><text x=\"450\" y=\"144\" text-anchor=\"middle\" class=\"dg-t\">accurate, cited, consistent?</text><rect x=\"670\" y=\"108\" width=\"110\" height=\"48\" rx=\"10\" class=\"dg-node\"/><text x=\"725\" y=\"136\" text-anchor=\"middle\" class=\"dg-t\">Use the output</text><path class=\"dg-arw\" d=\"M180,132 L338,132\" marker-end=\"url(#arw-checking-output)\"/><text x=\"259\" y=\"118\" text-anchor=\"middle\" class=\"dg-lbl\">check against source</text><path class=\"dg-arw\" d=\"M560,132 L668,132\" marker-end=\"url(#arw-checking-output)\"/><text x=\"614\" y=\"118\" text-anchor=\"middle\" class=\"dg-lbl\">meets the bar</text><path class=\"dg-hl\" d=\"M450,176 L450,235 C450,248 100,248 100,235 L100,158\" marker-end=\"url(#arwA-checking-output)\"/><text x=\"275\" y=\"196\" text-anchor=\"middle\" class=\"dg-lbl hl\">no — ask Claude to cite its source,</text><text x=\"275\" y=\"210\" text-anchor=\"middle\" class=\"dg-lbl hl\">then check again</text></svg>",
+  "questionIds": [
+    "ccao-022",
+    "ccao-023",
+    "ccao-024",
+    "ccao-025",
+    "ccao-032"
+  ],
+  "dgvi": {
+    "aria": "Claude soạn một đầu ra, bạn kiểm tra độ chính xác và trích dẫn, và bất cứ gì không đạt kiểm tra quay lại để Claude soạn lại kèm nguồn trước khi được dùng.",
+    "t": [
+      "KIỂM TRA TRƯỚC KHI DÙNG",
+      "Claude soạn đầu ra",
+      "Bạn kiểm tra:",
+      "chính xác, có trích dẫn, nhất quán?",
+      "Dùng đầu ra",
+      "đối chiếu nguồn",
+      "đạt yêu cầu",
+      "không — yêu cầu Claude trích nguồn,",
+      "rồi kiểm lại"
+    ]
+  }
+}

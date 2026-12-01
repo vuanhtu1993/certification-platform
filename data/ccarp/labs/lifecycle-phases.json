@@ -1,0 +1,119 @@
+{
+  "cert": "ccarp",
+  "domain": 6,
+  "task": "6.5",
+  "status": "ready",
+  "slug": "lifecycle-phases",
+  "domainLabel": {
+    "en": "Stakeholder Communication & Lifecycle Management",
+    "vi": "Giao tiếp với bên liên quan và quản lý vòng đời"
+  },
+  "objective": {
+    "en": "Lifecycle support",
+    "vi": "Hỗ trợ vòng đời"
+  },
+  "weight": "14%",
+  "title": {
+    "en": "Supporting the lifecycle: discovery to iteration",
+    "vi": "Hỗ trợ vòng đời: từ discovery tới iteration"
+  },
+  "lead": {
+    "en": "An architecture's job doesn't end at go-live — the same design decisions that shaped discovery keep having consequences through handoff, monitoring, and every iteration that follows.",
+    "vi": "Công việc của một kiến trúc không kết thúc lúc go-live — chính những quyết định thiết kế đã định hình discovery vẫn tiếp tục gây hậu quả qua handoff, monitoring, và mọi lần iteration sau đó."
+  },
+  "guideQuote": "Support lifecycle phases (discovery, design, handoff, monitoring, iteration)",
+  "mechanism": {
+    "en": [
+      {
+        "h": "Design decides what can later be observed",
+        "p": "Instrumentation — what to log at each inter-agent handoff, where checkpoints sit — is a design-time decision; deferring it to 'after launch, once something breaks' makes retrofitting far more expensive and arrives too late to explain an incident that already happened."
+      },
+      {
+        "h": "Handoff transfers real operational ownership",
+        "p": "A structured handoff package — a runbook covering expected behavior and failure signatures, the exact log and observability locations, a named escalation path, and known limitations — lets an on-call engineer with no prior context orient in minutes instead of hours during an incident."
+      },
+      {
+        "h": "Monitor what actually matters for this system's risk",
+        "p": "Infrastructure metrics like uptime and latency can stay green for months while a domain-specific harm — fabricated dosage figures, for instance — accumulates undetected. Monitoring also has to track output quality and safety on production traffic, with alerting tied to the metrics that matter most for this system."
+      },
+      {
+        "h": "Iteration is a scheduled review, not a quick patch",
+        "p": "A sustained accuracy drop in one segment should trigger a scoped design review, informed by the monitoring evidence, with the resulting change documented as a revision to the architecture before it ships — not an undocumented same-day patch nobody can explain three weeks later."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Thiết kế quyết định điều sau này có thể quan sát được",
+        "p": "Instrumentation — ghi log gì tại mỗi lần bàn giao giữa các agent, checkpoint đặt ở đâu — là một quyết định thuộc giai đoạn thiết kế; hoãn nó tới 'sau khi ra mắt, khi có gì đó hỏng' khiến việc gắn thêm sau này tốn kém hơn nhiều và đến quá muộn để giải thích được một sự cố đã xảy ra."
+      },
+      {
+        "h": "Handoff chuyển giao trách nhiệm vận hành thật sự",
+        "p": "Một bộ tài liệu bàn giao có cấu trúc — runbook mô tả hành vi kỳ vọng và dấu hiệu lỗi, vị trí chính xác của log/observability, một đường escalation có tên người, và các giới hạn đã biết — giúp một kỹ sư trực on-call không có bối cảnh trước đó định hướng được trong vài phút thay vì vài giờ khi có sự cố."
+      },
+      {
+        "h": "Giám sát đúng thứ thực sự quan trọng với rủi ro của hệ thống này",
+        "p": "Chỉ số hạ tầng như uptime và latency có thể vẫn xanh suốt nhiều tháng trong khi một thiệt hại đặc thù theo domain — chẳng hạn số liệu liều lượng bị bịa đặt — tích tụ mà không bị phát hiện. Giám sát cũng phải theo dõi chất lượng và an toàn của đầu ra trên lưu lượng production, với cảnh báo gắn đúng vào những chỉ số quan trọng nhất với hệ thống này."
+      },
+      {
+        "h": "Iteration là một buổi review có lịch, không phải một bản vá nhanh",
+        "p": "Một độ chính xác sụt giảm kéo dài ở một phân khúc nên kích hoạt một buổi design review có phạm vi rõ ràng, dựa trên bằng chứng giám sát, với thay đổi kết quả được ghi lại như một bản sửa đổi kiến trúc trước khi triển khai — không phải một bản vá cùng ngày, không ghi lại, mà ba tuần sau không ai còn giải thích được."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "The same five phases run in a loop: instrumentation gets decided at design time, handoff hands over a runbook instead of a repo link, monitoring watches output quality as well as uptime, and a sustained finding routes back into a scheduled design review instead of a silent patch.",
+      "vi": "Cùng năm giai đoạn chạy thành một vòng lặp: instrumentation được quyết định ngay ở giai đoạn thiết kế, handoff bàn giao một runbook thay vì chỉ một link repo, monitoring theo dõi cả chất lượng đầu ra lẫn uptime, và một phát hiện kéo dài quay lại thành một buổi design review có lịch thay vì một bản vá âm thầm."
+    },
+    "examples": [
+      {
+        "kind": "infra-only",
+        "en": "A dashboard shows 99.9% uptime and healthy latency for six weeks while the assistant fabricates drug-dosage figures in 3% of notes — because nothing in monitoring tracked output accuracy.",
+        "vi": "Một dashboard cho thấy uptime 99,9% và latency khoẻ mạnh suốt sáu tuần trong khi trợ lý bịa số liệu liều lượng thuốc trong 3% ghi chú — vì không có gì trong giám sát theo dõi độ chính xác đầu ra."
+      },
+      {
+        "kind": "output-quality",
+        "en": "Adding sampled accuracy checks against source records and hallucination-rate tracking on live traffic, alongside the infra metrics, is what would have surfaced the 3% within days instead of a quarter.",
+        "vi": "Thêm kiểm tra độ chính xác trên mẫu đối chiếu bản ghi nguồn và theo dõi tỷ lệ hallucination trên lưu lượng thật, cùng với chỉ số hạ tầng, mới là thứ có thể làm lộ ra con số 3% đó trong vài ngày thay vì một quý."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Instrumentation decided at design time, not retrofitted",
+        "vi": "Instrumentation quyết định ở giai đoạn thiết kế, không gắn thêm sau"
+      },
+      "code": "# Design phase: decide this BEFORE build starts\nhandoff_points = {\n    \"agent_a -> agent_b\": [\"claim_id\", \"confidence\", \"source_doc\"],\n    \"agent_b -> agent_c\": [\"decision\", \"reason_code\"],\n}\ncheckpoints = [\"after_retrieval\", \"after_classification\"]\n\n# Monitoring: infra metrics AND output quality, not just one\nalert_on(metric=\"p95_latency\", threshold=sla_target)\nalert_on(metric=\"sampled_accuracy\", threshold=accuracy_floor)"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 795 220\" role=\"img\" aria-label=\"Discovery feeds design with instrumentation decided up front, which feeds handoff with a structured runbook, which feeds monitoring of both infrastructure and output quality, which feeds iteration as a scheduled design review; iteration then loops back into a revised design.\">\n<defs>\n<marker id=\"arw-lifecycle-phases\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n<marker id=\"arwA-lifecycle-phases\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" class=\"dg-hl-fill\"/></marker>\n</defs>\n<text x=\"390\" y=\"22\" text-anchor=\"middle\" class=\"dg-title\">THE LIFECYCLE LOOP</text>\n<rect x=\"15\" y=\"85\" width=\"105\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"67\" y=\"115\" text-anchor=\"middle\" class=\"dg-t\">Discovery</text>\n<text x=\"67\" y=\"153\" text-anchor=\"middle\" class=\"dg-lbl\">requirements</text>\n<text x=\"67\" y=\"167\" text-anchor=\"middle\" class=\"dg-lbl\">gathered</text>\n<path class=\"dg-arw\" d=\"M120,110 L136,110\" marker-end=\"url(#arw-lifecycle-phases)\"/>\n<rect x=\"140\" y=\"85\" width=\"165\" height=\"50\" rx=\"9\" class=\"dg-em\"/>\n<text x=\"222\" y=\"107\" text-anchor=\"middle\" class=\"dg-t\">Design +</text>\n<text x=\"222\" y=\"125\" text-anchor=\"middle\" class=\"dg-t\">instrumentation</text>\n<text x=\"222\" y=\"153\" text-anchor=\"middle\" class=\"dg-lbl\">logging, checkpoints</text>\n<text x=\"222\" y=\"167\" text-anchor=\"middle\" class=\"dg-lbl\">decided up front</text>\n<path class=\"dg-arw\" d=\"M305,110 L321,110\" marker-end=\"url(#arw-lifecycle-phases)\"/>\n<rect x=\"325\" y=\"85\" width=\"100\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"375\" y=\"115\" text-anchor=\"middle\" class=\"dg-t\">Handoff</text>\n<text x=\"375\" y=\"153\" text-anchor=\"middle\" class=\"dg-lbl\">runbook, escalation,</text>\n<text x=\"375\" y=\"167\" text-anchor=\"middle\" class=\"dg-lbl\">known limitations</text>\n<path class=\"dg-arw\" d=\"M425,110 L441,110\" marker-end=\"url(#arw-lifecycle-phases)\"/>\n<rect x=\"445\" y=\"85\" width=\"200\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"545\" y=\"115\" text-anchor=\"middle\" class=\"dg-t\">Monitoring</text>\n<text x=\"545\" y=\"153\" text-anchor=\"middle\" class=\"dg-lbl\">infra + output quality</text>\n<text x=\"545\" y=\"167\" text-anchor=\"middle\" class=\"dg-lbl\">not just uptime</text>\n<path class=\"dg-arw\" d=\"M645,110 L656,110\" marker-end=\"url(#arw-lifecycle-phases)\"/>\n<rect x=\"660\" y=\"85\" width=\"100\" height=\"50\" rx=\"9\" class=\"dg-em\"/>\n<text x=\"710\" y=\"115\" text-anchor=\"middle\" class=\"dg-t\">Iteration</text>\n<text x=\"710\" y=\"153\" text-anchor=\"middle\" class=\"dg-lbl\">scheduled review,</text>\n<text x=\"710\" y=\"167\" text-anchor=\"middle\" class=\"dg-lbl\">documented revision</text>\n<path class=\"dg-hl\" d=\"M710,85 C710,50 67,50 67,85\" marker-end=\"url(#arwA-lifecycle-phases)\"/>\n<text x=\"389\" y=\"47\" text-anchor=\"middle\" class=\"dg-lbl hl\">iterate: revised design feeds back in</text>\n</svg>",
+  "questionIds": [
+    "ccarp-135",
+    "ccarp-136",
+    "ccarp-137",
+    "ccarp-138",
+    "ccarp-139"
+  ],
+  "dgvi": {
+    "aria": "Discovery đưa vào Design với instrumentation được quyết định từ đầu, đưa vào Handoff với một runbook có cấu trúc, đưa vào Monitoring cả hạ tầng lẫn chất lượng output, đưa vào Iteration như một buổi review có lịch; Iteration rồi quay lại thành một thiết kế đã sửa.",
+    "t": [
+      "VÒNG LẶP LIFECYCLE",
+      "Discovery",
+      "yêu cầu được",
+      "thu thập",
+      "Thiết kế +",
+      "instrumentation",
+      "logging, checkpoint",
+      "quyết định từ đầu",
+      "Handoff",
+      "runbook, escalation,",
+      "hạn chế đã biết",
+      "Monitoring",
+      "infra + chất lượng output",
+      "không chỉ uptime",
+      "Iteration",
+      "review có lịch,",
+      "bản sửa có ghi lại",
+      "iterate: thiết kế sửa quay lại vòng lặp"
+    ]
+  }
+}

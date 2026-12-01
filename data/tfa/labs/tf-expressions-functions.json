@@ -1,0 +1,116 @@
+{
+  "cert": "tfa",
+  "domain": 4,
+  "task": "4.5",
+  "code": "4e",
+  "status": "ready",
+  "slug": "tf-expressions-functions",
+  "domainLabel": {
+    "en": "Terraform configuration",
+    "vi": "Cấu hình Terraform"
+  },
+  "objective": {
+    "en": "Write dynamic configuration using expressions and functions",
+    "vi": "Viết cấu hình linh hoạt bằng biểu thức và hàm"
+  },
+  "title": {
+    "en": "Letting the same code adapt to its inputs",
+    "vi": "Để cùng một đoạn code tự thích ứng với đầu vào"
+  },
+  "lead": {
+    "en": "Expressions and functions let one configuration build a map from a list, switch a resource on or off, repeat a block once per port, or compute a subnet range.",
+    "vi": "Biểu thức và hàm cho phép một cấu hình dựng map từ list, bật tắt một resource, lặp một block theo từng cổng, hoặc tính một dải subnet."
+  },
+  "guideQuote": "Write dynamic configuration using expressions and functions",
+  "mechanism": {
+    "en": [
+      {
+        "h": "Making configuration adapt",
+        "p": "A static configuration describes one fixed setup. Expressions and functions let the same code adapt to its inputs: build a map from a list, switch a resource on or off, repeat a block once per port, or compute a subnet range from a larger one."
+      },
+      {
+        "h": "Expressions",
+        "p": "A `for` expression loops over a collection: `[for s in var.list : upper(s)]` makes a list, and `{ for s in var.list : s => upper(s) }` makes a map, with an optional `if` to filter. A conditional `condition ? a : b` picks one of two values, often as `count = var.enabled ? 1 : 0`. A splat `[*]` collects one attribute from every element of a list, set or tuple."
+      },
+      {
+        "h": "Repeating things, and functions",
+        "p": "`count` makes N copies from a number, with `count.index`. `for_each` takes a map or a set of strings and gives `each.key` and `each.value`, which are equal for a set. A `dynamic` block generates repeated nested blocks inside a resource, with a `for_each`, a `content` block, and an iterator named after the block. Built-in functions are called as `name(arguments)`, for example `toset`, `lookup`, `cidrsubnet`, `length`, `join` and `templatefile`."
+      },
+      {
+        "h": "Easy to mix up",
+        "p": "`count` and `for_each` cannot be in the same block. With `count`, instances are addressed by index, so deleting a middle item changes the addresses of those after it, while `for_each` keys stay stable. `count` needs a number, not a bool, and `for_each` needs a map or a set of strings, not a list. Both need values known at plan time. Use `dynamic` blocks sparingly: written-out blocks are easier to read."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Làm cấu hình thích ứng",
+        "p": "Cấu hình tĩnh mô tả một thiết lập cố định. Biểu thức và hàm cho cùng một đoạn code thích ứng với đầu vào: dựng map từ list, bật tắt một resource, lặp một block theo từng cổng, hoặc tính một dải subnet từ dải lớn hơn."
+      },
+      {
+        "h": "Biểu thức",
+        "p": "`for` expression lặp qua một collection: `[for s in var.list : upper(s)]` tạo list, và `{ for s in var.list : s => upper(s) }` tạo map, có thể thêm `if` để lọc. Biểu thức điều kiện `condition ? a : b` chọn một trong hai giá trị, thường là `count = var.enabled ? 1 : 0`. Splat `[*]` gom một attribute từ mọi phần tử của list, set hoặc tuple."
+      },
+      {
+        "h": "Lặp lại và các hàm",
+        "p": "`count` tạo N bản từ một con số, kèm `count.index`. `for_each` nhận map hoặc set chuỗi và cho `each.key` với `each.value`, hai thứ này bằng nhau với set. `dynamic` block sinh ra các nested block lặp lại bên trong một resource, với `for_each`, một `content` block và iterator đặt tên theo block. Hàm có sẵn được gọi dạng `tên(đối số)`, ví dụ `toset`, `lookup`, `cidrsubnet`, `length`, `join` và `templatefile`."
+      },
+      {
+        "h": "Chỗ dễ nhầm",
+        "p": "`count` và `for_each` không được đặt chung một block. Với `count`, các bản được gọi theo chỉ số, nên xóa một mục ở giữa làm đổi địa chỉ của các mục sau, còn khóa của `for_each` thì ổn định. `count` cần một số, không phải bool, và `for_each` cần map hoặc set chuỗi, không phải list. Cả hai cần giá trị đã biết lúc plan. Dùng `dynamic` block vừa phải: block viết rõ ra dễ đọc hơn."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "Handing a plain list to for_each fails; converting it to a set first gives one stable instance per name.",
+      "vi": "Đưa thẳng một list cho for_each thì lỗi; đổi nó sang set trước thì mỗi tên có một bản ổn định."
+    },
+    "examples": [
+      {
+        "kind": "list-to-for-each",
+        "en": "Write `for_each = local.names` where `names` is a list, then run `terraform plan`. → Terraform reports an error: `for_each` needs a map or a set of strings.",
+        "vi": "Viết `for_each = local.names` với `names` là một list, rồi chạy `terraform plan`. → Terraform báo lỗi: `for_each` cần map hoặc set chuỗi."
+      },
+      {
+        "kind": "toset",
+        "en": "Write `for_each = toset(local.names)`. → One bucket per name, addressed as `aws_s3_bucket.env[\"web\"]`, and removing a name touches only that bucket.",
+        "vi": "Viết `for_each = toset(local.names)`. → Mỗi tên một bucket, gọi là `aws_s3_bucket.env[\"web\"]`, và bỏ một tên chỉ động tới bucket đó."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "A for expression, a conditional, for_each and a dynamic block",
+        "vi": "Một for expression, một điều kiện, for_each và một dynamic block"
+      },
+      "code": "variable \"enabled\" {\n  type    = bool\n  default = true\n}\n\nvariable \"ports\" {\n  type    = list(number)\n  default = [80, 443]\n}\n\nlocals {\n  names = [\"web\", \"api\"]\n  shout = { for n in local.names : n => upper(n) }   # map: web => WEB\n  short = [for n in local.names : n if n != \"api\"]   # list with a filter\n}\n\n# conditional: one instance when enabled, none otherwise\nresource \"aws_s3_bucket\" \"optional\" {\n  count  = var.enabled ? 1 : 0\n  bucket = \"demo-optional\"\n}\n\n# for_each needs a set (or a map): convert the list first\nresource \"aws_s3_bucket\" \"env\" {\n  for_each = toset(local.names)\n  bucket   = \"demo-${each.key}\"\n}\n\n# dynamic: one ingress block per port\nresource \"aws_security_group\" \"web\" {\n  name = \"demo-web\"\n\n  dynamic \"ingress\" {\n    for_each = var.ports\n    content {\n      from_port   = ingress.value\n      to_port     = ingress.value\n      protocol    = \"tcp\"\n      cidr_blocks = [\"10.0.0.0/16\"]\n    }\n  }\n}"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 860 240\" role=\"img\" aria-label=\"Input values such as variables, locals and attributes pass through expressions, which are for, conditional and splat, and functions such as toset, lookup and templatefile. The results decide how count, for_each and dynamic blocks repeat things.\"><defs><marker id=\"arw-tf-expressions-functions\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker></defs><text x=\"430\" y=\"24\" text-anchor=\"middle\" class=\"dg-title\">EXPRESSIONS AND FUNCTIONS SHAPE THE CONFIG</text><rect x=\"20\" y=\"60\" width=\"250\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"145\" y=\"83\" text-anchor=\"middle\" class=\"dg-t\">Input values</text><text x=\"145\" y=\"100\" text-anchor=\"middle\" class=\"dg-t\">variables, locals, attributes</text><rect x=\"305\" y=\"60\" width=\"250\" height=\"56\" rx=\"9\" class=\"dg-em\"/><text x=\"430\" y=\"83\" text-anchor=\"middle\" class=\"dg-t\">Expressions</text><text x=\"430\" y=\"100\" text-anchor=\"middle\" class=\"dg-t\">for, ?: conditional, [*] splat</text><rect x=\"590\" y=\"60\" width=\"250\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"715\" y=\"83\" text-anchor=\"middle\" class=\"dg-t\">Functions</text><text x=\"715\" y=\"100\" text-anchor=\"middle\" class=\"dg-t\">toset, lookup, templatefile</text><path class=\"dg-arw\" d=\"M270,88 L303,88\" marker-end=\"url(#arw-tf-expressions-functions)\"/><path class=\"dg-arw\" d=\"M555,88 L588,88\" marker-end=\"url(#arw-tf-expressions-functions)\"/><rect x=\"20\" y=\"160\" width=\"820\" height=\"56\" rx=\"9\" class=\"dg-node\"/><text x=\"430\" y=\"183\" text-anchor=\"middle\" class=\"dg-t\">Built-in repetition: count, for_each, dynamic block</text><text x=\"430\" y=\"200\" text-anchor=\"middle\" class=\"dg-t\">the results decide how many copies exist and what each one holds</text><path class=\"dg-arw\" d=\"M145,116 L145,158\" marker-end=\"url(#arw-tf-expressions-functions)\"/><path class=\"dg-arw\" d=\"M430,116 L430,158\" marker-end=\"url(#arw-tf-expressions-functions)\"/><path class=\"dg-arw\" d=\"M715,116 L715,158\" marker-end=\"url(#arw-tf-expressions-functions)\"/></svg>",
+  "dgvi": {
+    "aria": "Giá trị đầu vào như variable, local và attribute đi qua biểu thức, gồm for, điều kiện và splat, và các hàm như toset, lookup và templatefile. Kết quả quyết định count, for_each và dynamic block lặp mọi thứ ra sao.",
+    "t": [
+      "BIỂU THỨC VÀ HÀM LÀM CẤU HÌNH LINH HOẠT",
+      "Giá trị đầu vào",
+      "variable, local, attribute",
+      "Biểu thức",
+      "for, ?: điều kiện, [*] splat",
+      "Hàm",
+      "toset, lookup, templatefile",
+      "Lặp có sẵn: count, for_each, dynamic block",
+      "kết quả quyết định có bao nhiêu bản và mỗi bản chứa gì"
+    ]
+  },
+  "handson": "ans-01",
+  "handsonNote": {
+    "en": "In `network.tf`, the `locals` block uses `sort(...)[0]` to pick the same zone every run, and the subnet uses `cidrsubnet(var.vpc_cidr, 8, 1)` to carve a range out of the VPC range. In `endpoints.tf`, the `aws_vpc_endpoint.ssm` resource uses `for_each = toset([...])` to make three endpoints, and `each.key` builds each service name. Each address in `terraform state list` shows the key in brackets.",
+    "vi": "Trong `network.tf`, `locals` dùng `sort(...)[0]` để mỗi lần chạy chọn cùng một zone, và subnet dùng `cidrsubnet(var.vpc_cidr, 8, 1)` để cắt một dải từ dải của VPC. Trong `endpoints.tf`, resource `aws_vpc_endpoint.ssm` dùng `for_each = toset([...])` để tạo ba endpoint, và `each.key` ghép nên tên từng dịch vụ. Mỗi địa chỉ trong `terraform state list` hiện khóa trong ngoặc vuông."
+  },
+  "questionIds": [
+    "tfa-074",
+    "tfa-075",
+    "tfa-076",
+    "tfa-077",
+    "tfa-078",
+    "tfa-079"
+  ]
+}
