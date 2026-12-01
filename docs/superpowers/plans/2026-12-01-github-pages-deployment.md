@@ -41,7 +41,7 @@
     test_subpath_readiness test_sw_cache test_back_navigation test_highlight
   ```
 
-- [ ] Xuất vào thư mục tạm qua `scripts/export_to_site.py --target "$RUNNER_TEMP/certification" --no-clean --nojekyll`. Tạo gói Pages theo quy tắc ở mục 2 và kiểm tra `index.html` nằm ngay trong thư mục được upload.
+- [ ] Tạo thư mục tạm riêng cho mỗi lần chạy bằng `mktemp` dưới `RUNNER_TEMP`. Gọi `scripts/export_to_site.py` với `--no-clean --nojekyll --pages-revision "$GITHUB_SHA"` và kiểm tra `index.html` nằm ngay trong thư mục được upload.
 - [ ] Dùng các action chính thức `configure-pages`, `upload-pages-artifact` và `deploy-pages`. Kiểm tra phiên bản theo tài liệu GitHub lúc triển khai. Ghi URL từ kết quả deploy vào environment.
 - [ ] Thêm vào README hướng dẫn bật Pages một lần, quy trình cập nhật bằng commit và push, và cách mở tab **Actions** để xem bước lỗi. Giữ tài liệu `docs/DEPLOY_ANHHTUS_STORIES.md` cho cách tích hợp site hiện có.
 
@@ -57,3 +57,7 @@
 
 - [Cấu hình nguồn xuất bản GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
 - [Dùng workflow tùy chỉnh với GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)
+
+## Kết quả triển khai lần đầu
+
+Commit `a6fe761` đã kích hoạt workflow từ nhánh `main`. Job `build` chạy 29 bài kiểm thử triển khai và tạo gói xuất. Job `deploy` đã đưa gói đó lên GitHub Pages. Trang chủ, trang học Claude, một đề AWS, trang PMP, dữ liệu mẫu và service worker đều trả về HTTP 200. Service worker online chứa đúng mã commit của lần deploy. [Lần chạy đầu tiên](https://github.com/vuanhtu1993/certification-platform/actions/runs/46599828783)
