@@ -142,7 +142,7 @@
       return l === "en" ? "vi" : "en";
     }
 
-    var activePress = null; // { source: 'space'|'pill', timer, peeking, originLang }
+    var activePress = null;
 
     function syncPill() {
       var cur = opts.getLang();
@@ -204,19 +204,41 @@
       endPress("space", false);
     }, true);
 
-    // Floating Pill: Pointer Events (hoạt động mượt trên cả Touch Mobile lẫn Mouse PC)
-    pill.addEventListener("pointerdown", function (e) {
-      if (e.button && e.button !== 0) return;
-      if (opts.isEnabled && !opts.isEnabled()) return;
-      e.preventDefault();
-      if (pill.setPointerCapture) {
-        try { pill.setPointerCapture(e.pointerId); } catch (err) {}
+    function bindPointerControl(control, useNativeClick) {
+      var suppressClick = false;
+      control.addEventListener("pointerdown", function (e) {
+        if (!e.isPrimary || e.button !== 0 || activePress) return;
+        if (opts.isEnabled && !opts.isEnabled()) return;
+        suppressClick = false;
+        if (!useNativeClick) e.preventDefault();
+        if (control.setPointerCapture) {
+          try { control.setPointerCapture(e.pointerId); } catch (err) {}
+        }
+        startPress(control);
+      });
+      control.addEventListener("pointerup", function (e) {
+        if (!e.isPrimary || !activePress || activePress.source !== control) return;
+        suppressClick = activePress.peeking;
+        endPress(control, useNativeClick);
+      });
+      control.addEventListener("pointercancel", function () { endPress(control, true); });
+      control.addEventListener("lostpointercapture", function () { endPress(control, true); });
+      control.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+      if (useNativeClick) {
+        control.addEventListener("click", function (e) {
+          if (suppressClick && e.detail > 0) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+          }
+        }, true);
       }
-      startPress("pill");
-    });
-    pill.addEventListener("pointerup", function () { endPress("pill", false); });
-    pill.addEventListener("pointercancel", function () { endPress("pill", true); });
-    pill.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+    }
+    bindPointerControl(pill, false);
+    if (opts.peekControls) {
+      document.querySelectorAll(opts.peekControls).forEach(function (button) {
+        bindPointerControl(button, true);
+      });
+    }
 
     // Nếu mất focus cửa sổ khi đang giữ phím, tự hoàn trả ngôn ngữ gốc
     window.addEventListener("blur", function () {

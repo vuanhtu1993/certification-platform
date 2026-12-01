@@ -185,7 +185,7 @@ body.pv-on{overflow:hidden}
 .qnl .qchev{margin-left:auto;color:var(--ink-3);font-size:11px}
 .qjump-grid{display:flex;flex-wrap:wrap;gap:6px;padding:8px 8px 4px}
 .jump{display:none}
-.jq{flex:1;text-align:center;border:1px solid var(--line-2);background:var(--surface);border-radius:var(--r-md);padding:8px 4px;font-size:13px;font-weight:600;color:var(--ink-2);min-height:40px;display:flex;align-items:center;justify-content:center;gap:6px}
+.jq{flex:1;text-align:center;border:1px solid var(--line-2);background:var(--surface);border-radius:var(--r-md);padding:8px 4px;font-size:13px;font-weight:600;color:var(--ink-2);min-height:44px;display:flex;align-items:center;justify-content:center;gap:6px}
 .jq.on{background:var(--ink);border-color:var(--ink);color:var(--ground)}
 .qjump-mob{display:none}
 
@@ -571,9 +571,9 @@ mark.tw{background:var(--acc-soft);color:var(--acc-text);font-weight:600;border-
   .rail-list{display:none;border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface);padding:8px}
   .rail.open .rail-list{display:flex}
   .secnav{display:none}
-  .jump{display:flex;gap:6px;position:sticky;top:var(--bar-h);z-index:20;background:var(--page);padding:8px 0;transition:top var(--dur) var(--ease)}
+  .jump{display:flex;flex-wrap:wrap;gap:6px;position:sticky;top:var(--bar-h);z-index:20;background:var(--page);padding:8px 0;transition:top var(--dur) var(--ease)}
   .qjump-mob{display:flex;flex-wrap:wrap;gap:6px;background:var(--surface);border:1px solid var(--line-2);border-radius:var(--r-md);margin:-2px 0 10px;padding:10px;position:relative;z-index:19}
-  .jump a{flex:1;text-align:center;border:1px solid var(--line-2);background:var(--surface);border-radius:var(--r-md);padding:8px 4px;font-size:13px;font-weight:600;color:var(--ink-2);text-decoration:none;min-height:40px;display:flex;align-items:center;justify-content:center;gap:6px}
+  .jump a{flex:1;text-align:center;border:1px solid var(--line-2);background:var(--surface);border-radius:var(--r-md);padding:8px 4px;font-size:13px;font-weight:600;color:var(--ink-2);text-decoration:none;min-height:44px;display:flex;align-items:center;justify-content:center;gap:6px}
   .jump a.on{background:var(--ink);border-color:var(--ink);color:var(--ground)}
   .sec{scroll-margin-top:calc(var(--bar-h) + 64px)}
   .qcard{scroll-margin-top:calc(var(--bar-h) + 64px)}
@@ -591,18 +591,25 @@ mark.tw{background:var(--acc-soft);color:var(--acc-text);font-weight:600;border-
 }
 /* ── điện thoại: đầu trang một dòng, ẩn khi cuộn xuống; tab chuyển trang xuống đáy ── */
 @media (max-width:760px){
-  .top-in{padding:0 12px;height:52px;gap:6px}
-  .crumb{padding-right:0}
+  .top-in{padding:0 12px;min-height:52px;height:auto;gap:6px}
+  .crumb{flex:1;padding-right:0}
+  .crumb .site-home{display:block;overflow:hidden;text-overflow:ellipsis;line-height:44px;min-height:44px}
+  body.at-list .site-home~.brand{display:none}
   .brand small{display:none}
   .brand b{font-size:18px}
   /* trong 1 đề: "‹ CCDV-F" — mũi tên là nút về danh sách đề, đủ chỗ cho VI|EN và nút sáng/tối */
-  .crumb.in .brand{min-width:40px;min-height:40px;justify-content:center}
+  .crumb.in .brand{min-width:44px;min-height:44px;justify-content:center}
   .crumb.in .brand .mark,.crumb.in .brand b,.crumb.in .sep{display:none}
   .crumb.in .bk{display:block}
   .crumb .here{font-size:18px}
+  .tools{flex:none}
+  .langsw{padding:0}
+  .langsw button,.icon-btn{min-width:44px;min-height:44px}
+  .langsw button{touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+  .learn .ql-pill{display:none}
   body.at-list{padding-bottom:0}
   .tabs{position:fixed;left:0;right:0;bottom:0;margin:0;background:var(--ground);border-top:1px solid var(--line);height:calc(60px + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);z-index:45;gap:0}
-  .tabs button{flex:1;flex-direction:column;justify-content:center;gap:3px;font-size:12px;padding:0}
+  .tabs button{flex:1;min-width:0;flex-direction:column;justify-content:center;gap:3px;font-size:12px;line-height:1.15;padding:0 2px;overflow-wrap:anywhere}
   .tabs button svg{width:20px;height:20px}
   .tabs button.on{color:var(--acc-text)}
   .tabs button.on::after{top:-1px;bottom:auto;left:30%;right:30%}
@@ -617,11 +624,23 @@ mark.tw{background:var(--acc-soft);color:var(--acc-text);font-weight:600;border-
   .ex-acts{flex-direction:row}
   .ex-acts .btn{flex:1}
   .pv{height:calc(100vh - var(--bar-h,52px) - 60px - env(safe-area-inset-bottom,0px));height:calc(100dvh - var(--bar-h,52px) - 60px - env(safe-area-inset-bottom,0px))}
+  .lab{gap:10px}
+  .lab-main{gap:12px}
+  .rail-toggle{order:-1;min-height:44px;padding:6px 12px}
+  .rail-toggle .rt-t,.rail-toggle .rt-domain,.rail.has-lesson:not(.open) .rcert{display:none}
+  .rail-toggle .chev{grid-row:1}
+  .rail-list button,.scorebar .btn{min-height:44px}
   .rcert .rname{display:none}
   .rprog{flex-direction:row;align-items:center;gap:10px;flex:1;min-width:0}
   .rprog .bar{flex:1}
+  .jump{padding:0}
+  .jump a,.jump .jq{flex:1 1 auto;min-width:44px}
+  .qjump-mob{margin-top:6px}
+  .es-chip,.qdot{min-width:44px;min-height:44px}
   .sec{padding:22px 18px}
+  .guide{padding-top:16px}
   .guide h1{font-size:26px}
+  .guide .crumbs .ccode{display:none}
   .es-grid{grid-template-columns:minmax(0,1fr);gap:14px;padding:14px}
   .es-meta{display:none}
   .excase{grid-template-columns:minmax(0,1fr);gap:4px}
@@ -647,6 +666,7 @@ mark.tw{background:var(--acc-soft);color:var(--acc-text);font-weight:600;border-
   .crow .crole{grid-column:2;justify-self:start}
   .csplit{font-size:16px}
 }
+
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 html{scroll-behavior:smooth}
 

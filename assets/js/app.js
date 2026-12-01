@@ -145,6 +145,8 @@
     document.body.classList.toggle("at-list", atList);
     Array.prototype.forEach.call(document.querySelectorAll("#tabs button"),function(b){ b.classList.toggle("on", b.getAttribute("data-view")===state.view); });
     Array.prototype.forEach.call(document.querySelectorAll("#langsw button"),function(b){ var on=b.getAttribute("data-l")===state.lang; b.classList.toggle("on",on); b.setAttribute("aria-pressed",on?"true":"false"); });
+    document.getElementById("langsw").setAttribute("aria-label",L("Language","Ngôn ngữ"));
+    document.getElementById("lang-help").textContent=L("Press and hold to preview the other language.","Nhấn giữ để xem nhanh ngôn ngữ còn lại.");
     var crumb=document.getElementById("crumb"), here=document.getElementById("crumb-here"), c=D.certs[state.cert];
     crumb.classList.toggle("in", !atList);
     here.hidden=atList; crumb.querySelector(".sep").hidden=atList;
@@ -316,7 +318,7 @@
     var toggle="";
     if(lab){
       var p=labPos(lab);
-      toggle='<button class="rail-toggle" data-railtoggle aria-expanded="'+(railListOpen?"true":"false")+'"><span class="rt-k">'+L("Lesson","Bài")+' '+(p.i+1)+'/'+p.n+' · Domain '+lab.domain+'</span>'
+      toggle='<button type="button" class="rail-toggle" data-railtoggle aria-expanded="'+(railListOpen?"true":"false")+'" aria-controls="rail-list"><span class="rt-k">'+L("Lesson","Bài")+' '+(p.i+1)+'/'+p.n+'<span class="rt-domain"> · Domain '+lab.domain+'</span></span>'
         +'<span class="rt-t">'+esc(T(lab.title))+'</span><span class="chev">'+(railListOpen?L("Close ▴","Đóng ▴"):L("All lessons ▾","Danh sách ▾"))+'</span></button>';
     }
     var byDom={}; ls.forEach(function(l){ (byDom[l.domain]=byDom[l.domain]||[]).push(l); });
@@ -342,7 +344,7 @@
     });
     var sec=lab?('<div class="secnav"><div class="h">'+L("In this lesson","Trong bài này")+'</div>'
       +snl("g-guide",1,L("Mechanism","Cơ chế"))+snl("g-demo",2,L("Diagram","Minh hoạ"))+(hasHands(lab)?snl("g-hands",3,L("Hands-on","Thực chiến")):'')+qNavHtml(lab)+'</div>'):'';
-    return '<aside class="rail'+(railListOpen?" open":"")+'" id="rail">'+info+toggle+'<div class="rail-list">'+list+'</div>'+sec+'</aside>';
+    return '<aside class="rail'+(lab?" has-lesson":"")+(railListOpen?" open":"")+'" id="rail">'+info+toggle+'<div class="rail-list" id="rail-list">'+list+'</div>'+sec+'</aside>';
   }
   function snl(id,n,label){ return '<button class="snl" data-sec="'+id+'"><span class="n">'+n+'</span><span>'+esc(label)+'</span></button>'; }
   // mục "③ Câu hỏi" trên thanh trái/thanh nhảy nhanh: bấm để xổ ra ô nhảy tới từng câu (không cuộn xuống hết mới thấy được)
@@ -353,7 +355,7 @@
   }
   // thanh nhảy nhanh (màn hẹp): 2 mục đầu cuộn tới đoạn, mục "Câu hỏi" xổ ra ô nhảy số ngay tại chỗ
   function jumpNavHtml(lab){
-    return '<div id="qjumpwrap"><nav class="jump" aria-label="'+L("In this lesson","Trong bài này")+'"><a href="#g-guide" data-sec="g-guide">1 · '+L("Mechanism","Cơ chế")+'</a><a href="#g-demo" data-sec="g-demo">2 · '+L("Diagram","Minh hoạ")+'</a>'+(hasHands(lab)?'<a href="#g-hands" data-sec="g-hands">3 · '+L("Hands-on","Thực chiến")+'</a>':'')+'<button type="button" class="jq'+(qJumpOpen?" on":"")+'" data-qtoggle="1">'+(hasHands(lab)?4:3)+' · '+L("Questions","Câu hỏi")+' '+(qJumpOpen?"▾":"▸")+'</button></nav>'
+    return '<div id="qjumpwrap"><nav class="jump" aria-label="'+L("In this lesson","Trong bài này")+'"><a href="#g-guide" data-sec="g-guide">1 · '+L("Mechanism","Cơ chế")+'</a><a href="#g-demo" data-sec="g-demo">2 · '+L("Diagram","Minh hoạ")+'</a>'+(hasHands(lab)?'<a href="#g-hands" data-sec="g-hands">3 · '+L("Hands-on","Thực chiến")+'</a>':'')+'<button type="button" class="jq'+(qJumpOpen?" on":"")+'" data-qtoggle="1" aria-expanded="'+qJumpOpen+'">'+(hasHands(lab)?4:3)+' · '+L("Questions","Câu hỏi")+' <span aria-hidden="true">'+(qJumpOpen?"▾":"▸")+'</span></button></nav>'
       +(qJumpOpen?('<div class="qjump-grid qjump-mob">'+qJumpDots(lab)+'</div>'):'')+'</div>';
   }
   function qJumpDots(lab){
@@ -1260,7 +1262,8 @@
   var ql=window.QuickLang?window.QuickLang.init({
     getLang:function(){ return state.lang; },
     setLang:function(l,persist){ state.lang=l; if(persist!==false) save(); render(); },
-    anchorRoot:"#view"
+    anchorRoot:"#view",
+    peekControls:"#langsw button"
   }):null;
 
   measureBar();
