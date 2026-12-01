@@ -60,8 +60,13 @@ const caches = {
         const key = typeof req === 'string'
           ? new URL(req, scope).href
           : req.url;
+        if (scenario.cacheWriteDelay) {
+          await new Promise(resolve => setTimeout(resolve, scenario.cacheWriteDelay));
+        }
         m.set(key, res);
       },
+      async keys() { return Array.from(m.keys(), url => new MockRequest(url)); },
+      async match(req) { return m.get(req.url); },
     };
   },
   async match(req, opts = {}) {
@@ -89,6 +94,7 @@ const ctx = {
   setTimeout,
   clearTimeout,
   Request: MockRequest,
+  Response,
   location: { origin: 'https://example.com' },
   caches,
   fetch: async (req) => {
@@ -123,6 +129,8 @@ const otherCacheName = registerWorker(
   scenario.otherScope || 'https://example.com/another-project/',
 ).cacheName;
 const cacheNames = { active: cacheName, old: oldCacheName, other: otherCacheName };
+cacheNames.data = cacheName.replace(/luyende-cf-local-v\d+$/, 'learning-data-v1');
+cacheNames.otherData = otherCacheName.replace(/luyende-cf-local-v\d+$/, 'learning-data-v1');
 for (const [name, entries] of Object.entries(scenario.seedCache || {})) {
   cacheStore.set(
     Object.hasOwn(cacheNames, name) ? cacheNames[name] : name,
@@ -139,14 +147,15 @@ for (const [name, entries] of Object.entries(scenario.seedCache || {})) {
 
   const req = new MockRequest(scenario.requestUrl, { mode: scenario.mode || 'cors' });
   let responded = null;
+  const lifetime = [];
   const event = {
     request: req,
     respondWith(p) { responded = p; },
-    waitUntil() {},
+    waitUntil(p) { lifetime.push(p); },
   };
   listeners.fetch(event);
   const res = await responded;
-  await new Promise(r => setTimeout(r, 20));
+  await Promise.all(lifetime);
   const cachedAfter = {};
   for (const [cname, m] of cacheStore.entries()) {
     cachedAfter[cname] = {};
@@ -198,10 +207,56 @@ class TestSwCache(unittest.TestCase):
         for mode in ("reject", "status503"):
             out = run_sw_scenario({
                 "requestUrl": url,
-                "seedCache": {"active": {url: '{"v":"cached"}'}},
+                "seedCache": {"data": {url: '{"v":"cached"}'}},
                 "fetchMode": mode,
             })
             self.assertEqual(out["body"], '{"v":"cached"}')
+
+    def test_learning_data_is_written_before_fetch_event_finishes(self):
+        url = "https://example.com/certification/data/ccdv/questions.json"
+        out = run_sw_scenario({
+            "requestUrl": url,
+            "seedCache": {"data": {url: "old questions"}},
+            "networkBody": "updated questions",
+            "cacheWriteDelay": 35,
+        })
+        self.assertEqual(out["body"], "updated questions")
+        self.assertEqual(out["cachedAfter"][out["cacheNames"]["data"]][url], "updated questions")
+
+    def test_activate_migrates_its_own_learning_data_and_keeps_newer_data(self):
+        scope = "https://example.com/certification-platform/"
+        lesson = scope + "data/ccdv/labs/example.json"
+        questions = scope + "data/ccdv/questions.json"
+        manifest = scope + "data/manifest.json"
+        another_site = "https://example.com/another-project/data/ccdv/questions.json"
+        out = run_sw_scenario({
+            "scope": scope,
+            "requestUrl": lesson,
+            "activate": True,
+            "fetchMode": "reject",
+            "seedCache": {
+                "active": {manifest: "new manifest"},
+                "old": {
+                    lesson: "downloaded lesson",
+                    questions: "old questions",
+                    manifest: "old manifest",
+                    another_site: "outside registration scope",
+                },
+                "data": {questions: "newer questions"},
+                "otherData": {another_site: "unrelated learning data"},
+            },
+        })
+        self.assertEqual(out["body"], "downloaded lesson")
+        self.assertEqual(out["cachedAfter"], {
+            out["cacheNames"]["active"]: {manifest: "new manifest"},
+            out["cacheNames"]["data"]: {questions: "newer questions", lesson: "downloaded lesson"},
+            out["cacheNames"]["otherData"]: {another_site: "unrelated learning data"},
+        })
+
+    def test_missing_offline_learning_data_returns_service_unavailable(self):
+        url = "https://example.com/certification/data/ccdv/labs/example.json"
+        out = run_sw_scenario({"requestUrl": url, "fetchMode": "reject"})
+        self.assertEqual(out["status"], 503)
 
     def test_static_asset_stays_cache_first(self):
         url = "https://example.com/certification/assets/js/app.js"

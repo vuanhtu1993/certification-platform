@@ -15,6 +15,19 @@ python3.13 -m http.server 8080 --directory "$preview_dir"
 
 Mở [trang chủ trên localhost](http://localhost:8080/certification-platform/). Từ đó có thể mở bài học Claude và Terraform, đề AWS và Databricks, hoặc trang PMP. Nhấn `Ctrl+C` trong terminal để dừng server.
 
+Để chạy kiểm thử bố cục mobile trên bản xuất, dùng Node.js 22 trở lên và truyền đường dẫn đến Chrome hoặc Chromium đang cài trên máy.
+
+```bash
+node tests/mobile_layout.cjs http://localhost:8080/certification-platform/ /path/to/chrome
+```
+
+## Cài ứng dụng trên điện thoại
+
+- **iPhone.** Mở trang bằng Safari, chọn **Chia sẻ → Thêm vào màn hình chính**. Bật **Mở dưới dạng ứng dụng web** nếu Safari hiển thị tuỳ chọn này, rồi mở từ biểu tượng vừa thêm.
+- **Android.** Mở trang bằng Chrome, chọn **⋮ → Cài đặt ứng dụng** hoặc **Thêm vào màn hình chính** rồi mở từ biểu tượng vừa thêm.
+
+Để chuẩn bị học offline trong Claude hoặc Terraform, hãy mở ứng dụng đã cài khi có mạng, vào bài cần học và chờ phần câu hỏi hiển thị. Bài và bộ câu hỏi đã lưu đệm có thể dùng tiếp khi mất mạng. Với bài chưa tải, mở lại khi có mạng. Tiến độ học được lưu trên thiết bị.
+
 ## Xuất bản bằng GitHub Pages
 
 ### Thiết lập một lần

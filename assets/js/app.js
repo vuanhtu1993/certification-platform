@@ -3,11 +3,31 @@
   var D = window.LEARN || {certs:{},questions:[],labs:[],fcs:{},handson:{}};
   var QIDX = {}; (D.questions||[]).forEach(function(q){ QIDX[q.id]=q; });
   var _inflight = {}, _qLoaded = {}, _fcLoaded = {}, _manifestLoaded = !!(D.labs && D.labs.length);
+  var worker=navigator.serviceWorker, earlyLoads=new Set();
+  function cacheEarlyLoads(){
+    if(!worker.controller) return;
+    earlyLoads.forEach(function(url){
+      fetch(url, {cache:"no-cache"}).catch(function(){});
+    });
+    earlyLoads.clear();
+  }
+  if(worker && !worker.controller) worker.addEventListener("controllerchange", cacheEarlyLoads, {once:true});
+
   function fetchJSON(url){
     if(_inflight[url]) return _inflight[url];
+    // The worker precaches the manifest. Replay only other data loaded before it took control.
+    var startedWithoutController=worker && !worker.controller && url!=="data/manifest.json";
     _inflight[url]=fetch(url, {cache:"no-cache"}).then(function(r){
       if(!r.ok) throw new Error("HTTP "+r.status+" for "+url);
       return r.json();
+    }).then(function(data){
+      if(startedWithoutController){
+        earlyLoads.add(url);
+        cacheEarlyLoads();
+      }
+      return data;
+    }).finally(function(){
+      delete _inflight[url];
     });
     return _inflight[url];
   }
@@ -59,8 +79,22 @@
     if(window.ARCHLAB_DATA) return Promise.resolve();
     return fetchJSON("data/tfa/archlab.json").then(function(d){ window.ARCHLAB_DATA=d; });
   }
-  function loadingHtml(){
-    return '<div class="loading-pane">'+L("Loading lesson data…","Đang tải dữ liệu…")+'</div>';
+  var renderId=0;
+  function renderLoading(target, pending, lab){
+    var id=renderId;
+    var loading='<div class="loading-pane"><span role="status">'+L("Loading lesson data…","Đang tải dữ liệu…")+'</span></div>';
+    target.innerHTML=lab ? '<div class="lab">'+renderRail(lab)+'<div class="lab-main">'+loading+'</div></div>' : loading;
+    pending.then(function(){
+      if(id===renderId) render();
+    },function(){
+      if(id!==renderId) return;
+      var message=navigator.onLine===false
+        ? L("This content is unavailable offline. Reconnect and try again.","Nội dung này chưa có ngoại tuyến. Hãy kết nối mạng rồi thử lại.")
+        : L("Could not load this content. Check your connection and try again.","Không tải được nội dung. Hãy kiểm tra kết nối rồi thử lại.");
+      target.querySelector(".loading-pane").innerHTML='<p role="alert">'+message+'</p>'
+        +'<button class="btn primary" type="button" data-retry-load>'+L("Retry","Thử lại")+'</button> '
+        +'<a class="btn link" href="index.html">'+L("Back to all certificates","Về tất cả chứng chỉ")+'</a>';
+    });
   }
   var CERT_ORDER = ["ccdv","ccao","ccarp","ccarf","tfa"];
   // nhóm theo hãng: màn danh sách chỉ hiện một nhóm, đường dẫn là Tất cả chứng chỉ › nhóm › mã chứng chỉ
@@ -1118,21 +1152,21 @@
     } }; }
 
   function render(){
+    renderId++;
+    var v=document.getElementById("view");
     if(!_manifestLoaded){
-      document.getElementById("view").innerHTML=loadingHtml();
-      ensureManifest().then(render);
+      document.documentElement.lang=state.lang;
+      renderLoading(v, ensureManifest());
       return;
     }
     applyChrome();
-    var v=document.getElementById("view");
     document.body.classList.remove("top-hidden");
     document.body.classList.toggle("pv-on", state.view==="practice");
     document.body.classList.remove("al-bench"); document.documentElement.classList.remove("lb-noscroll");
     if(state.view==="archlab" && !window.ARCHLAB.available(state.cert)) state.view="labs";
     if(state.view==="practice"){
       if(!window.PRACTICE || !_qLoaded[state.cert]){
-        v.innerHTML=loadingHtml();
-        ensurePractice(state.cert).then(render);
+        renderLoading(v, ensurePractice(state.cert));
         return;
       }
       v.innerHTML=renderPractice();
@@ -1143,8 +1177,7 @@
       var missingQ=needCerts.some(function(c){ return !_qLoaded[c]; });
       var missingFc=needCerts.some(function(c){ return !_fcLoaded[c]; });
       if(missingQ || missingFc){
-        v.innerHTML=loadingHtml();
-        Promise.all(needCerts.map(function(c){ return Promise.all([ensureQuestions(c), ensureFlashcards(c)]); })).then(render);
+        renderLoading(v, Promise.all(needCerts.map(function(c){ return Promise.all([ensureQuestions(c), ensureFlashcards(c)]); })));
         return;
       }
       v.innerHTML='<div class="cards-wrap"><div class="cards-intro"><h1>'+L("Flashcards","Thẻ từ")+'</h1><p>'
@@ -1154,8 +1187,7 @@
     } else if(state.view==="review" && window.REVIEW){
       var missingAllQ=Object.keys(D.certs||{}).some(function(c){ return !_qLoaded[c]; });
       if(missingAllQ){
-        v.innerHTML=loadingHtml();
-        ensureAllQuestions().then(render);
+        renderLoading(v, ensureAllQuestions());
         return;
       }
       var rc=rvCtx(); v.innerHTML=window.REVIEW.render(rc); window.REVIEW.mount(v.firstChild, rc);
@@ -1163,8 +1195,7 @@
       var pc=prepCtx(); v.innerHTML=window.PREPV.render(pc); window.PREPV.mount(v.firstChild, pc);
     } else if(state.view==="archlab"){
       if(!window.ARCHLAB_DATA){
-        v.innerHTML=loadingHtml();
-        ensureArchlab().then(render);
+        renderLoading(v, ensureArchlab());
         return;
       }
       var ac=archCtx(); v.innerHTML=window.ARCHLAB.render(ac); window.ARCHLAB.mount(v.firstChild, ac);
@@ -1175,10 +1206,9 @@
       if(!lab){
         v.innerHTML='<div class="lab">'+renderRail(null)+'<div class="lab-main">'+renderPending()+'</div></div>';
       } else if(!lab._loaded || !_qLoaded[state.cert] || (window.ARCHLAB.available(lab.cert) && !window.ARCHLAB_DATA)){
-        v.innerHTML='<div class="lab">'+renderRail(lab)+'<div class="lab-main">'+loadingHtml()+'</div></div>';
         var tasks=[ensureLab(state.cert, lab.slug)];
         if(window.ARCHLAB.available(lab.cert)) tasks.push(ensureArchlab());
-        Promise.all(tasks).then(render);
+        renderLoading(v, Promise.all(tasks), lab);
         return;
       } else {
         state.slugs[state.cert]=lab.slug; save();
@@ -1198,6 +1228,7 @@
   // mọi nút trong trang dùng chung một bộ bắt sự kiện (trang vẽ lại nhiều lần)
   document.getElementById("view").addEventListener("click",function(e){
     var t=e.target;
+    if(t.closest("[data-retry-load]")){ render(); return; }
     var al=t.closest('.archlab a[href^="#/"]');
     if(al){ e.preventDefault(); window.ARCHLAB.navigate(al.getAttribute("href"), archCtx()); return; }
     var el=t.closest("[data-open]");
@@ -1268,5 +1299,4 @@
 
   measureBar();
   render();
-  ensureManifest().then(function(){ if(ql) ql.sync(); });
 })();
