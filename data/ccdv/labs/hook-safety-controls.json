@@ -1,7 +1,7 @@
 {
   "cert": "ccdv",
   "domain": 7,
-  "task": "7.3",
+  "task": "7.4",
   "status": "ready",
   "slug": "hook-safety-controls",
   "domainLabel": {
@@ -12,14 +12,14 @@
     "en": "Claude Hooks",
     "vi": "Claude Hooks"
   },
-  "weight": "1.0%",
+  "weight": "Supplementary (v1.0)",
   "title": {
     "en": "Hooks as safety controls",
     "vi": "Hook như một kiểm soát an toàn"
   },
   "lead": {
-    "en": "Task 7.2's guardrail layers turn into a concrete guarantee only when one of those layers is code, not wording — hooks are that layer, and this task is about knowing exactly which hook stops an action and which one only cleans up after it already ran.",
-    "vi": "Các lớp guardrail của Task 7.2 chỉ trở thành một đảm bảo cụ thể khi một trong các lớp đó là code, không phải câu chữ — hook chính là lớp đó, và task này nói về việc biết chính xác hook nào chặn được một hành động và hook nào chỉ dọn dẹp sau khi hành động đã lỡ chạy."
+    "en": "Supplementary note: preserved from Exam Guide v1.0 (former 7.3 Claude Hooks) for backward compatibility — core concepts are now merged into 1.2 (Agent SDK Construction and Hooks) and 7.2 (Deterministic Guardrails and Least Privilege) in v1.1. Task 7.2's guardrail layers turn into a concrete guarantee only when one of those layers is code, not wording — hooks are that layer, and this task is about knowing exactly which hook stops an action and which one only cleans up after it already ran.",
+    "vi": "Ghi chú bổ trợ: bảo toàn từ Exam Guide v1.0 (bài 7.3 cũ Claude Hooks) để tương thích ngược — nội dung chính đã được gộp vào 1.2 (Xây dựng Agent SDK và hooks) và 7.2 (Guardrail tất định và quyền tối thiểu) trong v1.1. Các lớp guardrail của Task 7.2 chỉ trở thành một đảm bảo cụ thể khi một trong các lớp đó là code, không phải câu chữ — hook chính là lớp đó, và task này nói về việc biết chính xác hook nào chặn được một hành động và hook nào chỉ dọn dẹp sau khi hành động đã lỡ chạy."
   },
   "guideQuote": "Leveraging hooks for guardrails and safety controls to prevent destructive actions within Claude applications.",
   "mechanism": {
@@ -30,7 +30,7 @@
       },
       {
         "h": "PreToolUse can actually prevent an action",
-        "p": "To stop something irreversible — deleting a record, terminating a production instance — the hook has to intercept the call and block it before it reaches the backend. A check that only runs afterward is too late for anything that cannot be undone."
+        "p": "To stop something irreversible — deleting a record, terminating a production instance — the hook has to intercept the call and block it before it reaches the backend (for example, returning exit code `2` or a deny decision). A check that only runs afterward is too late for anything that cannot be undone."
       },
       {
         "h": "PostToolUse shapes and records, it does not prevent",
@@ -48,7 +48,7 @@
       },
       {
         "h": "PreToolUse mới thực sự ngăn được hành động",
-        "p": "Để chặn một điều không thể hoàn tác — xoá một bản ghi, tắt một instance production — hook phải chặn lời gọi và block nó TRƯỚC khi nó tới được backend. Một kiểm tra chỉ chạy sau đó thì quá muộn cho bất cứ gì không thể đảo ngược."
+        "p": "Để chặn một điều không thể hoàn tác — xoá một bản ghi, tắt một instance production — hook phải chặn lời gọi và block nó trước khi nó tới được backend (chẳng hạn trả exit code `2` hoặc quyết định deny). Một kiểm tra chỉ chạy sau đó thì quá muộn cho bất cứ gì không thể đảo ngược."
       },
       {
         "h": "PostToolUse định hình và ghi lại, không ngăn chặn",
@@ -86,6 +86,24 @@
     }
   },
   "diagram": "<svg class=\"diagram\" viewBox=\"0 0 800 260\" role=\"img\" aria-label=\"An agent's tool call is checked by a PreToolUse hook before it reaches the backend; a policy violation is blocked with a reason and next step, while a clean call proceeds, executes, and is then logged or normalized by a PostToolUse hook.\">\n<defs>\n<marker id=\"arw-hook-safety-controls\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n</defs>\n<rect x=\"20\" y=\"100\" width=\"160\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"100\" y=\"121\" text-anchor=\"middle\" class=\"dg-t\">Agent requests</text>\n<text x=\"100\" y=\"137\" text-anchor=\"middle\" class=\"dg-t\">tool call</text>\n<rect x=\"220\" y=\"90\" width=\"180\" height=\"70\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"310\" y=\"119\" text-anchor=\"middle\" class=\"dg-t\">PreToolUse hook:</text>\n<text x=\"310\" y=\"135\" text-anchor=\"middle\" class=\"dg-t\">check policy</text>\n<rect x=\"440\" y=\"20\" width=\"180\" height=\"55\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"530\" y=\"42\" text-anchor=\"middle\" class=\"dg-t\">Blocked:</text>\n<text x=\"530\" y=\"58\" text-anchor=\"middle\" class=\"dg-t\">reason + next step</text>\n<rect x=\"440\" y=\"150\" width=\"160\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"520\" y=\"171\" text-anchor=\"middle\" class=\"dg-t\">Allowed:</text>\n<text x=\"520\" y=\"187\" text-anchor=\"middle\" class=\"dg-t\">tool executes</text>\n<rect x=\"640\" y=\"150\" width=\"140\" height=\"70\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"710\" y=\"179\" text-anchor=\"middle\" class=\"dg-t\">PostToolUse hook:</text>\n<text x=\"710\" y=\"195\" text-anchor=\"middle\" class=\"dg-t\">log / normalize</text>\n<path class=\"dg-arw\" d=\"M180,125 L220,125\" marker-end=\"url(#arw-hook-safety-controls)\"/>\n<path class=\"dg-arw\" d=\"M310,90 L310,50 L440,50\" marker-end=\"url(#arw-hook-safety-controls)\"/>\n<text x=\"365\" y=\"40\" text-anchor=\"middle\" class=\"dg-lbl\">policy violation</text>\n<path class=\"dg-arw\" d=\"M310,160 L310,215 L520,215 L520,200\" marker-end=\"url(#arw-hook-safety-controls)\"/>\n<text x=\"415\" y=\"235\" text-anchor=\"middle\" class=\"dg-lbl\">clean call</text>\n<path class=\"dg-arw\" d=\"M600,175 L640,185\" marker-end=\"url(#arw-hook-safety-controls)\"/>\n</svg>",
+  "refs": [
+    {
+      "t": {
+        "en": "Hooks reference (PreToolUse & exit code 2)",
+        "vi": "Tham chiếu hooks (PreToolUse và exit code 2)"
+      },
+      "u": "https://code.claude.com/docs/en/hooks",
+      "doc": "docs/code.claude.com/docs/en/hooks.md#L363-L450"
+    },
+    {
+      "t": {
+        "en": "Agent SDK hooks",
+        "vi": "Hooks trong Agent SDK"
+      },
+      "u": "https://code.claude.com/docs/en/agent-sdk/hooks",
+      "doc": "docs/code.claude.com/docs/en/agent-sdk/hooks.md#L149-L208"
+    }
+  ],
   "questionIds": [
     "ccdv-131",
     "ccdv-132"
