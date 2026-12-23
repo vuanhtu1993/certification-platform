@@ -1,7 +1,7 @@
 {
   "cert": "ccdv",
   "domain": 5,
-  "task": "5.4",
+  "task": "5.3",
   "status": "ready",
   "slug": "prompt-caching-and-token-budget",
   "domainLabel": {
@@ -9,61 +9,69 @@
     "vi": "Chọn model và tối ưu"
   },
   "objective": {
-    "en": "Cost & Tokens",
-    "vi": "Chi phí và token"
+    "en": "Cost Diagnosis and Optimization",
+    "vi": "Chẩn đoán và tối ưu chi phí"
   },
-  "weight": "2.8%",
+  "weight": "12%",
   "title": {
-    "en": "Prompt caching & token budgeting",
-    "vi": "Prompt caching và ngân sách token"
+    "en": "Cost diagnosis, prompt caching & budgets",
+    "vi": "Chẩn đoán chi phí, prompt caching và ngân sách"
   },
   "lead": {
-    "en": "Most of the cost in a production Claude application comes from resending the same large, unchanging content on every call — prompt caching, right-sized max_tokens, and pruned tool output are the concrete levers the exam expects you to reach for before anything more drastic.",
-    "vi": "Phần lớn chi phí trong một ứng dụng Claude production đến từ việc gửi lại cùng một khối nội dung lớn, không đổi ở mỗi lần gọi — prompt caching, max_tokens đặt vừa đủ, và cắt gọt output của tool là những đòn bẩy cụ thể đề thi mong bạn nghĩ tới trước khi tính đến gì quyết liệt hơn."
+    "en": "Domain 5 accounts for 12% of the v1.1 exam. Most production cost comes from resending large, stable prefixes or leaving output and history unbounded. Start by reading measured `usage` data to isolate the dominant cost driver, then pick the matching lever — prompt caching (single, layered, and rolling breakpoints with proper checkpoint placement), batch processing, or token/task budgets — and quantify the expected impact.",
+    "vi": "Domain 5 chiếm 12% đề thi v1.1. Phần lớn chi phí production đến từ việc gửi lại các tiền tố lớn, ít đổi hoặc để output và lịch sử tăng không kiểm soát. Hãy bắt đầu bằng cách đọc dữ liệu `usage` đo được để xác định yếu tố chi phí chủ đạo, rồi chọn đúng đòn bẩy — prompt caching (điểm dừng single, layered và rolling cùng cách đặt checkpoint), batch processing hoặc ngân sách token/task — và định lượng tác động kỳ vọng."
   },
-  "guideQuote": "Token budgeting and cost management techniques for Claude applications, including token usage tracking, cost modeling, and caching techniques (prompt caching, cache check-pointing) for cost optimization.",
+  "guideQuote": "Analyzing usage or cost data to identify the dominant cost driver, selecting the optimization that addresses it, such as prompt caching (single, layered, and rolling breakpoints and checkpoint placement), batch processing, or token budgets, and quantifying the expected impact.",
   "mechanism": {
     "en": [
       {
-        "h": "Caching only works on an identical, marked prefix",
-        "p": "A cache_control breakpoint marks where the stable part of a prompt ends. A later call only hits the cache if everything up to that breakpoint is byte-for-byte identical to a previous call — so the stable content has to come first, with anything that changes per request placed after the breakpoint, not before it."
+        "h": "Diagnose the dominant cost driver from measured usage",
+        "p": "Inspect `usage` counts (`input_tokens`, `output_tokens`, `cache_creation_input_tokens`, `cache_read_input_tokens`) before optimizing. Remember that output tokens typically cost several times more per token than input tokens, and cache writes carry a small upfront premium that pays off only on repeated reads. Always ground cost models in measured `usage` and pricing tables — never character-count guesses."
       },
       {
-        "h": "A cache hit is billed far below processing that content fresh",
-        "p": "When a call's prefix matches what's already cached, that portion is billed at a much lower rate than reprocessing it from scratch. This is why resending a large system prompt, reference document, or tool definition set on every call is exactly the pattern caching is built to make cheap."
+        "h": "Caching hits only on an identical, ordered prefix",
+        "p": "A `cache_control` breakpoint marks where a cached prefix ends. A later request hits the cache only if everything up to that breakpoint matches byte-for-byte — tools, system prompt, and messages in order. Place stable content first and per-request content last; if hit rate suddenly drops, check cache diagnostics for volatile timestamps, user IDs, or reordered tool definitions that accidentally broke the prefix."
       },
       {
-        "h": "max_tokens and pruning both cap what you pay for, on opposite ends",
-        "p": "max_tokens sized to a call's actual expected output avoids paying for and waiting on headroom a response will never use; an oversized ceiling on every call buys nothing and adds timeout risk. On the input side, pruning or summarizing old tool output before carrying it forward stops accumulated raw payloads from inflating every subsequent call's token count."
+        "h": "Single, layered, and rolling breakpoints & checkpoint placement",
+        "p": "Match breakpoint layout to how fast each part of the prompt changes: (1) single breakpoint — place one `cache_control` marker at the end of a uniform static prefix (system prompt, tools, core docs) when everything after it varies per request; (2) layered breakpoints — place multiple checkpoints ordered from most stable to least stable (for example: system/tools first, then shared session or corpus docs, then the changing user turn) so updating a lower layer still preserves cache hits on the stable layers above it; and (3) rolling breakpoint — in multi-turn conversations or agent loops, advance a checkpoint to the latest completed turn boundary so each new turn reads the entire prior history from cache instead of reprocessing it."
       },
       {
-        "h": "Batch discount and measured usage close the loop",
-        "p": "Latency-tolerant, high-volume work that nobody is waiting on can move to the Message Batches API for a lower per-token rate. And because tokenization doesn't map to a fixed number of characters, the only reliable input to a cost model is the usage object's actual input, output, and cache token counts returned with every response — not a character-based estimate."
+        "h": "Right-size budgets and prune accumulated tool output",
+        "p": "On the output side, sizing `max_tokens` to realistic response length avoids runaway generation and timeout risk, while task budgets constrain total token spend across multi-step agent runs. On the input side, pruning or summarizing bulky raw tool payloads before appending them back into history prevents every subsequent turn from paying for dead weight."
+      },
+      {
+        "h": "Use batch processing for async volume and quantify impact",
+        "p": "Latency-tolerant, high-volume workloads that no live user is waiting on belong on the Message Batches API for a lower per-token rate. Before shipping any optimization, compute the expected delta using measured token counts and pricing multipliers (base input, cache write, cache read, output, and batch discount) so you can verify the dominant driver actually shrank."
       }
     ],
     "vi": [
       {
-        "h": "Caching chỉ hoạt động trên một tiền tố y hệt, có đánh dấu",
-        "p": "Một điểm cache_control đánh dấu chỗ phần ổn định của prompt kết thúc. Một lần gọi sau chỉ khớp cache nếu mọi thứ tính đến điểm đó giống hệt từng byte với một lần gọi trước — nên nội dung ổn định phải đứng trước, còn thứ đổi theo từng request phải đặt sau điểm đánh dấu, không phải trước nó."
+        "h": "Chẩn đoán yếu tố chi phí chủ đạo từ usage đo được",
+        "p": "Kiểm tra số liệu `usage` (`input_tokens`, `output_tokens`, `cache_creation_input_tokens`, `cache_read_input_tokens`) trước khi tối ưu. Lưu ý output token thường đắt gấp nhiều lần input token trên mỗi token, còn ghi cache có phụ phí ban đầu nhỏ chỉ hoàn vốn khi được đọc lặp lại. Luôn xây mô hình chi phí từ `usage` đo được và bảng giá — không bao giờ dựa vào ước lượng theo số ký tự."
       },
       {
-        "h": "Một lần khớp cache được tính phí thấp hơn nhiều so với xử lý mới",
-        "p": "Khi tiền tố của một lời gọi khớp với thứ đã cache, phần đó được tính phí ở mức thấp hơn nhiều so với xử lý lại từ đầu. Đây là lý do vì sao việc gửi lại một system prompt lớn, một tài liệu tham chiếu, hay một bộ định nghĩa tool ở mọi lần gọi đúng là kiểu tình huống caching được dựng ra để làm cho rẻ."
+        "h": "Caching chỉ khớp trên tiền tố giống hệt và đúng thứ tự",
+        "p": "Một breakpoint `cache_control` đánh dấu nơi tiền tố được cache kết thúc. Request sau chỉ khớp cache nếu mọi thứ tới điểm đó giống hệt từng byte — gồm tool, system prompt và messages theo đúng thứ tự. Đặt nội dung ổn định trước và nội dung thay đổi theo từng request sau; nếu tỉ lệ hit tụt đột ngột, dùng cache diagnostics để tìm timestamp biến thiên, user ID hoặc thứ tự định nghĩa tool bị xáo trộn làm gãy tiền tố."
       },
       {
-        "h": "max_tokens và pruning cùng giới hạn thứ bạn phải trả, ở hai đầu khác nhau",
-        "p": "max_tokens đặt vừa đúng với output kỳ vọng thực tế của một lời gọi tránh phải trả tiền và chờ cho phần dư không bao giờ dùng tới; một trần quá cao ở mọi lời gọi không mang lại gì mà còn thêm rủi ro timeout. Ở phía đầu vào, cắt gọt hoặc tóm tắt output cũ của tool trước khi mang sang lượt sau ngăn các payload thô cộng dồn làm phình to số token của mọi lượt gọi tiếp theo."
+        "h": "Breakpoint single, layered, rolling và cách đặt checkpoint",
+        "p": "Chọn cách bố trí breakpoint theo tốc độ thay đổi của từng phần prompt: (1) single breakpoint — đặt một dấu `cache_control` ở cuối tiền tố tĩnh đồng nhất (system prompt, tool, tài liệu lõi) khi mọi thứ sau nó thay đổi theo từng request; (2) layered breakpoints — đặt nhiều checkpoint xếp từ ổn định nhất tới ít ổn định hơn (ví dụ: system/tool trước, kế tới tài liệu phiên hoặc kho tri thức dùng chung, cuối cùng là lượt hỏi của người dùng) để khi sửa lớp dưới vẫn giữ được cache hit ở các lớp ổn định phía trên; và (3) rolling breakpoint — trong hội thoại nhiều lượt hoặc vòng lặp agent, dịch chuyển checkpoint tiến lên ranh giới lượt vừa hoàn tất để mỗi lượt mới đọc lại toàn bộ lịch sử trước đó từ cache thay vì xử lý lại từ đầu."
       },
       {
-        "h": "Mức giảm giá batch và usage đo được khép kín vòng lặp",
-        "p": "Công việc chấp nhận chờ, khối lượng lớn mà không ai đang chờ có thể chuyển sang Message Batches API để hưởng mức giá mỗi token thấp hơn. Và vì việc tách token không ánh xạ theo một số ký tự cố định, đầu vào đáng tin cậy duy nhất cho một mô hình chi phí là số token đầu vào, đầu ra và cache thực tế mà usage object trả về cùng mỗi response — không phải một ước lượng theo ký tự."
+        "h": "Đặt ngân sách vừa đủ và tỉa bớt output tool tích tụ",
+        "p": "Ở phía output, đặt `max_tokens` sát độ dài thực tế giúp tránh sinh lan man và giảm rủi ro timeout, còn task budgets giới hạn tổng token chi tiêu qua nhiều bước agent. Ở phía input, cắt tỉa hoặc tóm tắt các payload JSON thô cồng kềnh của tool trước khi đưa tiếp vào lịch sử giúp các lượt sau không phải trả tiền lặp lại cho dữ liệu thừa."
+      },
+      {
+        "h": "Dùng batch processing cho tải bất đồng bộ và định lượng tác động",
+        "p": "Khối lượng công việc lớn, chịu được độ trễ và không có người dùng chờ trực tiếp nên chuyển sang Message Batches API để hưởng đơn giá token thấp hơn. Trước khi triển khai bất kỳ tối ưu nào, hãy tính mức chênh lệch kỳ vọng bằng số token đo được và hệ số giá (input gốc, cache write, cache read, output và giảm giá batch) để xác nhận đúng chi phí chủ đạo đã giảm."
       }
     ]
   },
   "demo": {
     "caption": {
-      "en": "The same prompt is reordered so the stable block comes first and the cache_control breakpoint sits right after it, turning every later call's prefix into a cheap cache hit instead of a full reprocessing — while max_tokens and tool-output pruning keep the rest of the bill in check.",
-      "vi": "Cùng một prompt được sắp lại để khối nội dung ổn định đứng trước và điểm cache_control đặt ngay sau nó, biến tiền tố của mọi lời gọi sau thành một lần khớp cache rẻ thay vì xử lý lại toàn bộ — trong khi max_tokens và việc cắt gọt output của tool giữ phần còn lại của hoá đơn trong tầm kiểm soát."
+      "en": "Reordering stable content before the `cache_control` breakpoint turns repeated prefixes into cheap cache hits — and choosing single, layered, or rolling checkpoint placement matches the cache boundary to how each prompt layer changes.",
+      "vi": "Sắp nội dung ổn định lên trước breakpoint `cache_control` biến các tiền tố lặp lại thành cache hit giá rẻ — và chọn cách đặt checkpoint single, layered hay rolling giúp ranh giới cache khớp đúng tốc độ thay đổi của từng lớp prompt."
     },
     "examples": [
       {
@@ -73,19 +81,66 @@
       },
       {
         "kind": "right order",
-        "en": "Reordering so the static documentation and tool definitions come first, with the cache_control breakpoint right after them and the customer's message last, lets that stable prefix repeat across every call and actually hit the cache.",
-        "vi": "Sắp lại để tài liệu tĩnh và định nghĩa tool đứng trước, điểm cache_control ngay sau đó, và tin nhắn khách hàng đứng cuối cùng, để đúng tiền tố ổn định đó lặp lại ở mọi lần gọi và thực sự khớp cache."
+        "en": "Reordering so the static documentation and tool definitions come first, with the `cache_control` breakpoint right after them and the customer's message last, lets that stable prefix repeat across every call and actually hit the cache.",
+        "vi": "Sắp lại để tài liệu tĩnh và định nghĩa tool đứng trước, điểm `cache_control` ngay sau đó, và tin nhắn khách hàng đứng cuối cùng, để đúng tiền tố ổn định đó lặp lại ở mọi lần gọi và thực sự khớp cache."
+      },
+      {
+        "kind": "layered & rolling",
+        "en": "A multi-turn research agent puts breakpoint 1 after system/tools (rarely changes), breakpoint 2 after the loaded corpus (changes per project), and rolls breakpoint 3 forward onto the latest completed conversation turn so every new turn reads prior history from cache.",
+        "vi": "Một agent nghiên cứu nhiều lượt đặt breakpoint 1 sau system/tool (hiếm khi đổi), breakpoint 2 sau bộ tài liệu đã nạp (đổi theo từng dự án), và cuộn breakpoint 3 tiến lên lượt hội thoại vừa hoàn tất để mỗi lượt mới đọc lại lịch sử trước đó từ cache."
       }
     ],
     "prompt": {
       "title": {
-        "en": "Ordering a prompt so it can actually be cached",
-        "vi": "Sắp prompt để có thể cache được thật"
+        "en": "Layered + rolling cache_control breakpoints",
+        "vi": "Đặt breakpoint cache_control kiểu layered và rolling"
       },
-      "code": "messages = [{\n    \"role\": \"user\",\n    \"content\": [\n        {\"type\": \"text\", \"text\": STATIC_DOCS_AND_TOOLS,\n         \"cache_control\": {\"type\": \"ephemeral\"}},  # breakpoint here\n        {\"type\": \"text\", \"text\": customer_message},  # varies, comes last\n    ],\n}]\n# usage.cache_read_input_tokens > 0 on later calls -> cache is hitting"
+      "code": "messages = [\n    {\"role\": \"user\", \"content\": [\n        # Layer 1 (most stable): static tools & policy docs\n        {\"type\": \"text\", \"text\": STATIC_DOCS_AND_TOOLS,\n         \"cache_control\": {\"type\": \"ephemeral\"}},\n        # Layer 2 (semi-static): project corpus for this session\n        {\"type\": \"text\", \"text\": project_corpus,\n         \"cache_control\": {\"type\": \"ephemeral\"}},\n        # Layer 3 (rolling): advance checkpoint to latest completed turn\n        {\"type\": \"text\", \"text\": latest_turn,\n         \"cache_control\": {\"type\": \"ephemeral\"}},\n        # Dynamic tail (changes every call): never cached\n        {\"type\": \"text\", \"text\": new_user_query},\n    ]},\n]\n# Verify in usage: cache_read_input_tokens > 0 confirms hits"
     }
   },
   "diagram": "<svg class=\"diagram\" viewBox=\"0 0 760 260\" role=\"img\" aria-label=\"A prompt with the varying customer message before the static block never hits the cache; reordering so the static documentation comes first, with the cache_control breakpoint right after it and the customer message last, lets later calls hit the cache and be billed low.\">\n<defs>\n<marker id=\"arw-prompt-caching-and-token-budget\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n</defs>\n<text x=\"30\" y=\"20\" class=\"dg-lbl\">wrong order</text>\n<rect x=\"20\" y=\"30\" width=\"190\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"115\" y=\"51\" text-anchor=\"middle\" class=\"dg-t\">Customer msg</text>\n<text x=\"115\" y=\"67\" text-anchor=\"middle\" class=\"dg-lbl\">varies every call</text>\n<rect x=\"250\" y=\"30\" width=\"190\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"345\" y=\"51\" text-anchor=\"middle\" class=\"dg-t\">Static docs</text>\n<text x=\"345\" y=\"67\" text-anchor=\"middle\" class=\"dg-lbl\">large, unchanging</text>\n<rect x=\"520\" y=\"30\" width=\"200\" height=\"50\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"620\" y=\"48\" text-anchor=\"middle\" class=\"dg-t\">Cache miss</text>\n<text x=\"620\" y=\"71\" text-anchor=\"middle\" class=\"dg-t\">every call</text>\n<text x=\"30\" y=\"160\" class=\"dg-lbl\">right order</text>\n<rect x=\"20\" y=\"170\" width=\"220\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"130\" y=\"191\" text-anchor=\"middle\" class=\"dg-t\">Static docs</text>\n<text x=\"130\" y=\"207\" text-anchor=\"middle\" class=\"dg-lbl\">+ cache_control breakpoint</text>\n<rect x=\"280\" y=\"170\" width=\"190\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"375\" y=\"191\" text-anchor=\"middle\" class=\"dg-t\">Customer msg</text>\n<text x=\"375\" y=\"207\" text-anchor=\"middle\" class=\"dg-lbl\">varies, comes last</text>\n<rect x=\"520\" y=\"170\" width=\"200\" height=\"50\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"620\" y=\"191\" text-anchor=\"middle\" class=\"dg-t\">Cache hit</text>\n<text x=\"620\" y=\"207\" text-anchor=\"middle\" class=\"dg-t\">billed low</text>\n<path class=\"dg-arw\" d=\"M210,55 L250,55\" marker-end=\"url(#arw-prompt-caching-and-token-budget)\"/>\n<path class=\"dg-arw\" d=\"M440,55 L520,55\" marker-end=\"url(#arw-prompt-caching-and-token-budget)\"/>\n<path class=\"dg-arw\" d=\"M240,195 L280,195\" marker-end=\"url(#arw-prompt-caching-and-token-budget)\"/>\n<path class=\"dg-arw\" d=\"M470,195 L520,195\" marker-end=\"url(#arw-prompt-caching-and-token-budget)\"/>\n</svg>",
+  "refs": [
+    {
+      "t": {
+        "en": "Prompt caching overview & breakpoints",
+        "vi": "Tổng quan prompt caching và breakpoints"
+      },
+      "u": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+      "doc": "docs/platform.claude.com/docs/en/build-with-claude/prompt-caching.md#L22-L90"
+    },
+    {
+      "t": {
+        "en": "Cache breakpoint placement & multi-turn patterns",
+        "vi": "Đặt cache breakpoint và mẫu hội thoại nhiều lượt"
+      },
+      "u": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+      "doc": "docs/platform.claude.com/docs/en/build-with-claude/prompt-caching.md#L844-L980"
+    },
+    {
+      "t": {
+        "en": "Cache diagnostics",
+        "vi": "Chẩn đoán cache"
+      },
+      "u": "https://platform.claude.com/docs/en/build-with-claude/cache-diagnostics",
+      "doc": "docs/platform.claude.com/docs/en/build-with-claude/cache-diagnostics.md#L13-L107"
+    },
+    {
+      "t": {
+        "en": "Task budgets",
+        "vi": "Ngân sách tác vụ (task budgets)"
+      },
+      "u": "https://platform.claude.com/docs/en/build-with-claude/task-budgets",
+      "doc": "docs/platform.claude.com/docs/en/build-with-claude/task-budgets.md#L11-L98"
+    },
+    {
+      "t": {
+        "en": "Pricing & token cost multipliers",
+        "vi": "Bảng giá và hệ số chi phí token"
+      },
+      "u": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "doc": "docs/platform.claude.com/docs/en/about-claude/pricing.md#L13-L80"
+    }
+  ],
   "questionIds": [
     "ccdv-094",
     "ccdv-100",

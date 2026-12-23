@@ -9,83 +9,130 @@
     "vi": "Chọn model và tối ưu"
   },
   "objective": {
-    "en": "LLM Fundamentals",
-    "vi": "Nền tảng LLM"
+    "en": "Generation Mechanics and Model Options",
+    "vi": "Cơ chế sinh token và tùy chọn model"
   },
-  "weight": "5.2%",
+  "weight": "12%",
   "title": {
-    "en": "Tokens & next-token generation",
-    "vi": "Token và sinh next-token"
+    "en": "Tokens, generation & model options",
+    "vi": "Token, cơ chế sinh và tùy chọn model"
   },
   "lead": {
-    "en": "Every other topic in this domain — which model to pick, how to control cost, how to read a response — rests on one mechanism: Claude generates a response one token at a time, and reading the signals that process leaves behind (stop_reason, the usage object) is the most basic skill the exam tests.",
-    "vi": "Mọi chủ đề khác trong domain này — chọn model nào, kiểm soát chi phí ra sao, đọc response thế nào — đều dựa trên đúng một cơ chế: Claude sinh ra câu trả lời từng token một, và đọc được các tín hiệu mà quá trình đó để lại (stop_reason, usage object) là kỹ năng nền tảng nhất mà đề thi kiểm tra."
+    "en": "Domain 5 accounts for 12% of the v1.1 exam. Every optimization and model-choice decision rests on one mechanism: Claude generates a response one token at a time inside a bounded context window, governed by sampling and model options such as adaptive thinking, effort levels, and fast mode. Reading the signals that loop leaves behind (`stop_reason`, `usage`) lets you predict, explain, and control observed behavior.",
+    "vi": "Domain 5 chiếm 12% đề thi v1.1. Mọi quyết định chọn model và tối ưu đều dựa trên một cơ chế cốt lõi: Claude sinh câu trả lời từng token một trong một context window hữu hạn, được chi phối bởi sampling và các tùy chọn model như adaptive thinking, effort levels và fast mode. Đọc các tín hiệu mà vòng lặp đó để lại (`stop_reason`, `usage`) giúp bạn dự đoán, giải thích và kiểm soát hành vi quan sát được."
   },
-  "guideQuote": "Basic understanding of LLMs (tokens, context windows, sampling, non-determinism, next-token generation), model options (fast mode, extended thinking, adaptive thinking, effort levels), and fundamental prompting techniques (zero-shot, single-shot, multi-shot).",
+  "guideQuote": "Applying an understanding of tokens, context windows, sampling and non-determinism, and model options such as adaptive thinking and effort levels to predict, explain, and control an observed behavior.",
   "mechanism": {
     "en": [
       {
         "h": "Claude generates one token at a time",
-        "p": "A token is a chunk of text — roughly a word or part of a word — and Claude predicts the single most likely next token given everything before it, appends it, and repeats. This next-token generation loop is the entire mechanism behind every response, long or short."
+        "p": "A token is a chunk of text — roughly a word or part of a word — and Claude predicts the single most likely next token given everything before it, appends it, and repeats. Two distinct signals tell you why that loop ended: `stop_reason: end_turn` means Claude reached a natural stopping point on its own, while `stop_reason: max_tokens` means it hit your ceiling and was cut off mid-thought."
       },
       {
-        "h": "Two different signals tell you why it stopped",
-        "p": "stop_reason: end_turn means Claude reached a natural stopping point on its own. stop_reason: max_tokens means it hit the ceiling you set and was cut off mid-thought, whether or not it had actually finished — these are not interchangeable outcomes."
+        "h": "Context windows bound everything in one call",
+        "p": "Input tokens (system prompt, tools, conversation history, documents) plus output tokens share a finite context window. Because tokenization does not map to a fixed number of characters per token, rely on the `usage` object returned with every response (`input_tokens`, `output_tokens`, and cache counts) or the token-counting endpoint before sending — not character-based guesses."
       },
       {
         "h": "Streaming exposes the loop instead of hiding it",
-        "p": "Because tokens are produced one at a time, the API can send each one to the client as soon as it exists instead of holding the whole response until generation ends. That cuts the time before the user sees the first word (time to first token) without changing how long full generation actually takes."
+        "p": "Because tokens are produced one at a time, the API can send each token to the client as soon as it exists instead of holding the whole response until generation ends. That cuts the delay before the user sees the first word (time to first token) without changing how long full generation takes."
       },
       {
-        "h": "Sampling means the same prompt can answer differently twice",
-        "p": "Picking the next token involves some randomness (non-determinism), so identical input is not guaranteed to produce an identical response. And the exact count of tokens actually used — input, output, and any cache activity — comes back in every response's usage object, not from a character-based guess."
+        "h": "Sampling introduces non-determinism",
+        "p": "Picking the next token involves randomness (sampling), so sending the exact same prompt twice is not guaranteed to produce byte-for-byte identical output. Account for this non-determinism when evaluating outputs, building regression tests, or diagnosing inconsistent behavior across repeated runs."
+      },
+      {
+        "h": "Model options shape reasoning depth and latency",
+        "p": "Adaptive thinking lets the model decide when and how deeply to reason before answering; effort levels tune the trade-off between reasoning thoroughness, output token usage, and latency; and fast mode lowers output latency for interactive workflows that need quicker responses. Adjusting these options controls behavior directly without switching model tiers."
       }
     ],
     "vi": [
       {
         "h": "Claude sinh ra từng token một",
-        "p": "Một token là một mẩu văn bản — đại khái là một từ hoặc một phần từ — và Claude dự đoán đúng một token có khả năng cao nhất tiếp theo dựa trên mọi thứ đã có trước đó, gắn nó vào, rồi lặp lại. Vòng lặp next-token generation này chính là toàn bộ cơ chế đứng sau mọi câu trả lời, dài hay ngắn."
+        "p": "Một token là một mẩu văn bản — đại khái là một từ hoặc một phần từ — và Claude dự đoán đúng một token có khả năng cao nhất tiếp theo dựa trên mọi thứ trước đó, gắn nó vào rồi lặp lại. Hai tín hiệu khác nhau cho biết vì sao vòng lặp kết thúc: `stop_reason: end_turn` nghĩa là Claude tự đạt điểm dừng tự nhiên, còn `stop_reason: max_tokens` nghĩa là nó chạm trần bạn đặt và bị cắt ngang giữa chừng."
       },
       {
-        "h": "Hai tín hiệu khác nhau cho biết vì sao nó dừng",
-        "p": "stop_reason: end_turn nghĩa là Claude tự đạt tới một điểm dừng tự nhiên. stop_reason: max_tokens nghĩa là nó chạm trần bạn đặt ra và bị cắt ngang, bất kể đã thực sự xong hay chưa — đây không phải hai kết quả có thể dùng thay cho nhau."
+        "h": "Context window giới hạn mọi thứ trong một lời gọi",
+        "p": "Input token (system prompt, tool, lịch sử hội thoại, tài liệu) cộng với output token dùng chung một context window hữu hạn. Vì việc tách token không ánh xạ theo một số ký tự cố định trên mỗi token, hãy dựa vào `usage` object trả về kèm mỗi response (`input_tokens`, `output_tokens` và số token cache) hoặc endpoint đếm token trước khi gửi — không dựa vào phỏng đoán theo số ký tự."
       },
       {
         "h": "Streaming phơi bày vòng lặp thay vì giấu nó đi",
-        "p": "Vì token được sinh ra từng cái một, API có thể gửi mỗi token về client ngay khi nó tồn tại thay vì giữ cả phản hồi tới khi sinh xong. Điều đó giảm thời gian trước khi người dùng thấy chữ đầu tiên (time to first token) mà không đổi tổng thời gian sinh thực tế."
+        "p": "Vì token được sinh ra từng cái một, API có thể gửi mỗi token về client ngay khi nó tồn tại thay vì giữ cả phản hồi tới khi sinh xong. Điều đó giảm độ trễ trước khi người dùng thấy chữ đầu tiên (time to first token) mà không đổi tổng thời gian sinh thực tế."
       },
       {
-        "h": "Sampling nghĩa là cùng một prompt có thể trả lời khác nhau hai lần",
-        "p": "Việc chọn token tiếp theo có một phần ngẫu nhiên (non-determinism), nên đầu vào giống hệt nhau không đảm bảo ra response giống hệt nhau. Và số token thực sự đã dùng — đầu vào, đầu ra, và bất kỳ hoạt động cache nào — được trả về trong usage object của mỗi response, không phải từ một phép đoán theo số ký tự."
+        "h": "Sampling tạo ra tính phi tất định (non-determinism)",
+        "p": "Việc chọn token tiếp theo có yếu tố ngẫu nhiên (sampling), nên gửi cùng một prompt hai lần không đảm bảo cho ra output giống hệt từng byte. Hãy tính tới tính phi tất định này khi đánh giá output, xây regression test hoặc chẩn đoán hành vi không nhất quán giữa các lần chạy lặp lại."
+      },
+      {
+        "h": "Các tùy chọn model điều chỉnh độ sâu suy luận và độ trễ",
+        "p": "Adaptive thinking cho phép model tự quyết định khi nào và suy luận sâu tới đâu trước khi trả lời; effort levels cân chỉnh sự đánh đổi giữa độ kỹ của suy luận, lượng output token và độ trễ; còn fast mode giảm độ trễ output cho các luồng tương tác cần phản hồi nhanh hơn. Điều chỉnh các tùy chọn này kiểm soát trực tiếp hành vi mà chưa cần đổi cấp model."
       }
     ]
   },
   "demo": {
     "caption": {
-      "en": "The same generation loop, traced once: input tokens go in, the model predicts one token at a time, each token can stream out immediately, and the loop ends only when stop_reason says so — either naturally or because max_tokens cut it short.",
-      "vi": "Cùng một vòng lặp sinh token, theo dõi một lượt: token đầu vào đi vào, model dự đoán từng token một, mỗi token có thể stream ra ngay lập tức, và vòng lặp chỉ kết thúc khi stop_reason báo — hoặc dừng tự nhiên, hoặc bị max_tokens cắt ngang."
+      "en": "The same generation loop, traced once: input tokens occupy the context window, optional effort and thinking settings shape reasoning, tokens can stream out immediately, and `stop_reason` plus `usage` report exactly why the loop ended and how many tokens it consumed.",
+      "vi": "Cùng một vòng lặp sinh token, theo dõi một lượt: token đầu vào chiếm dụng context window, các tùy chọn effort và thinking điều chỉnh suy luận, token có thể stream ra ngay, còn `stop_reason` cùng `usage` báo chính xác vì sao vòng lặp kết thúc và đã tiêu tốn bao nhiêu token."
     },
     "examples": [
       {
         "kind": "max_tokens",
-        "en": "A summarization endpoint intermittently returns text that stops mid-sentence. The response's stop_reason reads max_tokens on every truncated call — the model simply ran out of output budget before it finished, and the fix is raising max_tokens, not rewriting the prompt.",
-        "vi": "Một endpoint tóm tắt thỉnh thoảng trả về văn bản dừng giữa câu. stop_reason của response luôn là max_tokens ở những lần bị cắt — model đơn giản là hết ngân sách output trước khi xong, và cách sửa là tăng max_tokens, không phải viết lại prompt."
+        "en": "A summarization endpoint intermittently returns text that stops mid-sentence. The response's `stop_reason` reads `max_tokens` on every truncated call — the model simply ran out of output budget before finishing, and the fix is raising `max_tokens`, not rewriting the prompt.",
+        "vi": "Một endpoint tóm tắt thỉnh thoảng trả về văn bản dừng giữa câu. `stop_reason` của response luôn là `max_tokens` ở những lần bị cắt — model đơn giản là hết ngân sách output trước khi xong, và cách sửa là tăng `max_tokens`, không phải viết lại prompt."
       },
       {
         "kind": "usage object",
-        "en": "A team estimates cost by dividing character counts by an average-characters-per-token ratio, and the estimate keeps drifting from the real bill. Reading the input_tokens, output_tokens, and cache token counts Claude already returns in every response's usage object replaces the guess with the measured number.",
-        "vi": "Một nhóm ước lượng chi phí bằng cách chia số ký tự cho một tỉ lệ ký tự-trên-token trung bình, và ước lượng đó cứ lệch dần so với hoá đơn thật. Đọc input_tokens, output_tokens, và số token liên quan tới cache mà Claude đã trả sẵn trong usage object của mỗi response thay thế phép đoán bằng con số đo được thật."
+        "en": "A team estimates cost by dividing character counts by an average characters-per-token ratio, and the estimate keeps drifting from the real bill. Reading `input_tokens`, `output_tokens`, and cache token counts from every response's `usage` object (or calling the token-counting endpoint pre-flight) replaces the guess with a measured number.",
+        "vi": "Một nhóm ước lượng chi phí bằng cách chia số ký tự cho một tỉ lệ ký tự-trên-token trung bình, và ước lượng đó cứ lệch dần so với hoá đơn thật. Đọc `input_tokens`, `output_tokens` và số token cache từ `usage` object của mỗi response (hoặc gọi endpoint đếm token trước khi gửi) thay thế phép đoán bằng con số đo được thật."
+      },
+      {
+        "kind": "effort & thinking",
+        "en": "A classification route uses adaptive thinking at high effort and exceeds its latency budget on trivial tickets. Lowering the effort level trims unnecessary reasoning tokens and brings latency back inside SLA without switching model tiers.",
+        "vi": "Một route phân loại bật adaptive thinking ở mức effort cao và vượt ngân sách độ trễ trên các ticket đơn giản. Hạ effort level cắt bớt token suy luận dư thừa và đưa độ trễ trở lại trong SLA mà không cần đổi cấp model."
       }
     ],
     "prompt": {
       "title": {
-        "en": "Reading stop_reason and usage after a call",
-        "vi": "Đọc stop_reason và usage sau một lần gọi"
+        "en": "Reading stop_reason, usage, and tuning effort",
+        "vi": "Đọc stop_reason, usage và điều chỉnh effort"
       },
-      "code": "resp = client.messages.create(\n    model=MODEL, max_tokens=1024, messages=messages)\n\nif resp.stop_reason == \"max_tokens\":\n    # cut off before finishing -> raise the ceiling, don't guess why\n    resp = client.messages.create(\n        model=MODEL, max_tokens=4096, messages=messages)\n\n# usage is measured, not estimated from character counts\nprint(resp.usage.input_tokens, resp.usage.output_tokens)"
+      "code": "resp = client.messages.create(\n    model=MODEL,\n    max_tokens=1024,\n    output_config={\"effort\": \"medium\"},  # balance reasoning depth vs. latency\n    messages=messages,\n)\n\nif resp.stop_reason == \"max_tokens\":\n    # cut off before finishing -> raise the ceiling, don't guess why\n    resp = client.messages.create(\n        model=MODEL, max_tokens=4096, messages=messages)\n\n# usage is measured, not estimated from character counts\nprint(resp.usage.input_tokens, resp.usage.output_tokens)"
     }
   },
   "diagram": "<svg class=\"diagram\" viewBox=\"0 0 760 300\" role=\"img\" aria-label=\"Prompt tokens feed a next-token prediction loop that can stream each token out immediately; the loop checks stop_reason each step, ending in a full response on end_turn or a truncated one on max_tokens.\">\n<defs>\n<marker id=\"arw-next-token-generation-basics\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n<marker id=\"arwA-next-token-generation-basics\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" class=\"dg-hl-fill\"/></marker>\n</defs>\n<rect x=\"40\" y=\"20\" width=\"190\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"135\" y=\"41\" text-anchor=\"middle\" class=\"dg-t\">Prompt tokens in</text>\n<text x=\"135\" y=\"57\" text-anchor=\"middle\" class=\"dg-lbl\">input to the model</text>\n<rect x=\"40\" y=\"110\" width=\"190\" height=\"60\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"135\" y=\"134\" text-anchor=\"middle\" class=\"dg-t\">Predict next</text>\n<text x=\"135\" y=\"150\" text-anchor=\"middle\" class=\"dg-t\">token</text>\n<rect x=\"40\" y=\"210\" width=\"190\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"135\" y=\"231\" text-anchor=\"middle\" class=\"dg-t\">Stream token</text>\n<text x=\"135\" y=\"247\" text-anchor=\"middle\" class=\"dg-t\">to client now</text>\n<rect x=\"300\" y=\"110\" width=\"170\" height=\"60\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"385\" y=\"134\" text-anchor=\"middle\" class=\"dg-t\">stop_reason</text>\n<text x=\"385\" y=\"150\" text-anchor=\"middle\" class=\"dg-t\">check</text>\n<rect x=\"540\" y=\"40\" width=\"190\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"635\" y=\"61\" text-anchor=\"middle\" class=\"dg-t\">end_turn:</text>\n<text x=\"635\" y=\"77\" text-anchor=\"middle\" class=\"dg-t\">full response</text>\n<rect x=\"540\" y=\"190\" width=\"190\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"635\" y=\"211\" text-anchor=\"middle\" class=\"dg-t\">max_tokens:</text>\n<text x=\"635\" y=\"227\" text-anchor=\"middle\" class=\"dg-t\">cut off mid-text</text>\n<path class=\"dg-arw\" d=\"M135,70 L135,110\" marker-end=\"url(#arw-next-token-generation-basics)\"/>\n<path class=\"dg-arw\" d=\"M135,170 L135,210\" marker-end=\"url(#arw-next-token-generation-basics)\"/>\n<path class=\"dg-arw\" d=\"M230,140 L300,140\" marker-end=\"url(#arw-next-token-generation-basics)\"/>\n<path class=\"dg-arw\" d=\"M470,122 L540,72\" marker-end=\"url(#arw-next-token-generation-basics)\"/>\n<text x=\"505\" y=\"68\" text-anchor=\"middle\" class=\"dg-lbl\">end_turn</text>\n<path class=\"dg-arw\" d=\"M470,158 L540,208\" marker-end=\"url(#arw-next-token-generation-basics)\"/>\n<text x=\"515\" y=\"150\" text-anchor=\"middle\" class=\"dg-lbl\">max_tokens</text>\n<path class=\"dg-hl\" d=\"M300,163 C 250,220 190,220 195,170\" marker-end=\"url(#arwA-next-token-generation-basics)\"/>\n<text x=\"245\" y=\"280\" text-anchor=\"middle\" class=\"dg-lbl hl\">not done: next token</text>\n</svg>",
+  "refs": [
+    {
+      "t": {
+        "en": "Context windows",
+        "vi": "Context window"
+      },
+      "u": "https://platform.claude.com/docs/en/build-with-claude/context-windows",
+      "doc": "docs/platform.claude.com/docs/en/build-with-claude/context-windows.md#L11-L120"
+    },
+    {
+      "t": {
+        "en": "Effort levels",
+        "vi": "Các mức effort"
+      },
+      "u": "https://platform.claude.com/docs/en/build-with-claude/effort",
+      "doc": "docs/platform.claude.com/docs/en/build-with-claude/effort.md#L11-L90"
+    },
+    {
+      "t": {
+        "en": "Token counting",
+        "vi": "Đếm token"
+      },
+      "u": "https://platform.claude.com/docs/en/build-with-claude/token-counting",
+      "doc": "docs/platform.claude.com/docs/en/build-with-claude/token-counting.md#L17-L70"
+    },
+    {
+      "t": {
+        "en": "Fast mode",
+        "vi": "Chế độ fast mode"
+      },
+      "u": "https://platform.claude.com/docs/en/build-with-claude/fast-mode",
+      "doc": "docs/platform.claude.com/docs/en/build-with-claude/fast-mode.md#L11-L57"
+    }
+  ],
   "questionIds": [
     "ccdv-091",
     "ccdv-096",

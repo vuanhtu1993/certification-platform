@@ -1,7 +1,7 @@
 {
   "cert": "ccdv",
   "domain": 5,
-  "task": "5.2",
+  "task": "5.4",
   "status": "ready",
   "slug": "realtime-vs-batch-mechanics",
   "domainLabel": {
@@ -12,14 +12,14 @@
     "en": "Technical Fundamentals",
     "vi": "Nền tảng kỹ thuật"
   },
-  "weight": "6.1%",
+  "weight": "Supplementary (v1.0)",
   "title": {
     "en": "Realtime vs. batch: API integration mechanics",
     "vi": "Realtime và batch: cơ chế tích hợp API"
   },
   "lead": {
-    "en": "Claude's client SDKs wrap two very different REST call patterns — a synchronous Messages API call that returns once generation finishes, and an asynchronous Message Batches API job you poll for later — and picking the wrong one for a workload is a basic engineering mistake the exam expects you to catch.",
-    "vi": "Client SDK của Claude bọc hai kiểu gọi REST rất khác nhau — một lời gọi Messages API đồng bộ trả về khi sinh xong, và một job Message Batches API bất đồng bộ mà bạn phải poll để lấy kết quả sau — chọn sai kiểu cho một khối lượng công việc là lỗi kỹ thuật nền tảng mà đề thi mong bạn phát hiện được."
+    "en": "Supplementary note: preserved from Exam Guide v1.0 (former 5.2 Technical Fundamentals) for backward compatibility — core concepts are now merged into 2.1 (Messages API Mechanics) and 5.3 (Cost Diagnosis and Optimization) in v1.1. Claude's client SDKs wrap two very different REST call patterns — a synchronous Messages API call that returns once generation finishes, and an asynchronous Message Batches API job you poll for later — and picking the wrong one for a workload is a basic engineering mistake.",
+    "vi": "Ghi chú bổ trợ: bảo toàn từ Exam Guide v1.0 (bài 5.2 cũ Technical Fundamentals) để tương thích ngược — nội dung chính đã được gộp vào 2.1 (Cơ chế Messages API) và 5.3 (Chẩn đoán và tối ưu chi phí) trong v1.1. Client SDK của Claude bọc hai kiểu gọi REST rất khác nhau — một lời gọi Messages API đồng bộ trả về khi sinh xong, và một job Message Batches API bất đồng bộ mà bạn phải poll để lấy kết quả sau — chọn sai kiểu cho một khối lượng công việc là lỗi kỹ thuật nền tảng."
   },
   "guideQuote": "Foundational technical concepts supporting AI application development, including basic engineering practices (integrating with SDKs that wrap REST APIs, websockets).",
   "mechanism": {
@@ -86,6 +86,24 @@
     }
   },
   "diagram": "<svg class=\"diagram\" viewBox=\"0 0 760 260\" role=\"img\" aria-label=\"A decision on whether anyone is waiting for the result splits into a synchronous path — a Messages API call, streamed if the output is long, returned live — versus an asynchronous path — a Batches API job that is polled and whose results are fetched within 24 hours.\">\n<defs>\n<marker id=\"arw-realtime-vs-batch-mechanics\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n</defs>\n<rect x=\"300\" y=\"100\" width=\"160\" height=\"60\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"380\" y=\"124\" text-anchor=\"middle\" class=\"dg-t\">Someone</text>\n<text x=\"380\" y=\"140\" text-anchor=\"middle\" class=\"dg-t\">waiting?</text>\n<rect x=\"40\" y=\"20\" width=\"180\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"130\" y=\"41\" text-anchor=\"middle\" class=\"dg-t\">Messages API call</text>\n<text x=\"130\" y=\"57\" text-anchor=\"middle\" class=\"dg-lbl\">synchronous</text>\n<rect x=\"40\" y=\"100\" width=\"180\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"130\" y=\"121\" text-anchor=\"middle\" class=\"dg-t\">Stream tokens</text>\n<text x=\"130\" y=\"137\" text-anchor=\"middle\" class=\"dg-lbl\">if output is long</text>\n<rect x=\"40\" y=\"180\" width=\"180\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"130\" y=\"201\" text-anchor=\"middle\" class=\"dg-t\">Return live</text>\n<text x=\"130\" y=\"217\" text-anchor=\"middle\" class=\"dg-lbl\">to the caller</text>\n<rect x=\"540\" y=\"20\" width=\"180\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"630\" y=\"41\" text-anchor=\"middle\" class=\"dg-t\">Batches API job</text>\n<text x=\"630\" y=\"57\" text-anchor=\"middle\" class=\"dg-lbl\">asynchronous</text>\n<rect x=\"540\" y=\"100\" width=\"180\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"630\" y=\"121\" text-anchor=\"middle\" class=\"dg-t\">Poll job status</text>\n<rect x=\"540\" y=\"180\" width=\"180\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"630\" y=\"201\" text-anchor=\"middle\" class=\"dg-t\">Fetch results</text>\n<text x=\"630\" y=\"217\" text-anchor=\"middle\" class=\"dg-lbl\">within 24h</text>\n<path class=\"dg-arw\" d=\"M300,120 L220,45\" marker-end=\"url(#arw-realtime-vs-batch-mechanics)\"/>\n<text x=\"240\" y=\"80\" text-anchor=\"end\" class=\"dg-lbl\">yes</text>\n<path class=\"dg-arw\" d=\"M460,120 L540,45\" marker-end=\"url(#arw-realtime-vs-batch-mechanics)\"/>\n<text x=\"520\" y=\"84\" text-anchor=\"start\" class=\"dg-lbl\">no</text>\n<path class=\"dg-arw\" d=\"M130,70 L130,100\" marker-end=\"url(#arw-realtime-vs-batch-mechanics)\"/>\n<path class=\"dg-arw\" d=\"M130,150 L130,180\" marker-end=\"url(#arw-realtime-vs-batch-mechanics)\"/>\n<path class=\"dg-arw\" d=\"M630,70 L630,100\" marker-end=\"url(#arw-realtime-vs-batch-mechanics)\"/>\n<path class=\"dg-arw\" d=\"M630,150 L630,180\" marker-end=\"url(#arw-realtime-vs-batch-mechanics)\"/>\n</svg>",
+  "refs": [
+    {
+      "t": {
+        "en": "Batch processing (Message Batches API)",
+        "vi": "Xử lý hàng loạt (Message Batches API)"
+      },
+      "u": "https://platform.claude.com/docs/en/build-with-claude/batch-processing",
+      "doc": "docs/platform.claude.com/docs/en/build-with-claude/batch-processing.md#L18-L78"
+    },
+    {
+      "t": {
+        "en": "Streaming Messages",
+        "vi": "Streaming Messages"
+      },
+      "u": "https://platform.claude.com/docs/en/build-with-claude/streaming",
+      "doc": "docs/platform.claude.com/docs/en/build-with-claude/streaming.md#L11-L45"
+    }
+  ],
   "questionIds": [
     "ccdv-095",
     "ccdv-097",

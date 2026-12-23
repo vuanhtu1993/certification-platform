@@ -1,7 +1,7 @@
 {
   "cert": "ccdv",
   "domain": 5,
-  "task": "5.3",
+  "task": "5.2",
   "status": "ready",
   "slug": "model-tier-tradeoffs",
   "domainLabel": {
@@ -9,61 +9,61 @@
     "vi": "Chọn model và tối ưu"
   },
   "objective": {
-    "en": "Model Selection",
-    "vi": "Chọn model"
+    "en": "Model Tier Selection and Release Planning",
+    "vi": "Chọn cấp model và lập kế hoạch phát hành"
   },
-  "weight": "2.7%",
+  "weight": "12%",
   "title": {
-    "en": "Haiku, Sonnet, Opus: choosing a tier",
-    "vi": "Haiku, Sonnet, Opus: chọn cấp model"
+    "en": "Model tier selection & release planning",
+    "vi": "Chọn cấp model và lập kế hoạch phát hành"
   },
   "lead": {
-    "en": "Three model lines, one recurring exam question: given a task's reasoning complexity, volume, latency budget, and cost ceiling, which tier actually fits — and how do you know when a newer version of the same tier is still safe to trust.",
-    "vi": "Ba dòng model, một câu hỏi lặp lại xuyên suốt đề thi: với độ phức tạp suy luận, lưu lượng, ngân sách độ trễ và trần chi phí của một tác vụ, cấp model nào thực sự khớp — và làm sao biết một phiên bản mới của cùng cấp đó vẫn còn đáng tin."
+    "en": "Domain 5 carries 12% of the v1.1 exam. Given a task's reasoning complexity, volume, latency SLA, and cost ceiling, you need to pick and justify the right model tier (Haiku, Sonnet, or Opus) against binding constraints — and plan safely for behavior changes across model releases using regression evaluations.",
+    "vi": "Domain 5 chiếm 12% đề thi v1.1. Với độ phức tạp suy luận, lưu lượng, SLA độ trễ và trần chi phí của một tác vụ, bạn cần chọn và bảo vệ đúng cấp model (Haiku, Sonnet hoặc Opus) theo các ràng buộc thực tế — và lập kế hoạch an toàn cho thay đổi hành vi qua các bản phát hành bằng regression evaluations."
   },
-  "guideQuote": "Claude model capabilities (Opus vs. Sonnet vs. Haiku use cases, adaptive thinking support), tradeoffs across quality/latency/cost parameters, and breaking behavior changes across model releases when selecting models for tasks.",
+  "guideQuote": "Evaluating model tier options across quality, latency, and cost against task requirements and binding constraints, justifying the selection, and planning for behavior change across model releases using regression evaluations.",
   "mechanism": {
     "en": [
       {
-        "h": "Three tiers trade off the same three things differently",
-        "p": "Haiku is built for the lowest cost and latency on simpler, well-defined, high-volume tasks. Sonnet balances capability against cost and latency for a broad range of production workloads and is the common default for agentic and coding work. Opus gives the deepest reasoning on the hardest, most ambiguous tasks, at the highest cost and latency."
+        "h": "Three tiers trade off quality, latency, and cost differently",
+        "p": "Haiku is built for the lowest cost and latency on simpler, well-defined, high-volume tasks. Sonnet balances capability against cost and latency for a broad range of production workloads and is the common default for agentic and coding work. Opus provides the deepest reasoning on the hardest, most ambiguous tasks, at the highest cost and latency."
       },
       {
-        "h": "Match the tier to what the task actually needs",
-        "p": "The decision runs on the task's reasoning complexity, the expected request volume, the latency the feature must meet, and the cost budget the team can sustain — not on habit, not on whichever tier an SDK ships as a default, and not on price per token alone without checking that the cheaper tier's answers are actually correct."
+        "h": "Justify the tier against binding constraints",
+        "p": "Evaluate options using task requirements and binding constraints: reasoning complexity, expected request volume, latency SLA, and sustainable cost budget — not habit, not whichever tier an SDK ships as a default, and not per-token price alone without verifying that the cheaper tier meets the quality bar."
       },
       {
         "h": "A capability ceiling looks like a prompt problem until it isn't",
-        "p": "When several rounds of clearer instructions and few-shot examples fail to close a quality gap on the hardest cases specifically, while simpler cases on the same tier keep working fine, that pattern points to the tier's reasoning ceiling rather than the prompt — the fix is moving just the hardest cases up a tier, not rewriting the prompt again."
+        "p": "When multiple rounds of clearer instructions and few-shot examples fail to close a quality gap specifically on the hardest cases, while simpler cases on the same tier keep passing, that evidence points to the tier's reasoning ceiling rather than the prompt. Escalate only the hardest slice up a tier — or pair a stronger orchestrator with cheaper subagents — instead of paying top-tier rates for every call."
       },
       {
-        "h": "A new model version is not an automatic upgrade",
-        "p": "A newer version of the same model line can change behavior even when its benchmark scores improve. Before shifting production traffic, the safe path is running the team's own evaluation set and representative prompts against the new version and comparing results to the current one — not deploying on the assumption that newer always means strictly better for this specific workflow."
+        "h": "Plan for behavior change across releases with regression evals",
+        "p": "A newer release of the same model line can shift tone, formatting, tool-calling habits, or instruction adherence even when public benchmark scores rise. Pin snapshot IDs in production, run your own regression evaluation suite and representative prompts against the candidate release, and compare against baseline metrics before shifting live traffic."
       }
     ],
     "vi": [
       {
-        "h": "Ba cấp model đánh đổi cùng ba thứ theo cách khác nhau",
-        "p": "Haiku được xây cho chi phí và độ trễ thấp nhất trên các tác vụ đơn giản, phạm vi rõ, lưu lượng cao. Sonnet cân bằng năng lực với chi phí và độ trễ cho một dải rộng khối lượng công việc production, và thường là lựa chọn mặc định cho công việc dạng agent và lập trình. Opus cho suy luận sâu nhất trên các tác vụ khó và mơ hồ nhất, đổi lại chi phí và độ trễ cao nhất."
+        "h": "Ba cấp model đánh đổi chất lượng, độ trễ và chi phí khác nhau",
+        "p": "Haiku được thiết kế cho chi phí và độ trễ thấp nhất trên các tác vụ đơn giản, phạm vi rõ, lưu lượng cao. Sonnet cân bằng năng lực với chi phí và độ trễ cho nhiều khối lượng công việc production và thường là lựa chọn mặc định cho công việc agent và lập trình. Opus cung cấp suy luận sâu nhất cho các tác vụ khó và mơ hồ nhất, đổi lại chi phí và độ trễ cao nhất."
       },
       {
-        "h": "Khớp cấp model với đúng cái tác vụ cần",
-        "p": "Quyết định dựa trên độ phức tạp suy luận của tác vụ, lưu lượng request dự kiến, độ trễ tính năng phải đạt, và ngân sách chi phí nhóm có thể chịu được — không dựa vào thói quen, không dựa vào cấp mặc định mà một SDK cài sẵn, và không chỉ dựa vào giá mỗi token mà không kiểm tra xem cấp rẻ hơn có thực sự trả lời đúng hay không."
+        "h": "Bảo vệ lựa chọn tier dựa trên ràng buộc thực tế",
+        "p": "Đánh giá các lựa chọn theo yêu cầu tác vụ và ràng buộc bắt buộc: độ phức tạp suy luận, lưu lượng request dự kiến, SLA độ trễ và ngân sách chi phí bền vững — không dựa vào thói quen, không dựa vào cấp mặc định SDK cài sẵn, và không chỉ nhìn giá mỗi token mà bỏ qua việc kiểm chứng cấp rẻ hơn có đạt ngưỡng chất lượng hay không."
       },
       {
-        "h": "Một trần năng lực trông giống vấn đề prompt cho tới khi không phải vậy",
-        "p": "Khi nhiều vòng chỉ dẫn rõ hơn và ví dụ few-shot vẫn không khép được khoảng cách chất lượng đúng trên những ca khó nhất, trong khi các ca đơn giản trên cùng cấp đó vẫn chạy tốt, kiểu bằng chứng đó chỉ ra trần suy luận của cấp model, không phải prompt — cách sửa là đưa riêng những ca khó nhất lên cấp cao hơn, không phải viết lại prompt lần nữa."
+        "h": "Trần năng lực trông giống vấn đề prompt cho tới khi không phải vậy",
+        "p": "Khi nhiều vòng chỉ dẫn rõ hơn và ví dụ few-shot vẫn không khép được khoảng cách chất lượng đúng trên những ca khó nhất, trong khi các ca đơn giản trên cùng cấp vẫn đạt, bằng chứng đó chỉ ra trần suy luận của cấp model chứ không phải prompt. Hãy chỉ đưa phần khó nhất lên cấp cao hơn — hoặc ghép orchestrator mạnh hơn với subagent rẻ hơn — thay vì trả giá cấp cao nhất cho mọi lời gọi."
       },
       {
-        "h": "Một phiên bản model mới không tự động là bản nâng cấp",
-        "p": "Một phiên bản mới của cùng một dòng model có thể đổi hành vi ngay cả khi điểm benchmark của nó cao hơn. Trước khi chuyển lưu lượng production, cách an toàn là chạy bộ đánh giá của chính nhóm và các prompt tiêu biểu trên phiên bản mới rồi so với phiên bản hiện tại — không triển khai với giả định rằng mới hơn luôn tốt hơn hẳn cho đúng luồng này."
+        "h": "Lập kế hoạch cho thay đổi hành vi qua release bằng regression evals",
+        "p": "Một bản phát hành mới của cùng dòng model có thể thay đổi giọng văn, định dạng, thói quen gọi tool hoặc mức độ tuân thủ chỉ dẫn ngay cả khi điểm benchmark công khai tăng. Hãy ghim snapshot ID trên production, chạy bộ regression evaluation và các prompt tiêu biểu của chính nhóm trên bản ứng viên, rồi so với metric baseline trước khi chuyển lưu lượng thực."
       }
     ]
   },
   "demo": {
     "caption": {
-      "en": "The same decision — reasoning complexity, volume, latency, cost — routes a task to one of three tiers; when evidence shows the chosen tier's ceiling is the actual limit, only the hardest slice escalates, and a new version of that tier earns its place through evaluation, not assumption.",
-      "vi": "Cùng một quyết định — độ phức tạp suy luận, lưu lượng, độ trễ, chi phí — đưa một tác vụ về một trong ba cấp; khi bằng chứng cho thấy trần của cấp đã chọn mới là giới hạn thật, chỉ phần khó nhất được đưa lên cấp cao hơn, và một phiên bản mới của cấp đó phải qua đánh giá mới được tin, không phải qua giả định."
+      "en": "Four binding inputs — reasoning complexity, volume, latency SLA, and cost budget — route a task to Haiku, Sonnet, or Opus. Only the hardest failing slice escalates up a tier, and every model release upgrade must pass the team's regression eval suite before taking live traffic.",
+      "vi": "Bốn đầu vào ràng buộc — độ phức tạp suy luận, lưu lượng, SLA độ trễ và ngân sách chi phí — định tuyến tác vụ về Haiku, Sonnet hoặc Opus. Chỉ phần khó nhất bị lỗi mới leo lên tier cao hơn, và mọi bản nâng cấp model đều phải vượt qua bộ regression eval của nhóm trước khi nhận lưu lượng thực."
     },
     "examples": [
       {
@@ -73,19 +73,50 @@
       },
       {
         "kind": "opus",
-        "en": "A law firm's tool cross-referencing obligations across dozens of interacting clauses in a multi-party contract, run only a handful of times a day with mistakes that are costly, matches Opus's profile instead: deep reasoning matters far more than latency or per-request cost at this volume.",
+        "en": "A law firm's tool cross-referencing obligations across dozens of interacting clauses in a multi-party contract, run only a handful of times a day with costly mistakes, matches Opus's profile instead: deep reasoning matters far more than latency or per-request cost at this volume.",
         "vi": "Một công cụ ở hãng luật đối chiếu nghĩa vụ qua hàng chục điều khoản liên hệ nhau trong một hợp đồng nhiều bên, chỉ chạy vài lần mỗi ngày và sai sót rất tốn kém, lại khớp hồ sơ của Opus: suy luận sâu quan trọng hơn độ trễ hay chi phí mỗi request ở lưu lượng này."
+      },
+      {
+        "kind": "release-eval",
+        "en": "Before moving a production agent from a pinned Sonnet snapshot to a newer Sonnet release with higher benchmark scores, run the team's golden regression set and check format drift, tool-calling accuracy, and latency deltas — never cut over purely on headline benchmarks.",
+        "vi": "Trước khi chuyển một agent production từ snapshot Sonnet đang ghim sang bản phát hành Sonnet mới hơn có điểm benchmark cao hơn, hãy chạy bộ golden regression của nhóm để kiểm tra format drift, độ chính xác gọi tool và chênh lệch độ trễ — không chuyển đổi chỉ vì điểm benchmark công bố."
       }
     ],
     "prompt": {
       "title": {
-        "en": "The four inputs to a model-tier decision",
-        "vi": "Bốn đầu vào của quyết định chọn cấp model"
+        "en": "Four inputs to a tier decision + release gate",
+        "vi": "Bốn đầu vào chọn tier và cổng kiểm duyệt phát hành"
       },
-      "code": "# 1. reasoning complexity: lookup/format vs. multi-step inference\n# 2. expected request volume\n# 3. latency the feature must meet\n# 4. cost budget the team can sustain at that volume\n\nif task.is_narrow_and_well_defined and volume.is_high:\n    tier = \"haiku\"\nelif task.needs_deep_cross_referencing and volume.is_low:\n    tier = \"opus\"\nelse:\n    tier = \"sonnet\"   # common default: balances all four inputs"
+      "code": "# 1. reasoning complexity: lookup/format vs. multi-step inference\n# 2. expected request volume\n# 3. latency SLA the feature must meet\n# 4. sustainable cost budget at that volume\n\nif task.is_narrow_and_well_defined and volume.is_high:\n    tier = \"haiku\"\nelif task.needs_deep_cross_referencing and volume.is_low:\n    tier = \"opus\"\nelse:\n    tier = \"sonnet\"   # balanced default\n\n# Before upgrading a pinned release in production:\nassert regression_eval(candidate_model) >= baseline_metrics"
     }
   },
   "diagram": "<svg class=\"diagram\" viewBox=\"0 0 780 300\" role=\"img\" aria-label=\"Four inputs — reasoning complexity, request volume, latency budget, and cost budget — feed a single decision that routes a task to Haiku, Sonnet, or Opus.\">\n<defs>\n<marker id=\"arw-model-tier-tradeoffs\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n</defs>\n<rect x=\"20\" y=\"20\" width=\"190\" height=\"40\" rx=\"8\" class=\"dg-node\"/>\n<text x=\"115\" y=\"45\" text-anchor=\"middle\" class=\"dg-t\">Reasoning complexity</text>\n<rect x=\"20\" y=\"80\" width=\"190\" height=\"40\" rx=\"8\" class=\"dg-node\"/>\n<text x=\"115\" y=\"105\" text-anchor=\"middle\" class=\"dg-t\">Request volume</text>\n<rect x=\"20\" y=\"140\" width=\"190\" height=\"40\" rx=\"8\" class=\"dg-node\"/>\n<text x=\"115\" y=\"165\" text-anchor=\"middle\" class=\"dg-t\">Latency budget</text>\n<rect x=\"20\" y=\"200\" width=\"190\" height=\"40\" rx=\"8\" class=\"dg-node\"/>\n<text x=\"115\" y=\"225\" text-anchor=\"middle\" class=\"dg-t\">Cost budget</text>\n<rect x=\"270\" y=\"70\" width=\"200\" height=\"110\" rx=\"12\" class=\"dg-em\"/>\n<text x=\"370\" y=\"115\" text-anchor=\"middle\" class=\"dg-t\">Match tier</text>\n<text x=\"370\" y=\"133\" text-anchor=\"middle\" class=\"dg-t\">to the task</text>\n<text x=\"370\" y=\"155\" text-anchor=\"middle\" class=\"dg-lbl\">4 inputs → 1 choice</text>\n<rect x=\"560\" y=\"20\" width=\"200\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"660\" y=\"41\" text-anchor=\"middle\" class=\"dg-t\">Haiku</text>\n<text x=\"660\" y=\"57\" text-anchor=\"middle\" class=\"dg-lbl\">simple, high volume</text>\n<rect x=\"560\" y=\"105\" width=\"200\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"660\" y=\"126\" text-anchor=\"middle\" class=\"dg-t\">Sonnet</text>\n<text x=\"660\" y=\"142\" text-anchor=\"middle\" class=\"dg-lbl\">balanced default</text>\n<rect x=\"560\" y=\"190\" width=\"200\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"660\" y=\"211\" text-anchor=\"middle\" class=\"dg-t\">Opus</text>\n<text x=\"660\" y=\"227\" text-anchor=\"middle\" class=\"dg-lbl\">hardest reasoning</text>\n<path class=\"dg-arw\" d=\"M210,40 L270,100\" marker-end=\"url(#arw-model-tier-tradeoffs)\"/>\n<path class=\"dg-arw\" d=\"M210,100 L270,120\" marker-end=\"url(#arw-model-tier-tradeoffs)\"/>\n<path class=\"dg-arw\" d=\"M210,160 L270,140\" marker-end=\"url(#arw-model-tier-tradeoffs)\"/>\n<path class=\"dg-arw\" d=\"M210,220 L270,160\" marker-end=\"url(#arw-model-tier-tradeoffs)\"/>\n<path class=\"dg-arw\" d=\"M470,100 L560,45\" marker-end=\"url(#arw-model-tier-tradeoffs)\"/>\n<path class=\"dg-arw\" d=\"M470,125 L560,130\" marker-end=\"url(#arw-model-tier-tradeoffs)\"/>\n<path class=\"dg-arw\" d=\"M470,150 L560,215\" marker-end=\"url(#arw-model-tier-tradeoffs)\"/>\n</svg>",
+  "refs": [
+    {
+      "t": {
+        "en": "Choosing a model",
+        "vi": "Chọn model phù hợp"
+      },
+      "u": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model",
+      "doc": "docs/platform.claude.com/docs/en/about-claude/models/choosing-a-model.md#L9-L92"
+    },
+    {
+      "t": {
+        "en": "Optimizing for cost and intelligence",
+        "vi": "Tối ưu chi phí và trí thông minh"
+      },
+      "u": "https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence",
+      "doc": "docs/platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence.md#L257-L415"
+    },
+    {
+      "t": {
+        "en": "Model migration guide",
+        "vi": "Hướng dẫn chuyển đổi phiên bản model"
+      },
+      "u": "https://platform.claude.com/docs/en/about-claude/models/migration-guide",
+      "doc": "docs/platform.claude.com/docs/en/about-claude/models/migration-guide.md#L1-L21"
+    }
+  ],
   "questionIds": [
     "ccdv-082",
     "ccdv-083",
