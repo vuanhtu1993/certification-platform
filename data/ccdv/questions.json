@@ -10075,5 +10075,245 @@
       "Spoofing MIME types causes invalid-format errors on the server.",
       "Raw `.docx` binary bytes inside `system` cannot be parsed as readable text."
     ]
+  },
+  {
+    "cert": "ccdv",
+    "id": "ccdv-156",
+    "n": 156,
+    "source": "authored",
+    "domain": 3,
+    "type": "mc",
+    "ans": [
+      1
+    ],
+    "q": "A backend team has a detailed 200-line database migration runbook with two supporting shell scripts. Engineers need it only when working on schema migrations, not during everyday bug fixes, and they want Claude to load it automatically when relevant or when they invoke `/db-migrate`. Putting it in `CLAUDE.md` bloated context on unrelated tasks. Which extension mechanism fits best?",
+    "opts": [
+      "Move the full runbook and inline script code into `~/.claude/CLAUDE.md` so every developer always has it available.",
+      "Package it as a Skill under `.claude/skills/db-migrate/SKILL.md` with clear YAML `name` and `description` frontmatter alongside the supporting scripts.",
+      "Configure a `PostToolUse` hook in `.claude/settings.json` that prints the 200-line runbook after every file edit.",
+      "Store the runbook inside `.claude/settings.local.json` under a `runbooks` key."
+    ],
+    "rationale": "Skills (`SKILL.md` with YAML `name` and `description` frontmatter plus optional supporting scripts) are designed for multi-step procedures loaded on demand when relevant or invoked explicitly as `/skill-name`. Keeping long conditional runbooks in `CLAUDE.md` wastes context window tokens in every unrelated session, `PostToolUse` hooks run automatically after tool calls rather than providing an on-demand procedure, and `settings.local.json` is personal and gitignored rather than a shared runbook format.",
+    "q_vi": "Một đội backend có runbook migration cơ sở dữ liệu dài 200 dòng kèm hai shell script hỗ trợ. Kỹ sư chỉ cần dùng khi làm schema migration, không cần khi sửa lỗi thường ngày, và muốn Claude tự nạp khi liên quan hoặc khi gõ `/db-migrate`. Để trong `CLAUDE.md` làm phình context ở mọi tác vụ không liên quan. Cơ chế mở rộng nào phù hợp nhất?",
+    "rationale_vi": "Skill (`SKILL.md` có YAML frontmatter `name`, `description` kèm script hỗ trợ) được thiết kế cho quy trình nhiều bước nạp theo nhu cầu khi liên quan hoặc khi gọi tường minh `/skill-name`. Giữ runbook dài ít dùng trong `CLAUDE.md` làm tốn context ở mọi phiên không liên quan, hook `PostToolUse` chạy sau mỗi lần gọi tool chứ không phải quy trình nạp theo nhu cầu, còn `settings.local.json` là file cá nhân gitignored và không có khóa `runbooks`.",
+    "opts_vi": [
+      "Chuyển toàn bộ runbook và nội dung script vào `~/.claude/CLAUDE.md` để lập trình viên nào cũng luôn có sẵn.",
+      "Đóng gói thành một Skill tại `.claude/skills/db-migrate/SKILL.md` với YAML frontmatter `name` và `description` rõ ràng đặt cạnh các script hỗ trợ.",
+      "Cấu hình hook `PostToolUse` trong `.claude/settings.json` để in runbook 200 dòng sau mỗi lần sửa file.",
+      "Lưu runbook vào `.claude/settings.local.json` dưới khóa `runbooks`."
+    ],
+    "terms": [
+      [
+        "Skill",
+        "thư mục chứa SKILL.md và tài nguyên hỗ trợ được nạp theo nhu cầu",
+        "directory containing SKILL.md and supporting assets loaded on demand"
+      ]
+    ],
+    "why": [
+      "Sai: `CLAUDE.md` cấp user nạp vào mọi dự án và mọi phiên, làm nặng context không cần thiết.",
+      "Đúng: Skill nạp đúng lúc cần dựa trên `description` hoặc khi gọi `/db-migrate`, lại đóng gói được script kèm theo.",
+      "Sai: `PostToolUse` hook sẽ đổ 200 dòng vào context sau mỗi lần sửa file, làm tình hình tệ hơn.",
+      "Sai: `settings.local.json` là cấu hình cá nhân gitignored và không hỗ trợ khóa `runbooks`."
+    ],
+    "why_en": [
+      "User-level `CLAUDE.md` loads into every project and session, worsening context bloat.",
+      "Skills load on demand via `description` matching or `/db-migrate` and bundle supporting scripts cleanly.",
+      "A `PostToolUse` hook would dump 200 lines after every edit, making context bloat worse.",
+      "`settings.local.json` is personal and gitignored and has no `runbooks` schema key."
+    ]
+  },
+  {
+    "cert": "ccdv",
+    "id": "ccdv-157",
+    "n": 157,
+    "source": "authored",
+    "domain": 3,
+    "type": "mc",
+    "ans": [
+      2
+    ],
+    "q": "A security lead wants Claude Code to delegate vulnerability scans to a helper that inspects dozens of files with read-only tools (`Read`, `Grep`, `Glob`), without polluting the parent session context with raw search output or allowing the helper to edit files. Which mechanism meets all three requirements?",
+    "opts": [
+      "A custom slash command under `.claude/commands/security-scan.md` containing a prompt asking Claude not to edit files.",
+      "A Rules file at `.claude/rules/security.md` instructing the main session to ignore long search logs.",
+      "A subagent under `.claude/agents/security-auditor.md` with YAML frontmatter restricting `tools` to read-only tools so it runs in an isolated context window.",
+      "A `CLAUDE.md` paragraph placed at the repository root listing which files are sensitive."
+    ],
+    "rationale": "Subagents defined under `.claude/agents/` run in their own isolated context window, return only a concise summary to the parent session, and enforce a restricted `tools` list via YAML frontmatter. Slash commands and Rules files execute inside the parent session context and rely on instructions rather than hard tool restrictions.",
+    "q_vi": "Một trưởng nhóm bảo mật muốn Claude Code giao việc quét lỗ hổng cho một helper đọc hàng chục file bằng các tool chỉ đọc (`Read`, `Grep`, `Glob`), mà không làm bẩn context của phiên cha bởi log tìm kiếm dài và không cho phép helper sửa file. Cơ chế nào đáp ứng cả ba yêu cầu?",
+    "rationale_vi": "Subagent định nghĩa trong `.claude/agents/` chạy trong context window riêng biệt, chỉ trả phần tóm tắt gọn về phiên cha, và giới hạn cứng danh sách `tools` qua YAML frontmatter. Slash command và file Rules đều chạy chung context của phiên cha và chỉ dựa vào lời dặn thay vì giới hạn tool.",
+    "opts_vi": [
+      "Một slash command trong `.claude/commands/security-scan.md` chứa prompt nhờ Claude đừng sửa file.",
+      "Một file Rules tại `.claude/rules/security.md` dặn phiên chính bỏ qua log tìm kiếm dài.",
+      "Một subagent trong `.claude/agents/security-auditor.md` có YAML frontmatter giới hạn `tools` chỉ đọc để chạy trong context window cô lập.",
+      "Một đoạn văn trong `CLAUDE.md` ở gốc repository liệt kê các file nhạy cảm."
+    ],
+    "terms": [
+      [
+        "subagent",
+        "helper định nghĩa bằng Markdown/YAML chạy trong context riêng với bộ tool giới hạn",
+        "Markdown/YAML helper running in an isolated context with restricted tools"
+      ]
+    ],
+    "why": [
+      "Sai: slash command chạy ngay trong context cha và không giới hạn cứng được tool.",
+      "Sai: file Rules không cô lập được output tìm kiếm khỏi context window chính.",
+      "Đúng: subagent đảm bảo cả cô lập context, trả tóm tắt gọn và giới hạn `tools` chỉ đọc.",
+      "Sai: `CLAUDE.md` chỉ là chỉ dẫn chung, không tạo context riêng hay khóa quyền sửa file."
+    ],
+    "why_en": [
+      "Slash commands run inside the parent context and cannot enforce a restricted tool allowlist.",
+      "Rules files cannot isolate noisy search output from the main context window.",
+      "Subagents provide isolated context, summary-only return, and a restricted `tools` list.",
+      "`CLAUDE.md` provides additive guidance, not context isolation or tool restrictions."
+    ]
+  },
+  {
+    "cert": "ccdv",
+    "id": "ccdv-158",
+    "n": 158,
+    "source": "authored",
+    "domain": 3,
+    "type": "mc",
+    "ans": [
+      0
+    ],
+    "q": "Platform engineering maintains a standardized release workflow made of four pieces: a `release-prep` Skill, a `security-auditor` subagent, a `PreToolUse` hook blocking pushes with secrets, and an internal ticketing `.mcp.json` entry. Twelve product repositories need to install this exact bundle and pin upgrades by version. How should the team package and distribute it?",
+    "opts": [
+      "Bundle the component directories at the root of a versioned plugin alongside `.claude-plugin/plugin.json`, and distribute it via a team marketplace.",
+      "Copy the `.claude/` folder manually into each of the twelve repositories via a wiki checklist.",
+      "Paste the contents of all four components into each developer’s `~/.claude/settings.json`.",
+      "Combine the hook, MCP config, and subagent into one single `SKILL.md` file."
+    ],
+    "rationale": "A Claude Code plugin packages Skills, commands, agents, hooks, and optional `.mcp.json` at the plugin root together with a `.claude-plugin/plugin.json` manifest (including `version`), enabling consistent, versioned distribution across repositories through a marketplace.",
+    "q_vi": "Đội platform engineering duy trì một workflow release chuẩn gồm bốn phần: Skill `release-prep`, subagent `security-auditor`, hook `PreToolUse` chặn push chứa secret và cấu hình `.mcp.json` của hệ thống ticket nội bộ. Mười hai repository sản phẩm cần cài đúng gói này và ghim bản nâng cấp theo version. Đội nên đóng gói và phân phối thế nào?",
+    "rationale_vi": "Plugin Claude Code đóng gói Skills, commands, agents, hooks và `.mcp.json` tùy chọn ở thư mục gốc plugin cùng manifest `.claude-plugin/plugin.json` (chứa `version`), giúp phân phối đồng nhất và quản lý phiên bản qua marketplace cho nhiều repository.",
+    "opts_vi": [
+      "Đóng gói các thư mục thành phần ở gốc của một plugin có version kèm `.claude-plugin/plugin.json`, rồi phân phối qua marketplace nội bộ của team.",
+      "Chép thủ công thư mục `.claude/` vào cả 12 repository theo checklist trên wiki.",
+      "Dán nội dung cả bốn thành phần vào `~/.claude/settings.json` của từng lập trình viên.",
+      "Gộp hook, cấu hình MCP và subagent vào chung một file `SKILL.md` duy nhất."
+    ],
+    "terms": [
+      [
+        "plugin",
+        "gói mở rộng có version chứa manifest .claude-plugin/plugin.json và các thư mục thành phần",
+        "versioned extension package with .claude-plugin/plugin.json and component directories"
+      ]
+    ],
+    "why": [
+      "Đúng: plugin là cơ chế chuẩn để gom nhiều thành phần, đánh version và phân phối qua marketplace.",
+      "Sai: chép tay sang 12 repo dễ gây lệch phiên bản và tốn công bảo trì.",
+      "Sai: `settings.json` không chứa định nghĩa Skill hay subagent để phân phối cho repo.",
+      "Sai: `SKILL.md` chỉ mô tả quy trình/hướng dẫn, không thể thay thế hook hay `.mcp.json`."
+    ],
+    "why_en": [
+      "Plugins are the documented mechanism for bundling multiple components with versioning and marketplace distribution.",
+      "Manual copying across 12 repos causes configuration drift and maintenance overhead.",
+      "`settings.json` cannot hold Skill or subagent definitions for multi-repo distribution.",
+      "A single `SKILL.md` cannot replace deterministic hooks or an `.mcp.json` configuration."
+    ]
+  },
+  {
+    "cert": "ccdv",
+    "id": "ccdv-159",
+    "n": 159,
+    "source": "authored",
+    "domain": 3,
+    "type": "mc",
+    "ans": [
+      3
+    ],
+    "q": "A team already has a bold rule in `CLAUDE.md` saying \"Always run the formatter after editing TypeScript files and never commit files containing `.env` credentials.\" During busy sessions, Claude occasionally skips the formatter and once staged a `.env` file. What change guarantees both rules run deterministically every time?",
+    "opts": [
+      "Duplicate the rule into both `~/.claude/CLAUDE.md` and `.claude/rules/style.md` so Claude sees it twice.",
+      "Move the rule into a custom slash command `/format-safe` and tell developers to run it when they remember.",
+      "Add stronger warning language and examples inside `CLAUDE.md` explaining why `.env` leaks are critical.",
+      "Configure a `PostToolUse` hook to run the formatter after file edits and a `PreToolUse` hook that checks staged commands/files and blocks `.env` commits with exit code `2`."
+    ],
+    "rationale": "Rules files (`CLAUDE.md`, `.claude/rules/`) are advisory instructions interpreted by the model and can be missed in long sessions. Deterministic hooks (`PostToolUse` for automated formatting, `PreToolUse` returning exit code `2` to block unsafe actions) execute reliably outside the model’s discretion.",
+    "q_vi": "Một team đã viết rất rõ trong `CLAUDE.md`: \"Luôn chạy formatter sau khi sửa file TypeScript và không bao giờ commit file chứa credential `.env`.\" Trong các phiên dài, Claude đôi khi bỏ qua formatter và từng stage nhầm file `.env`. Thay đổi nào đảm bảo cả hai quy tắc chạy tất định mọi lúc?",
+    "rationale_vi": "File Rules (`CLAUDE.md`, `.claude/rules/`) chỉ là chỉ dẫn mang tính khuyến nghị để model diễn giải nên có thể bị sót ở phiên dài. Hook tất định (`PostToolUse` tự chạy formatter, `PreToolUse` trả mã thoát `2` để chặn thao tác nguy hiểm) chạy chắc chắn ngoài quyền tự quyết của model.",
+    "opts_vi": [
+      "Nhân đôi quy tắc vào cả `~/.claude/CLAUDE.md` và `.claude/rules/style.md` để Claude thấy hai lần.",
+      "Chuyển quy tắc thành slash command `/format-safe` và dặn lập trình viên nhớ thì chạy.",
+      "Viết cảnh báo mạnh hơn kèm ví dụ trong `CLAUDE.md` giải thích vì sao lộ `.env` nghiêm trọng.",
+      "Cấu hình hook `PostToolUse` chạy formatter sau khi sửa file và hook `PreToolUse` kiểm tra lệnh/file sắp commit rồi chặn `.env` bằng mã thoát `2`."
+    ],
+    "terms": [
+      [
+        "hook",
+        "cơ chế chạy tất định tại các sự kiện vòng đời như PreToolUse và PostToolUse",
+        "deterministic script triggered by lifecycle events such as PreToolUse and PostToolUse"
+      ]
+    ],
+    "why": [
+      "Sai: lặp lại chỉ dẫn trong nhiều file Markdown vẫn chỉ là khuyến nghị, không tất định.",
+      "Sai: slash command phụ thuộc con người nhớ gọi, không tự chặn được lỗi.",
+      "Sai: giọng văn cảnh báo mạnh hơn không biến prompt thành ràng buộc cứng.",
+      "Đúng: `PostToolUse` tự format và `PreToolUse` exit code `2` chặn cứng hành vi vi phạm."
+    ],
+    "why_en": [
+      "Duplicating Markdown instructions remains advisory rather than deterministic.",
+      "A slash command relies on humans remembering to invoke it.",
+      "Stronger wording in `CLAUDE.md` does not turn an instruction into a hard gate.",
+      "`PostToolUse` automates formatting and `PreToolUse` with exit code `2` blocks violations deterministically."
+    ]
+  },
+  {
+    "cert": "ccdv",
+    "id": "ccdv-160",
+    "n": 160,
+    "source": "authored",
+    "domain": 3,
+    "type": "mr",
+    "ans": [
+      1,
+      3
+    ],
+    "q": "A developer is authoring a new Claude Code plugin containing a Skill and a hook for their team. Which two statements accurately describe the required structure and authoring rules? (Choose TWO.)",
+    "opts": [
+      "Component directories such as `skills/`, `agents/`, and `hooks/` must be nested inside the `.claude-plugin/` directory.",
+      "The plugin manifest lives at `.claude-plugin/plugin.json`, while component directories (`skills/`, `commands/`, `agents/`, `hooks/`) sit at the plugin root.",
+      "A `SKILL.md` file must be compiled into a binary bundle before Claude Code can discover its `name` and `description`.",
+      "In `SKILL.md`, clear trigger language in the YAML `description` field guides Claude on when to auto-load the Skill, and frontmatter options like `disable-model-invocation: true` can restrict it to explicit slash invocation.",
+      "Hooks inside a plugin must be pasted manually into every user’s `~/.claude/settings.json` because plugins cannot bundle hook configs."
+    ],
+    "rationale": "In a Claude Code plugin, only the manifest (`.claude-plugin/plugin.json`) lives inside `.claude-plugin/`; component directories (`skills/`, `commands/`, `agents/`, `hooks/`) belong at the plugin root. Skills are plain Markdown files (`SKILL.md`) with YAML frontmatter — clear `description` text governs auto-loading, and `disable-model-invocation: true` limits a Skill to explicit slash invocation. Plugins can bundle their own `hooks/hooks.json` directly.",
+    "q_vi": "Một lập trình viên đang viết một plugin Claude Code mới gồm một Skill và một hook cho team. Hai phát biểu nào mô tả đúng cấu trúc và quy tắc viết? (Chọn HAI.)",
+    "rationale_vi": "Trong plugin Claude Code, chỉ manifest (`.claude-plugin/plugin.json`) nằm trong `.claude-plugin/`; các thư mục thành phần (`skills/`, `commands/`, `agents/`, `hooks/`) nằm ở thư mục gốc của plugin. Skill là file Markdown thuần (`SKILL.md`) có YAML frontmatter — trường `description` rõ ràng quyết định việc tự nạp, còn `disable-model-invocation: true` giới hạn Skill chỉ chạy khi gọi slash tường minh. Plugin có thể đóng gói sẵn `hooks/hooks.json`.",
+    "opts_vi": [
+      "Các thư mục thành phần như `skills/`, `agents/` và `hooks/` phải được đặt lồng vào bên trong thư mục `.claude-plugin/`.",
+      "Manifest của plugin nằm tại `.claude-plugin/plugin.json`, còn các thư mục thành phần (`skills/`, `commands/`, `agents/`, `hooks/`) nằm ở thư mục gốc của plugin.",
+      "File `SKILL.md` phải được biên dịch thành gói nhị phân trước khi Claude Code có thể nhận ra `name` và `description`.",
+      "Trong `SKILL.md`, từ khóa kích hoạt rõ ràng ở trường YAML `description` giúp Claude biết khi nào tự nạp Skill, và tùy chọn `disable-model-invocation: true` giới hạn Skill chỉ chạy qua lệnh slash tường minh.",
+      "Hook trong plugin phải được dán thủ công vào `~/.claude/settings.json` của từng người dùng vì plugin không đóng gói được cấu hình hook."
+    ],
+    "terms": [
+      [
+        "plugin.json",
+        "file manifest đặt tại .claude-plugin/plugin.json mô tả metadata và version của plugin",
+        "manifest file at .claude-plugin/plugin.json describing plugin metadata and version"
+      ],
+      [
+        "disable-model-invocation",
+        "cờ frontmatter trong SKILL.md ngăn Claude tự động gọi Skill",
+        "SKILL.md frontmatter flag preventing Claude from auto-invoking the Skill"
+      ]
+    ],
+    "why": [
+      "Sai: đặt thư mục thành phần bên trong `.claude-plugin/` là lỗi cấu trúc phổ biến.",
+      "Đúng: `.claude-plugin/` chỉ chứa `plugin.json`; các thư mục thành phần nằm ở gốc plugin.",
+      "Sai: `SKILL.md` là file Markdown thuần, không cần bước biên dịch.",
+      "Đúng: `description` định hướng tự nạp và `disable-model-invocation: true` khóa về gọi thủ công.",
+      "Sai: plugin hoàn toàn đóng gói được hook thông qua `hooks/hooks.json`."
+    ],
+    "why_en": [
+      "Nesting component directories inside `.claude-plugin/` breaks plugin layout expectations.",
+      "`.claude-plugin/` holds `plugin.json`; component directories sit at the plugin root.",
+      "`SKILL.md` is plain Markdown with YAML frontmatter and requires no compilation.",
+      "`description` controls auto-loading and `disable-model-invocation: true` restricts to explicit slash invocation.",
+      "Plugins can bundle hooks directly via `hooks/hooks.json`."
+    ]
   }
 ]

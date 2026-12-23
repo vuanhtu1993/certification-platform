@@ -1,0 +1,162 @@
+{
+  "cert": "ccdv",
+  "domain": 3,
+  "task": "3.2",
+  "status": "ready",
+  "slug": "claude-code-customization",
+  "domainLabel": {
+    "en": "Claude Code",
+    "vi": "Claude Code"
+  },
+  "objective": {
+    "en": "Claude Code Customization and Extension",
+    "vi": "Tùy biến và mở rộng Claude Code"
+  },
+  "weight": "8%",
+  "title": {
+    "en": "Claude Code Customization and Extension",
+    "vi": "Tùy biến và mở rộng Claude Code"
+  },
+  "lead": {
+    "en": "Every repeatable team workflow maps to a specific Claude Code extension mechanism: always-on Rules, on-demand Skills, reusable slash commands, isolated subagents, deterministic hooks, or packaged plugins. This new v1.1 skill tests choosing the right mechanism and packaging it for distribution.",
+    "vi": "Mỗi workflow lặp lại của team đều ứng với một cơ chế mở rộng riêng trong Claude Code: Rules luôn bật, Skills nạp theo nhu cầu, slash command tái dùng, subagent cô lập, hook tất định, hoặc plugin đóng gói sẵn. Kỹ năng mới của v1.1 này kiểm tra cách chọn đúng cơ chế và đóng gói để phân phối."
+  },
+  "guideQuote": "Analyzing a repeatable team workflow to choose the extension mechanism that fits it, whether a Skill, plugin, Rules file, hook, subagent, or slash command, and authoring and packaging that extension for distribution.",
+  "mechanism": {
+    "en": [
+      {
+        "h": "Matching the workflow to the right extension mechanism",
+        "p": "Pick the lightest mechanism that enforces the workflow cleanly. Use a Rules file (`CLAUDE.md` or `.claude/rules/*.md`) for concise conventions that apply to every session (or path-scoped files). Use a Skill (`SKILL.md`) for multi-step procedures, runbooks, and supporting scripts loaded only when relevant or invoked with `/skill-name`. Use a custom slash command (`.claude/commands/*.md`) to trigger a reusable prompt template directly. Use a subagent (`.claude/agents/*.md`) when work needs isolated context and a restricted tool set. Use a hook when a check must execute deterministically outside the model's discretion. Use a plugin to bundle any combination of these components into a single versioned package for distribution."
+      },
+      {
+        "h": "Authoring Skills and frontmatter structure",
+        "p": "A Skill lives in a directory containing `SKILL.md` (e.g., `.claude/skills/release-prep/SKILL.md` for project scope or `~/.claude/skills/` for personal scope), optionally accompanied by helper scripts, references, or templates. `SKILL.md` starts with YAML frontmatter — at minimum `name` and `description` — followed by Markdown instructions. Claude uses `description` to decide when to auto-load the Skill, so write clear trigger terms rather than vague summaries. Control invocation with frontmatter options when a workflow should run only via explicit slash command (`disable-model-invocation: true`) or only be available to Claude."
+      },
+      {
+        "h": "Subagents, hooks, and slash commands",
+        "p": "Subagents are Markdown files under `.claude/agents/` with YAML frontmatter (`name`, `description`, optional `tools`, `model`) that run in their own context window and return only the summary to the parent session — preventing noisy file searches or audit logs from bloating the main conversation. Hooks configured in `settings.json` (or inside a plugin's `hooks/hooks.json`) react to lifecycle events like `PreToolUse` and `PostToolUse` deterministically — for example running a linter or blocking dangerous commands with exit code `2` even if the model attempts them. Slash commands under `.claude/commands/` remain supported for quick prompt templates invoked by name."
+      },
+      {
+        "h": "Packaging and distributing plugins",
+        "p": "A plugin turns standalone `.claude/` files into a shareable, versioned unit across repositories and teams. Place the plugin manifest at `.claude-plugin/plugin.json` (with metadata such as `name`, `description`, and `version`), and put component directories (`skills/`, `commands/`, `agents/`, `hooks/`, and optional `.mcp.json`) at the plugin root — never nested inside `.claude-plugin/`. Distribute plugins through a marketplace repository (configured with `marketplace.json`), and pin versions so updates propagate predictably without silently breaking consuming teams."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Chọn đúng cơ chế mở rộng cho từng loại workflow",
+        "p": "Hãy chọn cơ chế gọn nhẹ nhất nhưng đáp ứng trọn vẹn workflow. Dùng file Rules (`CLAUDE.md` hoặc `.claude/rules/*.md`) cho các quy ước ngắn áp dụng cho mọi phiên (hoặc theo phạm vi đường dẫn). Dùng Skill (`SKILL.md`) cho quy trình nhiều bước, runbook và script đi kèm chỉ nạp khi liên quan hoặc khi gọi `/skill-name`. Dùng slash command (`.claude/commands/*.md`) để chèn nhanh một mẫu prompt tái dùng. Dùng subagent (`.claude/agents/*.md`) khi tác vụ cần cô lập context và giới hạn bộ tool. Dùng hook khi một kiểm tra phải chạy tất định ngoài quyền tự quyết của model. Dùng plugin để gom nhiều thành phần trên thành một gói có version để phân phối."
+      },
+      {
+        "h": "Cấu trúc thư mục và YAML frontmatter của Skill",
+        "p": "Một Skill nằm trong thư mục chứa `SKILL.md` (ví dụ `.claude/skills/release-prep/SKILL.md` cho dự án hoặc `~/.claude/skills/` cho cá nhân), có thể kèm script hỗ trợ, tài liệu tham khảo hoặc template. `SKILL.md` bắt đầu bằng YAML frontmatter — tối thiểu gồm `name` và `description` — sau đó là hướng dẫn Markdown. Claude dựa vào `description` để quyết định khi nào tự nạp Skill, nên hãy viết rõ từ khóa kích hoạt thay vì mô tả mơ hồ. Có thể kiểm soát cách gọi bằng tùy chọn frontmatter khi workflow chỉ nên chạy qua lệnh slash tường minh (`disable-model-invocation: true`)."
+      },
+      {
+        "h": "Subagent, hook và slash command",
+        "p": "Subagent là file Markdown trong `.claude/agents/` có YAML frontmatter (`name`, `description`, tùy chọn `tools`, `model`) chạy trong context window riêng và chỉ trả tóm tắt về phiên cha — tránh làm phình ngữ cảnh chính bởi log tìm kiếm hay kiểm tra dài. Hook cấu hình trong `settings.json` (hoặc `hooks/hooks.json` của plugin) phản ứng tất định với sự kiện vòng đời như `PreToolUse` và `PostToolUse` — ví dụ chạy linter hoặc chặn lệnh nguy hiểm bằng mã thoát `2` ngay cả khi model cố chạy. Slash command trong `.claude/commands/` vẫn được hỗ trợ cho các mẫu prompt ngắn gọi theo tên."
+      },
+      {
+        "h": "Đóng gói và phân phối plugin",
+        "p": "Plugin biến các file `.claude/` rời rạc thành một đơn vị có version để chia sẻ giữa nhiều repository và team. Đặt manifest của plugin tại `.claude-plugin/plugin.json` (gồm `name`, `description`, `version`), còn các thư mục thành phần (`skills/`, `commands/`, `agents/`, `hooks/` và `.mcp.json` tùy chọn) đặt ở thư mục gốc của plugin — tuyệt đối không lồng vào bên trong `.claude-plugin/`. Phân phối plugin qua marketplace repository (cấu hình bằng `marketplace.json`) và ghim version để bản cập nhật lan truyền ổn định mà không làm gãy workflow của các team khác."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "Standalone extensions handle one job each (Rules, Skills, commands, subagents, hooks); a plugin bundles them with a .claude-plugin/plugin.json manifest so teams can install, version, and share them across repositories.",
+      "vi": "Mỗi cơ chế mở rộng đơn lẻ giải quyết một việc riêng (Rules, Skills, commands, subagents, hooks); plugin gom chúng lại kèm manifest .claude-plugin/plugin.json để cả team cài đặt, đánh version và chia sẻ giữa nhiều repository."
+    },
+    "examples": [
+      {
+        "kind": "skill-vs-rules",
+        "en": "A 200-line database migration runbook is needed only twice a week, so putting it in `CLAUDE.md` wastes context tokens in every unrelated session. Moving it to `.claude/skills/db-migrate/SKILL.md` loads the procedure only when a migration task matches its description or the engineer runs `/db-migrate`.",
+        "vi": "Một runbook migration cơ sở dữ liệu dài 200 dòng chỉ cần dùng vài lần mỗi tuần, nên đặt vào `CLAUDE.md` sẽ tốn token ngữ cảnh ở mọi phiên không liên quan. Chuyển sang `.claude/skills/db-migrate/SKILL.md` giúp quy trình chỉ được nạp khi có tác vụ migration khớp mô tả hoặc kỹ sư gọi `/db-migrate`."
+      },
+      {
+        "kind": "hook-vs-instruction",
+        "en": "A team wants Prettier to format every edited TypeScript file automatically and prevent pushes containing `.env` secrets. A `CLAUDE.md` reminder can be skipped by the model; a `PostToolUse` hook (formatting) plus a `PreToolUse` hook (blocking secret commits) enforces both deterministically.",
+        "vi": "Một team muốn Prettier tự format mọi file TypeScript sau khi sửa và chặn push chứa secret trong `.env`. Lời nhắc trong `CLAUDE.md` có thể bị model bỏ qua; hook `PostToolUse` (format) kết hợp `PreToolUse` (chặn commit secret) cưỡng chế cả hai một cách tất định."
+      },
+      {
+        "kind": "plugin-bundle",
+        "en": "Platform engineering maintains a PR-review workflow consisting of a Skill, a security subagent, a lint hook, and an internal MCP server config. Bundling all four into a versioned plugin with `.claude-plugin/plugin.json` lets every service repo install and upgrade the workflow consistently.",
+        "vi": "Đội platform engineering duy trì một workflow review PR gồm một Skill, một subagent bảo mật, một hook lint và một cấu hình MCP server nội bộ. Đóng gói cả bốn vào một plugin có version kèm `.claude-plugin/plugin.json` giúp mọi service repo cài đặt và nâng cấp đồng nhất."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Plugin layout and SKILL.md frontmatter",
+        "vi": "Cấu trúc thư mục plugin và frontmatter của SKILL.md"
+      },
+      "code": "team-release-plugin/\n  .claude-plugin/\n    plugin.json              # { \"name\": \"team-release\", \"version\": \"1.2.0\" }\n  skills/\n    release-prep/\n      SKILL.md               # YAML frontmatter: name, description\n      scripts/check.sh       # Optional supporting script\n  agents/\n    security-auditor.md      # Isolated context + restricted tools\n  commands/\n    changelog.md             # Reusable prompt template\n  hooks/\n    hooks.json               # Deterministic PreToolUse / PostToolUse\n  .mcp.json                  # Optional bundled MCP server\n\n# --- skills/release-prep/SKILL.md ---\n---\nname: release-prep\ndescription: Run release readiness checks and draft release notes.\n---\n1. Run scripts/check.sh and review failing gates."
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 780 310\" role=\"img\" aria-label=\"Five standalone Claude Code extension mechanisms — Rules files, Skills, slash commands, subagents, and hooks — feed into a versioned plugin package with .claude-plugin/plugin.json for distribution across teams and repositories.\">\n<defs>\n<marker id=\"arw-claude-code-customization\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n</defs>\n<text x=\"390\" y=\"20\" text-anchor=\"middle\" class=\"dg-title\">CLAUDE CODE EXTENSION MECHANISMS &amp; PLUGIN PACKAGING</text>\n<rect x=\"20\" y=\"42\" width=\"136\" height=\"64\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"88\" y=\"68\" text-anchor=\"middle\" class=\"dg-t\">Rules</text>\n<text x=\"88\" y=\"85\" text-anchor=\"middle\" class=\"dg-lbl\">CLAUDE.md · always-on</text>\n<rect x=\"171\" y=\"42\" width=\"136\" height=\"64\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"239\" y=\"68\" text-anchor=\"middle\" class=\"dg-t\">Skills</text>\n<text x=\"239\" y=\"85\" text-anchor=\"middle\" class=\"dg-lbl\">SKILL.md · on demand</text>\n<rect x=\"322\" y=\"42\" width=\"136\" height=\"64\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"390\" y=\"68\" text-anchor=\"middle\" class=\"dg-t\">Commands</text>\n<text x=\"390\" y=\"85\" text-anchor=\"middle\" class=\"dg-lbl\">/prompt template</text>\n<rect x=\"473\" y=\"42\" width=\"136\" height=\"64\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"541\" y=\"68\" text-anchor=\"middle\" class=\"dg-t\">Subagents</text>\n<text x=\"541\" y=\"85\" text-anchor=\"middle\" class=\"dg-lbl\">isolated ctx + tools</text>\n<rect x=\"624\" y=\"42\" width=\"136\" height=\"64\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"692\" y=\"68\" text-anchor=\"middle\" class=\"dg-t\">Hooks</text>\n<text x=\"692\" y=\"85\" text-anchor=\"middle\" class=\"dg-lbl\">deterministic check</text>\n<rect x=\"190\" y=\"158\" width=\"400\" height=\"66\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"390\" y=\"185\" text-anchor=\"middle\" class=\"dg-t\">Plugin Package</text>\n<text x=\"390\" y=\"204\" text-anchor=\"middle\" class=\"dg-lbl\">.claude-plugin/plugin.json + root component dirs</text>\n<rect x=\"240\" y=\"256\" width=\"300\" height=\"40\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"390\" y=\"281\" text-anchor=\"middle\" class=\"dg-t\">Team Marketplace &amp; Versioned Distribution</text>\n<path class=\"dg-arw\" d=\"M88,106 L88,136 L260,158\" marker-end=\"url(#arw-claude-code-customization)\"/>\n<path class=\"dg-arw\" d=\"M239,106 L310,158\" marker-end=\"url(#arw-claude-code-customization)\"/>\n<path class=\"dg-arw\" d=\"M390,106 L390,158\" marker-end=\"url(#arw-claude-code-customization)\"/>\n<path class=\"dg-arw\" d=\"M541,106 L470,158\" marker-end=\"url(#arw-claude-code-customization)\"/>\n<path class=\"dg-arw\" d=\"M692,106 L692,136 L520,158\" marker-end=\"url(#arw-claude-code-customization)\"/>\n<path class=\"dg-arw\" d=\"M390,224 L390,256\" marker-end=\"url(#arw-claude-code-customization)\"/>\n</svg>",
+  "refs": [
+    {
+      "t": {
+        "en": "Skills: authoring SKILL.md and frontmatter",
+        "vi": "Skills: viết SKILL.md và YAML frontmatter"
+      },
+      "u": "https://code.claude.com/docs/en/skills",
+      "doc": "docs/code.claude.com/docs/en/skills.md#L69-L228"
+    },
+    {
+      "t": {
+        "en": "Plugins overview",
+        "vi": "Tổng quan về plugin"
+      },
+      "u": "https://code.claude.com/docs/en/plugins",
+      "doc": "docs/code.claude.com/docs/en/plugins.md#L15-L88"
+    },
+    {
+      "t": {
+        "en": "Creating plugins",
+        "vi": "Cách tạo plugin"
+      },
+      "u": "https://code.claude.com/docs/en/plugins/create",
+      "doc": "docs/code.claude.com/docs/en/plugins/create.md#L14-L122"
+    },
+    {
+      "t": {
+        "en": "Plugin components layout",
+        "vi": "Cấu trúc thành phần bên trong plugin"
+      },
+      "u": "https://code.claude.com/docs/en/plugins/components",
+      "doc": "docs/code.claude.com/docs/en/plugins/components.md#L9-L120"
+    },
+    {
+      "t": {
+        "en": "Plugin manifest reference",
+        "vi": "Tham chiếu manifest plugin.json"
+      },
+      "u": "https://code.claude.com/docs/en/plugins/manifest-reference",
+      "doc": "docs/code.claude.com/docs/en/plugins/manifest-reference.md#L17-L123"
+    }
+  ],
+  "questionIds": [
+    "ccdv-156",
+    "ccdv-157",
+    "ccdv-158",
+    "ccdv-159",
+    "ccdv-160"
+  ],
+  "dgvi": {
+    "aria": "Năm cơ chế mở rộng độc lập của Claude Code — Rules file, Skills, slash commands, subagents và hooks — được đóng gói vào một plugin có version kèm .claude-plugin/plugin.json để phân phối cho các team và repository.",
+    "t": [
+      "CÁC CƠ CHẾ MỞ RỘNG & ĐÓNG GÓI PLUGIN TRONG CLAUDE CODE",
+      "Rules",
+      "CLAUDE.md · luôn bật",
+      "Skills",
+      "SKILL.md · theo nhu cầu",
+      "Commands",
+      "mẫu /prompt",
+      "Subagents",
+      "cô lập ctx + tools",
+      "Hooks",
+      "kiểm tra tất định",
+      "Gói Plugin",
+      ".claude-plugin/plugin.json + thư mục gốc",
+      "Marketplace nhóm & phân phối theo version"
+    ]
+  }
+}
