@@ -1,7 +1,7 @@
 {
   "cert": "ccdv",
   "domain": 2,
-  "task": "2.2",
+  "task": "2.6",
   "status": "ready",
   "slug": "systems-life-cycle",
   "domainLabel": {
@@ -12,14 +12,14 @@
     "en": "Systems Life Cycle",
     "vi": "Vòng đời hệ thống"
   },
-  "weight": "2.8%",
+  "weight": "Supplementary (v1.0)",
   "title": {
     "en": "Systems life cycle for a Claude application",
     "vi": "Vòng đời hệ thống của một ứng dụng Claude"
   },
   "lead": {
-    "en": "A Claude application's story doesn't end at launch — the exam expects you to place any team activity, from a requirements workshop to revoking an old API key, into the right phase of the system's life cycle.",
-    "vi": "Câu chuyện của một ứng dụng Claude không kết thúc ở lúc launch — đề thi mong bạn xếp đúng mọi hoạt động của team, từ một buổi workshop thu thập yêu cầu tới việc thu hồi một API key cũ, vào đúng giai đoạn trong vòng đời hệ thống."
+    "en": "Supplementary note: preserved from Exam Guide v1.0 (former 2.2 Systems Life Cycle) for backward compatibility — foundational SWE knowledge, no external Anthropic doc refs. A Claude application's story doesn't end at launch: place every team activity, from requirements to revoking an old API key, into the right phase of the system's life cycle.",
+    "vi": "Ghi chú bổ trợ: bảo toàn từ Exam Guide v1.0 (bài 2.2 cũ Systems Life Cycle) để tương thích ngược — kiến thức nền SWE, không gán nguồn ngoài Anthropic. Câu chuyện của một ứng dụng Claude không kết thúc ở lúc launch: hãy xếp đúng mọi hoạt động của team, từ thu thập yêu cầu tới thu hồi API key cũ, vào đúng giai đoạn trong vòng đời hệ thống."
   },
   "guideQuote": "Systems life cycle management concepts and frameworks used to develop, implement, operate, and maintain IT systems.",
   "mechanism": {
@@ -86,6 +86,7 @@
     }
   },
   "diagram": "<svg class=\"diagram\" viewBox=\"0 0 800 280\" role=\"img\" aria-label=\"Build/test flows into a staged deploy rollout, which flows into an operate phase that continuously monitors the system; operate and maintain loop against each other as monitoring triggers tested patches, and both eventually feed into a deliberate retire step.\">\n<defs>\n<marker id=\"arw-systems-life-cycle\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n<marker id=\"arwA-systems-life-cycle\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" class=\"dg-hl-fill\"/></marker>\n</defs>\n<rect x=\"10\" y=\"120\" width=\"185\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"102\" y=\"141\" text-anchor=\"middle\" class=\"dg-t\">Build / test</text>\n<text x=\"102\" y=\"157\" text-anchor=\"middle\" class=\"dg-lbl\">prove behavior first</text>\n<rect x=\"205\" y=\"120\" width=\"165\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"287\" y=\"141\" text-anchor=\"middle\" class=\"dg-t\">Deploy: staged</text>\n<text x=\"287\" y=\"157\" text-anchor=\"middle\" class=\"dg-lbl\">rollout, 5% → 100%</text>\n<rect x=\"435\" y=\"40\" width=\"165\" height=\"60\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"517\" y=\"64\" text-anchor=\"middle\" class=\"dg-t\">Operate</text>\n<text x=\"517\" y=\"80\" text-anchor=\"middle\" class=\"dg-lbl\">continuous monitoring</text>\n<rect x=\"435\" y=\"200\" width=\"195\" height=\"60\" rx=\"10\" class=\"dg-node\"/>\n<text x=\"532\" y=\"224\" text-anchor=\"middle\" class=\"dg-t\">Maintain</text>\n<text x=\"532\" y=\"240\" text-anchor=\"middle\" class=\"dg-lbl\">tested, controlled patch</text>\n<rect x=\"650\" y=\"120\" width=\"140\" height=\"60\" rx=\"10\" class=\"dg-node\"/>\n<text x=\"720\" y=\"144\" text-anchor=\"middle\" class=\"dg-t\">Retire</text>\n<text x=\"720\" y=\"160\" text-anchor=\"middle\" class=\"dg-lbl\">revoke, archive</text>\n<path class=\"dg-arw\" d=\"M195,145 L205,145\" marker-end=\"url(#arw-systems-life-cycle)\"/>\n<path class=\"dg-arw\" d=\"M235,120 L235,70 L435,70\" marker-end=\"url(#arw-systems-life-cycle)\"/>\n<path class=\"dg-arw\" d=\"M260,170 L260,210 L435,210\" marker-end=\"url(#arw-systems-life-cycle)\"/>\n<path class=\"dg-hl\" d=\"M435,215 L400,215 L400,85 L435,85\" marker-end=\"url(#arwA-systems-life-cycle)\"/>\n<text x=\"392\" y=\"108\" text-anchor=\"end\" class=\"dg-lbl hl\">loop: patch, re-watch</text>\n<path class=\"dg-arw\" d=\"M600,70 L720,70 L720,120\" marker-end=\"url(#arw-systems-life-cycle)\"/>\n<path class=\"dg-arw\" d=\"M630,230 L720,230 L720,180\" marker-end=\"url(#arw-systems-life-cycle)\"/>\n<text x=\"660\" y=\"58\" text-anchor=\"middle\" class=\"dg-lbl\">no users left</text>\n</svg>",
+  "refs": [],
   "questionIds": [
     "ccdv-067",
     "ccdv-068",

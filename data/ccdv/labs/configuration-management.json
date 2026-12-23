@@ -1,7 +1,7 @@
 {
   "cert": "ccdv",
   "domain": 2,
-  "task": "2.6",
+  "task": "2.3",
   "status": "ready",
   "slug": "configuration-management",
   "domainLabel": {
@@ -9,83 +9,125 @@
     "vi": "Ứng dụng và tích hợp"
   },
   "objective": {
-    "en": "Configuration Management",
-    "vi": "Quản lý cấu hình"
+    "en": "Configuration and SDLC Integration",
+    "vi": "Cấu hình và tích hợp SDLC"
   },
-  "weight": "4.1%",
+  "weight": "20%",
   "title": {
-    "en": "Configuration management: settings, versions, plugins",
-    "vi": "Quản lý cấu hình: settings, phiên bản, plugin"
+    "en": "Configuration and SDLC Integration",
+    "vi": "Cấu hình và tích hợp SDLC"
   },
   "lead": {
-    "en": "A Claude application isn't one file — it's CLAUDE.md, a layered settings.json, a pinned model version, a versioned prompt, and a set of plugins, and the exam checks whether you know which layer wins and why pinning anything matters.",
-    "vi": "Một ứng dụng Claude không phải một file duy nhất — đó là CLAUDE.md, một settings.json nhiều lớp, một phiên bản model đã ghim, một prompt có version, và một tập plugin, và đề thi kiểm tra bạn có biết lớp nào thắng và vì sao việc ghim lại quan trọng đến vậy."
+    "en": "A production Claude system spans CLAUDE.md, layered settings.json files, pinned model IDs, versioned prompts, plugin dependencies, and CI automation. Know which layer wins, what belongs in git, and how each change propagates across environments.",
+    "vi": "Một hệ thống Claude production gồm CLAUDE.md, các lớp settings.json, model ID đã ghim, prompt có version, phụ thuộc plugin và tự động hoá CI. Hãy nắm rõ lớp nào thắng, thứ gì cần đưa vào git và mỗi thay đổi ảnh hưởng từng môi trường ra sao."
   },
-  "guideQuote": "Configuration management for Claude system components, including CLAUDE.md files, settings.json, model version pinning, prompt versioning, and plugin dependencies.",
+  "guideQuote": "Determining the correct configuration for a Claude system from its configuration artifacts and SDLC context, including CLAUDE.md files, settings.json, model version pinning, prompt versioning, plugin dependencies, and CI integration, and assessing how a configuration change affects each environment.",
   "mechanism": {
     "en": [
       {
-        "h": "CLAUDE.md at the project root is how a team shares conventions",
-        "p": "A CLAUDE.md file committed at the repository root loads for anyone working in that project, so coding style, the test command, or a migration-review rule reach every contributor's session automatically. A personal ~/.claude/CLAUDE.md is for one person's own preferences across all of their projects — copying team rules into it just means every teammate's copy drifts apart on its own."
+        "h": "CLAUDE.md scope separates team conventions from personal habits",
+        "p": "Commit `CLAUDE.md` at the repository root (or `.claude/CLAUDE.md`) so coding conventions, test commands, and review rules reach every teammate and CI runner automatically. Put individual preferences across all projects in `~/.claude/CLAUDE.md` — keeping team rules only in a home directory causes drift between engineers."
       },
       {
-        "h": "settings.json has layers, and the higher one wins",
-        "p": "Personal settings.local.json holds an individual's own local overrides and is typically gitignored. Project settings.json is committed and shared with anyone who clones the repo. Enterprise-managed settings sit above both, and a rule placed there — like blocking a destructive shell command — cannot be overridden by a project owner or an individual engineer, which is the only way to guarantee an organization-wide control actually holds."
+        "h": "settings.json precedence decides which value wins",
+        "p": "Claude Code resolves scalar settings in strict order from highest to lowest: (1) Managed settings (`managed-settings.json`, MDM, or server-managed console settings — cannot be overridden below), (2) CLI flags (`--settings`), (3) Project local (`.claude/settings.local.json`, gitignored personal overrides), (4) Shared project (`.claude/settings.json`, committed for the team), and (5) User (`~/.claude/settings.json`, personal defaults across projects). Array keys like `permissions.allow` merge across scopes, except special model-list keys such as `fallbackModel` and `availableModels`."
       },
       {
-        "h": "Pin the model to a dated snapshot, not a floating alias",
-        "p": "A floating alias always resolves to Anthropic's current default snapshot, which can change without notice and silently shift output formatting or behavior. Pinning to a specific dated snapshot means the model in use never changes until the team deliberately updates the pinned string, after testing the newer snapshot in staging first."
+        "h": "Model version pinning across pre-4.6 and 4.6+ generations",
+        "p": "Before Claude 4.6, models shipped with dated snapshot IDs (e.g., `claude-haiku-4-5-20251001`) alongside shorter floating aliases (`claude-haiku-4-5`) that track the latest minor snapshot. Starting with the 4.6 generation (`claude-sonnet-4-6`, `claude-opus-4-6`, `claude-opus-4-7`, `claude-opus-5`), dateless IDs are canonical pinned snapshots — Anthropic never updates weights behind an existing ID. Keep in mind that serving infrastructure (routers, classifiers, sampling) can still evolve slightly, so validate upgrades with regression evals."
       },
       {
-        "h": "Version the prompt and pin plugin dependencies the same way you version code",
-        "p": "A system prompt edited in place, with no record of the prior wording, makes a behavior regression impossible to trace back to the edit that caused it — storing it as its own file in the same version control as the application code gives every edit a commit, an author, and a diff. A plugin left on automatic updates can break the commands a team relies on the moment its publisher ships a new release; pinning it to a tested version, and rolling forward only after verifying a newer one in a non-production session, closes the same gap for plugins."
+        "h": "Prompt versioning, plugin dependencies, and CI integration",
+        "p": "Store system prompts as committed files in version control so every behavioral change has an author, commit, and diff. Pin plugin dependencies to tested versions — by default Claude Code does not install cross-marketplace dependencies unless explicitly allowlisted via `allowCrossMarketplaceDependenciesOn` in `marketplace.json`. In CI (e.g., GitHub Actions via `/install-github-app` or manual workflow YAML), run Claude Code with repository secrets, explicit permissions, and committed project configs so automated PR reviews stay reproducible across branches."
       }
     ],
     "vi": [
       {
-        "h": "CLAUDE.md ở gốc project là cách một team chia sẻ quy ước",
-        "p": "Một file CLAUDE.md commit ở gốc repo sẽ load cho bất kỳ ai làm việc trong project đó, nên coding style, lệnh chạy test, hay một quy tắc review migration đến được phiên làm việc của mọi thành viên một cách tự động. Một ~/.claude/CLAUDE.md cá nhân là dành cho sở thích riêng của một người trên mọi project của họ — chép quy tắc của team vào đó chỉ khiến mỗi bản sao của từng đồng nghiệp dần lệch nhau."
+        "h": "Phạm vi CLAUDE.md tách biệt quy ước nhóm và thói quen cá nhân",
+        "p": "Commit `CLAUDE.md` tại gốc repository (hoặc `.claude/CLAUDE.md`) để quy ước code, lệnh chạy test và quy tắc review tự động áp dụng cho mọi thành viên và CI runner. Đặt sở thích cá nhân dùng chung mọi dự án trong `~/.claude/CLAUDE.md` — giữ luật team trong thư mục cá nhân sẽ khiến các thành viên dần lệch chuẩn."
       },
       {
-        "h": "settings.json có nhiều lớp, và lớp cao hơn thắng",
-        "p": "settings.local.json cá nhân giữ các override cục bộ của riêng một người và thường được gitignore. settings.json cấp project được commit và chia sẻ cho bất kỳ ai clone repo. Enterprise-managed settings đứng trên cả hai, và một luật đặt ở đó — như chặn một lệnh shell phá huỷ — không thể bị chủ project hay một kỹ sư cá nhân ghi đè, đây là cách duy nhất đảm bảo một control áp dụng toàn tổ chức thực sự đứng vững."
+        "h": "Thứ tự ưu tiên settings.json quyết định giá trị nào thắng",
+        "p": "Claude Code phân giải các khóa đơn từ cao xuống thấp: (1) Managed settings (`managed-settings.json`, MDM hoặc server-managed từ console — không thể ghi đè từ dưới), (2) CLI flags (`--settings`), (3) Project local (`.claude/settings.local.json`, ghi đè cá nhân gitignored), (4) Shared project (`.claude/settings.json`, commit dùng chung team), và (5) User (`~/.claude/settings.json`, mặc định cá nhân mọi dự án). Các khóa mảng như `permissions.allow` được gộp qua các lớp, trừ các khóa danh sách model đặc biệt như `fallbackModel` và `availableModels`."
       },
       {
-        "h": "Ghim model vào một snapshot có ngày cụ thể, đừng dùng alias trôi",
-        "p": "Một floating alias luôn trỏ tới snapshot mặc định hiện tại của Anthropic, thứ có thể đổi mà không báo trước và âm thầm làm lệch định dạng hay hành vi output. Ghim vào một snapshot có ngày cụ thể nghĩa là model đang dùng không bao giờ đổi cho tới khi team chủ động cập nhật chuỗi đã ghim, sau khi đã kiểm thử snapshot mới hơn trên staging trước."
+        "h": "Ghim phiên bản model qua thế hệ trước 4.6 và từ 4.6 trở đi",
+        "p": "Trước Claude 4.6, model có ID kèm ngày snapshot (ví dụ `claude-haiku-4-5-20251001`) bên cạnh alias ngắn (`claude-haiku-4-5`) trỏ tới snapshot mới nhất của minor version. Từ thế hệ 4.6 (`claude-sonnet-4-6`, `claude-opus-4-6`, `claude-opus-4-7`, `claude-opus-5`), ID không ngày là snapshot ghim cố định — Anthropic không thay đổi trọng số sau một ID đã phát hành. Lưu ý hạ tầng phục vụ (router, classifier, sampling) vẫn có thể thay đổi nhỏ, nên luôn kiểm chứng khi nâng cấp bằng regression evals."
       },
       {
-        "h": "Version prompt và ghim plugin dependency theo đúng cách bạn version code",
-        "p": "Một system prompt được sửa trực tiếp, không lưu lại nội dung cũ, khiến một hồi quy hành vi không thể lần ngược về đúng lần sửa đã gây ra nó — lưu nó như một file riêng trong cùng version control với code ứng dụng cho mỗi lần sửa một commit, một tác giả, và một diff. Một plugin để tự động cập nhật có thể phá vỡ các command mà team đang phụ thuộc ngay khi nhà phát hành của nó ra bản mới; ghim nó vào một phiên bản đã kiểm thử, và chỉ nâng cấp sau khi xác minh bản mới hơn trong một phiên không phải production, đóng đúng khoảng trống đó cho plugin."
+        "h": "Quản lý phiên bản prompt, phụ thuộc plugin và tích hợp CI",
+        "p": "Lưu system prompt thành file commit trong version control để mọi thay đổi hành vi đều có tác giả, commit và diff. Ghim phiên bản plugin đã kiểm thử — mặc định Claude Code không cài phụ thuộc từ marketplace khác trừ khi khai báo trong `allowCrossMarketplaceDependenciesOn` của `marketplace.json`. Trong CI (như GitHub Actions qua `/install-github-app` hoặc YAML thủ công), chạy Claude Code với repository secret, quyền rõ ràng và config dự án đã commit để việc review PR tự động luôn tái lập được."
       }
     ]
   },
   "demo": {
     "caption": {
-      "en": "The same three-layer settings stack decides which rule actually applies, while a pinned model snapshot and a versioned prompt file are what turn a production Claude application into something that can be reproduced and audited later.",
-      "vi": "Cùng một ngăn xếp settings ba lớp quyết định luật nào thực sự áp dụng, trong khi một snapshot model đã ghim và một file prompt có version là thứ biến một ứng dụng Claude production thành thứ có thể tái lập và kiểm toán lại sau này."
+      "en": "The precedence stack settles which setting wins across organization, CLI, local, project, and user scopes — while pinned model IDs and versioned prompt files make deployments reproducible and auditable.",
+      "vi": "Ngăn xếp thứ tự ưu tiên quyết định giá trị nào thắng giữa các cấp tổ chức, CLI, local, project và user — trong khi model ID đã ghim và file prompt có version giúp triển khai luôn tái lập và kiểm toán được."
     },
     "examples": [
       {
         "kind": "floating",
-        "en": "An application references the model through a floating alias. After an unannounced snapshot update, output formatting quietly shifts and breaks a downstream parser, with no code change on the team's own side — pinning to a dated snapshot and testing before moving forward would have turned that surprise into a planned migration.",
-        "vi": "Một ứng dụng tham chiếu model qua một floating alias. Sau một lần cập nhật snapshot không báo trước, định dạng output lệch đi âm thầm và làm hỏng parser phía sau, dù bên team không đổi gì — ghim vào một snapshot có ngày và kiểm thử trước khi tiến lên lẽ ra đã biến sự bất ngờ đó thành một lần migrate có kế hoạch."
+        "en": "A pre-4.6 application uses a floating alias instead of a dated snapshot ID, and a silent minor update shifts output formatting and breaks a downstream parser. Pinning to a dated ID (pre-4.6) or a canonical 4.6+ snapshot ID prevents unannounced weight changes.",
+        "vi": "Một ứng dụng pre-4.6 dùng alias trôi thay vì ID kèm ngày snapshot; một bản cập nhật nhỏ làm lệch định dạng output và hỏng parser hạ lưu. Ghim ID kèm ngày (pre-4.6) hoặc ID snapshot 4.6+ ngăn chặn việc đổi trọng số bất ngờ."
       },
       {
         "kind": "versioned",
-        "en": "After two weeks of engineers editing a system prompt string directly in application code, nobody can tell which edit caused a behavior regression, because no prior wording was ever kept. Storing the prompt as its own committed file turns every edit into a diff against the version before it.",
-        "vi": "Sau hai tuần các kỹ sư sửa trực tiếp chuỗi system prompt trong code ứng dụng, không ai xác định được lần sửa nào gây ra hồi quy hành vi, vì không có nội dung cũ nào từng được giữ lại. Lưu prompt như một file riêng được commit biến mỗi lần sửa thành một diff so với phiên bản trước đó."
+        "en": "Engineers edit a system prompt string inline in code with no history, so nobody can bisect which edit caused a regression. Moving prompts to committed files turns every edit into a reviewable pull request diff.",
+        "vi": "Kỹ sư sửa trực tiếp chuỗi system prompt trong code mà không lưu lịch sử, nên không thể lần ngược lần sửa nào gây hồi quy. Đưa prompt thành file commit biến mỗi lần sửa thành một diff có thể review trên pull request."
       }
     ],
     "prompt": {
       "title": {
-        "en": "Settings precedence, pinned model, versioned prompt",
-        "vi": "Thứ tự ưu tiên settings, model đã ghim, prompt có version"
+        "en": "Settings precedence, pinned model IDs, versioned prompt",
+        "vi": "Thứ tự ưu tiên settings, model ID đã ghim, prompt có version"
       },
-      "code": "# Precedence, highest wins, cannot be overridden below it\nenterprise-managed settings   >  .claude/settings.json (project)\n                               >  .claude/settings.local.json (personal)\n\n# Pin the model instead of tracking a moving target\nmodel = \"claude-opus-4-1-20250805\"     # not \"claude-opus-4-latest\"\n\n# Version the prompt like code\n# prompts/support_agent.md -> committed, diffed, reviewed per edit"
+      "code": "# Precedence (highest wins)\n# Managed > CLI (--settings) > .claude/settings.local.json\n#         > .claude/settings.json > ~/.claude/settings.json\n\n# Pre-4.6: pin dated snapshot (not shorter alias)\nmodel_pre46 = \"claude-haiku-4-5-20251001\"   # not \"claude-haiku-4-5\"\n# 4.6+: dateless IDs are already fixed snapshots\nmodel_46p   = \"claude-sonnet-4-6\"\n\n# Version prompts like code\n# prompts/support_agent.md -> committed, diffed, reviewed in CI"
     }
   },
-  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 780 320\" role=\"img\" aria-label=\"Enterprise-managed settings override project settings.json, which override personal settings.local.json, settling which rule applies; separately, a pinned model snapshot and a versioned prompt file together produce a reproducible, auditable configuration.\">\n<defs>\n<marker id=\"arw-configuration-management\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n</defs>\n<rect x=\"20\" y=\"20\" width=\"250\" height=\"45\" rx=\"9\" class=\"dg-em\"/>\n<text x=\"145\" y=\"40\" text-anchor=\"middle\" class=\"dg-t\">Enterprise-managed</text>\n<text x=\"145\" y=\"56\" text-anchor=\"middle\" class=\"dg-lbl\">cannot be overridden</text>\n<rect x=\"20\" y=\"95\" width=\"250\" height=\"45\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"145\" y=\"115\" text-anchor=\"middle\" class=\"dg-t\">Project settings.json</text>\n<text x=\"145\" y=\"131\" text-anchor=\"middle\" class=\"dg-lbl\">committed, team-shared</text>\n<rect x=\"20\" y=\"170\" width=\"250\" height=\"45\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"145\" y=\"190\" text-anchor=\"middle\" class=\"dg-t\">Personal settings.local.json</text>\n<text x=\"145\" y=\"206\" text-anchor=\"middle\" class=\"dg-lbl\">gitignored, local only</text>\n<rect x=\"60\" y=\"250\" width=\"170\" height=\"45\" rx=\"9\" class=\"dg-em\"/>\n<text x=\"145\" y=\"270\" text-anchor=\"middle\" class=\"dg-t\">Rule that applies</text>\n<text x=\"145\" y=\"286\" text-anchor=\"middle\" class=\"dg-lbl\">highest layer wins</text>\n<path class=\"dg-arw\" d=\"M145,65 L145,95\" marker-end=\"url(#arw-configuration-management)\"/>\n<text x=\"200\" y=\"83\" text-anchor=\"middle\" class=\"dg-lbl\">overrides</text>\n<path class=\"dg-arw\" d=\"M145,140 L145,170\" marker-end=\"url(#arw-configuration-management)\"/>\n<text x=\"200\" y=\"158\" text-anchor=\"middle\" class=\"dg-lbl\">overrides</text>\n<path class=\"dg-arw\" d=\"M145,215 L145,250\" marker-end=\"url(#arw-configuration-management)\"/>\n<rect x=\"420\" y=\"40\" width=\"160\" height=\"60\" rx=\"10\" class=\"dg-node\"/>\n<text x=\"500\" y=\"64\" text-anchor=\"middle\" class=\"dg-t\">Pinned model</text>\n<text x=\"500\" y=\"80\" text-anchor=\"middle\" class=\"dg-lbl\">dated, not floating</text>\n<rect x=\"600\" y=\"40\" width=\"160\" height=\"60\" rx=\"10\" class=\"dg-node\"/>\n<text x=\"680\" y=\"64\" text-anchor=\"middle\" class=\"dg-t\">Versioned prompt</text>\n<text x=\"680\" y=\"80\" text-anchor=\"middle\" class=\"dg-lbl\">committed like code</text>\n<rect x=\"500\" y=\"150\" width=\"200\" height=\"55\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"600\" y=\"172\" text-anchor=\"middle\" class=\"dg-t\">Reproducible &amp;</text>\n<text x=\"600\" y=\"188\" text-anchor=\"middle\" class=\"dg-t\">auditable config</text>\n<path class=\"dg-arw\" d=\"M500,100 L520,150\" marker-end=\"url(#arw-configuration-management)\"/>\n<path class=\"dg-arw\" d=\"M680,100 L660,150\" marker-end=\"url(#arw-configuration-management)\"/>\n</svg>",
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 780 340\" role=\"img\" aria-label=\"Settings resolve from highest to lowest: Managed settings, CLI flags, project local settings.local.json, shared project settings.json, and user settings.json; separately, a pinned model ID and a versioned prompt file combine into a reproducible, auditable configuration.\">\n<defs>\n<marker id=\"arw-configuration-management\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n</defs>\n<rect x=\"20\" y=\"16\" width=\"260\" height=\"42\" rx=\"9\" class=\"dg-em\"/>\n<text x=\"150\" y=\"34\" text-anchor=\"middle\" class=\"dg-t\">Managed settings</text>\n<text x=\"150\" y=\"49\" text-anchor=\"middle\" class=\"dg-lbl\">org policy, cannot be overridden</text>\n<rect x=\"20\" y=\"76\" width=\"260\" height=\"42\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"150\" y=\"94\" text-anchor=\"middle\" class=\"dg-t\">CLI --settings</text>\n<text x=\"150\" y=\"109\" text-anchor=\"middle\" class=\"dg-lbl\">single-session override</text>\n<rect x=\"20\" y=\"136\" width=\"260\" height=\"42\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"150\" y=\"154\" text-anchor=\"middle\" class=\"dg-t\">.claude/settings.local.json</text>\n<text x=\"150\" y=\"169\" text-anchor=\"middle\" class=\"dg-lbl\">gitignored, personal project</text>\n<rect x=\"20\" y=\"196\" width=\"260\" height=\"42\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"150\" y=\"214\" text-anchor=\"middle\" class=\"dg-t\">.claude/settings.json</text>\n<text x=\"150\" y=\"229\" text-anchor=\"middle\" class=\"dg-lbl\">committed, team-shared</text>\n<rect x=\"20\" y=\"256\" width=\"260\" height=\"42\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"150\" y=\"274\" text-anchor=\"middle\" class=\"dg-t\">~/.claude/settings.json</text>\n<text x=\"150\" y=\"289\" text-anchor=\"middle\" class=\"dg-lbl\">user defaults, all projects</text>\n<path class=\"dg-arw\" d=\"M150,58 L150,76\" marker-end=\"url(#arw-configuration-management)\"/>\n<path class=\"dg-arw\" d=\"M150,118 L150,136\" marker-end=\"url(#arw-configuration-management)\"/>\n<path class=\"dg-arw\" d=\"M150,178 L150,196\" marker-end=\"url(#arw-configuration-management)\"/>\n<path class=\"dg-arw\" d=\"M150,238 L150,256\" marker-end=\"url(#arw-configuration-management)\"/>\n<rect x=\"410\" y=\"52\" width=\"165\" height=\"60\" rx=\"10\" class=\"dg-node\"/>\n<text x=\"492\" y=\"76\" text-anchor=\"middle\" class=\"dg-t\">Pinned model ID</text>\n<text x=\"492\" y=\"92\" text-anchor=\"middle\" class=\"dg-lbl\">dated (&lt;4.6) / 4.6+</text>\n<rect x=\"595\" y=\"52\" width=\"165\" height=\"60\" rx=\"10\" class=\"dg-node\"/>\n<text x=\"677\" y=\"76\" text-anchor=\"middle\" class=\"dg-t\">Versioned prompt</text>\n<text x=\"677\" y=\"92\" text-anchor=\"middle\" class=\"dg-lbl\">committed like code</text>\n<rect x=\"485\" y=\"168\" width=\"205\" height=\"58\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"587\" y=\"192\" text-anchor=\"middle\" class=\"dg-t\">Reproducible &amp;</text>\n<text x=\"587\" y=\"208\" text-anchor=\"middle\" class=\"dg-t\">auditable config</text>\n<path class=\"dg-arw\" d=\"M492,112 L525,168\" marker-end=\"url(#arw-configuration-management)\"/>\n<path class=\"dg-arw\" d=\"M677,112 L645,168\" marker-end=\"url(#arw-configuration-management)\"/>\n<text x=\"150\" y=\"322\" text-anchor=\"middle\" class=\"dg-lbl\">highest layer wins (scalars); allow lists merge</text>\n</svg>",
+  "refs": [
+    {
+      "t": {
+        "en": "Memory and CLAUDE.md files",
+        "vi": "Bộ nhớ và file CLAUDE.md"
+      },
+      "u": "https://code.claude.com/docs/en/memory",
+      "doc": "docs/code.claude.com/docs/en/memory.md#L34-L190"
+    },
+    {
+      "t": {
+        "en": "Settings files and precedence",
+        "vi": "File settings.json và thứ tự ưu tiên"
+      },
+      "u": "https://code.claude.com/docs/en/settings",
+      "doc": "docs/code.claude.com/docs/en/settings.md#L11-L259"
+    },
+    {
+      "t": {
+        "en": "Model IDs and versions",
+        "vi": "Model ID và phiên bản snapshot"
+      },
+      "u": "https://platform.claude.com/docs/en/about-claude/models/model-ids-and-versions",
+      "doc": "docs/platform.claude.com/docs/en/about-claude/models/model-ids-and-versions.md#L11-L70"
+    },
+    {
+      "t": {
+        "en": "Plugin dependencies and allowlists",
+        "vi": "Phụ thuộc plugin và danh sách cho phép"
+      },
+      "u": "https://code.claude.com/docs/en/plugins/dependencies",
+      "doc": "docs/code.claude.com/docs/en/plugins/dependencies.md#L11-L139"
+    },
+    {
+      "t": {
+        "en": "Claude Code GitHub Actions",
+        "vi": "Tích hợp Claude Code với GitHub Actions"
+      },
+      "u": "https://code.claude.com/docs/en/github-actions",
+      "doc": "docs/code.claude.com/docs/en/github-actions.md#L14-L159"
+    }
+  ],
   "questionIds": [
     "ccdv-060",
     "ccdv-061",
@@ -96,24 +138,25 @@
     "ccdv-066"
   ],
   "dgvi": {
-    "aria": "Cài đặt do enterprise quản lý ghi đè settings.json của project, thứ ghi đè settings.local.json cá nhân, quyết định luật nào áp dụng; riêng biệt, một model snapshot đã ghim và một file prompt có version cùng nhau tạo ra một cấu hình có thể tái lập và kiểm toán được.",
+    "aria": "Settings phân giải từ cao xuống thấp: Managed settings, cờ CLI, settings.local.json cục bộ dự án, settings.json dùng chung của dự án và settings.json của người dùng; riêng biệt, một model ID đã ghim và file prompt có version kết hợp tạo thành cấu hình tái lập và kiểm toán được.",
     "t": [
-      "Enterprise quản lý",
-      "không thể bị ghi đè",
-      "Project settings.json",
-      "commit, dùng chung cả team",
-      "Personal settings.local.json",
-      "gitignored, chỉ local",
-      "Luật được áp dụng",
-      "lớp cao nhất thắng",
-      "ghi đè",
-      "ghi đè",
-      "Model đã ghim",
-      "có ngày, không trôi",
+      "Managed settings",
+      "chính sách tổ chức, không thể ghi đè",
+      "CLI --settings",
+      "ghi đè một phiên",
+      ".claude/settings.local.json",
+      "gitignored, cá nhân theo dự án",
+      ".claude/settings.json",
+      "commit, dùng chung team",
+      "~/.claude/settings.json",
+      "mặc định cá nhân, mọi dự án",
+      "Model ID đã ghim",
+      "kèm ngày (<4.6) / 4.6+",
       "Prompt có version",
       "commit như code",
-      "Tái lập được &amp;",
-      "config kiểm toán được"
+      "Tái lập được &",
+      "config kiểm toán được",
+      "lớp cao thắng (khóa đơn); danh sách allow gộp"
     ]
   }
 }

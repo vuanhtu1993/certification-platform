@@ -1,0 +1,168 @@
+{
+  "cert": "ccdv",
+  "domain": 2,
+  "task": "2.4",
+  "status": "ready",
+  "slug": "integration-resilience",
+  "domainLabel": {
+    "en": "Applications and Integration",
+    "vi": "Ứng dụng và tích hợp"
+  },
+  "objective": {
+    "en": "Integration Resilience",
+    "vi": "Độ bền vững tích hợp"
+  },
+  "weight": "20%",
+  "title": {
+    "en": "Integration Resilience: Streaming, Errors, and Files API",
+    "vi": "Độ bền vững tích hợp: Streaming, lỗi và Files API"
+  },
+  "lead": {
+    "en": "Production integrations fail in predictable ways: treating a closed stream as complete without message_stop, retrying 400 validation errors, ignoring retry-after on 429, or sending .docx bytes into a document block. This new v1.1 skill tests exact API resilience mechanics.",
+    "vi": "Tích hợp production thường lỗi theo những kiểu đoán trước được: coi stream đóng là hoàn tất dù thiếu message_stop, retry lỗi 400, bỏ qua retry-after ở lỗi 429, hoặc gửi thẳng .docx vào khối document. Kỹ năng mới của v1.1 này kiểm tra đúng cơ chế bền vững API."
+  },
+  "guideQuote": "Analyzing failing or degraded integration code and its error output to find the defect and select a correction consistent with documented API error semantics. Defects include mishandled streaming events and terminal-event semantics, retry and fallback logic that does not distinguish Anthropic’s error classes (rate limits, overloaded, invalid request, timeout), and faulty multi-format ingestion through the Files API.",
+  "mechanism": {
+    "en": [
+      {
+        "h": "Streaming event lifecycle and terminal-event semantics",
+        "p": "Every SSE stream follows a strict order: `message_start` (empty content) → zero or more content blocks (`content_block_start` → `content_block_delta` → `content_block_stop`) → one or more `message_delta` events (top-level updates such as `stop_reason` and usage) → one final `message_stop` terminal event, with optional `ping` events interspersed. Do not treat an HTTP EOF or socket close as completion: if `message_stop` never arrived, the stream was truncated. Capture partial `text` blocks for resumption, and note that `tool_use` and `thinking` blocks cannot be partially recovered."
+      },
+      {
+        "h": "Distinguishing Anthropic error classes before retrying",
+        "p": "Never apply blanket retries. Client errors — `400` (`invalid_request_error`), `401` (`authentication_error`, including browser CORS rejections when an `Origin` header is sent), `402` (`billing_error`), `403` (`permission_error`), `404` (`not_found_error`), and `413` (`request_too_large`) — will keep failing until you fix the request, credentials, or payload size. Retry only transient conditions: `429` (`rate_limit_error`), `500` (`api_error`), `504` (`timeout_error`), `529` (`overloaded_error`), `409` conflicts after resolving state, and connection timeouts."
+      },
+      {
+        "h": "SDK retry defaults, headers, and mid-stream failures",
+        "p": "Anthropic SDKs retry up to 2 times by default (3 total attempts; `max_retries=0` disables retries). For each failed attempt they honor `x-should-retry` (`true`/`false`), otherwise retry connection errors, timeouts, `408`, `409`, `429`, and `5xx`. Wait duration follows `retry-after` when present, or exponential backoff from 0.5 to 8 seconds. Two subtleties catch developers off guard: (1) a tier spend-cap `429` has no `retry-after` header and keeps failing until spend resumes, and (2) mid-stream errors arrive after HTTP `200` and are never retried by the SDK."
+      },
+      {
+        "h": "Multi-format ingestion through the Files API",
+        "p": "The Files API uses a create-once, use-many-times model returning a reusable `file_id`. Match each file type to its exact content block: PDF (`application/pdf`) and plain text (`text/plain`) use `document`; images (`image/jpeg`, `image/png`, `image/gif`, `image/webp`) use `image`; datasets and other formats for the code execution tool use `container_upload`. Unsupported `document` formats like `.docx` and `.xlsx` must be converted to plain text first (or analyzed via `container_upload`). Uploaded files return `downloadable: false`, and multitenant apps should isolate files using separate workspaces."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Vòng đời sự kiện streaming và ngữ nghĩa sự kiện kết thúc",
+        "p": "Mỗi luồng SSE tuân theo thứ tự nghiêm ngặt: `message_start` (content rỗng) → một hoặc nhiều khối nội dung (`content_block_start` → `content_block_delta` → `content_block_stop`) → một hoặc nhiều `message_delta` (cập nhật cấp cao như `stop_reason` và usage) → một sự kiện kết thúc `message_stop`, xen kẽ các sự kiện `ping` tùy chọn. Không coi việc đóng socket HTTP là hoàn tất: nếu chưa nhận `message_stop`, stream đã bị cắt. Chỉ có thể lưu phần `text` để khôi phục tiếp; các khối `tool_use` và `thinking` không thể khôi phục từng phần."
+      },
+      {
+        "h": "Phân biệt lớp lỗi Anthropic trước khi retry",
+        "p": "Không bao giờ retry mù quáng mọi lỗi. Lỗi phía client — `400` (`invalid_request_error`), `401` (`authentication_error`, gồm cả lỗi CORS từ trình duyệt do gửi header `Origin`), `402` (`billing_error`), `403` (`permission_error`), `404` (`not_found_error`) và `413` (`request_too_large`) — sẽ tiếp tục lỗi cho tới khi sửa request, credential hoặc kích thước payload. Chỉ retry lỗi tạm thời: `429` (`rate_limit_error`), `500` (`api_error`), `504` (`timeout_error`), `529` (`overloaded_error`), `409` sau khi xử lý xung đột và lỗi timeout kết nối."
+      },
+      {
+        "h": "Mặc định retry của SDK, header và lỗi giữa stream",
+        "p": "Anthropic SDK mặc định retry tối đa 2 lần (tổng 3 lượt; `max_retries=0` để tắt). Với mỗi lỗi, SDK tuân theo `x-should-retry` (`true`/`false`), nếu không có sẽ retry lỗi kết nối, timeout, `408`, `409`, `429` và `5xx`. Thời gian chờ ưu tiên `retry-after`, nếu không sẽ dùng exponential backoff từ 0.5 đến 8 giây. Có hai điểm dễ mắc bẫy: (1) lỗi `429` do chạm trần chi tiêu (spend cap) không có header `retry-after` và sẽ lỗi mãi tới khi mở lại hạn mức, và (2) lỗi giữa stream xuất hiện sau HTTP `200` nên SDK không bao giờ tự retry."
+      },
+      {
+        "h": "Nạp tài liệu đa định dạng qua Files API",
+        "p": "Files API áp dụng mô hình tạo một lần, dùng nhiều lần thông qua `file_id`. Phải ghép đúng loại file với loại content block tương ứng: PDF (`application/pdf`) và văn bản thuần (`text/plain`) dùng `document`; ảnh (`image/jpeg`, `image/png`, `image/gif`, `image/webp`) dùng `image`; dataset và file khác cho công cụ code execution dùng `container_upload`. Các định dạng không được `document` hỗ trợ như `.docx` và `.xlsx` cần chuyển sang plain text trước (hoặc phân tích qua `container_upload`). File người dùng tải lên có `downloadable: false`, và ứng dụng đa tenant nên cô lập file bằng workspace riêng."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "Resilient integration checks three gates: classify HTTP errors before retrying (fail fast on 400/401, back off on 429/529/timeout), verify message_stop before accepting a stream as complete, and map every Files API upload to the right content block.",
+      "vi": "Tích hợp bền vững kiểm tra ba chốt: phân loại lỗi HTTP trước khi retry (dừng ngay với 400/401, backoff với 429/529/timeout), xác minh message_stop trước khi coi stream hoàn tất, và ánh xạ đúng mỗi file từ Files API vào loại content block tương ứng."
+    },
+    "examples": [
+      {
+        "kind": "stream-defect",
+        "en": "A client renders partial SSE chunks and saves the message as complete as soon as the TCP socket closes, without checking for `message_stop`. When a network drop cuts the stream mid-sentence, truncated answers are stored silently as finished replies.",
+        "vi": "Một client hiển thị các mảnh SSE và lưu message là hoàn tất ngay khi socket TCP đóng, không kiểm tra `message_stop`. Khi mất mạng giữa chừng, câu trả lời bị cắt cụt âm thầm được lưu thành kết quả hoàn chỉnh."
+      },
+      {
+        "kind": "retry-defect",
+        "en": "A wrapper retries all non-200 responses 5 times with a fixed 100ms delay. It wastes quota retrying `400 invalid_request_error` and `401 authentication_error`, and hammers the API during `429` instead of honoring `retry-after` and checking for spend-cap errors.",
+        "vi": "Một lớp wrapper retry mọi mã lỗi khác 200 tới 5 lần với độ trễ cố định 100ms. Cách này lãng phí khi retry `400 invalid_request_error` và `401 authentication_error`, đồng thời dồn tải vào API khi gặp `429` thay vì tuân theo `retry-after` và kiểm tra lỗi chạm spend cap."
+      },
+      {
+        "kind": "files-defect",
+        "en": "An ingestion pipeline uploads `.docx` files and passes their `file_id` inside a `document` block. The API rejects them because `document` accepts `application/pdf` and `text/plain` — convert `.docx`/`.xlsx` to plain text or use `container_upload` for code execution.",
+        "vi": "Một pipeline tải file `.docx` lên rồi truyền `file_id` vào khối `document`. API từ chối vì `document` chỉ nhận `application/pdf` và `text/plain` — cần chuyển `.docx`/`.xlsx` sang plain text hoặc dùng `container_upload` cho code execution."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Checking terminal events and classifying retryable errors",
+        "vi": "Kiểm tra terminal event và phân loại lỗi có thể retry"
+      },
+      "code": "# 1. Stream completion gate (SSE direct integration)\nsaw_message_stop = False\nstop_reason = None\nfor event in sse_stream:\n    if event.type == \"content_block_delta\":\n        handle_delta(event.delta)\n    elif event.type == \"message_delta\":\n        stop_reason = event.delta.stop_reason\n    elif event.type == \"message_stop\":\n        saw_message_stop = True\nif not saw_message_stop:\n    raise IncompleteStreamError(\"Missing message_stop terminal event\")\n\n# 2. Retry policy matching Anthropic SDK semantics\n# Fail fast: 400 invalid_request_error, 401 authentication_error,\n#            402 billing_error, 403 permission_error, 404, 413\n# Retry with retry-after or exponential backoff (0.5s..8s):\n#            408, 409, 429 (unless spend cap), 500, 504, 529\n# Honor x-should-retry header when present."
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 780 280\" role=\"img\" aria-label=\"An integration sends a request through an HTTP error gate that fails fast on 400/401/403/413 and backs off on 429/500/504/529, then reads SSE events until the message_stop terminal event confirms completion, while Files API maps PDF and text to document, images to image, and datasets to container_upload.\">\n<defs>\n<marker id=\"arw-integration-resilience\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n<marker id=\"arwA-integration-resilience\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" class=\"dg-hl-fill\"/></marker>\n</defs>\n<rect x=\"20\" y=\"28\" width=\"170\" height=\"52\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"105\" y=\"50\" text-anchor=\"middle\" class=\"dg-t\">API Request</text>\n<text x=\"105\" y=\"66\" text-anchor=\"middle\" class=\"dg-lbl\">POST /v1/messages</text>\n<rect x=\"225\" y=\"28\" width=\"175\" height=\"52\" rx=\"9\" class=\"dg-em\"/>\n<text x=\"312\" y=\"50\" text-anchor=\"middle\" class=\"dg-t\">Error Class Gate</text>\n<text x=\"312\" y=\"66\" text-anchor=\"middle\" class=\"dg-lbl\">4xx vs 429 / 529 / 504</text>\n<rect x=\"225\" y=\"120\" width=\"175\" height=\"48\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"312\" y=\"141\" text-anchor=\"middle\" class=\"dg-t\">Fail fast</text>\n<text x=\"312\" y=\"156\" text-anchor=\"middle\" class=\"dg-lbl\">400, 401, 403, 413</text>\n<rect x=\"435\" y=\"28\" width=\"160\" height=\"52\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"515\" y=\"50\" text-anchor=\"middle\" class=\"dg-t\">SSE Stream</text>\n<text x=\"515\" y=\"66\" text-anchor=\"middle\" class=\"dg-lbl\">deltas + message_delta</text>\n<rect x=\"625\" y=\"28\" width=\"135\" height=\"52\" rx=\"9\" class=\"dg-em\"/>\n<text x=\"692\" y=\"50\" text-anchor=\"middle\" class=\"dg-t\">message_stop</text>\n<text x=\"692\" y=\"66\" text-anchor=\"middle\" class=\"dg-lbl\">complete signal</text>\n<path class=\"dg-arw\" d=\"M190,54 L225,54\" marker-end=\"url(#arw-integration-resilience)\"/>\n<path class=\"dg-arw\" d=\"M312,80 L312,120\" marker-end=\"url(#arw-integration-resilience)\"/>\n<path class=\"dg-arw\" d=\"M400,54 L435,54\" marker-end=\"url(#arw-integration-resilience)\"/>\n<path class=\"dg-arw\" d=\"M595,54 L625,54\" marker-end=\"url(#arw-integration-resilience)\"/>\n<path class=\"dg-hl\" d=\"M260,28 C230,2 140,2 105,28\" marker-end=\"url(#arwA-integration-resilience)\"/>\n<text x=\"182\" y=\"15\" text-anchor=\"middle\" class=\"dg-lbl hl\">backoff + retry-after</text>\n<rect x=\"20\" y=\"205\" width=\"740\" height=\"56\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"130\" y=\"229\" text-anchor=\"middle\" class=\"dg-t\">Files API (file_id)</text>\n<text x=\"130\" y=\"245\" text-anchor=\"middle\" class=\"dg-lbl\">create once, reuse</text>\n<text x=\"355\" y=\"229\" text-anchor=\"middle\" class=\"dg-t\">PDF / text/plain</text>\n<text x=\"355\" y=\"245\" text-anchor=\"middle\" class=\"dg-lbl\">document block</text>\n<text x=\"515\" y=\"229\" text-anchor=\"middle\" class=\"dg-t\">PNG / JPEG / WebP</text>\n<text x=\"515\" y=\"245\" text-anchor=\"middle\" class=\"dg-lbl\">image block</text>\n<text x=\"675\" y=\"229\" text-anchor=\"middle\" class=\"dg-t\">Datasets / other</text>\n<text x=\"675\" y=\"245\" text-anchor=\"middle\" class=\"dg-lbl\">container_upload</text>\n</svg>",
+  "refs": [
+    {
+      "t": {
+        "en": "API errors and retry semantics",
+        "vi": "Các mã lỗi API và cơ chế retry"
+      },
+      "u": "https://platform.claude.com/docs/en/api/errors",
+      "doc": "docs/platform.claude.com/docs/en/api/errors.md#L11-L146"
+    },
+    {
+      "t": {
+        "en": "Handling API and mid-stream errors",
+        "vi": "Xử lý lỗi API và lỗi giữa stream"
+      },
+      "u": "https://platform.claude.com/docs/en/api/handle-errors",
+      "doc": "docs/platform.claude.com/docs/en/api/handle-errors.md#L11-L42"
+    },
+    {
+      "t": {
+        "en": "Rate limits and spend caps",
+        "vi": "Rate limit và giới hạn chi tiêu"
+      },
+      "u": "https://platform.claude.com/docs/en/api/rate-limits",
+      "doc": "docs/platform.claude.com/docs/en/api/rate-limits.md#L16-L100"
+    },
+    {
+      "t": {
+        "en": "Streaming HTTP event sequence and recovery",
+        "vi": "Thứ tự sự kiện HTTP streaming và khôi phục lỗi"
+      },
+      "u": "https://platform.claude.com/docs/en/build-with-claude/streaming",
+      "doc": "docs/platform.claude.com/docs/en/build-with-claude/streaming.md#L76-L153"
+    },
+    {
+      "t": {
+        "en": "Files API: multi-format ingestion",
+        "vi": "Files API: nạp tài liệu đa định dạng"
+      },
+      "u": "https://platform.claude.com/docs/en/build-with-claude/files",
+      "doc": "docs/platform.claude.com/docs/en/build-with-claude/files.md#L11-L245"
+    }
+  ],
+  "questionIds": [
+    "ccdv-151",
+    "ccdv-152",
+    "ccdv-153",
+    "ccdv-154",
+    "ccdv-155"
+  ],
+  "dgvi": {
+    "aria": "Một tích hợp gửi request qua chốt phân loại lỗi HTTP: dừng ngay với 400/401/403/413 và backoff với 429/500/504/529, sau đó đọc sự kiện SSE cho tới khi sự kiện kết thúc message_stop xác nhận hoàn tất; đồng thời Files API ánh xạ PDF và text sang document, ảnh sang image, và dataset sang container_upload.",
+    "t": [
+      "API Request",
+      "POST /v1/messages",
+      "Chốt lớp lỗi",
+      "4xx vs 429 / 529 / 504",
+      "Dừng ngay",
+      "400, 401, 403, 413",
+      "SSE Stream",
+      "deltas + message_delta",
+      "message_stop",
+      "tín hiệu hoàn tất",
+      "backoff + retry-after",
+      "Files API (file_id)",
+      "tạo một lần, tái dùng",
+      "PDF / text/plain",
+      "khối document",
+      "PNG / JPEG / WebP",
+      "khối image",
+      "Dataset / file khác",
+      "container_upload"
+    ]
+  }
+}
+

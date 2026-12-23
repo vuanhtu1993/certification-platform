@@ -9830,5 +9830,250 @@
       "Built-in tools are enabled through the Messages API just like custom tools, so the claim that they can't be is false, leaving no reason to reimplement one that already exists.",
       "A capability that must be shared, unmodified, across several independent applications is a strong candidate for an MCP server rather than duplicated custom tools."
     ]
+  },
+  {
+    "cert": "ccdv",
+    "id": "ccdv-151",
+    "n": 151,
+    "source": "authored",
+    "domain": 2,
+    "type": "mc",
+    "ans": [
+      1
+    ],
+    "q": "An application consumes the Messages API streaming endpoint directly over SSE. Users occasionally see truncated answers saved in the database as complete responses after brief network drops. The code accumulates `content_block_delta` events and marks the message complete as soon as the HTTP connection closes. What is the defect and the correct fix?",
+    "opts": [
+      "The code must wait for a `ping` event before closing the connection and saving the response.",
+      "The code treats HTTP stream closure as completion instead of waiting for the terminal `message_stop` event; it should only mark the response complete after receiving `message_stop` and treat a missing `message_stop` as an incomplete stream.",
+      "The code should switch from `content_block_delta` to `message_start` to read the complete final text safely.",
+      "The code should ignore `message_stop` and rely on the HTTP 200 status code returned when the stream starts."
+    ],
+    "rationale": "An SSE stream from the Messages API starts with HTTP 200 and emits `message_start`, content block events (`content_block_start`, `content_block_delta`, `content_block_stop`), one or more `message_delta` events, and finally a terminal `message_stop` event. Closing the socket without receiving `message_stop` means the response was interrupted or truncated, so completion must be gated on `message_stop`.",
+    "q_vi": "Một ứng dụng gọi trực tiếp endpoint streaming của Messages API qua SSE. Người dùng thỉnh thoảng thấy câu trả lời bị cắt cụt nhưng vẫn được lưu vào database như đã hoàn tất sau các đợt rớt mạng ngắn. Code hiện gom các sự kiện `content_block_delta` và đánh dấu hoàn tất ngay khi kết nối HTTP đóng. Đâu là lỗi và cách sửa đúng?",
+    "rationale_vi": "Luồng SSE từ Messages API trả HTTP 200 khi bắt đầu, rồi phát lần lượt `message_start`, các sự kiện content block (`content_block_start`, `content_block_delta`, `content_block_stop`), một hoặc nhiều `message_delta`, và cuối cùng là sự kiện kết thúc `message_stop`. Socket đóng mà chưa nhận `message_stop` nghĩa là phản hồi bị gián đoạn, nên phải kiểm tra `message_stop` trước khi đánh dấu hoàn tất.",
+    "opts_vi": [
+      "Code phải chờ một sự kiện `ping` trước khi đóng kết nối và lưu phản hồi.",
+      "Code coi việc đóng stream HTTP là hoàn tất thay vì chờ sự kiện kết thúc `message_stop`; cần chỉ đánh dấu hoàn tất khi nhận được `message_stop` và coi trường hợp thiếu nó là stream chưa hoàn chỉnh.",
+      "Code nên chuyển từ `content_block_delta` sang `message_start` để đọc toàn bộ văn bản cuối cùng một cách an toàn.",
+      "Code nên bỏ qua `message_stop` và dựa vào mã HTTP 200 trả về khi stream bắt đầu."
+    ],
+    "terms": [
+      [
+        "message_stop",
+        "sự kiện kết thúc xác nhận luồng SSE hoàn tất đầy đủ",
+        "the terminal SSE event confirming the stream completed"
+      ],
+      [
+        "content_block_delta",
+        "sự kiện chứa từng phần nội dung được stream",
+        "an SSE event delivering incremental content updates"
+      ]
+    ],
+    "why": [
+      "Sai: `ping` chỉ là sự kiện giữ kết nối rải rác, không báo hiệu hoàn tất.",
+      "Đúng: chỉ `message_stop` xác nhận stream đã kết thúc trọn vẹn.",
+      "Sai: `message_start` chứa `content` rỗng ở đầu stream.",
+      "Sai: HTTP 200 chỉ báo stream đã mở thành công, không đảm bảo stream kết thúc."
+    ],
+    "why_en": [
+      "`ping` events are keep-alives interspersed throughout the stream and do not signal completion.",
+      "Only the terminal `message_stop` event confirms the stream finished cleanly.",
+      "`message_start` carries an empty `content` array at the start of the stream.",
+      "HTTP 200 only confirms the stream opened; errors or drops can still occur afterward."
+    ]
+  },
+  {
+    "cert": "ccdv",
+    "id": "ccdv-152",
+    "n": 152,
+    "source": "authored",
+    "domain": 2,
+    "type": "mc",
+    "ans": [
+      2
+    ],
+    "q": "A custom HTTP wrapper around the Messages API retries every non-200 response up to five times with a fixed 100ms sleep. During an incident, logs show thousands of repeated `400 invalid_request_error` and `401 authentication_error` retries, plus aggressive retries against `429 rate_limit_error`. Which retry policy matches documented Anthropic API semantics?",
+    "opts": [
+      "Keep retrying `400` and `401` errors because transient network corruption may fix them, but never retry `429`.",
+      "Disable all retries completely because the Messages API forbids retrying any HTTP error code.",
+      "Fail fast on non-retryable client errors (`400`, `401`, `402`, `403`, `404`, `413`), honor `x-should-retry` when present, and retry transient errors (`408`, `409`, `429`, `500`, `504`, `529`, timeouts) using `retry-after` or exponential backoff.",
+      "Retry only `400` and `500` errors with a fixed 100ms delay, and treat `529 overloaded_error` as a fatal credential failure."
+    ],
+    "rationale": "Anthropic client errors such as `400`, `401`, `402`, `403`, `404`, and `413` require changing the request, credentials, or payload size and will keep failing if retried blindly. SDK retry logic honors `x-should-retry`, retries connection errors, timeouts, `408`, `409`, `429`, and `5xx`, and waits for `retry-after` when present or uses exponential backoff (0.5–8s).",
+    "q_vi": "Một lớp HTTP wrapper tự viết quanh Messages API retry mọi response khác 200 tới 5 lần với thời gian chờ cố định 100ms. Trong sự cố, log ghi nhận hàng nghìn lần retry lỗi `400 invalid_request_error` và `401 authentication_error`, cùng việc retry dồn dập vào `429 rate_limit_error`. Chính sách retry nào khớp đúng tài liệu API của Anthropic?",
+    "rationale_vi": "Các lỗi phía client của Anthropic như `400`, `401`, `402`, `403`, `404`, `413` đòi hỏi sửa request, credential hoặc kích thước payload nên retry mù quáng vẫn lỗi. Cơ chế retry chuẩn của SDK tuân theo `x-should-retry`, retry lỗi kết nối, timeout, `408`, `409`, `429` và `5xx`, và chờ theo `retry-after` hoặc exponential backoff (0.5–8s).",
+    "opts_vi": [
+      "Tiếp tục retry lỗi `400` và `401` vì lỗi mạng tạm thời có thể tự hết, nhưng không bao giờ retry `429`.",
+      "Tắt hoàn toàn mọi retry vì Messages API cấm retry bất kỳ mã lỗi HTTP nào.",
+      "Dừng ngay với các lỗi client không thể retry (`400`, `401`, `402`, `403`, `404`, `413`), tuân theo `x-should-retry` khi có, và retry lỗi tạm thời (`408`, `409`, `429`, `500`, `504`, `529`, timeout) theo `retry-after` hoặc exponential backoff.",
+      "Chỉ retry lỗi `400` và `500` với độ trễ cố định 100ms, và coi `529 overloaded_error` là lỗi credential nghiêm trọng."
+    ],
+    "terms": [
+      [
+        "retry-after",
+        "header cho biết thời gian cần chờ trước khi gửi lại request",
+        "response header indicating how long to wait before retrying"
+      ],
+      [
+        "x-should-retry",
+        "header chỉ rõ client có nên retry hay không",
+        "response header telling clients explicitly whether to retry"
+      ]
+    ],
+    "why": [
+      "Sai: `400` và `401` không tự hết khi retry; `429` mới là lỗi tạm thời (trừ spend cap).",
+      "Sai: SDK của Anthropic mặc định retry tối đa 2 lần cho các lỗi tạm thời.",
+      "Đúng: phân tách rõ lỗi client phải dừng ngay và lỗi tạm thời cần backoff/header.",
+      "Sai: `400` không nên retry và `529` là quá tải tạm thời, không phải lỗi credential."
+    ],
+    "why_en": [
+      "`400` and `401` require fixing the request or credentials, whereas `429` is typically retryable (unless it is a spend cap).",
+      "Anthropic SDKs retry transient failures up to 2 times by default.",
+      "Separating fail-fast 4xx errors from retryable transient errors with `retry-after`/backoff matches SDK semantics.",
+      "`400` should not be retried and `529` indicates temporary API overload, not a credential error."
+    ]
+  },
+  {
+    "cert": "ccdv",
+    "id": "ccdv-153",
+    "n": 153,
+    "source": "authored",
+    "domain": 2,
+    "type": "mc",
+    "ans": [
+      0
+    ],
+    "q": "A service receives a `429 rate_limit_error` from the Messages API with NO `retry-after` header, and every retry over the next hour continues to fail with the same error. What is the most likely cause, and how should the integration respond?",
+    "opts": [
+      "The organization likely reached its usage tier's monthly spend cap (or a Claude Code workspace spend limit); retrying will keep failing until access resumes, so alert operators instead of looping retries.",
+      "The request payload exceeded the maximum byte limit; switch from `POST /v1/messages` to a `GET` request.",
+      "The API key was sent from a browser without a `Content-Type` header; retry with a shorter exponential backoff.",
+      "The model encountered a safety refusal and returned `429` instead of HTTP 200; resend the exact same prompt with `max_retries=10`."
+    ],
+    "rationale": "Anthropic documents that a usage tier spend-cap `429` has no `retry-after` header and keeps failing until spend access resumes. Integrations should distinguish this from transient RPM/ITPM/OTPM throttling (by checking the error code) and stop retrying while alerting the team.",
+    "q_vi": "Một dịch vụ nhận lỗi `429 rate_limit_error` từ Messages API mà KHÔNG có header `retry-after`, và mọi lần retry trong suốt một giờ tiếp theo vẫn lỗi y hệt. Nguyên nhân khả dĩ nhất là gì và tích hợp nên xử lý thế nào?",
+    "rationale_vi": "Tài liệu Anthropic nêu rõ lỗi `429` do chạm trần chi tiêu (monthly spend cap của tier) không có header `retry-after` và sẽ tiếp tục lỗi tới khi quyền truy cập được mở lại. Tích hợp cần phân biệt lỗi này với giới hạn tốc độ RPM/ITPM/OTPM tạm thời (qua error code) và dừng retry để cảnh báo đội vận hành.",
+    "opts_vi": [
+      "Tổ chức nhiều khả năng đã chạm trần chi tiêu tháng của usage tier (hoặc spend limit của workspace Claude Code); retry sẽ tiếp tục lỗi tới khi mở lại, nên dừng vòng lặp và cảnh báo vận hành.",
+      "Payload vượt quá giới hạn byte tối đa; chuyển từ `POST /v1/messages` sang request `GET`.",
+      "API key được gửi từ trình duyệt thiếu header `Content-Type`; retry với exponential backoff ngắn hơn.",
+      "Model gặp safety refusal và trả về `429` thay vì HTTP 200; gửi lại y hệt prompt với `max_retries=10`."
+    ],
+    "terms": [
+      [
+        "spend cap",
+        "trần chi tiêu tháng khiến API trả `429` không kèm `retry-after`",
+        "monthly spend limit causing a `429` with no `retry-after` header"
+      ]
+    ],
+    "why": [
+      "Đúng: tier spend-cap `429` không có `retry-after` và không thể khắc phục bằng retry.",
+      "Sai: vượt kích thước request trả `413 request_too_large`, không phải `429`.",
+      "Sai: lỗi CORS trình duyệt trả `401 authentication_error`, không phải `429`.",
+      "Sai: safety refusal trả về HTTP 200 với `stop_reason: \"refusal\"`."
+    ],
+    "why_en": [
+      "A tier spend-cap `429` omits `retry-after` and keeps failing until spend resumes.",
+      "Oversized requests return `413 request_too_large`, not `429`.",
+      "Browser CORS rejections return `401 authentication_error`, not `429`.",
+      "Safety refusals return HTTP 200 with `stop_reason: \"refusal\"`."
+    ]
+  },
+  {
+    "cert": "ccdv",
+    "id": "ccdv-154",
+    "n": 154,
+    "source": "authored",
+    "domain": 2,
+    "type": "mc",
+    "ans": [
+      3
+    ],
+    "q": "A streaming request fails partway through generation with an error event after the server already returned HTTP 200. The developer assumed the Python Anthropic SDK's default `max_retries=2` would automatically retry the failed stream. Which statement accurately describes the documented behavior?",
+    "opts": [
+      "The SDK automatically retries mid-stream errors up to `max_retries` times and seamlessly stitches partial `tool_use` blocks together.",
+      "The SDK retries mid-stream errors only when `stop_reason` is `pause_turn`.",
+      "Mid-stream errors always carry HTTP 529 status codes so standard HTTP status retry middleware catches them.",
+      "The SDK does not retry an error that occurs after a stream starts (HTTP 200). Your application must handle the error itself; only partial `text` blocks can be resumed, while `tool_use` and `thinking` blocks cannot be partially recovered."
+    ],
+    "rationale": "Because SSE streaming commits HTTP 200 before chunks arrive, mid-stream errors bypass standard HTTP status checks and are never retried by the SDK. Applications must catch the error explicitly; if resuming, only `text` blocks can be continued — `tool_use` and `thinking` blocks cannot be partially recovered.",
+    "q_vi": "Một request streaming gặp sự kiện lỗi giữa chừng sau khi server đã trả về HTTP 200. Lập trình viên cho rằng mặc định `max_retries=2` của Python Anthropic SDK sẽ tự retry stream lỗi đó. Nhận định nào mô tả đúng hành vi trong tài liệu?",
+    "rationale_vi": "Vì SSE streaming trả HTTP 200 trước khi các mảnh nội dung đến, lỗi giữa stream nằm ngoài cơ chế kiểm tra mã trạng thái HTTP thông thường và SDK không bao giờ tự retry. Ứng dụng phải tự bắt lỗi; nếu khôi phục tiếp, chỉ khối `text` có thể nối tiếp — còn khối `tool_use` và `thinking` không thể khôi phục từng phần.",
+    "opts_vi": [
+      "SDK tự động retry lỗi giữa stream tối đa `max_retries` lần và ghép liền mạch các khối `tool_use` dở dang.",
+      "SDK chỉ retry lỗi giữa stream khi `stop_reason` là `pause_turn`.",
+      "Lỗi giữa stream luôn mang mã HTTP 529 nên middleware retry HTTP thông thường sẽ bắt được.",
+      "SDK không retry lỗi xảy ra sau khi stream đã bắt đầu (HTTP 200). Ứng dụng phải tự xử lý; chỉ khối `text` có thể khôi phục tiếp, còn khối `tool_use` và `thinking` không thể khôi phục từng phần."
+    ],
+    "terms": [
+      [
+        "mid-stream error",
+        "lỗi phát sinh sau khi HTTP 200 đã mở luồng SSE",
+        "an error occurring after HTTP 200 starts the SSE stream"
+      ]
+    ],
+    "why": [
+      "Sai: SDK không retry lỗi giữa stream và không thể khôi phục `tool_use` dở dang.",
+      "Sai: `pause_turn` là stop_reason hoàn chỉnh của server tool, không phải lỗi stream.",
+      "Sai: trạng thái HTTP vẫn là 200 (hoặc không có) đối với lỗi giữa stream.",
+      "Đúng: đúng nguyên văn tài liệu về xử lý lỗi streaming và giới hạn khôi phục."
+    ],
+    "why_en": [
+      "The SDK never retries mid-stream errors, and `tool_use` blocks cannot be partially recovered.",
+      "`pause_turn` is a normal `stop_reason` for server tools, not a mid-stream retry trigger.",
+      "HTTP status is already 200 (or missing) for mid-stream error events.",
+      "This matches the documented streaming error and recovery rules accurately."
+    ]
+  },
+  {
+    "cert": "ccdv",
+    "id": "ccdv-155",
+    "n": 155,
+    "source": "authored",
+    "domain": 2,
+    "type": "mc",
+    "ans": [
+      1
+    ],
+    "q": "A multi-format ingestion pipeline uses the Files API to upload PDFs, PNG screenshots, and `.docx` contracts, then references every returned `file_id` inside a `document` content block in Messages API requests. The PDFs succeed, while the PNGs and `.docx` files fail. What is the right correction?",
+    "opts": [
+      "Upload all three formats with `downloadable: true` and pass every `file_id` inside a `container_upload` block even without code execution.",
+      "Keep PDFs (`application/pdf`) as `document` blocks, send PNGs (`image/png`) as `image` blocks, and convert `.docx` files to plain text first (or pass datasets/unsupported files through `container_upload` with the code execution tool).",
+      "Change the MIME type of `.docx` and PNG files to `application/pdf` when uploading to the Files API.",
+      "Embed raw `.docx` binary bytes in a `text` content block inside the `system` parameter."
+    ],
+    "rationale": "In the Files API, `document` blocks support `application/pdf` and `text/plain`, `image` blocks support `image/jpeg`, `image/png`, `image/gif`, and `image/webp`, and `container_upload` sends datasets/other files to the code execution tool. Unsupported `document` formats like `.docx` and `.xlsx` must be converted to plain text before sending.",
+    "q_vi": "Một pipeline nạp đa định dạng dùng Files API để tải PDF, ảnh PNG và hợp đồng `.docx`, rồi truyền mọi `file_id` nhận được vào khối `document` trong Messages API. Các file PDF chạy thành công, còn PNG và `.docx` bị lỗi. Cách sửa nào đúng?",
+    "rationale_vi": "Trong Files API, khối `document` hỗ trợ `application/pdf` và `text/plain`, khối `image` hỗ trợ `image/jpeg`, `image/png`, `image/gif`, `image/webp`, và `container_upload` dùng để đưa dataset/file khác vào công cụ code execution. Các định dạng không được `document` hỗ trợ như `.docx` và `.xlsx` cần chuyển sang plain text trước khi gửi.",
+    "opts_vi": [
+      "Tải cả ba định dạng với `downloadable: true` và truyền mọi `file_id` vào khối `container_upload` ngay cả khi không dùng code execution.",
+      "Giữ PDF (`application/pdf`) ở khối `document`, gửi PNG (`image/png`) bằng khối `image`, và chuyển `.docx` sang plain text trước (hoặc dùng `container_upload` với công cụ code execution).",
+      "Đổi MIME type của file `.docx` và PNG thành `application/pdf` khi tải lên Files API.",
+      "Nhúng byte nhị phân thô của `.docx` vào khối `text` trong tham số `system`."
+    ],
+    "terms": [
+      [
+        "container_upload",
+        "loại content block gửi file tới công cụ code execution",
+        "content block type that passes files to the code execution tool"
+      ],
+      [
+        "file_id",
+        "mã định danh tệp tái sử dụng do Files API trả về",
+        "reusable file identifier returned by the Files API"
+      ]
+    ],
+    "why": [
+      "Sai: file người dùng tải lên luôn có `downloadable: false`, và `container_upload` dành cho code execution.",
+      "Đúng: ánh xạ chính xác từng định dạng file với loại content block theo tài liệu Files API.",
+      "Sai: giả mạo MIME type sẽ khiến server giải mã sai định dạng file.",
+      "Sai: byte nhị phân `.docx` trong `system` không phải plain text hợp lệ."
+    ],
+    "why_en": [
+      "User-uploaded files have `downloadable: false`, and `container_upload` is specifically for the code execution tool.",
+      "This maps each file format to its documented content block and conversion path.",
+      "Spoofing MIME types causes invalid-format errors on the server.",
+      "Raw `.docx` binary bytes inside `system` cannot be parsed as readable text."
+    ]
   }
 ]

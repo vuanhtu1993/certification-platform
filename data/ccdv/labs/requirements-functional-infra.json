@@ -1,7 +1,7 @@
 {
   "cert": "ccdv",
   "domain": 2,
-  "task": "2.1",
+  "task": "2.5",
   "status": "ready",
   "slug": "requirements-functional-infra",
   "domainLabel": {
@@ -12,14 +12,14 @@
     "en": "Understanding Requirements",
     "vi": "Hiểu yêu cầu"
   },
-  "weight": "3.4%",
+  "weight": "Supplementary (v1.0)",
   "title": {
     "en": "Functional vs. infrastructure requirements",
     "vi": "Yêu cầu chức năng và yêu cầu hạ tầng"
   },
   "lead": {
-    "en": "Before any Claude application gets built, someone has to turn a stakeholder's plain-language goal into requirements a solution architecture can actually satisfy — and the exam checks whether you can tell which kind of requirement you're looking at.",
-    "vi": "Trước khi bất kỳ ứng dụng Claude nào được xây, ai đó phải chuyển mục tiêu bằng lời của một stakeholder thành các yêu cầu mà một kiến trúc giải pháp thực sự đáp ứng được — và đề thi kiểm tra xem bạn có phân biệt được đang nhìn vào loại yêu cầu nào không."
+    "en": "Supplementary note: preserved from Exam Guide v1.0 (former 2.1 Understanding Requirements) for backward compatibility — foundational SWE knowledge, no external Anthropic doc refs. Before any Claude application gets built, someone has to turn a stakeholder's plain-language goal into requirements a solution architecture can actually satisfy.",
+    "vi": "Ghi chú bổ trợ: bảo toàn từ Exam Guide v1.0 (bài 2.1 cũ Understanding Requirements) để tương thích ngược — kiến thức nền SWE, không gán nguồn ngoài Anthropic. Trước khi bất kỳ ứng dụng Claude nào được xây, ai đó phải chuyển mục tiêu bằng lời của một stakeholder thành các yêu cầu mà một kiến trúc giải pháp thực sự đáp ứng được."
   },
   "guideQuote": "Functional and infrastructure requirements based on business requirements and solution architecture.",
   "mechanism": {
@@ -86,6 +86,7 @@
     }
   },
   "diagram": "<svg class=\"diagram\" viewBox=\"0 0 740 320\" role=\"img\" aria-label=\"A business requirement branches into a functional requirement, an observable system behavior, and an infrastructure requirement, an environment condition, and both must reach a solution architecture that satisfies each before launch.\">\n<defs>\n<marker id=\"arw-requirements-functional-infra\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n</defs>\n<rect x=\"270\" y=\"20\" width=\"200\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"370\" y=\"42\" text-anchor=\"middle\" class=\"dg-t\">Business requirement</text>\n<text x=\"370\" y=\"58\" text-anchor=\"middle\" class=\"dg-lbl\">stakeholder's words</text>\n<rect x=\"40\" y=\"140\" width=\"210\" height=\"60\" rx=\"10\" class=\"dg-node\"/>\n<text x=\"145\" y=\"163\" text-anchor=\"middle\" class=\"dg-t\">Functional requirement</text>\n<text x=\"145\" y=\"179\" text-anchor=\"middle\" class=\"dg-lbl\">observable behavior</text>\n<rect x=\"480\" y=\"140\" width=\"220\" height=\"60\" rx=\"10\" class=\"dg-node\"/>\n<text x=\"590\" y=\"163\" text-anchor=\"middle\" class=\"dg-t\">Infrastructure requirement</text>\n<text x=\"590\" y=\"179\" text-anchor=\"middle\" class=\"dg-lbl\">environment condition</text>\n<rect x=\"260\" y=\"250\" width=\"220\" height=\"50\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"370\" y=\"272\" text-anchor=\"middle\" class=\"dg-t\">Solution architecture</text>\n<text x=\"370\" y=\"288\" text-anchor=\"middle\" class=\"dg-lbl\">must satisfy both</text>\n<path class=\"dg-arw\" d=\"M370,70 L145,140\" marker-end=\"url(#arw-requirements-functional-infra)\"/>\n<path class=\"dg-arw\" d=\"M370,70 L590,140\" marker-end=\"url(#arw-requirements-functional-infra)\"/>\n<text x=\"370\" y=\"105\" text-anchor=\"middle\" class=\"dg-lbl\">derives</text>\n<path class=\"dg-arw\" d=\"M145,200 L320,250\" marker-end=\"url(#arw-requirements-functional-infra)\"/>\n<path class=\"dg-arw\" d=\"M590,200 L420,250\" marker-end=\"url(#arw-requirements-functional-infra)\"/>\n<text x=\"370\" y=\"220\" text-anchor=\"middle\" class=\"dg-lbl\">trace back, size before launch</text>\n</svg>",
+  "refs": [],
   "questionIds": [
     "ccdv-057",
     "ccdv-058",

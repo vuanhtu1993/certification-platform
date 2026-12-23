@@ -1,7 +1,7 @@
 {
   "cert": "ccdv",
   "domain": 2,
-  "task": "2.3",
+  "task": "2.1",
   "status": "ready",
   "slug": "messages-api-tool-use",
   "domainLabel": {
@@ -9,83 +9,130 @@
     "vi": "Ứng dụng và tích hợp"
   },
   "objective": {
-    "en": "Claude API Mechanics",
-    "vi": "Cơ chế Claude API"
+    "en": "Messages API Mechanics",
+    "vi": "Cơ chế Messages API"
   },
-  "weight": "6.8%",
+  "weight": "20%",
   "title": {
-    "en": "Messages API & tool use",
-    "vi": "Messages API và tool use"
+    "en": "Messages API Mechanics",
+    "vi": "Cơ chế Messages API"
   },
   "lead": {
-    "en": "Every Claude application, no matter the framework on top, ultimately talks to one HTTP endpoint — understanding its request/response shape and the tool-use loop is the exam's single most tested mechanic.",
-    "vi": "Mọi ứng dụng Claude, dù dùng framework nào ở trên, cuối cùng đều nói chuyện với đúng một endpoint HTTP — hiểu hình dạng request/response và vòng lặp tool-use là cơ chế bị hỏi nhiều nhất trong đề."
+    "en": "Every Claude application ultimately talks to one stateless HTTP endpoint — POST /v1/messages. Mastering its message structure, tool-use loop, streaming, vision, thinking, stop reasons, and realtime vs batch choice is the core of Domain 2 (20%).",
+    "vi": "Mọi ứng dụng Claude cuối cùng đều gọi tới một endpoint HTTP không trạng thái — POST /v1/messages. Nắm vững cấu trúc message, vòng lặp tool-use, streaming, vision, thinking, stop reasons và lựa chọn realtime vs batch là trọng tâm của Domain 2 (20%)."
   },
-  "guideQuote": "Claude API behavior and mechanics, including messages, tools, streaming, vision, thinking, caching, invoking Claude through third-party vendors, Messages API data access patterns, batch API use, and tradeoffs between realtime and batch API selection.",
+  "guideQuote": "Applying Messages API mechanics in application code and API requests, including message structure, tool use, streaming, vision, thinking, prompt caching, structured output, and stop reasons, to produce the intended behavior, and choosing between realtime and batch processing.",
   "mechanism": {
     "en": [
       {
-        "h": "One request, three parts",
-        "p": "Every call to Claude goes through the Messages API: a POST to /v1/messages carrying a system field (your top-level instructions), a messages array (the conversation so far, each turn tagged role: user or role: assistant), and, when Claude may need to act, a tools array describing each available function by name, description, and input_schema. The API is stateless — it has no memory of earlier calls, so your application must resend the full messages array on every request."
+        "h": "One stateless request, typed content blocks",
+        "p": "Every call goes to POST /v1/messages with a top-level system prompt, a messages array (alternating role: user and role: assistant), and optional tools (name, description, input_schema). Because the API is stateless, you resend the full conversation history on every turn. Note that assistant prefill is supported only on Claude 4.5 and earlier models — newer models return a 400 error if a request ends with an assistant turn."
       },
       {
-        "h": "Reading what comes back",
-        "p": "The response carries a content array made of one or more content blocks — a text block for prose, or a tool_use block when Claude wants to call a function, each with its own id, name, and input. A stop_reason field explains why generation ended: end_turn means Claude is done, tool_use means it is waiting on you, and max_tokens means the output was cut off by your token limit."
+        "h": "Streaming, vision, and thinking mechanics",
+        "p": "Use streaming (server-sent events) for low-latency UX or long requests so the connection stays active across `message_start`, `content_block_start`, `content_block_delta`, `content_block_stop`, `message_delta`, and `message_stop`. For vision, supply `image` content blocks via base64, URL, or a reusable `file_id` from the Files API (up to 100 images per API request on 200k-context models, 600 on larger windows). For reasoning, Claude 5+ models run adaptive thinking by default, whereas Claude 4.6–4.8 turn it on with `thinking: {\"type\": \"adaptive\"}`; legacy `budget_tokens` is deprecated or rejected with a 400 error on newer models."
       },
       {
-        "h": "Running the tool and answering back",
-        "p": "When stop_reason is tool_use, your code — not Claude — executes the actual function (calling an API, querying a database, whatever the tool wraps) and packages the result as a tool_result content block. That block goes inside a new message with role: user, and its tool_use_id must match the id Claude generated, so Claude knows exactly which call the result answers."
+        "h": "Handling every stop_reason cleanly",
+        "p": "Always branch on `stop_reason`: `end_turn` means generation finished normally; `tool_use` means your code must execute the requested function and return a `tool_result` block with matching `tool_use_id` immediately in the next user message; `max_tokens` means output truncated; `pause_turn` means a server tool loop hit its iteration limit (default 10) and should be resumed by appending the assistant content unchanged with no extra user message; and `refusal` arrives as HTTP 200 with `stop_details` identifying the policy category."
       },
       {
-        "h": "The loop, and when it ends",
-        "p": "You send the updated messages array back to the API, and Claude reads the tool_result as if it were any other input. It may call another tool — repeating the same cycle — or produce its final text with stop_reason: end_turn. This request → tool_use → execute → tool_result → request cycle is the tool-use loop, and it is the mechanism every agent built on the Claude API is running underneath."
+        "h": "The tool-use loop, caching, and realtime vs batch",
+        "p": "In the tool-use loop, never place extra text before or after `tool_result` blocks when a tool call is waiting — doing so triggers a 400 `invalid_request_error`. For repeated long prefixes (system instructions, tool schemas, reference docs), mark cache breakpoints with prompt caching. When you need structured fields, enforce a schema with structured outputs rather than regex-parsing prose. Finally, pick realtime Messages API for interactive requests and Message Batches API for asynchronous high-volume jobs that tolerate up to a 24-hour window."
       }
     ],
     "vi": [
       {
-        "h": "Một request, ba phần",
-        "p": "Mọi lượt gọi Claude đều đi qua Messages API: một POST tới /v1/messages mang trường system (chỉ dẫn cấp cao của bạn), một mảng messages (toàn bộ hội thoại tính đến lúc đó, mỗi lượt gắn role: user hoặc role: assistant), và khi Claude có thể cần hành động, một mảng tools mô tả từng hàm khả dụng bằng name, description và input_schema. API không lưu trạng thái — nó không nhớ các lần gọi trước, nên ứng dụng của bạn phải gửi lại toàn bộ mảng messages ở mỗi request."
+        "h": "Một request không trạng thái, các khối nội dung có kiểu",
+        "p": "Mọi lượt gọi đều đi tới POST /v1/messages với trường `system` cấp cao, mảng `messages` (luân phiên `role: user` và `role: assistant`), cùng mảng `tools` tùy chọn (`name`, `description`, `input_schema`). Vì API không lưu trạng thái, bạn phải gửi lại toàn bộ lịch sử hội thoại ở mỗi lượt. Lưu ý rằng assistant prefill chỉ được hỗ trợ trên Claude 4.5 trở về trước — các model mới hơn trả lỗi 400 nếu request kết thúc bằng lượt assistant."
       },
       {
-        "h": "Đọc thứ trả về",
-        "p": "Response mang một mảng content gồm một hoặc nhiều khối nội dung — một khối text cho văn xuôi, hoặc một khối tool_use khi Claude muốn gọi một hàm, mỗi khối có id, name và input riêng. Trường stop_reason giải thích vì sao việc sinh nội dung dừng lại: end_turn nghĩa là Claude đã xong, tool_use nghĩa là nó đang chờ bạn, và max_tokens nghĩa là đầu ra bị cắt vì chạm giới hạn token."
+        "h": "Cơ chế streaming, vision và thinking",
+        "p": "Dùng streaming (server-sent events) cho trải nghiệm độ trễ thấp hoặc request dài để giữ kết nối xuyên suốt `message_start`, `content_block_start`, `content_block_delta`, `content_block_stop`, `message_delta` và `message_stop`. Với vision, gửi khối `image` qua base64, URL hoặc `file_id` tái sử dụng từ Files API (tối đa 100 ảnh/request trên model 200k context, 600 trên context lớn hơn). Với reasoning, model Claude 5+ bật adaptive thinking mặc định, còn Claude 4.6–4.8 bật bằng `thinking: {\"type\": \"adaptive\"}`; `budget_tokens` kiểu cũ đã deprecated hoặc trả lỗi 400 trên model mới hơn."
       },
       {
-        "h": "Chạy tool rồi trả lời lại",
-        "p": "Khi stop_reason là tool_use, code của bạn — không phải Claude — mới thực sự chạy hàm đó (gọi một API, truy vấn database, hay bất cứ gì tool bọc lại) rồi đóng gói kết quả thành một khối nội dung tool_result. Khối đó nằm trong một message mới có role: user, và tool_use_id của nó phải khớp với id mà Claude đã sinh ra, để Claude biết chính xác kết quả này trả lời cho lời gọi nào."
+        "h": "Xử lý chính xác từng giá trị stop_reason",
+        "p": "Luôn rẽ nhánh theo `stop_reason`: `end_turn` là kết thúc bình thường; `tool_use` nghĩa là code của bạn phải thực thi hàm và trả `tool_result` khớp `tool_use_id` ngay trong user message tiếp theo; `max_tokens` là bị cắt vì giới hạn token; `pause_turn` là vòng lặp server tool chạm ngưỡng (mặc định 10 lượt) và cần tiếp tục bằng cách giữ nguyên assistant content mà không thêm user message; còn `refusal` trả về HTTP 200 kèm `stop_details` nêu rõ nhóm chính sách."
       },
       {
-        "h": "Vòng lặp, và khi nào nó dừng",
-        "p": "Bạn gửi lại mảng messages đã cập nhật cho API, và Claude đọc tool_result như bất kỳ input nào khác. Nó có thể gọi thêm một tool nữa — lặp lại đúng chu trình — hoặc sinh văn bản cuối cùng với stop_reason: end_turn. Chu trình request → tool_use → thực thi → tool_result → request này chính là tool-use loop, và đó là cơ chế mà mọi agent xây trên Claude API đang chạy bên dưới."
+        "h": "Vòng lặp tool-use, caching và chọn realtime vs batch",
+        "p": "Trong vòng lặp tool-use, không chèn text trước hoặc sau các khối `tool_result` khi đang chờ kết quả tool — làm vậy sẽ gây lỗi 400 `invalid_request_error`. Với phần tiền tố dài lặp lại (system prompt, tool schema, tài liệu tham khảo), đánh dấu cache breakpoint bằng prompt caching. Khi cần dữ liệu có cấu trúc, cưỡng chế schema bằng structured outputs thay vì dùng regex parse văn xuôi. Cuối cùng, chọn Messages API realtime cho tác vụ tương tác và Message Batches API cho tác vụ khối lượng lớn không cần ngay (chấp nhận cửa sổ 24 giờ)."
       }
     ]
   },
   "demo": {
     "caption": {
-      "en": "The diagram traces one full cycle: your app sends a request, Claude's reply comes back holding a tool_use block, your code runs the real function, and the result loops back in as a fresh request — repeating until Claude's stop_reason finally reads end_turn.",
-      "vi": "Sơ đồ vẽ lại đúng một chu trình đầy đủ: ứng dụng gửi request, Claude trả lời kèm một khối tool_use, code của bạn chạy hàm thật, rồi kết quả lặp lại thành một request mới — lặp cho tới khi stop_reason của Claude cuối cùng là end_turn."
+      "en": "The diagram traces one full tool-use cycle: your app sends a request, Claude replies with a tool_use block, your code executes the real function, and the tool_result loops back as the next user message — repeating until stop_reason is end_turn.",
+      "vi": "Sơ đồ vẽ lại một chu trình tool-use đầy đủ: ứng dụng gửi request, Claude trả về khối tool_use, code của bạn thực thi hàm thật, rồi tool_result quay lại thành user message tiếp theo — lặp cho tới khi stop_reason là end_turn."
     },
     "examples": [
       {
         "kind": "end_turn",
-        "en": "Ask Claude to explain a concept it already knows. The response holds a single text block and stop_reason: end_turn — one request, one response, done.",
-        "vi": "Hỏi Claude giải thích một khái niệm nó đã biết sẵn. Response chỉ có một khối text và stop_reason: end_turn — một request, một response, xong."
+        "en": "Ask Claude to explain a concept it already knows. The response holds a text block and stop_reason: end_turn — one request, one response, done.",
+        "vi": "Hỏi Claude giải thích một khái niệm nó đã biết sẵn. Response chứa khối text và stop_reason: end_turn — một request, một response, xong."
       },
       {
         "kind": "tool_use",
-        "en": "Ask for today's exchange rate. Claude cannot know that, so the response holds a tool_use block naming a get_exchange_rate function — your code must run it and send a tool_result before Claude can actually answer.",
-        "vi": "Hỏi tỷ giá hối đoái hôm nay. Claude không thể tự biết điều đó, nên response chứa một khối tool_use gọi tên hàm get_exchange_rate — code của bạn phải chạy nó rồi gửi tool_result thì Claude mới thực sự trả lời được."
+        "en": "Ask for today's exchange rate. Claude returns a tool_use block for get_exchange_rate — your code executes it and sends only the matching tool_result block back in the next user message before Claude finishes.",
+        "vi": "Hỏi tỷ giá hối đoái hôm nay. Claude trả về khối tool_use gọi hàm get_exchange_rate — code của bạn thực thi rồi gửi duy nhất khối tool_result khớp id trong user message kế tiếp để Claude hoàn tất."
+      },
+      {
+        "kind": "pause_turn",
+        "en": "A web_search server tool hits its 10-iteration limit and returns stop_reason: pause_turn. Append response.content unchanged as an assistant message and resend with the same tools and no trailing user message to resume.",
+        "vi": "Một server tool như web_search chạm giới hạn 10 lượt và trả stop_reason: pause_turn. Nối nguyên vẹn response.content làm assistant message và gửi lại với cùng tools, không thêm user message phía sau để tiếp tục."
       }
     ],
     "prompt": {
       "title": {
-        "en": "The tool-use loop, in pseudocode",
-        "vi": "Vòng lặp tool-use, dạng mã giả"
+        "en": "Handling tool_use and pause_turn in the Messages API loop",
+        "vi": "Xử lý tool_use và pause_turn trong vòng lặp Messages API"
       },
-      "code": "response = client.messages.create(model=MODEL, system=SYSTEM, tools=TOOLS, messages=messages)\nwhile response.stop_reason == \"tool_use\":\n    call = next(b for b in response.content if b.type == \"tool_use\")\n    result = run_tool(call.name, call.input)          # your code, not Claude\n    messages.append({\"role\": \"assistant\", \"content\": response.content})\n    messages.append({\"role\": \"user\", \"content\": [\n        {\"type\": \"tool_result\", \"tool_use_id\": call.id, \"content\": result}]})\n    response = client.messages.create(model=MODEL, system=SYSTEM, tools=TOOLS, messages=messages)\nprint(response.content)   # stop_reason is now \"end_turn\""
+      "code": "response = client.messages.create(\n    model=MODEL, max_tokens=1024, system=SYSTEM, tools=TOOLS, messages=messages\n)\nwhile response.stop_reason in (\"tool_use\", \"pause_turn\"):\n    messages.append({\"role\": \"assistant\", \"content\": response.content})\n    if response.stop_reason == \"pause_turn\":\n        # Server tool paused: resend unchanged with no extra user message\n        pass\n    else:\n        results = [\n            {\"type\": \"tool_result\", \"tool_use_id\": b.id,\n             \"content\": run_tool(b.name, b.input)}\n            for b in response.content if b.type == \"tool_use\"\n        ]\n        messages.append({\"role\": \"user\", \"content\": results})\n    response = client.messages.create(\n        model=MODEL, max_tokens=1024, system=SYSTEM, tools=TOOLS, messages=messages\n    )\n# Check response.stop_reason: \"end_turn\", \"max_tokens\", or \"refusal\""
     }
   },
   "diagram": "<svg class=\"diagram\" viewBox=\"0 0 740 340\" role=\"img\" aria-label=\"Your app sends a request; if Claude's response contains a tool_use block, your code runs the tool and sends the result back as a new message, looping until Claude returns a final answer with stop_reason end_turn.\">\n<defs>\n<marker id=\"arw-mat\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n<marker id=\"arwA-mat\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" class=\"dg-hl-fill\"/></marker>\n</defs>\n<text x=\"370\" y=\"20\" text-anchor=\"middle\" class=\"dg-title\">THE TOOL-USE LOOP</text>\n\n<rect x=\"40\" y=\"46\" width=\"190\" height=\"46\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"135\" y=\"73\" text-anchor=\"middle\" class=\"dg-t\">Send request</text>\n\n<rect x=\"510\" y=\"46\" width=\"190\" height=\"46\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"605\" y=\"65\" text-anchor=\"middle\" class=\"dg-t\">Claude</text>\n<text x=\"605\" y=\"82\" text-anchor=\"middle\" class=\"dg-t\">returns tool_use</text>\n\n<rect x=\"510\" y=\"160\" width=\"190\" height=\"46\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"605\" y=\"187\" text-anchor=\"middle\" class=\"dg-t\">Run the tool</text>\n\n<rect x=\"40\" y=\"160\" width=\"190\" height=\"46\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"135\" y=\"187\" text-anchor=\"middle\" class=\"dg-t\">Send tool_result</text>\n\n<rect x=\"510\" y=\"266\" width=\"190\" height=\"46\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"605\" y=\"293\" text-anchor=\"middle\" class=\"dg-t\">Done: end_turn</text>\n\n<path class=\"dg-arw\" d=\"M230,69 L510,69\" marker-end=\"url(#arw-mat)\"/>\n<text x=\"370\" y=\"60\" text-anchor=\"middle\" class=\"dg-lbl\">messages + tools</text>\n\n<path class=\"dg-arw\" d=\"M605,92 L605,160\" marker-end=\"url(#arw-mat)\"/>\n<text x=\"620\" y=\"128\" class=\"dg-lbl\">stop_reason:</text>\n<text x=\"620\" y=\"141\" class=\"dg-lbl\">tool_use</text>\n\n<path class=\"dg-arw\" d=\"M510,183 L230,183\" marker-end=\"url(#arw-mat)\"/>\n<text x=\"370\" y=\"174\" text-anchor=\"middle\" class=\"dg-lbl\">tool_result block</text>\n\n<path class=\"dg-hl\" d=\"M135,160 L135,92\" marker-end=\"url(#arwA-mat)\"/>\n<text x=\"145\" y=\"128\" class=\"dg-lbl hl\">new request,</text>\n<text x=\"145\" y=\"141\" class=\"dg-lbl hl\">loop again</text>\n\n<path class=\"dg-arw\" d=\"M700,92 C734,150 734,230 700,266\" marker-end=\"url(#arw-mat)\"/>\n<text x=\"705\" y=\"225\" text-anchor=\"end\" class=\"dg-lbl\">stop_reason:</text>\n<text x=\"705\" y=\"238\" text-anchor=\"end\" class=\"dg-lbl\">end_turn</text>\n</svg>",
+  "refs": [
+    {
+      "t": {
+        "en": "Working with Messages API",
+        "vi": "Làm việc với Messages API"
+      },
+      "u": "https://platform.claude.com/docs/en/build-with-claude/working-with-messages",
+      "doc": "docs/platform.claude.com/docs/en/build-with-claude/working-with-messages.md#L18-L90"
+    },
+    {
+      "t": {
+        "en": "Streaming Messages (SDKs & SSE events)",
+        "vi": "Streaming Messages (SDK & sự kiện SSE)"
+      },
+      "u": "https://platform.claude.com/docs/en/build-with-claude/streaming",
+      "doc": "docs/platform.claude.com/docs/en/build-with-claude/streaming.md#L11-L75"
+    },
+    {
+      "t": {
+        "en": "Vision: image blocks and request limits",
+        "vi": "Vision: khối image và giới hạn request"
+      },
+      "u": "https://platform.claude.com/docs/en/build-with-claude/vision",
+      "doc": "docs/platform.claude.com/docs/en/build-with-claude/vision.md#L13-L111"
+    },
+    {
+      "t": {
+        "en": "Thinking configuration and model support",
+        "vi": "Cấu hình thinking và hỗ trợ theo model"
+      },
+      "u": "https://platform.claude.com/docs/en/build-with-claude/thinking",
+      "doc": "docs/platform.claude.com/docs/en/build-with-claude/thinking.md#L15-L140"
+    },
+    {
+      "t": {
+        "en": "Handling stop reasons",
+        "vi": "Xử lý các giá trị stop_reason"
+      },
+      "u": "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons",
+      "doc": "docs/platform.claude.com/docs/en/build-with-claude/handling-stop-reasons.md#L13-L130"
+    }
+  ],
   "questionIds": [
     "ccdv-047",
     "ccdv-048",

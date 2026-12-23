@@ -1,7 +1,7 @@
 {
   "cert": "ccdv",
   "domain": 2,
-  "task": "2.4",
+  "task": "2.7",
   "status": "ready",
   "slug": "software-engineering-foundations",
   "domainLabel": {
@@ -12,14 +12,14 @@
     "en": "Software Engineering Foundations",
     "vi": "Nền tảng kỹ thuật phần mềm"
   },
-  "weight": "7.4%",
+  "weight": "Supplementary (v1.0)",
   "title": {
     "en": "Software engineering foundations behind a Claude app",
     "vi": "Nền tảng kỹ thuật phần mềm đứng sau một ứng dụng Claude"
   },
   "lead": {
-    "en": "None of this is Claude-specific — it's the ordinary software engineering discipline every Claude integration sits on top of, and the exam checks that foundation directly, not just how you prompt the model.",
-    "vi": "Không có gì trong đây là đặc thù của Claude — đây là kỷ luật kỹ thuật phần mềm thông thường mà mọi tích hợp Claude đứng trên đó, và đề thi kiểm tra trực tiếp nền tảng này, không chỉ cách bạn prompt model."
+    "en": "Supplementary note: preserved from Exam Guide v1.0 (former 2.4 Software Engineering Foundations) for backward compatibility — foundational SWE knowledge, no external Anthropic doc refs. None of this is Claude-specific: it's the ordinary software engineering discipline every Claude integration sits on top of.",
+    "vi": "Ghi chú bổ trợ: bảo toàn từ Exam Guide v1.0 (bài 2.4 cũ Software Engineering Foundations) để tương thích ngược — kiến thức nền SWE, không gán nguồn ngoài Anthropic. Không có gì trong đây là đặc thù của Claude: đây là kỷ luật kỹ thuật phần mềm nền tảng mà mọi tích hợp Claude đứng trên đó."
   },
   "guideQuote": "Core software engineering principles and practices, including REST APIs, JSON, asynchronous programming, version control, SDLC integration, code review, and small- and large-scale refactoring.",
   "mechanism": {
@@ -86,6 +86,7 @@
     }
   },
   "diagram": "<svg class=\"diagram\" viewBox=\"0 0 800 220\" role=\"img\" aria-label=\"A request is validated against its JSON schema, then fans out into three concurrent read calls and one charge call carrying an idempotency key, before both converge into a single assembled response.\">\n<defs>\n<marker id=\"arw-software-engineering-foundations\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n</defs>\n<rect x=\"10\" y=\"90\" width=\"150\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"85\" y=\"111\" text-anchor=\"middle\" class=\"dg-t\">Request arrives</text>\n<text x=\"85\" y=\"127\" text-anchor=\"middle\" class=\"dg-lbl\">payload from client</text>\n<rect x=\"190\" y=\"90\" width=\"172\" height=\"50\" rx=\"9\" class=\"dg-em\"/>\n<text x=\"276\" y=\"111\" text-anchor=\"middle\" class=\"dg-t\">Validate JSON shape</text>\n<text x=\"276\" y=\"127\" text-anchor=\"middle\" class=\"dg-lbl\">reject/flag mismatch</text>\n<rect x=\"392\" y=\"30\" width=\"195\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"489\" y=\"51\" text-anchor=\"middle\" class=\"dg-t\">3 reads: concurrent</text>\n<text x=\"489\" y=\"67\" text-anchor=\"middle\" class=\"dg-lbl\">price + stock + shipping</text>\n<rect x=\"392\" y=\"140\" width=\"190\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"487\" y=\"161\" text-anchor=\"middle\" class=\"dg-t\">Charge: idempotency key</text>\n<text x=\"487\" y=\"177\" text-anchor=\"middle\" class=\"dg-lbl\">safe to retry</text>\n<rect x=\"617\" y=\"90\" width=\"170\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"702\" y=\"111\" text-anchor=\"middle\" class=\"dg-t\">Assemble &amp; respond</text>\n<text x=\"702\" y=\"127\" text-anchor=\"middle\" class=\"dg-lbl\">to the client</text>\n<path class=\"dg-arw\" d=\"M160,115 L190,115\" marker-end=\"url(#arw-software-engineering-foundations)\"/>\n<path class=\"dg-arw\" d=\"M362,105 L392,60\" marker-end=\"url(#arw-software-engineering-foundations)\"/>\n<text x=\"312\" y=\"72\" text-anchor=\"middle\" class=\"dg-lbl\">independent, async</text>\n<path class=\"dg-arw\" d=\"M362,125 L392,165\" marker-end=\"url(#arw-software-engineering-foundations)\"/>\n<text x=\"340\" y=\"152\" text-anchor=\"end\" class=\"dg-lbl\">side-effecting</text>\n<path class=\"dg-arw\" d=\"M587,60 L617,105\" marker-end=\"url(#arw-software-engineering-foundations)\"/>\n<path class=\"dg-arw\" d=\"M582,165 L617,125\" marker-end=\"url(#arw-software-engineering-foundations)\"/>\n</svg>",
+  "refs": [],
   "questionIds": [
     "ccdv-036",
     "ccdv-037",
