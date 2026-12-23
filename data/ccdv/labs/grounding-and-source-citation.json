@@ -1,0 +1,143 @@
+{
+  "cert": "ccdv",
+  "domain": 6,
+  "task": "6.4",
+  "status": "ready",
+  "slug": "grounding-and-source-citation",
+  "domainLabel": {
+    "en": "Prompt and Context Engineering",
+    "vi": "Prompt và context engineering"
+  },
+  "objective": {
+    "en": "Grounding and Source Citation",
+    "vi": "Neo nguồn và trích dẫn tài liệu"
+  },
+  "weight": "15%",
+  "title": {
+    "en": "Grounding and Source Citation",
+    "vi": "Neo nguồn và trích dẫn tài liệu"
+  },
+  "lead": {
+    "en": "This new v1.1 skill covers the complete grounding contract: keeping Claude strictly inside supplied documents, attaching verifiable source citations, returning `'not found'` when the documents do not contain the answer, and choosing between full-context vs retrieval based on corpus size, cost, and freshness.",
+    "vi": "Kỹ năng mới trong v1.1 này bao quát trọn vẹn hợp đồng neo nguồn: giữ Claude bám chặt tài liệu được cung cấp, gắn trích dẫn kiểm chứng được, trả về `'not found'` khi tài liệu không có đáp án, và chọn giữa full-context hay truy xuất (retrieval) dựa trên kích thước corpus, chi phí và độ tươi dữ liệu."
+  },
+  "guideQuote": "Constructing a request that grounds answers in the supplied documents, cites their source, and returns ‘not found’ when the documents do not contain the answer. This includes deciding, based on corpus size, cost, and freshness, whether to supply the full document set in context or retrieve only the relevant passages.",
+  "mechanism": {
+    "en": [
+      {
+        "h": "Ground answers inside explicitly bounded source documents",
+        "p": "To keep Claude from blending external knowledge with your internal facts, pass source material in structured `document` or `search_result` blocks (or clearly tagged XML `<document>` with `<source>` metadata) placed above your question. Instruct Claude to rely exclusively on those supplied passages and, for long documents, to quote the relevant lines first before synthesizing the answer."
+      },
+      {
+        "h": "Attach verifiable citations instead of free-text footnotes",
+        "p": "Asking in prose for footnotes risks plausible-looking references that don't actually match the source text. Enabling the Citations API (`citations: {\"enabled\": true}` on `document` or `search_result` content blocks) returns structured citation objects pointing directly to the source index, document title, and exact `cited_text` span — making it easy for both your UI and automated checks to verify that every claim traces back to real text."
+      },
+      {
+        "h": "Explicit `'not found'` handling prevents plausible hallucination",
+        "p": "Without explicit permission to abstain, a helpful model will try to bridge missing information using parametric memory. State clearly that if the supplied documents do not contain enough evidence to answer, Claude must respond `'not found'` (or abstain) rather than guess, speculate, or extrapolate beyond the text — and include unanswerable test cases in your eval suite to verify that contract."
+      },
+      {
+        "h": "Choose full-context vs retrieval by corpus size, cost, and freshness",
+        "p": "Supplying the full document set in context (paired with prompt caching) shines for small, relatively stable corpora that fit comfortably inside the context window and benefit from cross-document reasoning with zero retrieval misses. Switch to retrieval (RAG or `search_result` blocks) when the corpus exceeds context limits, when sending every document on every call would drive prohibitive token cost, or when source data updates frequently enough that stale cached prefixes or static bundles would serve outdated answers."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Neo câu trả lời bên trong các tài liệu nguồn được phân tách rõ",
+        "p": "Để ngăn Claude trộn kiến thức bên ngoài với dữ liệu nội bộ, hãy truyền nguồn qua các khối `document` hoặc `search_result` có cấu trúc (hoặc thẻ XML `<document>` kèm metadata `<source>`) đặt phía trên câu hỏi. Chỉ dẫn Claude chỉ dựa vào các đoạn được cung cấp và, với tài liệu dài, trích nguyên văn đoạn liên quan trước khi tổng hợp câu trả lời."
+      },
+      {
+        "h": "Gắn trích dẫn kiểm chứng được thay vì chú thích văn bản tự do",
+        "p": "Chỉ yêu cầu chú thích bằng văn xuôi dễ tạo ra trích dẫn trông có vẻ hợp lý nhưng không khớp nguyên văn nguồn. Bật Citations API (`citations: {\"enabled\": true}` trên khối `document` hoặc `search_result`) trả về đối tượng trích dẫn có cấu trúc trỏ thẳng tới chỉ mục nguồn, tiêu đề tài liệu và đúng đoạn `cited_text` — giúp cả giao diện lẫn kiểm tra tự động xác minh từng khẳng định đều bắt nguồn từ văn bản thật."
+      },
+      {
+        "h": "Xử lý `'not found'` tường minh để chặn bịa đặt nghe hợp lý",
+        "p": "Nếu không được cho phép rõ ràng rằng có thể từ chối trả lời, model luôn cố lấp khoảng trống bằng trí nhớ tham số (parametric memory). Hãy nêu rõ rằng nếu tài liệu cung cấp không chứa đủ bằng chứng, Claude phải trả về `'not found'` thay vì đoán, suy diễn hay mở rộng ngoài văn bản — đồng thời đưa các ca không có đáp án vào bộ eval để kiểm chứng hợp đồng này."
+      },
+      {
+        "h": "Chọn full-context hay retrieval theo kích thước corpus, chi phí và độ tươi",
+        "p": "Đưa toàn bộ tài liệu vào context (kết hợp prompt caching) phát huy tối đa với corpus nhỏ, ít thay đổi, nằm gọn trong context window và cần suy luận xuyên suốt nhiều mục mà không sợ truy xuất sót. Chuyển sang retrieval (RAG hoặc khối `search_result`) khi corpus vượt giới hạn context, khi gửi toàn bộ tài liệu mỗi lượt gây chi phí token quá lớn, hoặc khi dữ liệu cập nhật liên tục khiến bản cache hoặc gói tài liệu tĩnh nhanh lỗi thời."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "Every grounded QA request combines three controls: choosing full-context (cached) or retrieval (`search_result` passages) for the corpus, enabling structured `citations` on the supplied documents, and instructing Claude to return `'not found'` whenever the source lacks the answer.",
+      "vi": "Mỗi request hỏi đáp neo nguồn đều kết hợp ba lớp kiểm soát: chọn full-context (kèm cache) hoặc retrieval (các đoạn `search_result`) phù hợp với corpus, bật `citations` có cấu trúc trên tài liệu cung cấp, và chỉ dẫn Claude trả `'not found'` khi nguồn không có đáp án."
+    },
+    "examples": [
+      {
+        "kind": "full-context-vs-rag",
+        "en": "A 40-page HR policy handbook (~25k tokens) changes once a quarter and employees ask questions that cross-reference multiple chapters. Putting the full handbook in context with prompt caching avoids retrieval misses and keeps per-query cost low. By contrast, a 50,000-article support base updated every 5 minutes requires retrieval returning only the top relevant `search_result` passages.",
+        "vi": "Sổ tay nhân sự 40 trang (~25k token) chỉ đổi mỗi quý và câu hỏi thường cần đối chiếu nhiều chương. Đưa cả sổ tay vào context kèm prompt caching giúp tránh truy xuất sót và giữ chi phí mỗi lượt thấp. Ngược lại, kho 50.000 bài hỗ trợ cập nhật mỗi 5 phút bắt buộc dùng retrieval chỉ trả về các đoạn `search_result` liên quan nhất."
+      },
+      {
+        "kind": "citations-contract",
+        "en": "Pass each document or retrieved chunk with `citations: {\"enabled\": true}` so the API emits machine-readable `cited_text` spans tied to the exact document index and title — never rely on unverified prose citations alone.",
+        "vi": "Truyền mỗi tài liệu hoặc đoạn truy xuất kèm `citations: {\"enabled\": true}` để API xuất các đoạn `cited_text` đọc được bằng máy gắn với đúng chỉ mục và tiêu đề tài liệu — không bao giờ chỉ tin vào chú thích văn xuôi chưa kiểm chứng."
+      },
+      {
+        "kind": "not-found-guardrail",
+        "en": "When a user asks about a dental-coverage cap that is missing from the supplied benefit docs, Claude responds `'not found'` instead of inventing a plausible dollar figure from general training knowledge.",
+        "vi": "Khi người dùng hỏi mức trần bảo hiểm nha khoa nhưng tài liệu phúc lợi được cung cấp không đề cập, Claude trả về `'not found'` thay vì tự nghĩ ra một con số nghe hợp lý từ kiến thức huấn luyện chung."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Grounded Messages API request with citations and 'not found'",
+        "vi": "Request Messages API neo nguồn kèm citations và 'not found'"
+      },
+      "code": "resp = client.messages.create(\n    model=MODEL,\n    system=(\n        \"Answer strictly using the supplied documents. \"\n        \"If the answer is not explicitly present, respond exactly: not found.\"\n    ),\n    messages=[{\n        \"role\": \"user\",\n        \"content\": [\n            {\n                \"type\": \"search_result\",\n                \"source\": \"https://kb.internal/refund-policy-v4\",\n                \"title\": \"Refund Policy v4\",\n                \"content\": [{\"type\": \"text\", \"text\": retrieved_passage}],\n                \"citations\": {\"enabled\": True},\n            },\n            {\"type\": \"text\", \"text\": \"What is the refund window for annual plans?\"},\n        ],\n    }],\n)"
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 780 340\" role=\"img\" aria-label=\"A document corpus routes by size, cost, and freshness to either full-context with prompt caching or retrieval with search results; structured document blocks feed into Claude with citations enabled, outputting either a grounded answer with cited_text or not found when unsupported.\">\n<defs>\n<marker id=\"arw-grounding-and-source-citation\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n</defs>\n<text x=\"390\" y=\"20\" text-anchor=\"middle\" class=\"dg-title\">GROUNDING, CITATION &amp; CONTEXT STRATEGY</text>\n<rect x=\"270\" y=\"38\" width=\"240\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"390\" y=\"60\" text-anchor=\"middle\" class=\"dg-t\">Corpus Decision</text>\n<text x=\"390\" y=\"76\" text-anchor=\"middle\" class=\"dg-lbl\">size · cost · freshness</text>\n<rect x=\"60\" y=\"120\" width=\"270\" height=\"56\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"195\" y=\"143\" text-anchor=\"middle\" class=\"dg-t\">Full Context + Caching</text>\n<text x=\"195\" y=\"161\" text-anchor=\"middle\" class=\"dg-lbl\">small · stable · cross-doc</text>\n<rect x=\"450\" y=\"120\" width=\"270\" height=\"56\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"585\" y=\"143\" text-anchor=\"middle\" class=\"dg-t\">Retrieval (RAG)</text>\n<text x=\"585\" y=\"161\" text-anchor=\"middle\" class=\"dg-lbl\">large · dynamic · low token cost</text>\n<rect x=\"190\" y=\"206\" width=\"400\" height=\"50\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"390\" y=\"227\" text-anchor=\"middle\" class=\"dg-t\">Claude + citations enabled</text>\n<text x=\"390\" y=\"244\" text-anchor=\"middle\" class=\"dg-lbl\">answer ONLY from supplied blocks</text>\n<rect x=\"80\" y=\"284\" width=\"280\" height=\"44\" rx=\"9\" class=\"dg-em\"/>\n<text x=\"220\" y=\"311\" text-anchor=\"middle\" class=\"dg-t\">Grounded Answer + cited_text</text>\n<rect x=\"420\" y=\"284\" width=\"280\" height=\"44\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"560\" y=\"311\" text-anchor=\"middle\" class=\"dg-t\">Return 'not found' if missing</text>\n<path class=\"dg-arw\" d=\"M330,88 L215,120\" marker-end=\"url(#arw-grounding-and-source-citation)\"/>\n<path class=\"dg-arw\" d=\"M450,88 L565,120\" marker-end=\"url(#arw-grounding-and-source-citation)\"/>\n<path class=\"dg-arw\" d=\"M195,176 L310,206\" marker-end=\"url(#arw-grounding-and-source-citation)\"/>\n<path class=\"dg-arw\" d=\"M585,176 L470,206\" marker-end=\"url(#arw-grounding-and-source-citation)\"/>\n<path class=\"dg-arw\" d=\"M310,256 L220,284\" marker-end=\"url(#arw-grounding-and-source-citation)\"/>\n<path class=\"dg-arw\" d=\"M470,256 L560,284\" marker-end=\"url(#arw-grounding-and-source-citation)\"/>\n</svg>",
+  "refs": [
+    {
+      "t": {
+        "en": "Citations API (document & text citations)",
+        "vi": "Citations API (trích dẫn tài liệu và văn bản)"
+      },
+      "u": "https://platform.claude.com/docs/en/build-with-claude/citations",
+      "doc": "docs/platform.claude.com/docs/en/build-with-claude/citations.md#L17-L130"
+    },
+    {
+      "t": {
+        "en": "Search results content blocks for RAG",
+        "vi": "Khối nội dung search_result cho RAG"
+      },
+      "u": "https://platform.claude.com/docs/en/build-with-claude/search-results",
+      "doc": "docs/platform.claude.com/docs/en/build-with-claude/search-results.md#L11-L91"
+    },
+    {
+      "t": {
+        "en": "Reduce hallucinations (grounding & admitting uncertainty)",
+        "vi": "Giảm ảo giác (neo nguồn và thừa nhận khi thiếu thông tin)"
+      },
+      "u": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations",
+      "doc": "docs/platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations.md#L1-L29"
+    }
+  ],
+  "questionIds": [
+    "ccdv-166",
+    "ccdv-167",
+    "ccdv-168",
+    "ccdv-169",
+    "ccdv-170"
+  ],
+  "dgvi": {
+    "aria": "Kho tài liệu được phân luồng theo kích thước, chi phí và độ tươi sang full-context kèm prompt caching hoặc retrieval với search results; các khối tài liệu có cấu trúc đi vào Claude khi đã bật citations, trả về câu trả lời neo nguồn kèm cited_text hoặc 'not found' khi thiếu thông tin.",
+    "t": [
+      "NEO NGUỒN, TRÍCH DẪN & CHIẾN LƯỢC CONTEXT",
+      "Quyết định Corpus",
+      "kích thước · chi phí · độ tươi",
+      "Full Context + Caching",
+      "nhỏ · ổn định · xuyên tài liệu",
+      "Retrieval (RAG)",
+      "lớn · động · chi phí token thấp",
+      "Claude + bật citations",
+      "CHỈ trả lời từ khối được cung cấp",
+      "Câu trả lời neo nguồn + cited_text",
+      "Trả 'not found' nếu thiếu"
+    ]
+  }
+}

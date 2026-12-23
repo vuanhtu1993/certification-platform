@@ -9,83 +9,101 @@
     "vi": "Prompt và context engineering"
   },
   "objective": {
-    "en": "Output Handling",
-    "vi": "Xử lý output"
+    "en": "Structured Output and Defensive Parsing",
+    "vi": "Structured output và parse phòng thủ"
   },
-  "weight": "2.6%",
+  "weight": "15%",
   "title": {
     "en": "Producing output your code can trust",
     "vi": "Tạo output mà code bạn có thể tin"
   },
   "lead": {
-    "en": "The moment Claude's answer leaves the model and enters your application, three separate questions matter: is it shaped the way your code expects, is it actually correct, and does your code survive the rare case where it's neither — this task is about answering all three deliberately instead of hoping for the best.",
-    "vi": "Ngay khi câu trả lời của Claude rời khỏi model và bước vào ứng dụng của bạn, ba câu hỏi riêng biệt trở nên quan trọng: nó có đúng hình dạng code bạn mong đợi không, nó có thực sự đúng không, và code của bạn có sống sót qua trường hợp hiếm nó không đúng cả hai điều đó — task này là về việc trả lời chủ động cả ba câu hỏi thay vì trông chờ vào may mắn."
+    "en": "The moment Claude's answer leaves the model and enters your application, three separate questions matter: does strict schema enforcement shape it correctly, do its values pass domain validation, and does defensive parsing protect downstream code when a free-text fallback or unexpected output appears?",
+    "vi": "Ngay khi câu trả lời của Claude rời model và bước vào ứng dụng, ba câu hỏi riêng biệt trở nên quyết định: ép schema nghiêm ngặt có định hình đúng không, giá trị có vượt qua kiểm tra nghiệp vụ không, và parse phòng thủ có bảo vệ code hạ lưu khi xuất hiện fallback văn bản tự do hay output bất ngờ không?"
   },
-  "guideQuote": "Established patterns and techniques for producing, validating, and consuming Claude output, including structured output patterns, response validation, defensive parsing, and skepticism toward confident output.",
+  "guideQuote": "Applying structured outputs with strict schema validation, response validation, and defensive parsing of free-text fallbacks to protect downstream code from malformed or unexpected model output.",
   "mechanism": {
     "en": [
       {
-        "h": "A tool schema gets structure, not a request for it",
-        "p": "Asking in prose for \"a JSON object with these fields\" and then regexing the reply is fragile — Claude can add explanatory text around the object or shift field order. Defining a tool with an input schema for those exact fields, and having Claude return the result by calling that tool, produces a schema-conformant object directly instead of free text to be pattern-matched."
+        "h": "Structured outputs and strict tool schemas enforce shape at generation time",
+        "p": "Asking in prose for \"a JSON object with these fields\" and then regexing the reply is fragile — Claude can add preamble text or drop required keys. Prefer Structured Outputs (`output_config.format` with a JSON schema) or strict tool use (`strict: true` on a tool's `input_schema`) so constrained decoding guarantees valid JSON matching your exact required fields, types, and enums rather than leaving formatting to chance."
       },
       {
-        "h": "Validation checks the value, not just the shape",
-        "p": "A response can be syntactically well-formed JSON and still be wrong in a way that matters — a negative price, for instance. A validation step that checks the returned value against domain constraints, like being a positive number in a plausible range, and rejects or escalates values that fail, catches errors a schema alone cannot."
+        "h": "Validation checks the semantic value, not just the shape",
+        "p": "A response can satisfy strict JSON schema validation and still be dangerously wrong — a negative price, an impossible date, or an inconsistent subtotal. A deterministic validation layer checks returned values against domain constraints and cross-field invariants, rejecting or escalating values that fail before they touch your database or trigger side effects."
       },
       {
-        "h": "Defensive parsing assumes the rare malformed response will happen",
-        "p": "Even a well-specified request occasionally comes back with a trailing sentence or a missing comma that breaks JSON.parse. Wrapping the parse in error handling that extracts and validates the JSON portion, falling back to a safe default or a retry on failure, keeps one malformed response from crashing the whole service."
+        "h": "Defensive parsing protects downstream code from free-text fallbacks",
+        "p": "Even with structured outputs, edge cases happen: a truncated response (`stop_reason == \"max_tokens\"`), a refusal, or a legacy free-text fallback that includes trailing prose or malformed JSON. Check `stop_reason` first, wrap parsing in error handling that validates types/keys, and fall back to a safe default, bounded retry, or escalation path so one unexpected response never crashes the service."
       },
       {
         "h": "Fluent and confident is not the same as correct",
-        "p": "A confident, well-written answer carries no more guarantee of accuracy than a hesitant one — tone is not a signal of correctness. For claims where being wrong has real consequences, an independent check, such as cross-referencing an authoritative source or requiring a cited passage, is what actually verifies the answer, not how sure it sounds."
+        "p": "A confident, well-written answer carries no more guarantee of accuracy than a hesitant one — tone is not a signal of correctness. For claims where errors carry real cost, pair structural validation with an independent check, such as cross-referencing an authoritative source or requiring verifiable citations, instead of trusting how certain the phrasing sounds."
       }
     ],
     "vi": [
       {
-        "h": "Một tool schema tạo ra cấu trúc, không phải yêu cầu suông về cấu trúc",
-        "p": "Yêu cầu bằng văn xuôi \"trả lời bằng một JSON object với các trường này\" rồi dùng regex để dò trong câu trả lời rất mong manh — Claude có thể thêm văn bản giải thích quanh object hoặc đổi thứ tự trường. Định nghĩa một tool với input schema cho đúng các trường đó, và để Claude trả kết quả bằng cách gọi tool đó, tạo ra trực tiếp một object đúng schema thay vì văn bản tự do cần dò tìm."
+        "h": "Structured outputs và strict tool schema ép hình dạng ngay lúc sinh token",
+        "p": "Yêu cầu bằng văn xuôi \"trả về một JSON object có các trường này\" rồi dùng regex để bóc tách rất mong manh — Claude có thể thêm lời mở đầu hoặc bỏ sót trường bắt buộc. Hãy ưu tiên Structured Outputs (`output_config.format` kèm JSON schema) hoặc strict tool use (`strict: true` trên `input_schema` của tool) để constrained decoding đảm bảo JSON hợp lệ đúng các trường, kiểu dữ liệu và enum bắt buộc."
       },
       {
-        "h": "Validation kiểm tra giá trị, không chỉ hình dạng",
-        "p": "Một response có thể là JSON đúng cú pháp mà vẫn sai theo cách gây hậu quả — ví dụ một giá âm. Một bước validation kiểm tra giá trị trả về theo các ràng buộc nghiệp vụ, như phải là số dương trong khoảng hợp lý, rồi từ chối hoặc leo thang các giá trị không đạt, bắt được những lỗi mà chỉ riêng schema không bắt được."
+        "h": "Validation kiểm tra giá trị ngữ nghĩa, không chỉ hình dạng",
+        "p": "Một response có thể vượt qua kiểm tra JSON schema nghiêm ngặt mà vẫn sai nghiêm trọng — như giá âm, ngày không hợp lệ, hoặc tổng phụ lệch nhau. Một lớp validation tất định kiểm tra giá trị trả về theo ràng buộc nghiệp vụ và bất biến liên trường, từ chối hoặc escalate mọi giá trị sai trước khi ghi vào database hay kích hoạt tác dụng phụ."
       },
       {
-        "h": "Defensive parsing giả định response sai định dạng hiếm gặp sẽ xảy ra",
-        "p": "Ngay cả một yêu cầu được đặc tả tốt thỉnh thoảng vẫn trả về một câu thừa ở cuối hoặc thiếu một dấu phẩy khiến JSON.parse hỏng. Bọc việc parse trong xử lý lỗi để trích và validate đúng phần JSON, rơi về một giá trị mặc định an toàn hoặc thử lại khi thất bại, giữ cho một response sai định dạng không làm sập cả service."
+        "h": "Defensive parsing bảo vệ code hạ lưu khỏi fallback văn bản tự do",
+        "p": "Ngay cả khi dùng structured outputs vẫn có trường hợp biên: response bị cắt ngang (`stop_reason == \"max_tokens\"`), refusal, hoặc fallback văn bản tự do cũ kèm câu thừa hay JSON lỗi cú pháp. Hãy kiểm tra `stop_reason` trước, bọc việc parse trong xử lý lỗi có kiểm tra kiểu/key, và rơi về giá trị mặc định an toàn, retry có giới hạn, hoặc escalate để một response bất ngờ không bao giờ làm sập service."
       },
       {
         "h": "Trôi chảy và tự tin không đồng nghĩa với đúng",
-        "p": "Một câu trả lời tự tin, viết tốt không mang đảm bảo về độ chính xác nào hơn một câu trả lời rụt rè — giọng điệu không phải tín hiệu cho tính đúng đắn. Với những khẳng định mà sai sẽ có hậu quả thật, một bước kiểm tra độc lập, như đối chiếu một nguồn có thẩm quyền hoặc yêu cầu trích dẫn đoạn văn bản nguồn, mới thực sự xác minh câu trả lời, không phải việc nó nghe chắc chắn tới đâu."
+        "p": "Một câu trả lời tự tin, viết hay không đảm bảo độ chính xác cao hơn một câu trả lời rụt rè — giọng điệu không phải tín hiệu của tính đúng đắn. Với các khẳng định có hậu quả lớn khi sai, hãy kết hợp kiểm tra cấu trúc với bước xác minh độc lập như đối chiếu nguồn có thẩm quyền hoặc yêu cầu trích dẫn kiểm chứng được."
       }
     ]
   },
   "demo": {
     "caption": {
-      "en": "The same order-confirmation value passes through three checkpoints before your code trusts it: a tool schema shapes it, a validation step checks it against domain constraints, and defensive parsing catches the rare response neither of those expected.",
-      "vi": "Cùng một giá trị xác nhận đơn hàng đi qua ba trạm kiểm tra trước khi code của bạn tin nó: một tool schema định hình nó, một bước validation kiểm tra nó theo ràng buộc nghiệp vụ, và defensive parsing bắt lấy response hiếm mà cả hai bước trên không lường trước."
+      "en": "The same order-confirmation value passes through three checkpoints before your code trusts it: strict schema enforcement shapes it, defensive parsing handles `stop_reason` and malformed fallbacks, and domain validation checks business constraints.",
+      "vi": "Cùng một giá trị xác nhận đơn hàng đi qua ba trạm kiểm tra trước khi code tin nó: ép schema nghiêm ngặt định hình nó, parse phòng thủ xử lý `stop_reason` và fallback sai định dạng, còn validation nghiệp vụ kiểm tra các ràng buộc miền."
     },
     "examples": [
       {
         "kind": "unvalidated",
-        "en": "A pricing agent writes Claude's returned number straight to the database. After a prompt edit introduces an ambiguous discount rule, Claude returns a negative price once, it gets stored as-is, and a customer is charged incorrectly.",
-        "vi": "Một agent định giá ghi thẳng con số Claude trả về vào database. Sau một chỉnh sửa prompt vô tình tạo ra một luật giảm giá mơ hồ, Claude trả về một giá âm một lần, giá đó được lưu nguyên trạng, và một khách hàng bị tính tiền sai."
+        "en": "A pricing agent writes Claude's returned number straight to the database. After a prompt edit introduces an ambiguous discount rule, Claude returns a negative price once, it passes JSON type validation as a number, gets stored as-is, and a customer is charged incorrectly.",
+        "vi": "Một agent định giá ghi thẳng con số Claude trả về vào database. Sau một chỉnh sửa prompt vô tình tạo ra luật giảm giá mơ hồ, Claude trả về một giá âm một lần, vượt qua kiểm tra kiểu JSON vì vẫn là số, bị lưu nguyên trạng, và khách hàng bị tính tiền sai."
       },
       {
         "kind": "validated",
-        "en": "Adding a check that the returned price must be positive and within a plausible range for the item, rejecting or escalating anything outside that before it touches the database, catches the same bad value regardless of which prompt edit caused it.",
-        "vi": "Thêm một kiểm tra rằng giá trả về phải dương và nằm trong khoảng hợp lý cho mặt hàng đó, từ chối hoặc leo thang bất cứ gì ngoài khoảng đó trước khi nó chạm tới database, bắt được đúng giá trị sai đó bất kể chỉnh sửa prompt nào gây ra nó."
+        "en": "Adding a check that `stop_reason` is complete and that the returned price is positive and within a plausible range for the item — rejecting or escalating anything outside before touching the database — catches the bad value regardless of which prompt edit caused it.",
+        "vi": "Thêm kiểm tra `stop_reason` hoàn tất và giá trả về dương, nằm trong khoảng hợp lý cho mặt hàng — từ chối hoặc escalate nếu vượt ngưỡng trước khi chạm database — bắt được đúng giá trị sai bất kể chỉnh sửa prompt nào gây ra."
       }
     ],
     "prompt": {
       "title": {
-        "en": "Schema, validation, and a safe fallback",
-        "vi": "Schema, validation, và một lối thoát an toàn"
+        "en": "Strict schema, stop_reason check, validation, and safe fallback",
+        "vi": "Strict schema, kiểm tra stop_reason, validation và fallback an toàn"
       },
-      "code": "result = client.messages.create(model=MODEL, tools=[order_confirm_tool],\n                                 messages=messages)\ndata = extract_tool_call(result)   # structured, not regexed from text\n\nif not (0 < data[\"total\"] < ITEM_MAX_PRICE):\n    escalate(\"price out of range\", data)   # validate the value\nelse:\n    try:\n        save_to_db(data)\n    except (KeyError, TypeError):\n        save_to_db(SAFE_DEFAULT)   # defensive fallback, never crash"
+      "code": "result = client.messages.create(\n    model=MODEL,\n    tools=[{**order_confirm_tool, \"strict\": True}],\n    messages=messages,\n)\nif result.stop_reason in (\"max_tokens\", \"refusal\"):\n    return escalate(\"incomplete_or_refused\", result.stop_reason)\n\ntry:\n    data = extract_tool_call(result)   # schema-enforced, not regexed\n    total = data[\"total\"]\nexcept (KeyError, TypeError, ValueError):\n    return SAFE_DEFAULT                # defensive fallback, never crash\n\nif not (0 < total < ITEM_MAX_PRICE):\n    return escalate(\"price out of range\", data)  # validate domain value\nsave_to_db(data)"
     }
   },
   "diagram": "<svg class=\"diagram\" viewBox=\"0 0 780 260\" role=\"img\" aria-label=\"Claude's tool-call output is shaped by a schema, wrapped in a defensive try/catch parse, then validated against domain constraints; a valid value is used by the code, an invalid one is rejected or escalated.\">\n<defs>\n<marker id=\"arw-structured-output-and-validation\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n</defs>\n<rect x=\"20\" y=\"30\" width=\"180\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"110\" y=\"51\" text-anchor=\"middle\" class=\"dg-t\">Claude output</text>\n<text x=\"110\" y=\"67\" text-anchor=\"middle\" class=\"dg-lbl\">tool call</text>\n<rect x=\"240\" y=\"30\" width=\"200\" height=\"50\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"340\" y=\"51\" text-anchor=\"middle\" class=\"dg-t\">Tool schema:</text>\n<text x=\"340\" y=\"67\" text-anchor=\"middle\" class=\"dg-t\">shaped object</text>\n<rect x=\"480\" y=\"30\" width=\"220\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"590\" y=\"51\" text-anchor=\"middle\" class=\"dg-t\">Defensive parse:</text>\n<text x=\"590\" y=\"67\" text-anchor=\"middle\" class=\"dg-t\">try/catch + fallback</text>\n<rect x=\"20\" y=\"160\" width=\"180\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"110\" y=\"181\" text-anchor=\"middle\" class=\"dg-t\">Used by</text>\n<text x=\"110\" y=\"197\" text-anchor=\"middle\" class=\"dg-t\">your code</text>\n<rect x=\"240\" y=\"160\" width=\"220\" height=\"50\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"350\" y=\"181\" text-anchor=\"middle\" class=\"dg-t\">Validate: domain</text>\n<text x=\"350\" y=\"197\" text-anchor=\"middle\" class=\"dg-t\">constraints</text>\n<rect x=\"500\" y=\"160\" width=\"200\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"600\" y=\"181\" text-anchor=\"middle\" class=\"dg-t\">Reject /</text>\n<text x=\"600\" y=\"197\" text-anchor=\"middle\" class=\"dg-t\">escalate</text>\n<path class=\"dg-arw\" d=\"M200,55 L240,55\" marker-end=\"url(#arw-structured-output-and-validation)\"/>\n<path class=\"dg-arw\" d=\"M440,55 L480,55\" marker-end=\"url(#arw-structured-output-and-validation)\"/>\n<path class=\"dg-arw\" d=\"M590,80 C 560,120 420,160 350,160\" marker-end=\"url(#arw-structured-output-and-validation)\"/>\n<path class=\"dg-arw\" d=\"M240,185 L200,185\" marker-end=\"url(#arw-structured-output-and-validation)\"/>\n<text x=\"220\" y=\"228\" text-anchor=\"middle\" class=\"dg-lbl\">valid</text>\n<path class=\"dg-arw\" d=\"M460,185 L500,185\" marker-end=\"url(#arw-structured-output-and-validation)\"/>\n<text x=\"480\" y=\"228\" text-anchor=\"middle\" class=\"dg-lbl\">invalid</text>\n</svg>",
+  "refs": [
+    {
+      "t": {
+        "en": "Structured outputs (JSON schema enforcement)",
+        "vi": "Structured outputs (ép JSON schema)"
+      },
+      "u": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs",
+      "doc": "docs/platform.claude.com/docs/en/build-with-claude/structured-outputs.md#L16-L150"
+    },
+    {
+      "t": {
+        "en": "Strict tool use (guaranteed input_schema)",
+        "vi": "Strict tool use (đảm bảo input_schema)"
+      },
+      "u": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use",
+      "doc": "docs/platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use.md#L18-L63"
+    }
+  ],
   "questionIds": [
     "ccdv-119",
     "ccdv-120",

@@ -9,72 +9,72 @@
     "vi": "Prompt và context engineering"
   },
   "objective": {
-    "en": "Context Engineering",
-    "vi": "Context engineering"
+    "en": "Context Management for Long-Running Sessions",
+    "vi": "Quản lý context cho phiên chạy dài"
   },
-  "weight": "3.8%",
+  "weight": "15%",
   "title": {
     "en": "Context window management",
     "vi": "Quản lý context window"
   },
   "lead": {
-    "en": "A long-running agent's context window fills with exactly the same three culprits every time — full tool output, stale history, and unrelated side-work — and the exam tests whether you reach for compaction, pruning, or subagent isolation depending on which one is actually happening.",
-    "vi": "Context window của một agent chạy dài luôn bị lấp đầy bởi đúng ba thủ phạm quen thuộc — tool output đầy đủ, lịch sử đã cũ, và việc phụ không liên quan — và đề thi kiểm tra xem bạn có chọn đúng compaction, pruning, hay cô lập bằng subagent tuỳ theo đúng thủ phạm nào đang xảy ra."
+    "en": "A long-running agent's context window degrades from predictable causes — full tool outputs, stale history, unrelated side-work, and drifting instructions — and the exam tests whether you pick compaction, tool-output pruning, subagent isolation, or a fresh session based on which symptom is actually happening.",
+    "vi": "Context window của một agent chạy dài suy giảm vì những nguyên nhân rất quen thuộc — tool output đầy đủ, lịch sử đã cũ, việc phụ không liên quan, và chỉ dẫn trôi dần — và đề thi kiểm tra xem bạn có chọn đúng compaction, tool-output pruning, cô lập bằng subagent, hay bắt đầu một phiên mới tuỳ theo đúng triệu chứng đang xảy ra."
   },
-  "guideQuote": "Context and memory management techniques for Claude applications, including context window management, prevention of context drift and bloat (tool output pruning, compaction), and context isolation through subagents or multi-step agentic workflows.",
+  "guideQuote": "Analyzing context bloat or drift in a long-running session or agent and selecting the management technique that restores intended behavior, such as compaction, tool-output pruning, subagent isolation, or criteria for starting a fresh session.",
   "mechanism": {
     "en": [
       {
         "h": "Compaction replaces old turns with a summary, not a wipe",
-        "p": "When a long conversation nears its context limit but the task isn't finished, compaction replaces older turns with a concise summary that names the decisions already made and the work remaining, while keeping recent turns in full — so the agent keeps working without re-discovering everything from scratch."
+        "p": "When a long conversation nears its context limit (or grows noisy) while the task isn't finished, compaction replaces older turns with a concise summary that preserves decisions made and work remaining, while keeping recent turns intact. Server-side compaction supports both on-demand compaction (`compact-2026-09-04`, preferred when your app needs control over timing or must run in the background) and threshold compaction (automatic when input tokens cross a trigger). For thinking-enabled models, server-side compaction keeps thinking prefix checks valid, whereas ad-hoc client-side edits to earlier turns can invalidate later thinking blocks."
       },
       {
-        "h": "Pruning removes what a tool output already gave you, once you've used it",
-        "p": "A tool like read_file returns full raw content, but once the relevant snippet has been extracted, the rest of that raw text no longer earns its place in context. Pruning drops it after use, instead of letting a dozen full files pile up and push the original task instructions far back."
+        "h": "Pruning clears old tool results and thinking blocks by rule",
+        "p": "A tool like `read_file` returns full raw content, but once the relevant snippet has been extracted, the rest no longer earns its place in context. Server-side context editing offers tool result clearing (`clear_tool_uses_20250919`, replacing the oldest tool results with placeholders and optionally clearing inputs) and thinking block clearing (`clear_thinking_20251015`, controlling how many recent turns keep thinking). Because clearing invalidates the cached prefix at the edit point, set `clear_at_least` so each clearing pass reclaims enough tokens to justify the cache write cost."
       },
       {
         "h": "Isolation keeps an unrelated side-task from touching the main context",
         "p": "When a side-task needs a large amount of content the main conversation doesn't — a 200-page document that only affects one appendix — delegating it to a subagent with its own isolated context window, and returning only the condensed finding, keeps the main context from doubling in size for no benefit to the rest of the work."
       },
       {
-        "h": "Drift is a repetition problem, not a one-time instruction problem",
-        "p": "Instructions and constraints set once at the very start of a long conversation lose salience as the conversation grows, even though they were never removed. Periodically restating core constraints, alongside compacting the growing history, keeps them close enough to still be followed many turns later."
+        "h": "Drift and fresh-session criteria",
+        "p": "Instructions and constraints set once at the start of a long session lose salience as turns accumulate, even though they were never removed — periodically restating core constraints alongside compaction counters drift. Know when to start a fresh session instead of rescuing a polluted one: start fresh when switching to an unrelated task, after repeated failed debugging loops that fill history with dead ends, or when context drift persists despite compaction (carry over only a short handoff summary or updated `CLAUDE.md` rules)."
       }
     ],
     "vi": [
       {
         "h": "Compaction thay các lượt cũ bằng một bản tóm tắt, không phải xoá trắng",
-        "p": "Khi một hội thoại dài gần chạm giới hạn context nhưng nhiệm vụ chưa xong, compaction thay các lượt cũ bằng một bản tóm tắt ngắn gọn nêu rõ các quyết định đã chốt và phần việc còn lại, đồng thời giữ nguyên văn các lượt gần nhất — để agent tiếp tục làm việc mà không phải khám phá lại mọi thứ từ đầu."
+        "p": "Khi một hội thoại dài gần chạm giới hạn context (hoặc trở nên nhiễu) trong khi nhiệm vụ chưa xong, compaction thay các lượt cũ bằng một bản tóm tắt ngắn gọn giữ lại các quyết định đã chốt và phần việc còn lại, đồng thời giữ nguyên văn các lượt gần nhất. Server-side compaction hỗ trợ cả on-demand compaction (`compact-2026-09-04`, ưu tiên khi ứng dụng cần chủ động thời điểm hoặc chạy nền) lẫn threshold compaction (tự chạy khi input token vượt ngưỡng). Trên các model hỗ trợ preserved thinking, server-side compaction giữ hợp lệ kiểm tra prefix của thinking block, còn sửa lịch sử ad-hoc ở phía client có thể làm mất hiệu lực các thinking block sau đó."
       },
       {
-        "h": "Pruning bỏ đi thứ một tool output đã cho bạn, sau khi đã dùng xong",
-        "p": "Một tool như read_file trả về nguyên văn nội dung đầy đủ, nhưng một khi đoạn liên quan đã được rút ra, phần còn lại của văn bản thô đó không còn xứng đáng chiếm chỗ trong context nữa. Pruning bỏ nó đi sau khi dùng, thay vì để cả chục file đầy đủ chồng chất và đẩy chỉ dẫn nhiệm vụ ban đầu lùi rất xa."
+        "h": "Pruning xoá tool result và thinking block cũ theo quy tắc",
+        "p": "Một tool như `read_file` trả về nguyên văn nội dung đầy đủ, nhưng khi đoạn liên quan đã được rút ra, phần còn lại không còn xứng đáng chiếm chỗ trong context. Server-side context editing cung cấp tool result clearing (`clear_tool_uses_20250919`, thay các tool result cũ nhất bằng placeholder và tuỳ chọn xoá cả input) và thinking block clearing (`clear_thinking_20251015`, kiểm soát số lượt gần nhất giữ lại thinking). Vì thao tác xoá làm vô hiệu cache prefix tại điểm chỉnh sửa, hãy đặt `clear_at_least` để mỗi lần dọn giải phóng đủ token bù lại chi phí cache write."
       },
       {
         "h": "Isolation giữ một việc phụ không liên quan không chạm vào context chính",
-        "p": "Khi một việc phụ cần một lượng nội dung lớn mà hội thoại chính không cần — một tài liệu 200 trang chỉ ảnh hưởng tới một phụ lục — giao nó cho một subagent có context window riêng, và chỉ nhận lại phát hiện đã cô đọng, giữ cho context chính không bị nhân đôi kích thước mà chẳng ích gì cho phần việc còn lại."
+        "p": "Khi một việc phụ cần lượng nội dung lớn mà hội thoại chính không cần — một tài liệu 200 trang chỉ ảnh hưởng tới một phụ lục — giao nó cho một subagent có context window riêng, và chỉ nhận lại phát hiện đã cô đọng, giúp context chính không bị nhân đôi kích thước vô ích."
       },
       {
-        "h": "Drift là vấn đề lặp lại, không phải vấn đề chỉ dẫn một lần",
-        "p": "Chỉ dẫn và ràng buộc đặt ra đúng một lần ở đầu một hội thoại dài mất dần độ nổi bật khi hội thoại lớn lên, dù chúng chưa từng bị xoá. Thỉnh thoảng nhắc lại các ràng buộc cốt lõi, cùng với việc compact phần lịch sử đang lớn dần, giữ chúng đủ gần để vẫn được tuân theo sau rất nhiều lượt."
+        "h": "Drift và tiêu chí bắt đầu phiên mới",
+        "p": "Chỉ dẫn và ràng buộc đặt một lần ở đầu phiên dài mất dần độ nổi bật khi số lượt tăng lên, dù chúng chưa từng bị xoá — thỉnh thoảng nhắc lại ràng buộc cốt lõi kèm compaction sẽ chống drift. Hãy biết khi nào nên bắt đầu phiên mới thay vì cố cứu lịch sử đã nhiễu: mở phiên mới khi chuyển sang tác vụ không liên quan, sau nhiều vòng debug thất bại làm đầy lịch sử bằng ngõ cụt, hoặc khi context drift vẫn tiếp diễn dù đã compact (chỉ mang sang bản bàn giao ngắn gọn hoặc cập nhật quy tắc trong `CLAUDE.md`)."
       }
     ]
   },
   "demo": {
     "caption": {
-      "en": "The same long-running conversation faces three different kinds of pressure — approaching the limit, accumulating raw tool output, an unrelated side-task — and each gets its own fix: compaction, pruning, or handing the side-task to an isolated subagent.",
-      "vi": "Cùng một hội thoại chạy dài đối mặt ba kiểu áp lực khác nhau — gần chạm giới hạn, tool output thô cộng dồn, một việc phụ không liên quan — và mỗi kiểu có cách sửa riêng: compaction, pruning, hoặc giao việc phụ cho một subagent cô lập."
+      "en": "The same long-running conversation faces three different kinds of pressure — approaching the limit, accumulating raw tool output, an unrelated side-task — and each gets its own fix: compaction, pruning, or handing the side-task to an isolated subagent (or starting fresh when switching tasks or stuck in dead-end loops).",
+      "vi": "Cùng một hội thoại chạy dài đối mặt ba kiểu áp lực khác nhau — gần chạm giới hạn, tool output thô cộng dồn, một việc phụ không liên quan — và mỗi kiểu có cách sửa riêng: compaction, pruning, hoặc giao việc phụ cho một subagent cô lập (hoặc mở phiên mới khi đổi tác vụ hay kẹt vòng lặp ngõ cụt)."
     },
     "examples": [
       {
         "kind": "bloated",
-        "en": "After a dozen read_file calls investigating a bug, the conversation is dominated by full file contents no longer relevant to the current step, and the original bug report has scrolled far out of easy reach.",
-        "vi": "Sau chục lần gọi read_file để điều tra một lỗi, hội thoại bị nội dung file đầy đủ không còn liên quan ở bước hiện tại chiếm phần lớn, và báo cáo lỗi ban đầu đã trôi rất xa, khó thấy lại."
+        "en": "After a dozen `read_file` calls investigating a bug, the conversation is dominated by full file contents no longer relevant to the current step, and the original bug report has scrolled far out of easy reach.",
+        "vi": "Sau chục lần gọi `read_file` để điều tra một lỗi, hội thoại bị nội dung file đầy đủ không còn liên quan ở bước hiện tại chiếm phần lớn, và báo cáo lỗi ban đầu đã trôi rất xa, khó thấy lại."
       },
       {
         "kind": "pruned",
-        "en": "Keeping only the extracted snippet or summary from each file after it's been used, and dropping the rest of the raw text, stops that same bloat from forming in the first place — without losing the information the investigation actually needs.",
-        "vi": "Chỉ giữ lại đoạn trích hoặc bản tóm tắt rút ra từ mỗi file sau khi đã dùng xong, và bỏ phần còn lại của văn bản thô, ngăn đúng tình trạng phình to đó hình thành ngay từ đầu — mà không mất thông tin cuộc điều tra thực sự cần."
+        "en": "Keeping only the extracted snippet or summary from each file after it's been used — or enabling server-side `clear_tool_uses_20250919` with `clear_at_least` — stops that bloat from degrading focus and avoids unnecessary cache thrashing.",
+        "vi": "Chỉ giữ lại đoạn trích hoặc bản tóm tắt rút ra từ mỗi file sau khi đã dùng xong — hoặc bật `clear_tool_uses_20250919` phía server kèm `clear_at_least` — ngăn tình trạng phình to làm giảm độ tập trung và tránh làm vỡ cache liên tục."
       }
     ],
     "prompt": {
@@ -82,10 +82,36 @@
         "en": "Three fixes, three different symptoms",
         "vi": "Ba cách sửa, ba triệu chứng khác nhau"
       },
-      "code": "# Symptom: nearing the context limit, task unfinished\nhistory = compact(history, keep_recent=6)  # summary + last N turns\n\n# Symptom: tool output piling up, unused after extraction\nturn.content = extract_relevant(tool_result)  # drop the raw rest\n\n# Symptom: unrelated side-task needs a lot of content\nfinding = Task(subagent_type=\"analysis\",\n               prompt=f\"Summarize {big_doc} for appendix B only\")"
+      "code": "# Symptom: nearing the context limit, task unfinished\n# Server-side compaction keeps recent turns & avoids client history bugs\nhistory = compact(history, keep_recent=6)  # summary + last N turns\n\n# Symptom: tool output piling up, unused after extraction\ncontext_management = {\n    \"edits\": [{\"type\": \"clear_tool_uses_20250919\", \"clear_at_least\": {\"type\": \"input_tokens\", \"value\": 10000}}]\n}\n\n# Symptom: unrelated side-task needs a lot of content\nfinding = Task(subagent_type=\"analysis\",\n               prompt=f\"Summarize {big_doc} for appendix B only\")\n\n# Symptom: task switched or stuck in dead-end loops -> start a fresh session"
     }
   },
   "diagram": "<svg class=\"diagram\" viewBox=\"0 0 780 280\" role=\"img\" aria-label=\"Three context symptoms each route to their own fix: nearing the context limit routes to compaction, raw tool output piling up routes to pruning, and an unrelated side-task needing a large document routes to an isolated subagent.\">\n<defs>\n<marker id=\"arw-context-window-management\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n</defs>\n<rect x=\"40\" y=\"20\" width=\"250\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"165\" y=\"41\" text-anchor=\"middle\" class=\"dg-t\">Nearing context limit</text>\n<text x=\"165\" y=\"57\" text-anchor=\"middle\" class=\"dg-lbl\">task unfinished</text>\n<rect x=\"380\" y=\"20\" width=\"340\" height=\"50\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"550\" y=\"41\" text-anchor=\"middle\" class=\"dg-t\">Compact: summary</text>\n<text x=\"550\" y=\"57\" text-anchor=\"middle\" class=\"dg-t\">+ recent turns kept in full</text>\n<rect x=\"40\" y=\"110\" width=\"250\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"165\" y=\"131\" text-anchor=\"middle\" class=\"dg-t\">Raw tool output</text>\n<text x=\"165\" y=\"147\" text-anchor=\"middle\" class=\"dg-lbl\">piling up, unused</text>\n<rect x=\"380\" y=\"110\" width=\"340\" height=\"50\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"550\" y=\"131\" text-anchor=\"middle\" class=\"dg-t\">Prune: keep extracted</text>\n<text x=\"550\" y=\"147\" text-anchor=\"middle\" class=\"dg-t\">snippet, drop the rest</text>\n<rect x=\"40\" y=\"200\" width=\"250\" height=\"50\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"165\" y=\"221\" text-anchor=\"middle\" class=\"dg-t\">Unrelated side-task</text>\n<text x=\"165\" y=\"237\" text-anchor=\"middle\" class=\"dg-lbl\">needs a large document</text>\n<rect x=\"380\" y=\"200\" width=\"340\" height=\"50\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"550\" y=\"221\" text-anchor=\"middle\" class=\"dg-t\">Isolate: subagent returns</text>\n<text x=\"550\" y=\"237\" text-anchor=\"middle\" class=\"dg-t\">only the condensed finding</text>\n<path class=\"dg-arw\" d=\"M290,45 L380,45\" marker-end=\"url(#arw-context-window-management)\"/>\n<path class=\"dg-arw\" d=\"M290,135 L380,135\" marker-end=\"url(#arw-context-window-management)\"/>\n<path class=\"dg-arw\" d=\"M290,225 L380,225\" marker-end=\"url(#arw-context-window-management)\"/>\n</svg>",
+  "refs": [
+    {
+      "t": {
+        "en": "Compaction overview (on-demand vs threshold)",
+        "vi": "Tổng quan compaction (on-demand và threshold)"
+      },
+      "u": "https://platform.claude.com/docs/en/build-with-claude/compaction",
+      "doc": "docs/platform.claude.com/docs/en/build-with-claude/compaction.md#L1-L47"
+    },
+    {
+      "t": {
+        "en": "Context editing (tool result & thinking clearing)",
+        "vi": "Chỉnh sửa context (xoá tool result và thinking block)"
+      },
+      "u": "https://platform.claude.com/docs/en/build-with-claude/context-editing",
+      "doc": "docs/platform.claude.com/docs/en/build-with-claude/context-editing.md#L9-L102"
+    },
+    {
+      "t": {
+        "en": "Context window management in Claude Code",
+        "vi": "Quản lý context window trong Claude Code"
+      },
+      "u": "https://code.claude.com/docs/en/context-window",
+      "doc": "docs/code.claude.com/docs/en/context-window.md#L49-L126"
+    }
+  ],
   "questionIds": [
     "ccdv-107",
     "ccdv-108",

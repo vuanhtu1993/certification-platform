@@ -10575,5 +10575,265 @@
       "Targeted behavioral checks directly verify `'not found'` grounding and refusal guarantees.",
       "Unprompted self-scoring without a rubric or ground truth lacks calibration and rigor."
     ]
+  },
+  {
+    "cert": "ccdv",
+    "id": "ccdv-166",
+    "n": 166,
+    "source": "authored",
+    "domain": 6,
+    "type": "mc",
+    "ans": [
+      2
+    ],
+    "q": "An internal HR assistant answers employee benefit questions using only the policy documents supplied in each request. When an employee asks about a dental-implant reimbursement cap that is not mentioned anywhere in the supplied documents, the assistant currently guesses a plausible dollar limit from general knowledge. Which change most directly fixes this failure?",
+    "opts": [
+      "Increase `max_tokens` so Claude has more room to explain how dental plans usually structure reimbursement caps.",
+      "Ask Claude to sound more confident and avoid hedging phrases when answering benefit questions.",
+      "Explicitly instruct Claude to answer strictly from the supplied documents and return `'not found'` whenever the documents do not contain enough evidence, and add unanswerable test cases to the eval suite.",
+      "Remove the policy documents from the prompt so Claude stops confusing internal policies with general benchmarks."
+    ],
+    "rationale": "Without explicit permission to abstain, a helpful model bridges gaps using parametric memory and produces plausible-looking hallucinations. Grounding the request means telling Claude to rely strictly on the supplied documents and return `'not found'` when the answer is absent, then verifying that behavior with unanswerable eval cases. Raising `max_tokens` invites longer guesses, confident tone does not fix missing evidence, and removing source documents makes every answer ungrounded.",
+    "q_vi": "Một trợ lý nhân sự nội bộ trả lời câu hỏi về phúc lợi chỉ dựa trên các tài liệu chính sách được truyền kèm mỗi request. Khi nhân viên hỏi hạn mức hoàn trả trồng răng implant vốn không hề xuất hiện trong tài liệu, trợ lý hiện tự đoán một con số nghe hợp lý từ kiến thức chung. Thay đổi nào khắc phục trực tiếp nhất lỗi này?",
+    "rationale_vi": "Nếu không được cho phép rõ ràng rằng có thể từ chối trả lời, model luôn cố lấp khoảng trống bằng trí nhớ tham số và tạo ra thông tin bịa đặt nghe hợp lý. Để neo nguồn đúng cách, cần chỉ dẫn rõ Claude chỉ dựa vào tài liệu được cung cấp và trả về `'not found'` khi không đủ bằng chứng, đồng thời thêm các ca không có đáp án vào bộ eval. Tăng `max_tokens` chỉ làm lời đoán dài hơn, giọng tự tin không bù được dữ liệu thiếu, còn bỏ tài liệu nguồn sẽ khiến mọi câu trả lời mất căn cứ.",
+    "opts_vi": [
+      "Tăng `max_tokens` để Claude có thêm chỗ giải thích các gói bảo hiểm nha khoa thường thiết kế hạn mức thế nào.",
+      "Yêu cầu Claude trả lời tự tin hơn và tránh các cụm từ rào đón khi nói về phúc lợi.",
+      "Chỉ dẫn rõ Claude chỉ trả lời từ tài liệu cung cấp và trả về `'not found'` bất cứ khi nào tài liệu không đủ bằng chứng, đồng thời thêm các ca không có đáp án vào bộ eval.",
+      "Gỡ tài liệu chính sách khỏi prompt để Claude khỏi nhầm lẫn giữa chính sách nội bộ và chuẩn chung."
+    ],
+    "terms": [
+      [
+        "grounding",
+        "neo câu trả lời chặt chẽ vào tài liệu nguồn được cung cấp thay vì trí nhớ tham số của model",
+        "constraining answers strictly to supplied source documents rather than parametric model memory"
+      ],
+      [
+        "parametric memory",
+        "kiến thức chung được model ghi nhớ trong trọng số từ quá trình huấn luyện trước",
+        "general knowledge stored in a model's weights from pretraining rather than supplied context"
+      ]
+    ],
+    "why": [
+      "Sai: tăng `max_tokens` không tạo ra bằng chứng thiếu mà còn dễ khiến model suy diễn dài hơn.",
+      "Sai: giọng điệu tự tin không đồng nghĩa với độ chính xác và còn khiến user tin nhầm số bịa.",
+      "Đúng: cho phép rõ ràng việc trả `'not found'` và kiểm thử bằng ca không có đáp án chặn đứng bịa đặt.",
+      "Sai: bỏ tài liệu nguồn làm mất toàn bộ nền tảng kiểm chứng của câu trả lời."
+    ],
+    "why_en": [
+      "Increasing `max_tokens` does not supply missing evidence and encourages longer guesses.",
+      "A confident tone does not fix missing evidence and makes hallucinations harder to spot.",
+      "Explicitly requiring `'not found'` and testing unanswerable cases directly prevents hallucination.",
+      "Removing the source documents eliminates grounding completely."
+    ]
+  },
+  {
+    "cert": "ccdv",
+    "id": "ccdv-167",
+    "n": 167,
+    "source": "authored",
+    "domain": 6,
+    "type": "mc",
+    "ans": [
+      0
+    ],
+    "q": "A compliance QA app needs to show users the exact source document title and quoted span supporting every claim in Claude's answer, and allow automated checks to verify each citation. Currently it asks Claude in prose to append footnotes at the bottom, and reviewers occasionally find misquoted page references. What is the strongest technical fix?",
+    "opts": [
+      "Supply each source as a structured `document` or `search_result` content block with `citations: {\"enabled\": true}` so the API returns machine-readable citation objects with exact `cited_text` spans.",
+      "Keep the prose prompt and add a second instruction asking Claude to double-check its own footnotes before replying.",
+      "Lower `max_tokens` so Claude produces shorter answers with fewer footnotes to review.",
+      "Replace source footnotes with a disclaimer stating that the answer is AI-generated and may be inaccurate."
+    ],
+    "rationale": "Prose footnote instructions can produce plausible but inaccurate references. Enabling the Citations API (`citations: {\"enabled\": true}`) on structured `document` or `search_result` blocks causes the API to return structured citation metadata linked directly to the source index, title, and exact `cited_text` span, making both UI display and automated verification reliable. Self-checking prose still relies on unverified generation, truncating output hurts completeness, and a disclaimer does not solve source verifiability.",
+    "q_vi": "Một ứng dụng hỏi đáp tuân thủ cần hiển thị cho người dùng đúng tiêu đề tài liệu nguồn và đoạn trích nguyên văn hỗ trợ từng khẳng định trong câu trả lời của Claude, đồng thời cho phép kiểm tra tự động từng trích dẫn. Hiện app chỉ dặn bằng văn xuôi ở cuối prompt hãy thêm chú thích nguồn, nên reviewer thỉnh thoảng thấy trích sai. Giải pháp kỹ thuật mạnh nhất là gì?",
+    "rationale_vi": "Chỉ dặn viết chú thích bằng văn xuôi có thể sinh ra trích dẫn trông hợp lý nhưng sai lệch nguyên văn. Bật Citations API (`citations: {\"enabled\": true}`) trên khối `document` hoặc `search_result` có cấu trúc giúp API trả về metadata trích dẫn gắn thẳng tới chỉ mục nguồn, tiêu đề và đúng đoạn `cited_text`, giúp cả UI lẫn kiểm tra tự động đều xác minh chính xác. Tự kiểm tra bằng văn xuôi vẫn là sinh text không bảo đảm, giảm `max_tokens` làm thiếu ý, còn thêm cảnh báo miễn trừ không giải quyết bài toán kiểm chứng nguồn.",
+    "opts_vi": [
+      "Truyền mỗi nguồn dưới dạng khối `document` hoặc `search_result` có cấu trúc kèm `citations: {\"enabled\": true}` để API trả về đối tượng trích dẫn đọc được bằng máy cùng đoạn `cited_text` chính xác.",
+      "Giữ nguyên prompt văn xuôi và thêm một câu dặn Claude tự kiểm tra lại chú thích trước khi trả lời.",
+      "Giảm `max_tokens` để Claude trả lời ngắn hơn và ít chú thích cần duyệt hơn.",
+      "Thay chú thích nguồn bằng dòng cảnh báo rằng câu trả lời do AI tạo ra và có thể không chính xác."
+    ],
+    "terms": [
+      [
+        "Citations API",
+        "tính năng của Messages API trả về đối tượng trích dẫn có cấu trúc trỏ đúng đoạn nguồn `cited_text`",
+        "Messages API feature returning structured citation objects linked directly to exact `cited_text` spans"
+      ],
+      [
+        "cited_text",
+        "đoạn văn bản nguyên văn từ tài liệu nguồn được tham chiếu trong đối tượng trích dẫn",
+        "exact verbatim span from the supplied source document referenced by a citation object"
+      ]
+    ],
+    "why": [
+      "Đúng: Citations API trên khối `document`/`search_result` trả metadata và `cited_text` chuẩn xác, kiểm chứng tự động được.",
+      "Sai: tự kiểm tra bằng văn xuôi vẫn có thể sinh trích dẫn sai.",
+      "Sai: giảm `max_tokens` chỉ cắt ngắn câu trả lời chứ không làm trích dẫn chính xác hơn.",
+      "Sai: cảnh báo chung không đáp ứng yêu cầu chỉ rõ nguồn và kiểm tra tự động."
+    ],
+    "why_en": [
+      "Enabling the Citations API on `document`/`search_result` blocks returns verifiable, machine-readable `cited_text` spans.",
+      "Asking Claude to double-check prose footnotes still relies on unverified free-text generation.",
+      "Lowering `max_tokens` truncates answers without making citations more accurate.",
+      "A generic disclaimer does not provide verifiable source attributions."
+    ]
+  },
+  {
+    "cert": "ccdv",
+    "id": "ccdv-168",
+    "n": 168,
+    "source": "authored",
+    "domain": 6,
+    "type": "mc",
+    "ans": [
+      1
+    ],
+    "q": "A company builds an internal assistant over a 35-page engineering handbook (~22,000 tokens) that is revised once per quarter. Many questions require synthesizing rules spread across three or four separate chapters, and missing one exception clause would be costly. Which context strategy is the best fit?",
+    "opts": [
+      "Use a vector database to retrieve only the single highest-scoring paragraph per query so the prompt stays under 500 tokens.",
+      "Supply the full handbook in context with prompt caching enabled, because the corpus is small, stable, fits easily in the context window, and benefits from zero retrieval misses across chapters.",
+      "Split the handbook into 35 independent single-page prompts and merge answers with a regex script.",
+      "Skip providing the handbook and fine-tune a small model on employee chat logs from the previous quarter."
+    ],
+    "rationale": "When a corpus is small enough to fit comfortably in the context window and changes rarely (once a quarter), supplying the full document set with prompt caching beats retrieval: there are zero chunking or top-k retrieval misses during cross-chapter synthesis, while cached prefix reads keep per-query input cost low. Retrieving only one paragraph risks missing exception clauses, regex-merging 35 isolated answers loses cross-chapter reasoning, and chat logs are noisy and outdated compared to the authoritative handbook.",
+    "q_vi": "Một công ty xây trợ lý nội bộ trên sổ tay kỹ thuật 35 trang (~22.000 token) chỉ chỉnh sửa mỗi quý một lần. Nhiều câu hỏi đòi hỏi tổng hợp quy định rải rác ở 3–4 chương khác nhau, và bỏ sót một điều khoản ngoại lệ có thể gây hậu quả lớn. Chiến lược context nào phù hợp nhất?",
+    "rationale_vi": "Khi corpus đủ nhỏ để nằm gọn trong context window và hiếm thay đổi (mỗi quý một lần), đưa toàn bộ tài liệu vào context kèm prompt caching tối ưu hơn retrieval: hoàn toàn không bị sót đoạn do cắt chunk hay top-k khi đối chiếu nhiều chương, trong khi cache hit giúp chi phí mỗi lượt thấp. Chỉ lấy 1 đoạn rất dễ sót ngoại lệ, ghép regex 35 câu trả lời rời rạc làm mất khả năng suy luận xuyên chương, còn chat log cũ không chuẩn bằng sổ tay gốc.",
+    "opts_vi": [
+      "Dùng vector database chỉ truy xuất duy nhất 1 đoạn có điểm cao nhất mỗi câu hỏi để prompt dưới 500 token.",
+      "Đưa toàn bộ sổ tay vào context kèm bật prompt caching, vì corpus nhỏ, ổn định, nằm gọn trong context window và không lo truy xuất sót xuyên chương.",
+      "Tách sổ tay thành 35 prompt độc lập theo từng trang rồi gộp câu trả lời bằng regex.",
+      "Không truyền sổ tay mà fine-tune một model nhỏ trên chat log nhân viên của quý trước."
+    ],
+    "terms": [
+      [
+        "full-context strategy",
+        "đưa toàn bộ bộ tài liệu nguồn vào context window (thường kèm prompt caching) khi corpus nhỏ và ổn định",
+        "placing the entire document corpus inside the context window (typically cached) when it is small and stable"
+      ],
+      [
+        "retrieval miss",
+        "tình huống bước truy xuất (RAG) không lấy được đoạn văn chứa điều khoản cần thiết dù nó có trong kho",
+        "case where a retrieval step fails to fetch a needed passage even though it exists in the corpus"
+      ]
+    ],
+    "why": [
+      "Sai: chỉ lấy 1 đoạn dễ bỏ sót điều khoản ngoại lệ nằm ở chương khác.",
+      "Đúng: corpus nhỏ, ít đổi và cần suy luận xuyên chương rất hợp với full-context + prompt caching.",
+      "Sai: chạy tách 35 prompt rồi ghép regex làm đứt gãy ngữ cảnh liên chương.",
+      "Sai: chat log không thay thế được tài liệu chính thức và không đảm bảo độ chính xác."
+    ],
+    "why_en": [
+      "Retrieving only one paragraph risks missing critical exception clauses in other chapters.",
+      "A small, stable corpus requiring cross-chapter synthesis is ideal for full-context with prompt caching.",
+      "Splitting into 35 isolated prompts breaks cross-chapter reasoning.",
+      "Previous-quarter chat logs are not an authoritative substitute for the handbook."
+    ]
+  },
+  {
+    "cert": "ccdv",
+    "id": "ccdv-169",
+    "n": 169,
+    "source": "authored",
+    "domain": 6,
+    "type": "mc",
+    "ans": [
+      3
+    ],
+    "q": "A SaaS company operates a customer-support assistant backed by 50,000 troubleshooting articles (~80 million tokens) where engineering teams publish and edit dozens of articles every hour. Customers expect answers grounded in the latest article versions within seconds. Why should the team choose retrieval (`search_result` blocks) over supplying the full document set in context?",
+    "opts": [
+      "Retrieval completely eliminates the need to cite sources or instruct the model to say `'not found'`.",
+      "Prompt caching is technically incompatible with customer-support questions.",
+      "Full-context prompting cannot handle more than one document in a single API call.",
+      "The corpus far exceeds context limits, sending the full set would be prohibitively expensive per request, and hourly updates mean stale full-context bundles or caches would constantly serve outdated guidance."
+    ],
+    "rationale": "Corpus size, token cost, and data freshness all strongly favor retrieval here: 80M tokens cannot fit in a context window, scanning huge corpora on every query is cost-prohibitive, and frequent hourly edits demand fresh retrieval of the latest passages rather than stale static bundles or invalidated caches. Retrieval still requires grounding, citations, and `'not found'` instructions; prompt caching works fine for stable prefixes; and full-context API calls easily accept multiple documents when small enough.",
+    "q_vi": "Một công ty SaaS vận hành trợ lý hỗ trợ khách hàng dựa trên 50.000 bài hướng dẫn xử lý sự cố (~80 triệu token), nơi đội kỹ thuật xuất bản và chỉnh sửa hàng chục bài mỗi giờ. Khách hàng cần câu trả lời bám đúng phiên bản bài mới nhất trong vài giây. Vì sao team nên chọn retrieval (khối `search_result`) thay vì đưa toàn bộ kho vào context?",
+    "rationale_vi": "Cả ba yếu tố kích thước corpus, chi phí token và độ tươi dữ liệu đều nghiêng hẳn về retrieval: 80 triệu token vượt xa context window, gửi lượng lớn token mỗi lượt gây chi phí khổng lồ, và dữ liệu cập nhật hàng giờ khiến gói tài liệu tĩnh hoặc cache nhanh chóng lỗi thời. Retrieval vẫn cần neo nguồn, trích dẫn và chỉ dẫn `'not found'`; prompt caching vẫn dùng tốt cho prefix ổn định; còn full-context hoàn toàn hỗ trợ nhiều tài liệu khi tổng kích thước nhỏ.",
+    "opts_vi": [
+      "Retrieval loại bỏ hoàn toàn nhu cầu trích dẫn nguồn hay dặn model trả `'not found'`.",
+      "Prompt caching không tương thích về mặt kỹ thuật với các câu hỏi hỗ trợ khách hàng.",
+      "Full-context prompting không thể xử lý nhiều hơn một tài liệu trong cùng một lượt gọi API.",
+      "Corpus vượt xa giới hạn context, gửi toàn bộ sẽ cực kỳ tốn kém mỗi request, và cập nhật hàng giờ khiến gói full-context hay cache liên tục lỗi thời."
+    ],
+    "terms": [
+      [
+        "data freshness",
+        "mức độ cập nhật kịp thời của tài liệu nguồn khi trả lời câu hỏi ở thời điểm hiện tại",
+        "how up to date the supplied source material is when answering a query"
+      ],
+      [
+        "search_result block",
+        "khối nội dung có cấu trúc của Messages API đại diện cho kết quả truy xuất kèm nguồn, tiêu đề và hỗ trợ citations",
+        "structured Messages API content block representing a retrieved passage with source, title, and citation support"
+      ]
+    ],
+    "why": [
+      "Sai: retrieval vẫn bắt buộc phải neo nguồn, trích dẫn và xử lý `'not found'` khi không có kết quả.",
+      "Sai: prompt caching không hề bị giới hạn theo loại bài toán hỗ trợ khách hàng.",
+      "Sai: Messages API chấp nhận nhiều tài liệu miễn là còn nằm trong giới hạn context.",
+      "Đúng: kích thước quá lớn, chi phí token cao và cập nhật liên tục là 3 lý do cốt lõi để chọn retrieval."
+    ],
+    "why_en": [
+      "Retrieval does not remove the need for citations or `'not found'` instructions.",
+      "Prompt caching is fully compatible with support assistants for stable instructions.",
+      "Messages API calls support multiple documents whenever they fit within the context window.",
+      "Excessive corpus size, per-query cost, and rapid freshness requirements all dictate retrieval."
+    ]
+  },
+  {
+    "cert": "ccdv",
+    "id": "ccdv-170",
+    "n": 170,
+    "source": "authored",
+    "domain": 6,
+    "type": "mr",
+    "ans": [
+      0,
+      3
+    ],
+    "q": "A legal-research team is upgrading a Claude assistant that answers contract questions from retrieved clauses. Which two practices together build the strongest grounding and source-citation contract? (Choose TWO.)",
+    "opts": [
+      "Pass each retrieved clause in a structured `document` or `search_result` block with `citations: {\"enabled\": true}` and place the source blocks before the user's question.",
+      "Mix raw clause text and system instructions in a single undifferentiated paragraph so Claude reads them smoothly.",
+      "Instruct Claude to fill in standard industry boilerplate whenever a clause is missing from the retrieved set.",
+      "Explicitly instruct Claude to answer only from the supplied clauses and return `'not found'` when the retrieved set does not contain the answer, then test that rule on unanswerable eval cases.",
+      "Judge grounding quality purely by whether the answer sounds authoritative and includes legal terminology."
+    ],
+    "rationale": "A reliable grounding contract pairs structured source delivery with explicit abstention. Putting retrieved clauses inside structured `document`/`search_result` blocks (with `citations: {\"enabled\": true}`) before the question gives clear boundaries and verifiable `cited_text` attributions. Explicitly requiring `'not found'` when evidence is absent — and testing unanswerable cases — stops parametric hallucination. Mixing instructions and data causes misinterpretation, filling in boilerplate fabricates contract terms, and authoritative tone never proves factual grounding.",
+    "q_vi": "Một đội nghiên cứu pháp lý nâng cấp trợ lý Claude trả lời câu hỏi hợp đồng từ các điều khoản truy xuất được. Hai thực hành nào kết hợp lại tạo ra hợp đồng neo nguồn và trích dẫn chắc chắn nhất? (Chọn HAI.)",
+    "rationale_vi": "Một hợp đồng neo nguồn đáng tin cậy kết hợp giữa cách truyền nguồn có cấu trúc và quy tắc từ chối khi thiếu bằng chứng. Đặt các điều khoản vào khối `document`/`search_result` có cấu trúc (kèm `citations: {\"enabled\": true}`) phía trên câu hỏi giúp tách ranh giới rõ ràng và xuất `cited_text` kiểm chứng được. Chỉ dẫn rõ phải trả `'not found'` khi thiếu bằng chứng — kèm test trên ca không có đáp án — ngăn model bịa đặt từ trí nhớ. Trộn chung chỉ dẫn và dữ liệu gây hiểu nhầm, tự điền điều khoản mẫu làm sai hợp đồng, còn giọng văn uy quyền không hề chứng minh câu trả lời có căn cứ.",
+    "opts_vi": [
+      "Truyền mỗi điều khoản truy xuất trong khối `document` hoặc `search_result` có cấu trúc kèm `citations: {\"enabled\": true}` và đặt các khối nguồn trước câu hỏi của người dùng.",
+      "Trộn chung văn bản điều khoản thô và chỉ dẫn hệ thống vào một đoạn văn không phân tách để Claude đọc liền mạch.",
+      "Dặn Claude tự điền các điều khoản chuẩn theo thông lệ ngành bất cứ khi nào thiếu dữ liệu trong tập truy xuất.",
+      "Chỉ dẫn rõ Claude chỉ trả lời từ các điều khoản được cung cấp và trả về `'not found'` khi không có đáp án, rồi kiểm thử quy tắc đó trên các ca eval không có đáp án.",
+      "Đánh giá chất lượng neo nguồn chỉ dựa trên việc câu trả lời nghe có vẻ uy quyền và giàu thuật ngữ pháp lý hay không."
+    ],
+    "terms": [
+      [
+        "abstention",
+        "hành vi chủ động trả về 'not found' hoặc từ chối đoán khi tài liệu nguồn không chứa đáp án",
+        "deliberately returning 'not found' rather than guessing when supplied documents lack the answer"
+      ],
+      [
+        "long-context ordering",
+        "đặt tài liệu nguồn phía trên câu hỏi và chỉ dẫn để model bám sát quy tắc tác vụ sau khi đọc nguồn",
+        "placing source documents above the question and instructions so the model attends to task rules after reading"
+      ]
+    ],
+    "why": [
+      "Đúng: khối nguồn có cấu trúc kèm `citations` đặt trước câu hỏi giúp phân tách ranh giới và xuất trích dẫn kiểm chứng được.",
+      "Sai: trộn lẫn chỉ dẫn và dữ liệu làm tăng rủi ro hiểu nhầm và prompt injection.",
+      "Sai: tự điền điều khoản chuẩn khi nguồn thiếu là hành vi bịa đặt (hallucination).",
+      "Đúng: yêu cầu `'not found'` tường minh và kiểm thử ca không có đáp án bảo vệ tính trung thực.",
+      "Sai: giọng văn uy quyền và thuật ngữ chuyên ngành không chứng minh câu trả lời bám nguồn."
+    ],
+    "why_en": [
+      "Structured `document`/`search_result` blocks with citations enabled placed before the question provide clear boundaries and verifiable attributions.",
+      "Mixing raw clauses and instructions without boundaries invites misreading and injection.",
+      "Filling in standard boilerplate when a clause is missing introduces hallucinated contract terms.",
+      "Explicitly requiring `'not found'` and testing unanswerable cases enforces honest abstention.",
+      "Authoritative tone and legal terminology are independent of factual grounding."
+    ]
   }
 ]
