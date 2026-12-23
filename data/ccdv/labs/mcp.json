@@ -5,14 +5,14 @@
   "status": "ready",
   "slug": "mcp",
   "domainLabel": {
-    "en": "Tools and MCPs",
+    "en": "Tools and MCP",
     "vi": "Tool và MCP"
   },
   "objective": {
-    "en": "MCP Server Development",
-    "vi": "Phát triển MCP server"
+    "en": "MCP Server Development and Integration",
+    "vi": "Phát triển và tích hợp MCP server"
   },
-  "weight": "2.1%",
+  "weight": "10%",
   "title": {
     "en": "MCP architecture",
     "vi": "Kiến trúc MCP"
@@ -21,7 +21,7 @@
     "en": "Before MCP, every team wrote its own one-off glue code to connect Claude to an internal system; MCP turns that glue into a reusable server any Claude app can plug into.",
     "vi": "Trước MCP, mỗi team tự viết code kết nối riêng lẻ để nối Claude với một hệ thống nội bộ; MCP biến đoạn code đó thành một server dùng lại được, ứng dụng Claude nào cũng có thể cắm vào."
   },
-  "guideQuote": "MCP server development practices, including server authoring, deployment, integration with Claude applications, MCP resources, tools, and prompts, and communication patterns (stdio, sockets, client vs. server).",
+  "guideQuote": "Building, deploying, and integrating an MCP server into Claude applications and workflows, including its resources, tools, and prompts, the choice of transport (stdio or HTTP), and authentication.",
   "mechanism": {
     "en": [
       {
@@ -34,11 +34,15 @@
       },
       {
         "h": "Two transports, matched to where the server lives",
-        "p": "A local MCP server runs as a subprocess on your own machine and talks to its client over stdio — standard input and output, no network involved. A server hosted elsewhere for many users to share instead uses the Streamable HTTP transport, reachable over the network by multiple clients at once."
+        "p": "A local MCP server runs as a subprocess on your own machine and talks to its client over `stdio` — standard input and output, no network involved. A server hosted elsewhere for many users to share instead uses the Streamable HTTP transport, reachable over the network by multiple clients at once."
       },
       {
         "h": "What a server actually exposes",
-        "p": "Whichever transport it uses, an MCP server can expose three kinds of capability: tools (functions Claude can call, like the custom tools you'd write by hand), resources (addressable, typically read-only context such as a file the host fetches and adds to the conversation), and prompts (reusable, often user-triggered templates, such as one surfaced as a slash command). A single server is free to expose all three at once."
+        "p": "Whichever transport it uses, an MCP server can expose three kinds of capability: `tools` (functions Claude can call, like the custom tools you'd write by hand), `resources` (addressable, typically read-only context such as a file the host fetches and adds to the conversation), and `prompts` (reusable, often user-triggered templates, such as one surfaced as a slash command). A single server is free to expose all three at once."
+      },
+      {
+        "h": "Authenticate remote servers without hardcoding secrets",
+        "p": "Remote HTTP MCP servers cross a network boundary and must enforce authentication — typically OAuth 2.0 or scoped bearer tokens passed in authorization headers via the MCP connector or host configuration. Supply credentials from environment variables or a secret manager rather than committing tokens into repo configs, and apply least-privilege scopes so each client only reaches the operations it actually needs."
       }
     ],
     "vi": [
@@ -52,11 +56,15 @@
       },
       {
         "h": "Hai transport, khớp với nơi server sống",
-        "p": "Một MCP server local chạy như một subprocess ngay trên máy bạn và nói chuyện với client của nó qua stdio — standard input/output, không liên quan tới mạng. Một server được host ở nơi khác cho nhiều người dùng chung thì dùng transport Streamable HTTP, truy cập được qua mạng bởi nhiều client cùng lúc."
+        "p": "Một MCP server local chạy như một subprocess ngay trên máy bạn và nói chuyện với client của nó qua `stdio` — standard input/output, không liên quan tới mạng. Một server được host ở nơi khác cho nhiều người dùng chung thì dùng transport Streamable HTTP, truy cập được qua mạng bởi nhiều client cùng lúc."
       },
       {
         "h": "Một server thực sự cấp ra những gì",
-        "p": "Dù dùng transport nào, một MCP server có thể cấp ba loại năng lực: tools (hàm Claude có thể gọi, giống custom tool bạn tự viết tay), resources (dữ liệu ngữ cảnh có địa chỉ, thường chỉ đọc, như một file mà host lấy về và đưa vào hội thoại), và prompts (mẫu tin nhắn dựng sẵn, tái dùng được, thường do người dùng kích hoạt, như khi được cấp ra dưới dạng slash command). Một server hoàn toàn có thể cấp cả ba cùng lúc."
+        "p": "Dù dùng transport nào, một MCP server có thể cấp ba loại năng lực: `tools` (hàm Claude có thể gọi, giống custom tool bạn tự viết tay), `resources` (dữ liệu ngữ cảnh có địa chỉ, thường chỉ đọc, như một file mà host lấy về và đưa vào hội thoại), và `prompts` (mẫu tin nhắn dựng sẵn, tái dùng được, thường do người dùng kích hoạt, như khi được cấp ra dưới dạng slash command). Một server hoàn toàn có thể cấp cả ba cùng lúc."
+      },
+      {
+        "h": "Xác thực server từ xa mà không ghi cứng bí mật",
+        "p": "MCP server từ xa qua HTTP đi qua ranh giới mạng nên bắt buộc phải xác thực — thường là OAuth 2.0 hoặc bearer token có phạm vi giới hạn truyền trong header xác thực qua MCP connector hoặc cấu hình của host. Cấp thông tin xác thực từ biến môi trường hoặc secret manager thay vì commit token vào file cấu hình trong repo, và áp dụng phạm vi quyền tối thiểu để mỗi client chỉ truy cập đúng những thao tác nó thực sự cần."
       }
     ]
   },
@@ -86,6 +94,48 @@
     }
   },
   "diagram": "<svg class=\"diagram\" viewBox=\"0 0 760 320\" role=\"img\" aria-label=\"An MCP client inside a host application, such as Claude Code or Claude Desktop, connects over stdio to a local server or over Streamable HTTP to a remote server; either kind of server can expose tools, resources, and prompts through the same protocol.\">\n<defs>\n<marker id=\"arw-mcp\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n</defs>\n<text x=\"380\" y=\"20\" text-anchor=\"middle\" class=\"dg-title\">MODEL CONTEXT PROTOCOL</text>\n\n<rect x=\"30\" y=\"140\" width=\"190\" height=\"60\" rx=\"10\" class=\"dg-node\"/>\n<text x=\"125\" y=\"164\" text-anchor=\"middle\" class=\"dg-t\">Host app</text>\n<text x=\"125\" y=\"181\" text-anchor=\"middle\" class=\"dg-t\">→ MCP client</text>\n\n<rect x=\"370\" y=\"40\" width=\"190\" height=\"60\" rx=\"10\" class=\"dg-node\"/>\n<text x=\"465\" y=\"64\" text-anchor=\"middle\" class=\"dg-t\">Local MCP server</text>\n<text x=\"465\" y=\"81\" text-anchor=\"middle\" class=\"dg-t\">stdio · subprocess</text>\n\n<rect x=\"370\" y=\"240\" width=\"190\" height=\"60\" rx=\"10\" class=\"dg-node\"/>\n<text x=\"465\" y=\"264\" text-anchor=\"middle\" class=\"dg-t\">Remote MCP server</text>\n<text x=\"465\" y=\"281\" text-anchor=\"middle\" class=\"dg-t\">Streamable HTTP</text>\n\n<rect x=\"610\" y=\"135\" width=\"140\" height=\"75\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"680\" y=\"160\" text-anchor=\"middle\" class=\"dg-t\">tools</text>\n<text x=\"680\" y=\"178\" text-anchor=\"middle\" class=\"dg-t\">resources</text>\n<text x=\"680\" y=\"196\" text-anchor=\"middle\" class=\"dg-t\">prompts</text>\n\n<path class=\"dg-arw\" d=\"M220,168 L370,72\" marker-end=\"url(#arw-mcp)\"/>\n<text x=\"300\" y=\"134\" class=\"dg-lbl\">stdio</text>\n\n<path class=\"dg-arw\" d=\"M220,172 L370,268\" marker-end=\"url(#arw-mcp)\"/>\n<text x=\"300\" y=\"215\" class=\"dg-lbl\">Streamable HTTP</text>\n\n<path class=\"dg-arw\" d=\"M560,70 L610,160\" marker-end=\"url(#arw-mcp)\"/>\n<path class=\"dg-arw\" d=\"M560,270 L610,185\" marker-end=\"url(#arw-mcp)\"/>\n<text x=\"548\" y=\"150\" text-anchor=\"middle\" class=\"dg-lbl\">exposes</text>\n</svg>",
+  "refs": [
+    {
+      "t": {
+        "en": "Connect Claude Code to tools via MCP",
+        "vi": "Kết nối Claude Code với tool qua MCP"
+      },
+      "u": "https://code.claude.com/docs/en/mcp",
+      "doc": "docs/code.claude.com/docs/en/mcp.md#L9-L80"
+    },
+    {
+      "t": {
+        "en": "MCP authentication in Claude Code",
+        "vi": "Xác thực MCP trong Claude Code"
+      },
+      "u": "https://code.claude.com/docs/en/mcp",
+      "doc": "docs/code.claude.com/docs/en/mcp.md#L508-L620"
+    },
+    {
+      "t": {
+        "en": "MCP in the Agent SDK",
+        "vi": "MCP trong Agent SDK"
+      },
+      "u": "https://code.claude.com/docs/en/agent-sdk/mcp",
+      "doc": "docs/code.claude.com/docs/en/agent-sdk/mcp.md#L9-L135"
+    },
+    {
+      "t": {
+        "en": "MCP connector",
+        "vi": "MCP connector"
+      },
+      "u": "https://platform.claude.com/docs/en/agents-and-tools/mcp-connector",
+      "doc": "docs/platform.claude.com/docs/en/agents-and-tools/mcp-connector.md#L11-L80"
+    },
+    {
+      "t": {
+        "en": "Remote MCP servers",
+        "vi": "MCP server từ xa"
+      },
+      "u": "https://platform.claude.com/docs/en/agents-and-tools/remote-mcp-servers",
+      "doc": "docs/platform.claude.com/docs/en/agents-and-tools/remote-mcp-servers.md#L1-L80"
+    }
+  ],
   "questionIds": [
     "ccdv-142",
     "ccdv-143",

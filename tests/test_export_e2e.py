@@ -20,7 +20,7 @@ class TestExportE2E(unittest.TestCase):
 
             with open(os.path.join(cert_dir, "data/manifest.json"), encoding="utf-8") as f:
                 manifest = json.load(f)
-            self.assertEqual(len(manifest["labs"]), 160)
+            self.assertEqual(len(manifest["labs"]), 164)
             for lab in manifest["labs"]:
                 p = os.path.join(cert_dir, "data", lab["cert"], "labs", f"{lab['slug']}.json")
                 self.assertTrue(os.path.exists(p), f"Missing exported lab: {p}")

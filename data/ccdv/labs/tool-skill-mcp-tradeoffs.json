@@ -5,14 +5,14 @@
   "status": "ready",
   "slug": "tool-skill-mcp-tradeoffs",
   "domainLabel": {
-    "en": "Tools and MCPs",
+    "en": "Tools and MCP",
     "vi": "Tool và MCP"
   },
   "objective": {
-    "en": "Agentic Customization",
-    "vi": "Tuỳ biến agentic"
+    "en": "Capability Mechanism Selection",
+    "vi": "Lựa chọn cơ chế năng lực"
   },
-  "weight": "4.1%",
+  "weight": "10%",
   "title": {
     "en": "Built-in tools, custom tools, Skills & MCP",
     "vi": "Built-in tool, custom tool, Skill và MCP"
@@ -21,7 +21,7 @@
     "en": "The exam's last word on tools: given a capability Claude needs, do you reach for something Anthropic already built, teach Claude a procedure, wire up a custom function, or stand up something other applications can share — and this task is entirely about making that call correctly.",
     "vi": "Lời cuối của đề thi về tool: với một năng lực Claude cần, bạn dùng thứ Anthropic đã xây sẵn, dạy Claude một quy trình, tự nối một hàm riêng, hay dựng thứ mà ứng dụng khác cũng dùng chung được — task này hoàn toàn là về việc đưa ra đúng lựa chọn đó."
   },
-  "guideQuote": "Tradeoffs among built-in Tools, custom Tools, Skills, and MCPs for selecting and applying the appropriate approach for a given use case.",
+  "guideQuote": "Evaluating built-in tools, custom tools, Skills, and MCP servers for a use case, based on where the capability must live, who maintains it, and how Claude discovers and invokes it, and justifying the selection.",
   "mechanism": {
     "en": [
       {
@@ -34,11 +34,15 @@
       },
       {
         "h": "Private logic, one application → custom tool",
-        "p": "Logic tightly coupled to your own backend and schema, used by only one application, fits a custom tool defined directly through the Messages API's tools parameter — no extra infrastructure required."
+        "p": "Logic tightly coupled to your own backend and schema, used by only one application, fits a custom tool defined directly through the Messages API's `tools` parameter — no extra infrastructure required."
       },
       {
         "h": "Shared across applications, or already maintained elsewhere → MCP server",
         "p": "A capability several independent Claude applications all need, unmodified, is the strongest case for an MCP server: build it once and every MCP-compatible host can connect, instead of three teams maintaining three copies. And when a partner already publishes a maintained MCP server for their own product, connecting to it beats rebuilding the same integration from scratch."
+      },
+      {
+        "h": "Justify by placement, ownership, and discovery",
+        "p": "Every strong selection answers three questions: where must the capability live (Anthropic's runtime, inside the prompt as instructions, in one app's backend, or as a standalone service), who maintains it (Anthropic, your domain authors, one app team, or a platform/partner team), and how does Claude discover and invoke it (always-on schema, on-demand Skill loading, or deferred tool search when a large tool catalog would bloat context)."
       }
     ],
     "vi": [
@@ -52,11 +56,15 @@
       },
       {
         "h": "Logic riêng, một ứng dụng → custom tool",
-        "p": "Logic gắn chặt với backend và schema của riêng bạn, chỉ một ứng dụng dùng, hợp với một custom tool định nghĩa trực tiếp qua tham số tools của Messages API — không cần thêm hạ tầng nào."
+        "p": "Logic gắn chặt với backend và schema của riêng bạn, chỉ một ứng dụng dùng, hợp với một custom tool định nghĩa trực tiếp qua tham số `tools` của Messages API — không cần thêm hạ tầng nào."
       },
       {
         "h": "Dùng chung nhiều ứng dụng, hoặc đã có nơi khác bảo trì → MCP server",
         "p": "Một năng lực mà nhiều ứng dụng Claude độc lập đều cần, giữ nguyên không đổi, là lý lẽ mạnh nhất cho một MCP server: xây một lần và mọi host tương thích MCP đều nối được, thay vì ba team bảo trì ba bản sao. Và khi một đối tác đã sẵn xuất bản một MCP server được bảo trì cho sản phẩm của chính họ, kết nối tới nó tốt hơn xây lại từ đầu cùng một tích hợp đó."
+      },
+      {
+        "h": "Lập luận bằng nơi đặt, quyền bảo trì và cách khám phá",
+        "p": "Mỗi lựa chọn vững chắc đều trả lời ba câu hỏi: năng lực phải sống ở đâu (runtime của Anthropic, trong prompt dưới dạng chỉ dẫn, trong backend của một ứng dụng, hay thành một dịch vụ độc lập), ai bảo trì nó (Anthropic, người viết quy trình nghiệp vụ, một team ứng dụng, hay team nền tảng/đối tác), và Claude khám phá rồi gọi nó bằng cách nào (schema luôn bật, nạp Skill theo nhu cầu, hay tìm kiếm tool trì hoãn khi danh mục tool lớn làm phình ngữ cảnh)."
       }
     ]
   },
@@ -86,6 +94,40 @@
     }
   },
   "diagram": "<svg class=\"diagram\" viewBox=\"0 0 830 240\" role=\"img\" aria-label=\"A central question about what capability Claude needs fans out to four outcomes: use a built-in tool when Anthropic already runs it, package static procedure as a Skill, wire private single-app logic as a custom tool, or build or connect to an MCP server for anything shared across applications.\">\n<defs>\n<marker id=\"arw-tool-skill-mcp-tradeoffs\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n</defs>\n<rect x=\"330\" y=\"20\" width=\"160\" height=\"60\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"410\" y=\"46\" text-anchor=\"middle\" class=\"dg-t\">What does Claude</text>\n<text x=\"410\" y=\"62\" text-anchor=\"middle\" class=\"dg-t\">need?</text>\n<rect x=\"20\" y=\"150\" width=\"160\" height=\"60\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"100\" y=\"173\" text-anchor=\"middle\" class=\"dg-t\">Built-in exists?</text>\n<text x=\"100\" y=\"189\" text-anchor=\"middle\" class=\"dg-lbl\">→ use built-in tool</text>\n<rect x=\"210\" y=\"150\" width=\"160\" height=\"60\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"290\" y=\"173\" text-anchor=\"middle\" class=\"dg-t\">Static knowledge?</text>\n<text x=\"290\" y=\"189\" text-anchor=\"middle\" class=\"dg-lbl\">→ package as Skill</text>\n<rect x=\"400\" y=\"150\" width=\"180\" height=\"60\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"490\" y=\"173\" text-anchor=\"middle\" class=\"dg-t\">Private, one app?</text>\n<text x=\"490\" y=\"189\" text-anchor=\"middle\" class=\"dg-lbl\">→ custom tool</text>\n<rect x=\"610\" y=\"150\" width=\"200\" height=\"60\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"710\" y=\"173\" text-anchor=\"middle\" class=\"dg-t\">Shared / 3rd-party?</text>\n<text x=\"710\" y=\"189\" text-anchor=\"middle\" class=\"dg-lbl\">→ MCP server</text>\n<path class=\"dg-arw\" d=\"M370,80 L100,150\" marker-end=\"url(#arw-tool-skill-mcp-tradeoffs)\"/>\n<path class=\"dg-arw\" d=\"M400,80 L290,150\" marker-end=\"url(#arw-tool-skill-mcp-tradeoffs)\"/>\n<path class=\"dg-arw\" d=\"M420,80 L490,150\" marker-end=\"url(#arw-tool-skill-mcp-tradeoffs)\"/>\n<path class=\"dg-arw\" d=\"M450,80 L710,150\" marker-end=\"url(#arw-tool-skill-mcp-tradeoffs)\"/>\n</svg>",
+  "refs": [
+    {
+      "t": {
+        "en": "Agent Skills overview",
+        "vi": "Tổng quan Agent Skills"
+      },
+      "u": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview",
+      "doc": "docs/platform.claude.com/docs/en/agents-and-tools/agent-skills/overview.md#L9-L140"
+    },
+    {
+      "t": {
+        "en": "Claude Code tools reference",
+        "vi": "Tham chiếu tool của Claude Code"
+      },
+      "u": "https://code.claude.com/docs/en/tools-reference",
+      "doc": "docs/code.claude.com/docs/en/tools-reference.md#L66-L140"
+    },
+    {
+      "t": {
+        "en": "Custom tools in the Agent SDK",
+        "vi": "Custom tool trong Agent SDK"
+      },
+      "u": "https://code.claude.com/docs/en/agent-sdk/custom-tools",
+      "doc": "docs/code.claude.com/docs/en/agent-sdk/custom-tools.md#L9-L103"
+    },
+    {
+      "t": {
+        "en": "Tool search tool",
+        "vi": "Tool search tool"
+      },
+      "u": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool",
+      "doc": "docs/platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool.md#L49-L115"
+    }
+  ],
   "questionIds": [
     "ccdv-145",
     "ccdv-147",

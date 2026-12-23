@@ -5,14 +5,14 @@
   "status": "ready",
   "slug": "tool-schema-and-errors",
   "domainLabel": {
-    "en": "Tools and MCPs",
+    "en": "Tools and MCP",
     "vi": "Tool và MCP"
   },
   "objective": {
-    "en": "Tool Implementation",
-    "vi": "Triển khai tool"
+    "en": "Tool Design and Response Shaping",
+    "vi": "Thiết kế tool và định dạng phản hồi"
   },
-  "weight": "4.4%",
+  "weight": "10%",
   "title": {
     "en": "Tool schema, choice & error handling",
     "vi": "Schema tool, tool_choice và xử lý lỗi"
@@ -21,42 +21,58 @@
     "en": "Every custom tool Claude calls is a contract written in three places at once — a JSON Schema Claude validates against, a description Claude reads to decide when to use it, and error handling that decides what Claude does when the call goes wrong — and this task is where the exam checks you know all three.",
     "vi": "Mỗi custom tool mà Claude gọi là một hợp đồng viết cùng lúc ở ba chỗ — một JSON Schema Claude kiểm theo, một mô tả Claude đọc để quyết định khi nào dùng, và cách xử lý lỗi quyết định Claude làm gì khi lời gọi hỏng — và task này là chỗ đề thi kiểm tra bạn có nắm cả ba hay không."
   },
-  "guideQuote": "Tool implementation practices for Claude applications, including tool use and function calling, configuration for external system interaction, tool description writing, error handling, tool usage patterns (agentic harness dispatch, client-side vs. server-side tools, approval patterns), and tool set construction best practices.",
+  "guideQuote": "Implementing a tool for an integration need: a function schema, a description that drives correct invocation, response shaping so the model receives a minimal and actionable result, error handling, the choice of execution side, and an approval pattern, and assembling the tool set for performance.",
   "mechanism": {
     "en": [
       {
         "h": "input_schema is the contract, not the description",
-        "p": "A tool's expected arguments are declared as a JSON Schema object under input_schema — a \"type\": \"object\" root, a properties map that types each parameter, and a required array naming what must be present. That is what makes the input machine-checkable, not the prose in the description."
+        "p": "A tool's expected arguments are declared as a JSON Schema object under `input_schema` — a `\"type\": \"object\"` root, a `properties` map that types each parameter, and a `required` array naming what must be present. That is what makes the input machine-checkable, not the prose in the description."
       },
       {
         "h": "The description is what makes Claude pick the right tool",
         "p": "Between two similar tools, Claude decides which one to call mostly from its description. Stating the exact expected input, a concrete example, and when to use this one instead of a similar tool gives the model real signal — a bare name or backend implementation detail does not."
       },
       {
-        "h": "tool_choice and parallel calls control how Claude invokes them",
-        "p": "tool_choice can force a specific tool (\"tool\" with a name), require some tool (\"any\"), block tools entirely (\"none\"), or leave it to the model (\"auto\", the default). By default Claude can also return several tool_use blocks in one turn for independent tools — unless disable_parallel_tool_use suppresses that."
+        "h": "tool_choice, parallel calls, and a lean tool set",
+        "p": "`tool_choice` can force a specific tool (`\"tool\"` with a name), require some tool (`\"any\"`), block tools entirely (`\"none\"`), or leave it to the model (`\"auto\"`, the default). By default Claude can also return several `tool_use` blocks in one turn for independent tools — unless `disable_parallel_tool_use` suppresses that. Keep the active tool set cohesive and small: overlapping or bloated tool definitions hurt selection accuracy and burn context tokens on every turn."
       },
       {
-        "h": "Errors and destructive actions need explicit handling",
-        "p": "A failed call should come back as a tool_result with is_error set to true and a real description of what went wrong, so Claude can judge whether retrying makes sense — a bare \"Error\" string leaves it guessing. And a client-side tool that performs a destructive action, like deleting a record, needs a human approval step in your own application before the deletion code runs, regardless of what the tool_use block requested."
+        "h": "Shape responses to be minimal and actionable",
+        "p": "Return only the fields Claude actually needs to take the next step rather than dumping raw database rows or megabyte API payloads into `tool_result`. Response shaping keeps context focused, cuts token cost, and reduces the chance that irrelevant fields distract the model or leak sensitive data."
+      },
+      {
+        "h": "Choose execution side and return structured errors",
+        "p": "Client-side tools run in your own application or backend (giving you direct access to internal systems and full control over side effects), whereas server-side tools are executed by Anthropic's infrastructure (avoiding extra hosting when a built-in capability already fits). When any tool fails, return a `tool_result` with `is_error` set to `true` and an actionable explanation of what went wrong — a bare `\"Error\"` string leaves Claude guessing whether to retry."
+      },
+      {
+        "h": "Destructive actions need an application-level approval pattern",
+        "p": "A client-side tool that performs a destructive or irreversible action, such as deleting a record or charging a card, needs a human approval step in your own application before the underlying code runs — regardless of what the `tool_use` block requested or what the prompt claims."
       }
     ],
     "vi": [
       {
         "h": "input_schema mới là hợp đồng, không phải mô tả",
-        "p": "Tham số kỳ vọng của một tool được khai báo dưới dạng đối tượng JSON Schema trong input_schema — gốc \"type\": \"object\", một properties gán kiểu cho từng tham số, và một required nêu tên những gì bắt buộc phải có. Đó mới là thứ khiến đầu vào kiểm tra được bằng máy, không phải câu chữ trong mô tả."
+        "p": "Tham số kỳ vọng của một tool được khai báo dưới dạng đối tượng JSON Schema trong `input_schema` — gốc `\"type\": \"object\"`, một `properties` gán kiểu cho từng tham số, và một `required` nêu tên những gì bắt buộc phải có. Đó mới là thứ khiến đầu vào kiểm tra được bằng máy, không phải câu chữ trong mô tả."
       },
       {
         "h": "Mô tả là thứ khiến Claude chọn đúng tool",
         "p": "Giữa hai tool giống nhau, Claude chọn tool nào để gọi chủ yếu dựa vào mô tả của nó. Nêu rõ đầu vào tool cần, kèm một ví dụ cụ thể, và khi nào dùng tool này thay vì một tool tương tự cho model tín hiệu thật sự — một cái tên trơ trọi hay chi tiết cài đặt backend thì không."
       },
       {
-        "h": "tool_choice và gọi song song điều khiển cách Claude gọi tool",
-        "p": "tool_choice có thể ép một tool cụ thể (\"tool\" kèm name), bắt buộc phải gọi một tool nào đó (\"any\"), chặn hẳn việc gọi tool (\"none\"), hoặc để model tự quyết (\"auto\", mặc định). Theo mặc định Claude cũng có thể trả về nhiều khối tool_use trong cùng một lượt cho các tool độc lập — trừ khi disable_parallel_tool_use chặn hành vi đó."
+        "h": "tool_choice, gọi song song và bộ tool tinh gọn",
+        "p": "`tool_choice` có thể ép một tool cụ thể (`\"tool\"` kèm `name`), bắt buộc phải gọi một tool nào đó (`\"any\"`), chặn hẳn việc gọi tool (`\"none\"`), hoặc để model tự quyết (`\"auto\"`, mặc định). Theo mặc định Claude cũng có thể trả về nhiều khối `tool_use` trong cùng một lượt cho các tool độc lập — trừ khi `disable_parallel_tool_use` chặn hành vi đó. Giữ bộ tool hoạt động gọn và rạch ròi: định nghĩa tool trùng lặp hoặc phình to làm giảm độ chính xác khi chọn và tốn token ngữ cảnh ở mọi lượt."
       },
       {
-        "h": "Lỗi và hành động phá huỷ cần được xử lý rõ ràng",
-        "p": "Một lời gọi thất bại nên trả về dưới dạng tool_result với is_error là true kèm mô tả thật về việc gì đã hỏng, để Claude đánh giá được việc thử lại có hợp lý hay không — một chuỗi \"Error\" trơ trọi khiến nó chỉ còn cách đoán. Và một client-side tool thực hiện hành động phá huỷ, như xoá một bản ghi, cần một bước xác nhận của con người trong chính ứng dụng của bạn trước khi đoạn code xoá chạy, bất kể khối tool_use yêu cầu gì."
+        "h": "Định dạng phản hồi gọn nhẹ và hành động được",
+        "p": "Chỉ trả về những trường mà Claude thực sự cần cho bước tiếp theo thay vì đổ nguyên cả bản ghi database thô hay payload API hàng megabyte vào `tool_result`. Định dạng phản hồi (response shaping) giúp ngữ cảnh tập trung, giảm chi phí token, và hạn chế việc các trường không liên quan làm model phân tâm hoặc rò rỉ dữ liệu nhạy cảm."
+      },
+      {
+        "h": "Chọn phía thực thi và trả về lỗi có cấu trúc",
+        "p": "Client-side tool chạy trong ứng dụng hoặc backend của riêng bạn (cho phép truy cập trực tiếp hệ thống nội bộ và toàn quyền kiểm soát tác dụng phụ), còn server-side tool được thực thi bởi hạ tầng của Anthropic (tránh phải tự vận hành khi đã có năng lực built-in phù hợp). Khi bất kỳ tool nào thất bại, hãy trả về `tool_result` với `is_error` là `true` kèm lời giải thích có thể hành động được — một chuỗi `\"Error\"` trơ trọi chỉ khiến Claude đoán mò có nên thử lại hay không."
+      },
+      {
+        "h": "Hành động phá huỷ cần mẫu phê duyệt ở tầng ứng dụng",
+        "p": "Một client-side tool thực hiện hành động phá huỷ hoặc không thể hoàn tác, như xoá bản ghi hay thu tiền thẻ, cần một bước xác nhận của con người trong chính ứng dụng của bạn trước khi đoạn code thực thi chạy — bất kể khối `tool_use` yêu cầu gì hay nội dung prompt khẳng định điều gì."
       }
     ]
   },
@@ -86,6 +102,40 @@
     }
   },
   "diagram": "<svg class=\"diagram\" viewBox=\"0 0 880 260\" role=\"img\" aria-label=\"A tool call defined with a schema and description is selected by Claude; a destructive action routes through a human approval gate before executing, while other calls execute directly, and every result returns with is_error set so Claude can decide whether to retry.\">\n<defs>\n<marker id=\"arw-tool-schema-and-errors\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n</defs>\n<rect x=\"20\" y=\"110\" width=\"190\" height=\"55\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"115\" y=\"133\" text-anchor=\"middle\" class=\"dg-t\">Define input_schema</text>\n<text x=\"115\" y=\"149\" text-anchor=\"middle\" class=\"dg-t\">+ description</text>\n<rect x=\"250\" y=\"110\" width=\"190\" height=\"55\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"345\" y=\"133\" text-anchor=\"middle\" class=\"dg-t\">Claude selects tool</text>\n<text x=\"345\" y=\"149\" text-anchor=\"middle\" class=\"dg-t\">via tool_choice</text>\n<rect x=\"480\" y=\"30\" width=\"190\" height=\"55\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"575\" y=\"53\" text-anchor=\"middle\" class=\"dg-t\">Destructive?</text>\n<text x=\"575\" y=\"69\" text-anchor=\"middle\" class=\"dg-t\">human approval gate</text>\n<rect x=\"480\" y=\"150\" width=\"150\" height=\"55\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"555\" y=\"182\" text-anchor=\"middle\" class=\"dg-t\">Tool executes</text>\n<rect x=\"670\" y=\"150\" width=\"190\" height=\"60\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"765\" y=\"176\" text-anchor=\"middle\" class=\"dg-t\">tool_result: is_error</text>\n<text x=\"765\" y=\"192\" text-anchor=\"middle\" class=\"dg-t\">→ Claude decides retry</text>\n<path class=\"dg-arw\" d=\"M210,137 L250,137\" marker-end=\"url(#arw-tool-schema-and-errors)\"/>\n<path class=\"dg-arw\" d=\"M345,110 L345,60 L480,60\" marker-end=\"url(#arw-tool-schema-and-errors)\"/>\n<text x=\"400\" y=\"45\" text-anchor=\"middle\" class=\"dg-lbl\">destructive</text>\n<path class=\"dg-arw\" d=\"M345,165 L345,225 L555,225 L555,205\" marker-end=\"url(#arw-tool-schema-and-errors)\"/>\n<text x=\"450\" y=\"240\" text-anchor=\"middle\" class=\"dg-lbl\">safe</text>\n<path class=\"dg-arw\" d=\"M630,177 L670,180\" marker-end=\"url(#arw-tool-schema-and-errors)\"/>\n</svg>",
+  "refs": [
+    {
+      "t": {
+        "en": "Define tools",
+        "vi": "Định nghĩa tool"
+      },
+      "u": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools",
+      "doc": "docs/platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools.md#L14-L103"
+    },
+    {
+      "t": {
+        "en": "Handle tool calls",
+        "vi": "Xử lý lời gọi tool"
+      },
+      "u": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls",
+      "doc": "docs/platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls.md#L13-L57"
+    },
+    {
+      "t": {
+        "en": "Server tools",
+        "vi": "Tool chạy phía server"
+      },
+      "u": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/server-tools",
+      "doc": "docs/platform.claude.com/docs/en/agents-and-tools/tool-use/server-tools.md#L11-L63"
+    },
+    {
+      "t": {
+        "en": "Manage tool context",
+        "vi": "Quản lý ngữ cảnh tool"
+      },
+      "u": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/manage-tool-context",
+      "doc": "docs/platform.claude.com/docs/en/agents-and-tools/tool-use/manage-tool-context.md#L11-L57"
+    }
+  ],
   "questionIds": [
     "ccdv-135",
     "ccdv-136",
