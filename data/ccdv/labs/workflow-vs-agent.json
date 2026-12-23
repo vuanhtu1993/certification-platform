@@ -6,57 +6,65 @@
   "slug": "workflow-vs-agent",
   "domainLabel": {
     "en": "Agents and Workflows",
-    "vi": "Agent và Workflow"
+    "vi": "Agent và workflow"
   },
   "objective": {
-    "en": "Agent Architecture",
-    "vi": "Kiến trúc agent"
+    "en": "Architecture and Runtime Selection",
+    "vi": "Chọn kiến trúc và runtime"
   },
-  "weight": "4.5%",
+  "weight": "17%",
   "title": {
-    "en": "Workflow vs Agent",
-    "vi": "Workflow và Agent"
+    "en": "Architecture and Runtime Selection",
+    "vi": "Chọn kiến trúc và runtime"
   },
   "lead": {
-    "en": "The first architecture decision you make on any Claude project — and the one the exam probes most.",
-    "vi": "Quyết định kiến trúc đầu tiên của mọi dự án Claude — và cũng là điều đề thi hỏi nhiều nhất."
+    "en": "Two decisions set the foundation for every Claude system: workflow vs agent (including orchestrator/subagent decomposition), and where the loop runs — a self-hosted harness or a managed, sandboxed agent runtime.",
+    "vi": "Hai quyết định đặt nền móng cho mọi hệ thống Claude: workflow hay agent (gồm cách tách orchestrator/subagent), và nơi chạy vòng lặp — self-hosted harness hay runtime sandbox được quản lý."
   },
-  "guideQuote": "Principles, patterns, and tradeoffs of agent and workflow architecture, including the decision criteria for using a workflow versus an agent, the structure of manager/supervisor hierarchies, and the role of subagents in improving task execution.",
+  "guideQuote": "Evaluating whether a workflow or an agentic architecture fits a set of business requirements, error tolerance, and audit constraints. This includes choosing the orchestrator and subagent decomposition and selecting the execution environment: a self-hosted harness or a managed, sandboxed agent runtime.",
   "mechanism": {
     "en": [
       {
-        "h": "One question decides it",
-        "p": "Before you build anything with Claude, ask: do you already know the exact steps and their order? If yes, you want a workflow. If the steps cannot be known until the task is actually running, you want an agent. Everything else follows from this."
+        "h": "One question decides workflow vs agent",
+        "p": "Before you build anything with Claude, ask: do you already know the exact steps and their order? If yes — especially under strict audit or error-tolerance constraints — use a workflow. If the steps cannot be known until the task is actually running, use an agent."
       },
       {
-        "h": "What a workflow is",
-        "p": "A workflow runs Claude and its tools along a path you fix ahead of time, in ordinary code. Step one always leads to step two. The code decides the order, not the model. In return you get predictability, lower cost, and results you can repeat."
+        "h": "Workflow: code owns the control flow",
+        "p": "A workflow runs Claude and its tools along a path you fix ahead of time in ordinary code. Step one always leads to step two; the code decides the order, not the model. You get predictability, lower token cost, and repeatable audit trails."
       },
       {
-        "h": "What an agent is",
-        "p": "An agent is handed a goal. On each turn Claude itself decides what to do next — which tool to call, whether to keep going, when the goal is met — using what the previous step returned. The path is not written in advance; it takes shape as the task runs."
+        "h": "Agent: Claude owns the loop",
+        "p": "An agent is handed a goal. On each turn Claude decides what to do next — which tool to call, whether to keep going, and when the goal is met — based on previous tool results. You buy flexibility for open-ended tasks, paid for in higher latency, token spend, and lower predictability."
       },
       {
-        "h": "The trade-off to weigh",
-        "p": "An agent buys flexibility for tasks a fixed path could never anticipate. You pay for that in latency and tokens, because the model reasons and calls tools over more turns, and in lower predictability. Reaching for an agent when a workflow would do is itself a design mistake."
+        "h": "Orchestrator and subagent decomposition",
+        "p": "When a task splits into independent subtasks, a lead orchestrator agent can delegate work to specialized subagents. In Managed Agents, each subagent runs in its own isolated session thread (one level deep, up to 25 child threads per session), keeping large intermediate outputs out of the primary thread. For high-fan-out, multi-phase work, dynamic workflows run agents programmatically in the background."
+      },
+      {
+        "h": "Selecting the execution runtime",
+        "p": "Choose between three runtime shapes based on compliance, infrastructure, and data-residency needs: (1) a self-hosted harness where your app owns the loop and tool execution, (2) Claude Managed Agents with an Anthropic-managed cloud environment (isolated container per session, nothing to host), or (3) Managed Agents with a self-hosted sandbox (Anthropic runs the service while your worker executes tools and keeps files on your infrastructure) — or fully self-hosted Managed Agents (`cma-server`, PostgreSQL 16+, and your own inference provider)."
       }
     ],
     "vi": [
       {
-        "h": "Một câu hỏi quyết định tất cả",
-        "p": "Trước khi xây bất cứ thứ gì với Claude, hãy tự hỏi: bạn đã biết chính xác các bước và thứ tự của chúng chưa? Nếu rồi, bạn cần một workflow. Nếu các bước chỉ rõ ra khi tác vụ đang chạy, bạn cần một agent. Mọi thứ khác đều suy ra từ đây."
+        "h": "Một câu hỏi quyết định workflow hay agent",
+        "p": "Trước khi xây bất cứ thứ gì với Claude, hãy hỏi: bạn đã biết chính xác các bước và thứ tự của chúng chưa? Nếu rồi — đặc biệt khi có ràng buộc audit hoặc sai số chặt — hãy chọn workflow. Nếu các bước chỉ lộ ra khi tác vụ đang chạy, hãy chọn agent."
       },
       {
-        "h": "Workflow là gì",
-        "p": "Workflow cho Claude và các tool chạy theo một đường bạn định sẵn từ trước, bằng code thường. Bước một luôn dẫn tới bước hai. Code quyết định thứ tự, không phải model. Đổi lại bạn được tính dễ đoán, chi phí thấp hơn, và kết quả lặp lại được."
+        "h": "Workflow: code nắm luồng điều khiển",
+        "p": "Workflow cho Claude và các tool chạy theo một đường định sẵn từ trước trong code thường. Bước một luôn dẫn tới bước hai; code quyết định thứ tự, không phải model. Đổi lại bạn được tính dễ đoán, chi phí token thấp hơn và dấu vết audit lặp lại được."
       },
       {
-        "h": "Agent là gì",
-        "p": "Agent được giao một mục tiêu. Ở mỗi lượt, chính Claude quyết định làm gì tiếp theo — gọi tool nào, có đi tiếp không, khi nào đạt mục tiêu — dựa trên kết quả bước trước trả về. Đường đi không viết sẵn; nó hình thành trong lúc tác vụ chạy."
+        "h": "Agent: Claude nắm vòng lặp",
+        "p": "Agent được giao một mục tiêu. Ở mỗi lượt, Claude tự quyết định làm gì tiếp theo — gọi tool nào, có đi tiếp không và khi nào đạt mục tiêu — dựa trên kết quả tool trước đó. Bạn đổi lấy sự linh hoạt cho tác vụ mở, trả giá bằng độ trễ cao hơn, nhiều token hơn và tính khó đoán hơn."
       },
       {
-        "h": "Cái giá phải cân",
-        "p": "Agent đổi lấy sự linh hoạt cho những tác vụ mà đường cố định không thể lường trước. Bạn trả giá bằng độ trễ và token, vì model suy luận và gọi tool qua nhiều lượt hơn, và bằng việc khó đoán hơn. Chọn agent khi workflow là đủ, tự nó đã là một sai lầm thiết kế."
+        "h": "Tách orchestrator và subagent",
+        "p": "Khi một tác vụ chia được thành nhiều phần độc lập, agent orchestrator điều phối có thể giao việc cho các subagent chuyên biệt. Trong Managed Agents, mỗi subagent chạy trong một session thread tách biệt (sâu tối đa một cấp, tối đa 25 child thread mỗi session), giữ kết quả trung gian lớn khỏi luồng chính. Với tác vụ fan-out nhiều pha, dynamic workflow chạy các agent bằng chương trình ở nền."
+      },
+      {
+        "h": "Chọn runtime thực thi",
+        "p": "Chọn một trong ba mô hình runtime dựa trên tuân thủ, hạ tầng và nơi lưu dữ liệu: (1) self-hosted harness nơi ứng dụng của bạn tự sở hữu vòng lặp và thực thi tool, (2) Claude Managed Agents với cloud environment do Anthropic quản lý (container cô lập mỗi session, không cần tự host), hoặc (3) Managed Agents với self-hosted sandbox (Anthropic chạy service còn worker của bạn chạy tool và giữ file trên hạ tầng nội bộ) — hoặc self-hosted Managed Agents đầy đủ (`cma-server`, PostgreSQL 16+, tự chọn inference provider)."
       }
     ]
   },
@@ -75,6 +83,11 @@
         "kind": "agent",
         "en": "A coding assistant for open-ended requests: which files to open, which tools to call, and in what order cannot be known until it starts investigating.",
         "vi": "Trợ lý lập trình cho yêu cầu mở: mở file nào, gọi tool nào, theo thứ tự nào — không thể biết cho tới khi bắt đầu điều tra."
+      },
+      {
+        "kind": "runtime",
+        "en": "Regulated teams needing tool files and processes to stay on-premises pick Managed Agents with a self-hosted sandbox (your worker polls with an environment key), rather than the default Anthropic-managed cloud environment.",
+        "vi": "Nhóm chịu ràng buộc tuân thủ cần giữ file và tiến trình tool tại nội bộ chọn Managed Agents với self-hosted sandbox (worker của bạn poll bằng environment key), thay vì cloud environment mặc định do Anthropic quản lý."
       }
     ],
     "prompt": {
@@ -82,9 +95,43 @@
         "en": "The agent loop, in pseudocode",
         "vi": "Vòng lặp agent, dạng mã giả"
       },
-      "code": "goal = \"resolve the customer's issue\"\nwhile not claude.thinks_done(goal):\n    step = claude.decide_next_step(context)   # model picks the tool\n    result = run(step.tool, step.args)        # your code runs it\n    context.append(result)                    # feed it back\n# a workflow would have no 'while' — just fixed steps in a row"
+      "code": "goal = \"resolve the customer's issue\"\nwhile not claude.thinks_done(goal):\n    step = claude.decide_next_step(context)   # model picks the tool\n    result = run(step.tool, step.args)        # your code (or sandbox worker) runs it\n    context.append(result)                    # feed it back\n# a workflow would have no 'while' — just fixed steps in a row"
     }
   },
+  "refs": [
+    {
+      "t": {
+        "en": "Claude Managed Agents overview",
+        "vi": "Tổng quan Claude Managed Agents"
+      },
+      "u": "https://platform.claude.com/docs/en/managed-agents/overview",
+      "doc": "docs/platform.claude.com/docs/en/managed-agents/overview.md#L26-L79"
+    },
+    {
+      "t": {
+        "en": "Choosing an agent environment (cloud vs self-hosted sandbox)",
+        "vi": "Chọn môi trường chạy agent (cloud vs self-hosted sandbox)"
+      },
+      "u": "https://platform.claude.com/docs/en/managed-agents/choosing-an-environment",
+      "doc": "docs/platform.claude.com/docs/en/managed-agents/choosing-an-environment.md#L16-L57"
+    },
+    {
+      "t": {
+        "en": "Multiagent orchestration: subagents, dynamic workflows, advisor",
+        "vi": "Điều phối đa agent: subagent, dynamic workflow, advisor"
+      },
+      "u": "https://platform.claude.com/docs/en/managed-agents/multiagent-orchestration",
+      "doc": "docs/platform.claude.com/docs/en/managed-agents/multiagent-orchestration.md#L13-L120"
+    },
+    {
+      "t": {
+        "en": "Self-hosted Claude Managed Agents",
+        "vi": "Claude Managed Agents tự vận hành (self-hosted)"
+      },
+      "u": "https://platform.claude.com/docs/en/managed-agents/self-hosted",
+      "doc": "docs/platform.claude.com/docs/en/managed-agents/self-hosted.md#L26-L63"
+    }
+  ],
   "questionIds": [
     "ccdv-001",
     "ccdv-002",

@@ -9,54 +9,62 @@
     "vi": "Agent và workflow"
   },
   "objective": {
-    "en": "Agent Patterns and Frameworks",
-    "vi": "Mẫu hình và framework agent"
+    "en": "Agent Pattern Diagnosis",
+    "vi": "Chẩn đoán mẫu hình agent"
   },
-  "weight": "4.9%",
+  "weight": "17%",
   "title": {
-    "en": "Agent patterns and frameworks",
-    "vi": "Mẫu hình và framework của agent"
+    "en": "Agent Pattern Diagnosis",
+    "vi": "Chẩn đoán mẫu hình agent"
   },
   "lead": {
-    "en": "Once an agent exists, it needs recurring machinery to actually work at scale — a loop that survives multiple tool calls per turn, a way to remember past sessions, a way to keep its context from drowning, and, sometimes, a framework that packages all of that for you.",
-    "vi": "Một khi agent đã tồn tại, nó cần thêm những cơ chế lặp đi lặp lại để thực sự chạy được ở quy mô lớn — một vòng lặp chịu được nhiều lần gọi tool trong một lượt, một cách nhớ lại phiên trước, một cách giữ context khỏi ngập, và đôi khi, một framework đóng gói sẵn tất cả những thứ đó."
+    "en": "Read a trace of a misbehaving agent and name the missing pattern: broken `tool_use` loop termination, unisolated subagent searches, missing cross-session memory, bloated context windows — or knowing when an external framework earns its overhead.",
+    "vi": "Đọc một trace của agent hoạt động lỗi và gọi đúng tên mẫu hình đang thiếu: thiếu điều kiện dừng vòng lặp `tool_use`, tìm kiếm không cô lập vào subagent, thiếu memory xuyên phiên, context window bị phình — hoặc nhận biết khi nào framework ngoài mới đáng dùng."
   },
-  "guideQuote": "Common agent design patterns (tool-use loops, sub-agents, memory, context-window management) and agentic abstraction frameworks (e.g., Strands, LangGraph, PydanticAI) for building agents and workflows for multi-step tasks.",
+  "guideQuote": "Analyzing a trace or description of a misbehaving agent to identify which design pattern is missing or misapplied, such as tool-use loop termination, subagent isolation, memory, or context-window management, and selecting the pattern that corrects the behavior.",
   "mechanism": {
     "en": [
       {
-        "h": "The tool-use loop is the base pattern",
-        "p": "Every pattern in this domain sits on top of the same tool-use loop: Claude proposes a tool call, your code runs it, the result goes back in, and the cycle repeats until Claude is done. A single turn can carry more than one tool_use block at once — your harness must execute and answer every one of them, matching each tool_result to its call by tool_use_id, before the loop can continue."
+        "h": "Tool-use loop termination and parallel calls",
+        "p": "The canonical client-side loop repeats while `stop_reason == \"tool_use\"` and exits on `\"end_turn\"`, `\"max_tokens\"`, `\"stop_sequence\"`, or `\"refusal\"` (server-side tools return `\"pause_turn\"` when hitting their internal iteration cap). If one turn contains multiple `tool_use` blocks, the harness must execute and return one `tool_result` per call matched by `tool_use_id`. Always enforce a hard turn cap, bounded retries for transient errors, and a circuit breaker after repeated failures."
       },
       {
-        "h": "Memory: carrying decisions across sessions",
-        "p": "A session's conversation history disappears once that session ends — a fresh session starts with none of it. If a decision needs to hold across sessions, such as a naming convention agreed yesterday, the agent has to write it to a persistent store at the end of one session and load it back in at the start of the next; nothing does that automatically."
+        "h": "Subagent isolation for noisy subtasks",
+        "p": "When a trace shows raw search dumps polluting the main conversation until the agent loses track of the goal, isolate each independent search or subtask in a subagent with its own context window and system prompt (in Claude Code, YAML frontmatter supports `name`, `description`, `maxTurns`, `disallowedTools`, and `isolation: worktree`). Only the distilled summary returns to the lead agent."
       },
       {
-        "h": "Context-window management: keep the thread usable",
-        "p": "Long-running work in a single session — where later steps depend on earlier findings, so it can't just be split off to separate subagents — tends to fill the context window with raw tool output. Once a result has already served its purpose, replacing it in the message history with a short summary keeps the useful conclusion while dropping the bulk that was crowding everything else out."
+        "h": "Persistent memory across sessions",
+        "p": "Because the Messages API is stateless and a new session starts with no prior history, an agent that keeps re-deciding settled conventions is missing external memory. Write durable decisions to a persistent store at session end and reload them at session start; nothing persists automatically."
+      },
+      {
+        "h": "Context-window management in a single long run",
+        "p": "When steps depend sequentially on earlier findings — so they cannot be split into independent subagents — raw tool outputs will still crowd the window. Replace superseded `tool_result` payloads with short summaries once their conclusions are captured, or move fixed multi-agent orchestration into a script-driven workflow so intermediate results live in script variables instead of Claude's context."
       },
       {
         "h": "When an external framework earns its keep",
-        "p": "A flat loop is enough until the agent needs explicit branching between stages, state that must survive a crash, or output validated against a strict schema before the next step runs — that is when a graph-based framework such as LangGraph, Strands, or PydanticAI pays for its own overhead. Reaching for one before the agent actually needs those things just adds structure and dependencies with no matching benefit."
+        "p": "A flat loop is enough until the agent needs explicit branching between stages, typed state that survives a crash, or strict per-step schema validation before advancing — that is when a graph-based framework such as LangGraph, Strands, or PydanticAI pays for its overhead. Adding one to a flat three-tool loop adds complexity with no matching benefit."
       }
     ],
     "vi": [
       {
-        "h": "Tool-use loop là mẫu hình nền",
-        "p": "Mọi mẫu hình trong domain này đều nằm trên cùng một tool-use loop: Claude đề xuất gọi một tool, code của bạn chạy nó, kết quả quay lại, và chu trình lặp lại cho tới khi Claude xong. Một lượt duy nhất có thể mang nhiều hơn một khối tool_use cùng lúc — harness của bạn phải thực thi và trả lời từng cái một, khớp mỗi tool_result với đúng lời gọi của nó qua tool_use_id, trước khi vòng lặp có thể tiếp tục."
+        "h": "Điều kiện dừng tool-use loop và gọi song song",
+        "p": "Vòng lặp chuẩn phía client tiếp tục khi `stop_reason == \"tool_use\"` và thoát ở `\"end_turn\"`, `\"max_tokens\"`, `\"stop_sequence\"`, hoặc `\"refusal\"` (tool phía server trả `\"pause_turn\"` khi chạm giới hạn lặp nội bộ). Nếu một lượt chứa nhiều khối `tool_use`, harness phải chạy và trả đủ một `tool_result` cho mỗi lời gọi, khớp qua `tool_use_id`. Luôn đặt giới hạn số lượt cứng, retry có chặn cho lỗi tạm thời, và circuit breaker khi tool lỗi liên tiếp."
       },
       {
-        "h": "Memory: mang quyết định qua nhiều phiên",
-        "p": "Lịch sử hội thoại của một phiên biến mất ngay khi phiên đó kết thúc — một phiên mới bắt đầu mà không có gì trong đó cả. Nếu một quyết định cần giữ nhất quán qua nhiều phiên, chẳng hạn một quy ước đặt tên đã chốt hôm qua, agent phải ghi nó vào một kho lưu trữ bền vững khi kết thúc một phiên và nạp lại vào đầu phiên tiếp theo; không có gì tự làm việc đó cả."
+        "h": "Cô lập subagent cho tác vụ nhiều nhiễu",
+        "p": "Khi trace cho thấy kết quả tìm kiếm thô làm ngập hội thoại chính khiến agent lạc mục tiêu, hãy cô lập từng tác vụ tìm kiếm độc lập vào một subagent có context window và system prompt riêng (trong Claude Code, YAML frontmatter hỗ trợ `name`, `description`, `maxTurns`, `disallowedTools`, và `isolation: worktree`). Chỉ bản tóm tắt cô đọng được trả về agent chính."
       },
       {
-        "h": "Quản lý context window: giữ luồng còn dùng được",
-        "p": "Công việc chạy dài trong một phiên duy nhất — nơi các bước sau phụ thuộc vào phát hiện của bước trước, nên không thể tách giao cho các subagent riêng — có xu hướng lấp đầy context window bằng tool output thô. Một khi một kết quả đã phục vụ xong mục đích của nó, thay nội dung đó trong lịch sử tin nhắn bằng một bản tóm tắt ngắn giữ lại kết luận hữu ích trong khi loại bỏ phần cồng kềnh đang chiếm chỗ."
+        "h": "Memory bền vững qua nhiều phiên",
+        "p": "Vì Messages API là stateless và mỗi phiên mới bắt đầu không có lịch sử cũ, nếu agent cứ quyết định lại các quy ước đã chốt thì đang thiếu bộ nhớ ngoài. Hãy ghi các quyết định cần giữ vào kho lưu trữ bền vững khi kết thúc phiên và nạp lại đầu phiên tiếp theo; không có gì tự lưu."
       },
       {
-        "h": "Khi nào một framework ngoài đáng cái giá của nó",
-        "p": "Một vòng lặp phẳng là đủ cho tới khi agent cần rẽ nhánh tường minh giữa các giai đoạn, state phải sống sót qua một lần crash, hoặc output được validate theo một schema chặt chẽ trước khi bước tiếp theo chạy — đó là lúc một framework dạng graph như LangGraph, Strands, hay PydanticAI đáng với chi phí của chính nó. Dùng framework trước khi agent thực sự cần những thứ đó chỉ thêm cấu trúc và phụ thuộc mà không có lợi ích tương xứng."
+        "h": "Quản lý context window trong một phiên dài",
+        "p": "Khi các bước phụ thuộc nối tiếp vào kết quả trước — không thể tách ra các subagent độc lập — tool output thô vẫn sẽ làm đầy context window. Hãy thay các payload `tool_result` cũ bằng bản tóm tắt ngắn sau khi đã rút kết luận, hoặc chuyển phần điều phối đa agent cố định vào một workflow dạng script để kết quả trung gian nằm trong biến script thay vì context của Claude."
+      },
+      {
+        "h": "Khi nào framework ngoài đáng cái giá của nó",
+        "p": "Một vòng lặp phẳng là đủ cho tới khi agent cần rẽ nhánh tường minh giữa các giai đoạn, state có kiểu sống sót qua crash, hoặc kiểm tra schema chặt ở từng bước trước khi đi tiếp — đó là lúc framework dạng graph như LangGraph, Strands hay PydanticAI đáng với chi phí vận hành. Đưa nó vào một vòng lặp phẳng ba tool chỉ làm tăng độ phức tạp mà không thêm lợi ích."
       }
     ]
   },
@@ -72,6 +80,11 @@
         "vi": "Một research agent chạy hơn 40 lượt tool-use trong một phiên liên tục, giữ nguyên mọi kết quả tìm kiếm HTML thô. Đến lượt 25 context window gần đầy và câu trả lời xuống cấp — thay mỗi kết quả bằng một bản tóm tắt ngắn ngay khi nó đã phục vụ xong mục đích giữ cho phiên vẫn dùng được."
       },
       {
+        "kind": "loop-termination",
+        "en": "A trace shows 200+ consecutive `tool_use` turns calling the same failing tool with `is_error: true`. The missing patterns are a harness-enforced iteration cap and a circuit breaker that stops calling the downed tool after a threshold.",
+        "vi": "Một trace ghi nhận hơn 200 lượt `tool_use` liên tiếp gọi cùng một tool bị lỗi với `is_error: true`. Hai mẫu hình bị thiếu là giới hạn số lượt cứng trong harness và circuit breaker ngừng gọi tool đang sập sau một ngưỡng lỗi."
+      },
+      {
         "kind": "framework-tradeoff",
         "en": "A simple agent with one Claude instance, three tools, and no branching between stages gains nothing from a graph-based framework yet. A claims-processing agent that must pass fixed compliance checkpoints, carry typed state, and resume after a crash is exactly the case such a framework is built for.",
         "vi": "Một agent đơn giản với một Claude instance, ba tool, không rẽ nhánh giữa các giai đoạn chưa được lợi gì từ một framework dạng graph. Một agent xử lý claims phải đi qua các checkpoint tuân thủ cố định, mang state có kiểu, và resume sau khi crash mới đúng là trường hợp một framework như vậy được dựng ra để phục vụ."
@@ -79,12 +92,46 @@
     ],
     "prompt": {
       "title": {
-        "en": "Pruning, memory, and when to reach for a framework",
-        "vi": "Cắt tỉa, memory, và khi nào cần framework"
+        "en": "Diagnosing loop termination, pruning, and memory",
+        "vi": "Chẩn đoán dừng vòng lặp, cắt tỉa và memory"
       },
-      "code": "# Prune once a tool_result has served its purpose\nmessages[i][\"content\"] = summarize(messages[i][\"content\"])  # was raw HTML\n\n# Persistent memory: carry settled decisions to the next session\nsave_memory({\"naming_convention\": \"snake_case\"})   # end of session\nsystem_prompt += load_memory()                     # start of next session\n\n# Only reach for a graph framework once you need branching,\n# crash-safe state, or per-step schema validation\nif needs_branching_or_resumability:\n    graph = build_graph(nodes=[...], typed_state=ClaimState)"
+      "code": "# 1. Hard termination guard + circuit breaker on stop_reason == \"tool_use\"\nfor turn in range(MAX_TURNS):\n    if r.stop_reason != \"tool_use\":\n        break\n    if consecutive_failures[tool_name] >= FAILURE_LIMIT:\n        return tool_unavailable(tool_use_id)\n\n# 2. Prune once a tool_result has served its purpose\nmessages[i][\"content\"] = summarize(messages[i][\"content\"])  # was raw HTML\n\n# 3. Persistent memory: carry settled decisions to the next session\nsave_memory({\"naming_convention\": \"snake_case\"})   # end of session\nsystem_prompt += load_memory()                     # start of next session"
     }
   },
+  "refs": [
+    {
+      "t": {
+        "en": "How tool use works (client vs server agentic loops)",
+        "vi": "Cơ chế tool use (vòng lặp phía client vs server)"
+      },
+      "u": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works",
+      "doc": "docs/platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works.md#L39-L94"
+    },
+    {
+      "t": {
+        "en": "Subagents in the Agent SDK",
+        "vi": "Subagent trong Agent SDK"
+      },
+      "u": "https://code.claude.com/docs/en/agent-sdk/subagents",
+      "doc": "docs/code.claude.com/docs/en/agent-sdk/subagents.md#L19-L105"
+    },
+    {
+      "t": {
+        "en": "Subagents in Claude Code (frontmatter and isolation)",
+        "vi": "Subagent trong Claude Code (frontmatter và cô lập)"
+      },
+      "u": "https://code.claude.com/docs/en/sub-agents",
+      "doc": "docs/code.claude.com/docs/en/sub-agents.md#L88-L165"
+    },
+    {
+      "t": {
+        "en": "Workflows vs subagents, skills, and agent teams",
+        "vi": "Workflow so với subagent, skill và agent team"
+      },
+      "u": "https://code.claude.com/docs/en/workflows",
+      "doc": "docs/code.claude.com/docs/en/workflows.md#L9-L65"
+    }
+  ],
   "diagram": "<svg class=\"diagram\" viewBox=\"0 0 760 380\" role=\"img\" aria-label=\"The tool-use loop sits at the center; pruning old tool results loops back into it, carrying settled decisions forward becomes persistent memory for the next session, and hitting the loop's own limits pushes toward an external agentic framework instead.\">\n<defs>\n<marker id=\"arw-agent-patterns-frameworks\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n<marker id=\"arwA-agent-patterns-frameworks\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" class=\"dg-hl-fill\"/></marker>\n</defs>\n<text x=\"380\" y=\"20\" text-anchor=\"middle\" class=\"dg-title\">AGENT PATTERNS, ONE LOOP AT A TIME</text>\n\n<rect x=\"290\" y=\"40\" width=\"180\" height=\"60\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"380\" y=\"65\" text-anchor=\"middle\" class=\"dg-t\">Tool-use loop</text>\n<text x=\"380\" y=\"82\" text-anchor=\"middle\" class=\"dg-t\">call, run, tool_result</text>\n\n<rect x=\"290\" y=\"160\" width=\"180\" height=\"60\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"380\" y=\"185\" text-anchor=\"middle\" class=\"dg-t\">Prune old results</text>\n<text x=\"380\" y=\"202\" text-anchor=\"middle\" class=\"dg-t\">keep the summary</text>\n\n<rect x=\"30\" y=\"280\" width=\"220\" height=\"60\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"140\" y=\"305\" text-anchor=\"middle\" class=\"dg-t\">Persistent memory</text>\n<text x=\"140\" y=\"322\" text-anchor=\"middle\" class=\"dg-t\">write at end, load at start</text>\n\n<rect x=\"510\" y=\"280\" width=\"220\" height=\"60\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"620\" y=\"305\" text-anchor=\"middle\" class=\"dg-t\">Agentic framework</text>\n<text x=\"620\" y=\"322\" text-anchor=\"middle\" class=\"dg-t\">branching, state, schema</text>\n\n<path class=\"dg-arw\" d=\"M380,100 L380,160\" marker-end=\"url(#arw-agent-patterns-frameworks)\"/>\n<text x=\"480\" y=\"133\" class=\"dg-lbl\">context grows</text>\n\n<path class=\"dg-hl\" d=\"M290,190 C230,190 230,70 290,70\" marker-end=\"url(#arwA-agent-patterns-frameworks)\"/>\n<text x=\"163\" y=\"130\" text-anchor=\"middle\" class=\"dg-lbl hl\">pruned, loop again</text>\n\n<path class=\"dg-arw\" d=\"M330,220 L140,280\" marker-end=\"url(#arw-agent-patterns-frameworks)\"/>\n<text x=\"200\" y=\"235\" text-anchor=\"middle\" class=\"dg-lbl\">next session</text>\n\n<path class=\"dg-arw\" d=\"M430,220 L620,280\" marker-end=\"url(#arw-agent-patterns-frameworks)\"/>\n<text x=\"560\" y=\"225\" text-anchor=\"middle\" class=\"dg-lbl\">past the loop's limits</text>\n</svg>",
   "questionIds": [
     "ccdv-005",

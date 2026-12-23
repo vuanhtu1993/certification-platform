@@ -105,6 +105,12 @@
 - Đã cập nhật `data/manifest.json` (`certs.ccdv.domains`) khớp trọng số v1.1 và đổi tên Domain 8 `en` thành `"Tools and MCP"`.
 - Đã tạo `docs/CCDV_DOCS_REFERENCE_MAP.md` neo 29/29 labs (24 skill chính + 5 bài bổ trợ) tới kho tài liệu local Anthropic (`platform.claude.com/` & `code.claude.com/`), không sử dụng URL ngoài Anthropic.
 
+### Task 1 — Domain 1: Agents and Workflows (17%)
+- Đã nâng cấp 3 lab Domain 1 theo chuẩn C1–C7 (`weight: "17%"`, `objective` & `guideQuote` nguyên văn v1.1 từ `data/practice.json` `bp.ccdv` `OBJECTIVES[1]`, 100% `refs` trỏ local Anthropic docs kèm `source_url` khớp frontmatter, VI 1–1 với EN, không dùng `**bold**` ngoài backtick):
+  - `1.1` `workflow-vs-agent`: bổ sung tách orchestrator/subagent (tối đa 25 child thread một cấp, dynamic workflows) và chọn runtime (self-hosted harness vs Managed Agents cloud environment vs self-hosted sandbox vs `cma-server`). **4 refs** (`managed-agents/overview`, `choosing-an-environment`, `multiagent-orchestration`, `self-hosted`). `questionIds` (`ccdv-001`–`004`, `006`, `007`): khớp, không mâu thuẫn.
+  - `1.2` `agent-construction-methods`: bổ sung 5 loại message Agent SDK, giới hạn cứng (`max_turns`/`error_max_turns`, `max_budget_usd`), kiểm soát quyền tool, và hook tất định (`PreToolUse`, `matcher`, `permissionDecision`, `on_failure="block"` / `onFailure: "block"`). **4 refs** (`agent-sdk/overview`, `agent-sdk/agent-loop`, `agent-sdk/hooks`, `hooks`). `questionIds` (`ccdv-008`–`011`, `015`): khớp, không mâu thuẫn.
+  - `1.3` `agent-patterns-frameworks`: chuyển trọng tâm sang chẩn đoán trace agent lỗi (`stop_reason` / `pause_turn`, khớp `tool_use_id`, iteration cap + circuit breaker, cô lập subagent, memory xuyên phiên, cắt tỉa context, giữ trade-off framework ngoài). **4 refs** (`how-tool-use-works`, `agent-sdk/subagents`, `sub-agents`, `workflows`). `questionIds` (`ccdv-005`, `012`–`014`, `016`–`022`): khớp, không mâu thuẫn.
+
 ---
 Made by Anh Tu - Share to be share
 
