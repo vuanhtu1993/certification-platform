@@ -1,0 +1,146 @@
+{
+  "cert": "ccdv",
+  "domain": 4,
+  "task": "4.1",
+  "status": "ready",
+  "slug": "evaluation-design",
+  "domainLabel": {
+    "en": "Eval, Testing, and Debugging",
+    "vi": "Đánh giá, kiểm thử và gỡ lỗi"
+  },
+  "objective": {
+    "en": "Evaluation Design",
+    "vi": "Thiết kế bộ đánh giá"
+  },
+  "weight": "10%",
+  "title": {
+    "en": "Evaluation Design",
+    "vi": "Thiết kế bộ đánh giá"
+  },
+  "lead": {
+    "en": "Domain 4 jumped from 2.6% in v1.0 to 10% in v1.1 largely because of this new skill: turning a stated quality goal into a repeatable eval suite using code checks, human-calibrated LLM-as-judge harnesses, golden sets, regression tests, behavioral checks, and defensible metrics.",
+    "vi": "Domain 4 tăng từ 2.6% ở v1.0 lên 10% ở v1.1 chủ yếu nhờ kỹ năng mới này: biến mục tiêu chất lượng thành bộ đánh giá lặp lại được bằng kiểm tra code, LLM-as-judge hiệu chuẩn theo nhãn người, golden set, kiểm thử hồi quy, kiểm tra hành vi và metric bảo vệ được."
+  },
+  "guideQuote": "Constructing an evaluation that measures a stated quality goal for a Claude application or component, including LLM-as-judge harnesses calibrated against human-labeled data, golden sets, regression tests, and behavioral checks, and selecting defensible metrics.",
+  "mechanism": {
+    "en": [
+      {
+        "h": "Start from measurable, task-specific success criteria",
+        "p": "Every evaluation begins by turning a vague goal into criteria that are specific, measurable, achievable, and relevant to the application. Mirror your real-world task distribution and include edge cases rather than testing only happy paths. Because most applications care about several properties at once — such as factual grounding, schema validity, refusal safety, and latency — evaluate multidimensionally and pick defensible metrics tied to the cost of error. For example, on an imbalanced dataset where only 2% of requests are unsafe or fraudulent, raw accuracy rewards predicting 'safe' every time; recall, precision, and false-negative rate expose whether the system actually catches the failures that matter."
+      },
+      {
+        "h": "Choose the fastest reliable grader: code, human, or LLM-as-judge",
+        "p": "Use code-based grading wherever the criterion is deterministic: exact match (`output == golden_answer`), string match, regex, or JSON schema validation. Code checks are the fastest, cheapest, and most reliable grader, though they lack nuance for open-ended quality. Reserve human grading for establishing ground truth and evaluating high-stakes nuance — it is the highest quality but slow and expensive to run on every change. Use LLM-as-judge when you need nuanced judgment at scale, but always test the judge's reliability before trusting its scores."
+      },
+      {
+        "h": "Calibrate LLM-as-judge harnesses against human-labeled data",
+        "p": "An uncalibrated LLM judge can silently drift, reward verbose answers, or disagree with domain experts. Before gating releases on judge scores, run the judge over a human-labeled calibration set and measure agreement against expert labels (disagreements tell you where the rubric is ambiguous). Write detailed, explicit rubrics with empirical outputs — such as binary `'correct'` / `'incorrect'` or a defined `1–5` scale — and let the judge reason (or enable thinking) before emitting its final score. Treat calibration as an ongoing loop: revise the rubric until judge-human agreement meets your bar before scaling."
+      },
+      {
+        "h": "Golden sets, regression tests, and behavioral checks",
+        "p": "A golden set pairs representative production inputs (plus known edge cases and historical bugs) with expected outputs or pass/fail criteria. Running that same suite as a regression test on every prompt edit, tool change, or model upgrade catches silent quality drops before users do — and lets you trade volume for speed with automated checks instead of relying on a handful of hand-graded spot checks. Add targeted behavioral checks for specific guarantees that text similarity alone misses, such as verifying that Claude returns `'not found'` when retrieved documents lack an answer, refuses disallowed requests cleanly, or invokes the required tool before answering."
+      }
+    ],
+    "vi": [
+      {
+        "h": "Bắt đầu từ tiêu chí thành công đo lường được và sát tác vụ",
+        "p": "Mỗi bộ đánh giá đều bắt đầu bằng việc biến mục tiêu mơ hồ thành tiêu chí cụ thể, đo lường được, khả thi và bám sát mục đích ứng dụng. Hãy phản ánh đúng phân phối tác vụ thực tế và đưa cả edge case vào thay vì chỉ test trường hợp thuận lợi. Vì đa số ứng dụng quan tâm nhiều khía cạnh cùng lúc — như độ bám nguồn, tính hợp lệ schema, an toàn từ chối và độ trễ — hãy đánh giá đa chiều và chọn metric bảo vệ được gắn với chi phí sai sót. Ví dụ, trên tập dữ liệu mất cân bằng khi chỉ 2% request là rủi ro hoặc gian lận, accuracy thô sẽ khen ngợi mô hình lúc nào cũng đoán 'an toàn'; recall, precision và tỷ lệ âm tính giả mới cho thấy hệ thống có thực sự bắt được lỗi trọng yếu hay không."
+      },
+      {
+        "h": "Chọn bộ chấm nhanh và đáng tin cậy nhất: code, người, hay LLM-as-judge",
+        "p": "Dùng code-based grading ở bất cứ đâu tiêu chí mang tính tất định: khớp chính xác (`output == golden_answer`), khớp chuỗi, regex hoặc kiểm tra JSON schema. Kiểm tra bằng code nhanh nhất, rẻ nhất và ổn định nhất, dù thiếu sắc thái với các đánh giá mở. Dành chấm bằng người để tạo dữ liệu chuẩn và xử lý các sắc thái rủi ro cao — chất lượng cao nhất nhưng chậm và đắt nếu chạy cho mọi thay đổi. Dùng LLM-as-judge khi cần phán đoán có sắc thái ở quy mô lớn, nhưng luôn kiểm chứng độ tin cậy của judge trước khi tin điểm số."
+      },
+      {
+        "h": "Hiệu chuẩn LLM-as-judge theo dữ liệu gán nhãn người",
+        "p": "Một LLM judge chưa hiệu chuẩn có thể trôi ngầm, thiên vị câu trả lời dài dòng, hoặc chấm lệch khỏi chuyên gia. Trước khi dùng điểm judge làm cổng release, hãy chạy judge trên tập hiệu chuẩn do người gán nhãn và đo mức độ đồng thuận (những ca bất đồng chỉ ra chỗ rubric còn mơ hồ). Viết rubric chi tiết, rõ ràng với đầu ra định lượng — như nhị phân `'correct'` / `'incorrect'` hoặc thang `1–5` có định nghĩa từng mức — và khuyến khích judge suy luận (hoặc bật thinking) trước khi xuất điểm. Coi hiệu chuẩn là một vòng lặp: chỉnh rubric cho tới khi độ đồng thuận judge–người đạt ngưỡng rồi mới mở rộng."
+      },
+      {
+        "h": "Golden set, kiểm thử hồi quy và kiểm tra hành vi",
+        "p": "Golden set ghép các đầu vào thực tế đại diện (kèm edge case và lỗi lịch sử) với đầu ra hoặc tiêu chí đạt/không đạt mong đợi. Chạy lại cùng bộ test đó như regression test mỗi khi sửa prompt, đổi tool hoặc nâng cấp model sẽ phát hiện sớm các tụt giảm chất lượng âm thầm trước khi tới tay người dùng — đồng thời ưu tiên độ phủ lớn bằng chấm tự động thay vì vài ca chấm tay rời rạc. Bổ sung các behavioral check nhắm vào những cam kết mà so khớp văn bản không đo hết, ví dụ xác minh Claude trả `'not found'` khi tài liệu không có thông tin, từ chối đúng các yêu cầu bị cấm, hoặc gọi đúng tool bắt buộc trước khi trả lời."
+      }
+    ]
+  },
+  "demo": {
+    "caption": {
+      "en": "A practical eval harness starts from a measurable quality goal and a golden set, applies deterministic code checks first, pairs them with behavioral checks and a rubric-driven LLM-as-judge calibrated against human-labeled data, and turns the suite into a regression gate with defensible metrics.",
+      "vi": "Một eval harness thực tế bắt đầu từ mục tiêu chất lượng đo lường được và golden set, chạy kiểm tra code tất định trước, kết hợp behavioral check cùng LLM-as-judge theo rubric đã hiệu chuẩn bằng nhãn người, rồi biến cả bộ thành cổng kiểm thử hồi quy với metric bảo vệ được."
+    },
+    "examples": [
+      {
+        "kind": "code-vs-llm-judge",
+        "en": "A ticket-extraction endpoint returns JSON containing `category` (an enum of 5 values) and `customer_reply` (a polite summary). Use code-based grading for JSON validity and `category` exact match — fast and 100% deterministic — and reserve LLM-as-judge only for whether `customer_reply` stays polite and factually faithful to the ticket.",
+        "vi": "Một endpoint trích xuất ticket trả về JSON gồm `category` (enum 5 giá trị) và `customer_reply` (tóm tắt lịch sự). Dùng code-based grading cho tính hợp lệ JSON và khớp chính xác `category` — nhanh và tất định 100% — còn LLM-as-judge chỉ dùng cho phần kiểm tra `customer_reply` có lịch sự và trung thực với nội dung ticket hay không."
+      },
+      {
+        "kind": "judge-calibration",
+        "en": "Before gating releases on an LLM-as-judge rubric for medical-summary completeness, the team labels 80 cases by hand. The judge initially disagrees with doctors on 22% of cases because it treats optional background notes as required. Tightening the rubric to separate required facts from optional context cuts disagreement to 6%, making the judge reliable enough to scale across 2,000 nightly cases.",
+        "vi": "Trước khi dùng LLM-as-judge làm cổng release cho tiêu chí đầy đủ của tóm tắt y khoa, team gán nhãn tay 80 ca. Ban đầu judge bất đồng với bác sĩ ở 22% ca vì xem ghi chú nền tùy chọn là bắt buộc. Chỉnh rubric tách bạch thông tin bắt buộc khỏi ngữ cảnh tùy chọn giúp giảm bất đồng xuống 6%, đủ tin cậy để chạy trên 2.000 ca mỗi đêm."
+      },
+      {
+        "kind": "defensible-metric",
+        "en": "A moderation classifier sees only 1% policy-violating messages. A broken version that labels every message 'allow' still scores 99% accuracy. Tracking recall on the violating class, precision, and false-negative rate immediately exposes the blind spot and gives stakeholders a defensible release threshold.",
+        "vi": "Một bộ phân loại kiểm duyệt chỉ gặp 1% tin nhắn vi phạm chính sách. Một bản lỗi luôn trả về 'allow' vẫn đạt 99% accuracy. Theo dõi recall trên lớp vi phạm, precision và tỷ lệ âm tính giả lập tức phơi bày điểm mù đó và cho các bên liên quan ngưỡng release bảo vệ được."
+      }
+    ],
+    "prompt": {
+      "title": {
+        "en": "Hybrid eval harness: code check + calibrated LLM-as-judge",
+        "vi": "Eval harness lai: kiểm tra code + LLM-as-judge đã hiệu chuẩn"
+      },
+      "code": "def evaluate_case(case, model_out, judge_client):\n    # 1. Deterministic code check first (fast, exact)\n    schema_ok = validate_json_schema(model_out, case[\"schema\"])\n    if not schema_ok:\n        return {\"pass\": False, \"reason\": \"schema_invalid\"}\n\n    # 2. Behavioral check (grounding contract)\n    if case.get(\"expect_not_found\"):\n        return {\"pass\": \"not found\" in model_out[\"answer\"].lower()}\n\n    # 3. LLM-as-judge with rubric + reasoning before score\n    verdict = judge_client.messages.create(\n        model=JUDGE_MODEL,\n        thinking={\"type\": \"adaptive\"},\n        system=\"Grade ONLY against the rubric. Output JSON: {reason, label: 'correct'|'incorrect'}\",\n        messages=[{\"role\": \"user\", \"content\": build_rubric_prompt(case, model_out)}],\n    )\n    return parse_verdict(verdict)\n\n# Calibrate before gating CI: compare judge labels vs human_labels\nagreement = sum(j == h for j, h in zip(judge_labels, human_labels)) / len(human_labels)\nassert agreement >= 0.90, f\"Recalibrate rubric before scaling (agreement={agreement:.2f})\""
+    }
+  },
+  "diagram": "<svg class=\"diagram\" viewBox=\"0 0 780 340\" role=\"img\" aria-label=\"Evaluation design starts from a measurable quality goal and a golden set, runs deterministic code checks, a calibrated LLM-as-judge, and behavioral checks, verifies judge agreement against human-labeled data, and feeds into a regression gate with defensible metrics.\">\n<defs>\n<marker id=\"arw-evaluation-design\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"3\" orient=\"auto\"><path d=\"M0,0 L7,3 L0,6 Z\" fill=\"var(--line-strong)\"/></marker>\n</defs>\n<text x=\"390\" y=\"20\" text-anchor=\"middle\" class=\"dg-title\">EVALUATION DESIGN &amp; JUDGE CALIBRATION LOOP</text>\n<rect x=\"120\" y=\"38\" width=\"240\" height=\"58\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"240\" y=\"62\" text-anchor=\"middle\" class=\"dg-t\">Quality Goal</text>\n<text x=\"240\" y=\"80\" text-anchor=\"middle\" class=\"dg-lbl\">specific · measurable</text>\n<rect x=\"420\" y=\"38\" width=\"240\" height=\"58\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"540\" y=\"62\" text-anchor=\"middle\" class=\"dg-t\">Golden Set</text>\n<text x=\"540\" y=\"80\" text-anchor=\"middle\" class=\"dg-lbl\">real cases + edge cases</text>\n<rect x=\"40\" y=\"132\" width=\"210\" height=\"62\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"145\" y=\"157\" text-anchor=\"middle\" class=\"dg-t\">Code Checks</text>\n<text x=\"145\" y=\"175\" text-anchor=\"middle\" class=\"dg-lbl\">schema · exact · regex</text>\n<rect x=\"285\" y=\"132\" width=\"210\" height=\"62\" rx=\"10\" class=\"dg-em\"/>\n<text x=\"390\" y=\"157\" text-anchor=\"middle\" class=\"dg-t\">LLM-as-Judge</text>\n<text x=\"390\" y=\"175\" text-anchor=\"middle\" class=\"dg-lbl\">rubric · thinking · 1-5</text>\n<rect x=\"530\" y=\"132\" width=\"210\" height=\"62\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"635\" y=\"157\" text-anchor=\"middle\" class=\"dg-t\">Behavioral Checks</text>\n<text x=\"635\" y=\"175\" text-anchor=\"middle\" class=\"dg-lbl\">refusal · grounding</text>\n<rect x=\"190\" y=\"222\" width=\"400\" height=\"48\" rx=\"9\" class=\"dg-node\"/>\n<text x=\"390\" y=\"243\" text-anchor=\"middle\" class=\"dg-t\">Human Calibration &amp; Agreement Check</text>\n<text x=\"390\" y=\"259\" text-anchor=\"middle\" class=\"dg-lbl\">human-labeled set · fix bias before scaling</text>\n<rect x=\"200\" y=\"290\" width=\"380\" height=\"38\" rx=\"9\" class=\"dg-em\"/>\n<text x=\"390\" y=\"314\" text-anchor=\"middle\" class=\"dg-t\">Regression Gate &amp; Defensible Metrics</text>\n<path class=\"dg-arw\" d=\"M360,67 L420,67\" marker-end=\"url(#arw-evaluation-design)\"/>\n<path class=\"dg-arw\" d=\"M480,96 L145,132\" marker-end=\"url(#arw-evaluation-design)\"/>\n<path class=\"dg-arw\" d=\"M520,96 L390,132\" marker-end=\"url(#arw-evaluation-design)\"/>\n<path class=\"dg-arw\" d=\"M560,96 L635,132\" marker-end=\"url(#arw-evaluation-design)\"/>\n<path class=\"dg-arw\" d=\"M390,194 L390,222\" marker-end=\"url(#arw-evaluation-design)\"/>\n<path class=\"dg-arw\" d=\"M145,194 L145,278 L280,290\" marker-end=\"url(#arw-evaluation-design)\"/>\n<path class=\"dg-arw\" d=\"M635,194 L635,278 L500,290\" marker-end=\"url(#arw-evaluation-design)\"/>\n<path class=\"dg-arw\" d=\"M390,270 L390,290\" marker-end=\"url(#arw-evaluation-design)\"/>\n</svg>",
+  "refs": [
+    {
+      "t": {
+        "en": "Define success criteria and build evaluations",
+        "vi": "Xác định tiêu chí thành công và xây dựng evals"
+      },
+      "u": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests",
+      "doc": "docs/platform.claude.com/docs/en/test-and-evaluate/develop-tests.md#L11-L76"
+    },
+    {
+      "t": {
+        "en": "Plugin evals and automated grading",
+        "vi": "Đánh giá plugin và chấm tự động"
+      },
+      "u": "https://code.claude.com/docs/en/plugin-evals",
+      "doc": "docs/code.claude.com/docs/en/plugin-evals.md#L24-L153"
+    },
+    {
+      "t": {
+        "en": "Building evals to optimize cost and intelligence",
+        "vi": "Xây dựng evals để tối ưu chi phí và trí thông minh"
+      },
+      "u": "https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence",
+      "doc": "docs/platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence.md#L477-L545"
+    }
+  ],
+  "questionIds": [
+    "ccdv-161",
+    "ccdv-162",
+    "ccdv-163",
+    "ccdv-164",
+    "ccdv-165"
+  ],
+  "dgvi": {
+    "aria": "Thiết kế đánh giá bắt đầu từ mục tiêu chất lượng đo lường được và golden set, chạy kiểm tra code tất định, LLM-as-judge đã hiệu chuẩn và behavioral check, kiểm chứng độ đồng thuận với dữ liệu gán nhãn người, rồi đưa vào cổng hồi quy với metric bảo vệ được.",
+    "t": [
+      "THIẾT KẾ ĐÁNH GIÁ & VÒNG LẶP HIỆU CHUẨN JUDGE",
+      "Mục tiêu chất lượng",
+      "cụ thể · đo lường được",
+      "Golden Set",
+      "ca thực tế + edge case",
+      "Kiểm tra Code",
+      "schema · exact · regex",
+      "LLM-as-Judge",
+      "rubric · thinking · 1-5",
+      "Kiểm tra hành vi",
+      "từ chối · bám nguồn",
+      "Hiệu chuẩn người & kiểm tra đồng thuận",
+      "nhãn người · sửa bias trước khi mở rộng",
+      "Cổng hồi quy & metric bảo vệ được"
+    ]
+  }
+}

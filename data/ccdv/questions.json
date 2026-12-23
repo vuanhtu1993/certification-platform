@@ -10315,5 +10315,265 @@
       "`description` controls auto-loading and `disable-model-invocation: true` restricts to explicit slash invocation.",
       "Plugins can bundle hooks directly via `hooks/hooks.json`."
     ]
+  },
+  {
+    "cert": "ccdv",
+    "id": "ccdv-161",
+    "n": 161,
+    "source": "authored",
+    "domain": 4,
+    "type": "mc",
+    "ans": [
+      1
+    ],
+    "q": "A team builds an evaluation suite for a support-ticket extractor that returns JSON with a required `category` enum (`billing`, `bug`, `access`, `other`) and a free-text `summary`. Which grading strategy best balances speed, cost, and reliability?",
+    "opts": [
+      "Use human raters for every nightly CI run so both `category` and `summary` are graded with maximum nuance.",
+      "Use deterministic code-based grading for JSON validity and `category` exact match, and reserve a calibrated LLM-as-judge for the nuanced faithfulness and tone of `summary`.",
+      "Use an LLM-as-judge to grade JSON validity, `category` exact match, and `summary` tone in a single call because it handles all criteria uniformly.",
+      "Use exact string matching for both `category` and `summary` against one reference sentence so the suite stays fully deterministic."
+    ],
+    "rationale": "Match each criterion to the fastest, most reliable grader that can actually measure it. JSON validity and enum exact match are deterministic — code-based checks are faster, cheaper, and 100% reliable. Open-ended `summary` faithfulness and tone need nuance at scale, so a calibrated LLM-as-judge fits there. Human grading is too slow and expensive for nightly CI, an LLM judge adds unnecessary variance and cost to deterministic checks, and exact string match wrongly fails valid paraphrases of `summary`.",
+    "q_vi": "Một team xây bộ đánh giá cho công cụ trích xuất ticket hỗ trợ trả về JSON gồm enum bắt buộc `category` (`billing`, `bug`, `access`, `other`) và trường `summary` dạng văn bản tự do. Chiến lược chấm nào cân bằng tốt nhất giữa tốc độ, chi phí và độ tin cậy?",
+    "rationale_vi": "Hãy ghép mỗi tiêu chí với bộ chấm nhanh nhất và đáng tin cậy nhất có thể đo đúng nó. Tính hợp lệ JSON và khớp chính xác enum là tất định — kiểm tra bằng code nhanh hơn, rẻ hơn và ổn định 100%. Độ trung thực và giọng văn của `summary` cần sắc thái ở quy mô lớn nên hợp với LLM-as-judge đã hiệu chuẩn. Chấm tay quá chậm và đắt cho CI hằng đêm, dùng LLM judge cho kiểm tra tất định gây tốn kém và biến thiên thừa, còn exact string match sẽ đánh trượt nhầm các câu diễn đạt lại hợp lệ.",
+    "opts_vi": [
+      "Dùng người chấm cho mọi lần chạy CI hằng đêm để cả `category` lẫn `summary` đều đạt sắc thái tối đa.",
+      "Dùng kiểm tra code tất định cho tính hợp lệ JSON và khớp chính xác `category`, và chỉ dùng LLM-as-judge đã hiệu chuẩn cho độ trung thực và giọng văn của `summary`.",
+      "Dùng LLM-as-judge chấm cả tính hợp lệ JSON, khớp chính xác `category` lẫn giọng văn `summary` trong một lượt gọi để đồng nhất mọi tiêu chí.",
+      "Dùng khớp chuỗi chính xác cho cả `category` lẫn `summary` so với một câu mẫu duy nhất để toàn bộ suite hoàn toàn tất định."
+    ],
+    "terms": [
+      [
+        "code-based grading",
+        "chấm tự động tất định bằng logic code như exact match, regex hoặc JSON schema",
+        "deterministic automated grading using code checks like exact match, regex, or JSON schema"
+      ],
+      [
+        "LLM-as-judge",
+        "dùng một model ngôn ngữ để chấm chất lượng câu trả lời theo rubric rõ ràng",
+        "using an LLM to score output quality against an explicit rubric"
+      ]
+    ],
+    "why": [
+      "Sai: chấm tay quá chậm và đắt để chạy trên mọi commit hay CI hằng đêm.",
+      "Đúng: code kiểm tra phần tất định nhanh và chính xác; LLM-as-judge xử lý phần sắc thái mở.",
+      "Sai: dùng LLM judge cho JSON validity và enum tạo chi phí và rủi ro sai lệch không cần thiết.",
+      "Sai: khớp chuỗi chính xác với `summary` sẽ đánh trượt các bản tóm tắt đúng nhưng khác từ ngữ."
+    ],
+    "why_en": [
+      "Human grading is too slow and expensive to run on every nightly CI build.",
+      "Code checks handle deterministic criteria reliably; a calibrated LLM-as-judge handles nuanced text.",
+      "Using an LLM judge for JSON validity and enum match adds unnecessary cost and variance.",
+      "Exact string matching on free-text summaries falsely fails valid paraphrases."
+    ]
+  },
+  {
+    "cert": "ccdv",
+    "id": "ccdv-162",
+    "n": 162,
+    "source": "authored",
+    "domain": 4,
+    "type": "mc",
+    "ans": [
+      2
+    ],
+    "q": "A team plans to gate production deployments on an LLM-as-judge score for legal-document summarization. Before enabling the gate, what step is most important to ensure the judge's scores are trustworthy?",
+    "opts": [
+      "Lower the passing threshold from 4/5 to 3/5 so minor grading fluctuations do not block deployments.",
+      "Ask the judge to output a bare numeric score from 1 to 5 with no explanation to reduce token cost.",
+      "Calibrate the judge against a human-labeled set of representative examples, measure agreement, and refine the rubric to resolve systematic disagreements before scaling.",
+      "Replace the rubric with a single instruction asking the judge to rate whether the summary is 'high quality'."
+    ],
+    "rationale": "An uncalibrated LLM-as-judge can silently drift or embed systematic biases (for example rewarding length or penalizing concise valid answers). Comparing judge verdicts against human-labeled ground truth reveals where agreement is low so you can tighten the rubric before gating releases. Lowering the threshold hides unreliability, stripping reasoning degrades judge accuracy on complex criteria, and a vague 'high quality' prompt produces inconsistent, indefensible scores.",
+    "q_vi": "Một team dự định dùng điểm LLM-as-judge làm cổng chặn deploy production cho tính năng tóm tắt tài liệu pháp lý. Trước khi bật cổng chặn, bước nào quan trọng nhất để đảm bảo điểm judge đáng tin cậy?",
+    "rationale_vi": "Một LLM-as-judge chưa hiệu chuẩn có thể trôi ngầm hoặc mang thiên vị hệ thống (như ưu ái câu dài hoặc trừ điểm câu ngắn đúng ý). So sánh kết quả judge với tập dữ liệu do người gán nhãn chuẩn giúp phát hiện nơi độ đồng thuận thấp để chỉnh rubric trước khi làm cổng release. Hạ ngưỡng chỉ che giấu sự thiếu tin cậy, bỏ phần suy luận làm giảm độ chính xác trên tiêu chí phức tạp, còn prompt mơ hồ 'chất lượng cao' tạo điểm số thiếu nhất quán.",
+    "opts_vi": [
+      "Hạ ngưỡng đậu từ 4/5 xuống 3/5 để dao động điểm nhỏ không chặn deploy.",
+      "Yêu cầu judge chỉ xuất một con số từ 1 đến 5 không kèm giải thích để tiết kiệm token.",
+      "Hiệu chuẩn judge trên tập ví dụ đại diện do người gán nhãn, đo mức độ đồng thuận và chỉnh rubric để xử lý các bất đồng hệ thống trước khi mở rộng.",
+      "Thay rubric bằng một chỉ dẫn ngắn yêu cầu judge chấm xem bản tóm tắt có 'chất lượng cao' hay không."
+    ],
+    "terms": [
+      [
+        "calibration",
+        "đo mức độ đồng thuận giữa LLM judge và nhãn người để chỉnh rubric trước khi tin điểm số",
+        "measuring agreement between an LLM judge and human labels to tune the rubric before trusting scores"
+      ],
+      [
+        "rubric",
+        "bộ tiêu chí chấm chi tiết kèm định nghĩa từng mức điểm",
+        "explicit grading criteria defining what earns each score"
+      ]
+    ],
+    "why": [
+      "Sai: hạ ngưỡng chỉ né tránh triệu chứng, không làm judge đáng tin cậy hơn.",
+      "Sai: bỏ suy luận trước khi chấm thường làm giảm độ chính xác với tiêu chí phức tạp.",
+      "Đúng: hiệu chuẩn theo nhãn người và chỉnh rubric đảm bảo điểm số phản ánh đúng chuẩn chuyên gia.",
+      "Sai: tiêu chí 'chất lượng cao' quá mơ hồ, gây chấm không nhất quán."
+    ],
+    "why_en": [
+      "Lowering the threshold masks unreliability instead of validating the judge.",
+      "Dropping reasoning before scoring degrades accuracy on complex judgments.",
+      "Calibrating against human labels and refining the rubric ensures judge scores align with experts.",
+      "A vague 'high quality' prompt produces inconsistent, indefensible scores."
+    ]
+  },
+  {
+    "cert": "ccdv",
+    "id": "ccdv-163",
+    "n": 163,
+    "source": "authored",
+    "domain": 4,
+    "type": "mc",
+    "ans": [
+      0
+    ],
+    "q": "A Claude-powered compliance screener inspects outgoing customer messages, where only 1% actually violate policy. A candidate model version achieves 99% overall accuracy, yet misses most real violations. Which metric set is most defensible for deciding whether to ship the model?",
+    "opts": [
+      "Recall (and false-negative rate) on the violating class paired with precision, because overall accuracy hides missed violations on an imbalanced dataset.",
+      "Average output latency and total tokens per message, since compliance accuracy is already above 95%.",
+      "Overall accuracy measured over a larger sample of 100,000 messages with the same 1% violation rate.",
+      "BLEU score between the screener's verdict text and a reference compliance explanation."
+    ],
+    "rationale": "On a 99/1 imbalanced dataset, a trivial model that labels every message 'compliant' still gets 99% accuracy while missing 100% of violations. Defensible metrics reflect the real cost of errors: recall / false-negative rate measures whether violations are caught, and precision tracks false-alarm load for reviewers. Latency and token cost matter operationally but do not catch missed violations, scaling the same imbalanced sample preserves the misleading accuracy metric, and BLEU measures word overlap rather than classification error.",
+    "q_vi": "Một bộ sàng lọc tuân thủ dùng Claude kiểm tra tin nhắn gửi khách hàng, trong đó chỉ 1% thực sự vi phạm chính sách. Một phiên bản model đạt 99% accuracy tổng thể nhưng vẫn bỏ lọt đa số ca vi phạm thật. Bộ metric nào bảo vệ được nhất để quyết định có ship model hay không?",
+    "rationale_vi": "Trên tập dữ liệu mất cân bằng 99/1, một model vô dụng luôn gắn nhãn 'hợp lệ' vẫn đạt 99% accuracy nhưng bỏ sót 100% ca vi phạm. Metric bảo vệ được phải phản ánh chi phí sai sót thực tế: recall / tỷ lệ âm tính giả cho biết có bắt được vi phạm không, còn precision theo dõi gánh nặng báo động giả cho reviewer. Latency/token không phát hiện bỏ lọt vi phạm, tăng cỡ mẫu cùng tỷ lệ 1% vẫn giữ nguyên sự ngộ nhận của accuracy, còn BLEU đo trùng lặp từ ngữ chứ không đo lỗi phân loại.",
+    "opts_vi": [
+      "Recall (và tỷ lệ âm tính giả) trên lớp vi phạm đi kèm precision, vì accuracy tổng thể che giấu các ca bỏ lọt trên dữ liệu mất cân bằng.",
+      "Độ trễ trung bình và tổng số token mỗi tin nhắn, vì accuracy đã vượt 95%.",
+      "Accuracy tổng thể đo trên mẫu lớn hơn 100.000 tin nhắn với cùng tỷ lệ vi phạm 1%.",
+      "Điểm BLEU giữa lời giải thích của bộ sàng lọc và một giải thích mẫu chuẩn."
+    ],
+    "terms": [
+      [
+        "recall",
+        "tỷ lệ bắt đúng các ca dương tính thật (vi phạm thật) trên tổng số ca dương tính thật",
+        "fraction of actual positive (violating) cases correctly caught"
+      ],
+      [
+        "false-negative rate",
+        "tỷ lệ ca vi phạm thật bị bỏ sót (phán đoán nhầm là an toàn)",
+        "fraction of actual violations missed (wrongly labeled safe)"
+      ]
+    ],
+    "why": [
+      "Đúng: trên dữ liệu lệch 99/1, recall/false-negative rate và precision phơi bày trực tiếp rủi ro bỏ lọt và báo động giả.",
+      "Sai: tối ưu tốc độ và token không giúp phát hiện lỗi bỏ lọt chính sách.",
+      "Sai: mẫu lớn hơn nhưng vẫn mất cân bằng 99/1 vẫn khiến accuracy đánh lừa.",
+      "Sai: BLEU đo mức độ trùng từ, không đo chất lượng phát hiện vi phạm."
+    ],
+    "why_en": [
+      "On a 99/1 imbalanced set, recall/false-negative rate and precision directly expose missed violations and false alarms.",
+      "Latency and token metrics do not detect missed policy violations.",
+      "A larger sample with the same 1% violation rate keeps accuracy equally misleading.",
+      "BLEU measures text overlap, not classification errors."
+    ]
+  },
+  {
+    "cert": "ccdv",
+    "id": "ccdv-164",
+    "n": 164,
+    "source": "authored",
+    "domain": 4,
+    "type": "mc",
+    "ans": [
+      3
+    ],
+    "q": "An engineering team upgrades the Claude model version used in an internal code-review assistant and wants to make sure the change does not quietly break edge cases that previously worked. Which evaluation practice best achieves this?",
+    "opts": [
+      "Run the upgraded model on five newly written happy-path prompts and visually inspect the answers.",
+      "Deploy to 100% of engineers immediately and revert only if someone files a bug report.",
+      "Check that the API returns HTTP 200 and valid JSON syntax for each request during a staging smoke test.",
+      "Maintain a golden set of representative real tasks and historical edge cases, and run it as an automated regression test against both the old and new model versions before rollout."
+    ],
+    "rationale": "A golden set covering real-world tasks and historical bugs, run automatically as a regression test comparing old vs new versions, catches silent quality drops across edge cases before rollout. Five happy-path spot checks miss rare regressions, shipping to everyone uses engineers as guinea pigs, and checking only HTTP 200 / valid JSON verifies transport syntax rather than review quality.",
+    "q_vi": "Một đội kỹ thuật nâng cấp phiên bản model Claude cho trợ lý review code nội bộ và muốn chắc chắn thay đổi này không âm thầm làm hỏng các edge case vốn đang chạy tốt. Cách đánh giá nào đáp ứng tốt nhất?",
+    "rationale_vi": "Một golden set gồm các tác vụ thực tế đại diện và lỗi lịch sử, chạy tự động như regression test để so sánh bản cũ với bản mới, giúp phát hiện sớm tụt giảm chất lượng ở edge case trước khi phát hành. Vài prompt thuận lợi bỏ sót lỗi hiếm, deploy thẳng cho 100% kỹ sư biến người dùng thành vật thí nghiệm, còn chỉ kiểm HTTP 200 / JSON hợp lệ chỉ chứng minh cú pháp truyền tải chứ không đo chất lượng review.",
+    "opts_vi": [
+      "Chạy model mới trên 5 prompt thuận lợi mới viết rồi đọc lướt kiểm tra bằng mắt.",
+      "Deploy thẳng cho 100% kỹ sư và chỉ rollback nếu có người gửi báo lỗi.",
+      "Kiểm tra API trả về HTTP 200 và JSON hợp lệ trên staging trong bài smoke test.",
+      "Duy trì golden set gồm các tác vụ thực tế đại diện và edge case lịch sử, rồi chạy làm regression test tự động trên cả hai phiên bản model trước khi rollout."
+    ],
+    "terms": [
+      [
+        "golden set",
+        "tập đầu vào đại diện kèm edge case và kết quả/tiêu chí chuẩn dùng làm thước đo cố định",
+        "curated set of representative inputs and edge cases paired with expected outputs or criteria"
+      ],
+      [
+        "regression test",
+        "bài kiểm thử chạy lại sau mỗi thay đổi để phát hiện tính năng hoặc chất lượng từng đạt nay bị tụt",
+        "test suite re-run after every change to catch previously passing behavior that degrades"
+      ]
+    ],
+    "why": [
+      "Sai: 5 ca thuận lợi mới viết quá ít và không phủ edge case lịch sử.",
+      "Sai: phát hiện lỗi nhờ user báo cáo sẽ để lọt hồi quy vào production.",
+      "Sai: HTTP 200 và JSON hợp lệ chỉ kiểm cú pháp, không kiểm chất lượng nội dung review.",
+      "Đúng: so sánh trực tiếp trên golden set qua regression test bắt được hồi quy âm thầm trước khi release."
+    ],
+    "why_en": [
+      "Five fresh happy-path prompts are too small and miss historical edge cases.",
+      "Waiting for engineer bug reports lets regressions reach production silently.",
+      "HTTP 200 and valid JSON confirm syntax, not code-review quality.",
+      "Comparing old vs new versions on a golden-set regression suite catches silent drops before rollout."
+    ]
+  },
+  {
+    "cert": "ccdv",
+    "id": "ccdv-165",
+    "n": 165,
+    "source": "authored",
+    "domain": 4,
+    "type": "mr",
+    "ans": [
+      1,
+      3
+    ],
+    "q": "A team is designing an automated eval suite for a RAG customer-support assistant that must answer strictly from retrieved docs and refuse disallowed requests. Which two practices make the suite significantly more reliable? (Choose TWO.)",
+    "opts": [
+      "Evaluate only average response length and cosine similarity to a single reference paragraph.",
+      "Write explicit LLM-as-judge rubrics with discrete empirical outputs (such as `correct`/`incorrect` or a defined `1–5` scale) and have the judge reason before outputting the score.",
+      "Skip negative and unanswerable test cases so the pass rate stays easier to communicate to executives.",
+      "Include targeted behavioral checks verifying that Claude outputs `'not found'` when retrieved docs lack the answer and refuses disallowed requests cleanly.",
+      "Have the same unprompted model self-score its final reply with no rubric or ground truth."
+    ],
+    "rationale": "Reliable LLM-as-judge grading pairs explicit rubrics and empirical scales with reasoning (or thinking) before emitting the score. For RAG and safety requirements, targeted behavioral checks directly verify guarantees that similarity scores miss — returning `'not found'` on unanswerable inputs and refusing disallowed requests. Length/cosine similarity misses factual grounding, dropping negative cases hides critical failures, and unprompted self-scoring without a rubric lacks calibration and rigor.",
+    "q_vi": "Một team thiết kế bộ eval tự động cho trợ lý hỗ trợ khách hàng dùng RAG, yêu cầu chỉ trả lời từ tài liệu truy xuất và từ chối yêu cầu bị cấm. Hai thực hành nào giúp bộ eval đáng tin cậy hơn rõ rệt? (Chọn HAI.)",
+    "rationale_vi": "Chấm bằng LLM-as-judge đáng tin cậy cần kết hợp rubric rõ ràng, thang điểm định lượng rời rạc và bước suy luận (hoặc thinking) trước khi xuất điểm. Với yêu cầu RAG và an toàn, behavioral check trực tiếp kiểm chứng những cam kết mà điểm tương đồng văn bản bỏ sót — trả `'not found'` khi không có thông tin và từ chối đúng yêu cầu bị cấm. Độ dài/cosine similarity bỏ sót tính bám nguồn, bỏ qua test âm tính che giấu lỗi nghiêm trọng, còn tự chấm không rubric thiếu chuẩn mực và hiệu chuẩn.",
+    "opts_vi": [
+      "Chỉ đánh giá độ dài trung bình câu trả lời và độ tương đồng cosine so với một đoạn văn mẫu.",
+      "Viết rubric rõ ràng cho LLM-as-judge kèm đầu ra định lượng rời rạc (như `correct`/`incorrect` hoặc thang `1–5` có định nghĩa) và để judge suy luận trước khi xuất điểm.",
+      "Bỏ qua các ca test âm tính và không có đáp án để tỷ lệ đậu dễ báo cáo lên lãnh đạo hơn.",
+      "Bổ sung các behavioral check nhắm mục tiêu xác minh Claude trả `'not found'` khi tài liệu truy xuất thiếu thông tin và từ chối gọn gàng các yêu cầu bị cấm.",
+      "Để chính model chưa kèm rubric hay ground truth tự chấm câu trả lời cuối của nó."
+    ],
+    "terms": [
+      [
+        "behavioral check",
+        "bài kiểm tra nhắm vào một cam kết hành vi cụ thể như từ chối yêu cầu cấm hoặc trả 'not found' khi thiếu căn cứ",
+        "test targeting a specific behavioral contract such as refusing disallowed requests or returning 'not found' when ungrounded"
+      ],
+      [
+        "empirical scale",
+        "thang chấm định lượng cụ thể (như nhị phân đúng/sai hoặc 1–5 có định nghĩa rõ) thay vì nhận xét mơ hồ",
+        "discrete quantitative scoring scale (like binary pass/fail or a defined 1–5 scale) instead of vague commentary"
+      ]
+    ],
+    "why": [
+      "Sai: độ dài và cosine similarity không kiểm chứng được tính trung thực hay khả năng từ chối.",
+      "Đúng: rubric rõ, thang rời rạc và suy luận trước khi chấm giúp LLM-as-judge ổn định và chính xác hơn.",
+      "Sai: bỏ ca âm tính/không có đáp án sẽ che giấu lỗi bịa đặt (hallucination).",
+      "Đúng: behavioral check đo trực tiếp hợp đồng trả `'not found'` và từ chối an toàn.",
+      "Sai: tự chấm không rubric hay ground truth dễ thiên vị và thiếu tin cậy."
+    ],
+    "why_en": [
+      "Length and cosine similarity miss factual grounding and refusal behavior.",
+      "Explicit rubrics, discrete scales, and reasoning before scoring make LLM-as-judge far more reliable.",
+      "Skipping negative and unanswerable cases hides hallucination failures.",
+      "Targeted behavioral checks directly verify `'not found'` grounding and refusal guarantees.",
+      "Unprompted self-scoring without a rubric or ground truth lacks calibration and rigor."
+    ]
   }
 ]
