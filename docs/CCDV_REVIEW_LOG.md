@@ -1,0 +1,110 @@
+# CCDV-F v1.1 Review & Reference Grounding Log
+
+> **Mục tiêu:** Ghi nhận quá trình đồng bộ blueprint **CCDV-F** từ **Exam Guide v1.0 (effective July 2026)** lên **Exam Guide v1.1 (effective December 7, 2026)** và neo tài liệu gốc Anthropic (`platform.claude.com/` & `code.claude.com/`) cho toàn bộ **29 bài học** (24 skill chính v1.1 + 5 bài bổ trợ bảo toàn từ v1.0).
+
+---
+
+## 1. Baseline trước khi cập nhật (2026-12-23)
+
+- Lệnh kiểm tra: `/opt/homebrew/bin/python3 scripts/validate_content.py ccdv`
+- Kết quả baseline:
+  ```text
+  VALIDATED OK: 25 labs checked, 0 errors
+  ```
+- Tình trạng nội dung baseline:
+  - Số bài học: **25 labs** (khớp 25 skill của v1.0)
+  - Số bài có `refs`: **0 / 25** (0%)
+  - Số câu hỏi trong `data/ccdv/questions.json`: **150 câu** (`ccdv-001` → `ccdv-150`)
+  - `data/practice.json` (`bp.ccdv`): `guideVersion: "1.0 · effective July 2026"`, `items: 53`
+
+---
+
+## 2. Bảng đối chiếu v1.0 ↔ v1.1 (Format & Trọng số Domain)
+
+### 2.1 Định dạng đề thi
+
+| Thuộc tính | v1.0 (July 2026) | v1.1 (December 7, 2026) | Thay đổi |
+| :--- | :--- | :--- | :--- |
+| **Tổng số câu hỏi** | 53 items | **70 items** | +17 câu |
+| **Cơ cấu chấm điểm** | Không nêu rõ unscored | **60 scored + 10 unscored** | Tách rõ câu thử nghiệm không tính điểm |
+| **Item format** | Multiple-choice & multiple-response | **Scenario-based multiple-choice items; each item states how many responses to select** | Nhấn mạnh tình huống thực tế (scenario-based) |
+| **Thời gian làm bài** | 120 phút | 120 phút | Giữ nguyên |
+| **Điểm đậu** | Scaled score 720 / (100–1,000) | Scaled score 720 / (100–1,000) | Giữ nguyên |
+| **Lệ phí** | $125 USD | $125 USD | Giữ nguyên |
+| **Thời hạn chứng chỉ** | 12 tháng kể từ ngày cấp | 12 tháng kể từ ngày cấp | Giữ nguyên |
+| **Số Domain / Skill** | 8 domains / 25 skills (có sub-weight) | **8 domains / 24 skills** (chỉ có weight cấp domain) | Giảm 1 skill tổng thể, tái cấu trúc mạnh D2/D3/D4/D6 |
+
+### 2.2 Trọng số 8 Domain (Tổng = 100%)
+
+| Domain | Tên Domain (v1.1) | v1.0 | v1.1 | Biến động |
+| :---: | :--- | :---: | :---: | :---: |
+| **D1** | Agents and Workflows | 14.7% | **17%** | +2.3% |
+| **D2** | Applications and Integration | 33.1% | **20%** | -13.1% |
+| **D3** | Claude Code | 3.1% | **8%** | +4.9% |
+| **D4** | Eval, Testing, and Debugging | 2.6% | **10%** | +7.4% |
+| **D5** | Model Selection and Optimization | 16.8% | **12%** | -4.8% |
+| **D6** | Prompt and Context Engineering | 11.0% | **15%** | +4.0% |
+| **D7** | Security and Safety | 8.1% | **8%** | -0.1% |
+| **D8** | Tools and MCP *(v1.0: Tools and MCPs)* | 10.6% | **10%** | -0.6% |
+| | **Tổng** | **100.0%** | **100%** | — |
+
+---
+
+## 3. Ánh xạ 24 Skill v1.1 vs 25 Skill v1.0 (29 Labs)
+
+- **4 bài chính MỚI cần tạo** (cùng 4–5 câu hỏi scenario-based mỗi bài, bắt đầu từ `ccdv-151`):
+  1. `2.4` `integration-resilience` (**Integration Resilience**)
+  2. `3.2` `claude-code-customization` (**Claude Code Customization and Extension**)
+  3. `4.1` `evaluation-design` (**Evaluation Design**)
+  4. `6.4` `grounding-and-source-citation` (**Grounding and Source Citation**)
+- **5 bài bổ trợ BẢO TOÀN từ v1.0** (tránh gãy `questionIds` và tiến độ học viên):
+  1. `2.5` `requirements-functional-infra` *(từ v1.0 `2.1` Understanding Requirements)*
+  2. `2.6` `systems-life-cycle` *(từ v1.0 `2.2` Systems Life Cycle)*
+  3. `2.7` `software-engineering-foundations` *(từ v1.0 `2.4` Software Engineering Foundations)*
+  4. `5.4` `realtime-vs-batch-mechanics` *(từ v1.0 `5.2` Technical Fundamentals — nội dung chính đã nhập vào `2.1` & `5.3`)*
+  5. `7.4` `hook-safety-controls` *(từ v1.0 `7.3` Claude Hooks — nội dung chính đã nhập vào `7.2`)*
+
+| Domain | Task v1.1 | Slug | Trạng thái | Skill v1.1 (hoặc Bổ trợ v1.0) | Skill v1.0 tương ứng |
+| :---: | :---: | :--- | :--- | :--- | :--- |
+| D1 | `1.1` | `workflow-vs-agent` | Nâng cấp | Architecture and Runtime Selection | `1.1` Agent Architecture |
+| D1 | `1.2` | `agent-construction-methods` | Nâng cấp | Agent SDK Construction and Hooks | `1.2` Agent Construction with Claude |
+| D1 | `1.3` | `agent-patterns-frameworks` | Nâng cấp | Agent Pattern Diagnosis | `1.3` Agent Patterns and Frameworks |
+| D2 | `2.1` | `messages-api-tool-use` | Nâng cấp | Messages API Mechanics | `2.3` Claude API Mechanics |
+| D2 | `2.2` | `claude-application-design` | Nâng cấp | Application Boundary and Surface Behavior | `2.5` Claude Application Design |
+| D2 | `2.3` | `configuration-management` | Nâng cấp | Configuration and SDLC Integration | `2.6` Configuration Management |
+| D2 | `2.4` | `integration-resilience` | **MỚI** | Integration Resilience | *(Mới trong v1.1)* |
+| D2 | `2.5` | `requirements-functional-infra` | Bổ trợ | *(Supplementary v1.0)* | `2.1` Understanding Requirements |
+| D2 | `2.6` | `systems-life-cycle` | Bổ trợ | *(Supplementary v1.0)* | `2.2` Systems Life Cycle |
+| D2 | `2.7` | `software-engineering-foundations` | Bổ trợ | *(Supplementary v1.0)* | `2.4` Software Engineering Foundations |
+| D3 | `3.1` | `claude-code-operation` | Nâng cấp | Claude Code Operation | `3.1` Claude Code Operation |
+| D3 | `3.2` | `claude-code-customization` | **MỚI** | Claude Code Customization and Extension | *(Mới trong v1.1)* |
+| D4 | `4.1` | `evaluation-design` | **MỚI** | Evaluation Design | *(Mới trong v1.1)* |
+| D4 | `4.2` | `debugging-error-handling` | Nâng cấp | Failure-Mode Diagnosis | `4.1` Debugging and Error Handling |
+| D5 | `5.1` | `next-token-generation-basics` | Nâng cấp | Generation Mechanics and Model Options | `5.1` LLM Fundamentals |
+| D5 | `5.2` | `model-tier-tradeoffs` | Nâng cấp | Model Tier Selection and Release Planning | `5.3` Model Selection and Tradeoffs |
+| D5 | `5.3` | `prompt-caching-and-token-budget` | Nâng cấp | Cost Diagnosis and Optimization | `5.4` Cost and Token Management |
+| D5 | `5.4` | `realtime-vs-batch-mechanics` | Bổ trợ | *(Supplementary v1.0)* | `5.2` Technical Fundamentals |
+| D6 | `6.1` | `context-window-management` | Nâng cấp | Context Management for Long-Running Sessions | `6.1` Context Engineering |
+| D6 | `6.2` | `prompt-structure-and-constraints` | Nâng cấp | Prompt Revision | `6.2` Prompt Engineering |
+| D6 | `6.3` | `structured-output-and-validation` | Nâng cấp | Structured Output and Defensive Parsing | `6.3` Output Handling |
+| D6 | `6.4` | `grounding-and-source-citation` | **MỚI** | Grounding and Source Citation | *(Mới trong v1.1)* |
+| D7 | `7.1` | `untrusted-input-defense` | Nâng cấp | Prompt Injection and Jailbreak Defense | `7.1` AI Application Security |
+| D7 | `7.2` | `guardrail-layering` | Nâng cấp | Deterministic Guardrails and Least Privilege | `7.2` Guardrails and Safe Deployment |
+| D7 | `7.3` | `secrets-and-key-management` | Nâng cấp | API Key and Credential Handling | `7.4` Identity, Secrets, and Key Management |
+| D7 | `7.4` | `hook-safety-controls` | Bổ trợ | *(Supplementary v1.0)* | `7.3` Claude Hooks |
+| D8 | `8.1` | `tool-schema-and-errors` | Nâng cấp | Tool Design and Response Shaping | `8.1` Tool Implementation |
+| D8 | `8.2` | `mcp` | Nâng cấp | MCP Server Development and Integration | `8.2` MCP Server Development |
+| D8 | `8.3` | `tool-skill-mcp-tradeoffs` | Nâng cấp | Capability Mechanism Selection | `8.3` Agentic Customization |
+
+---
+
+## 4. Nhật ký thực hiện từng Task
+
+### Task 0 — Blueprint v1.1 Sync & `CCDV_DOCS_REFERENCE_MAP.md`
+- Đã cập nhật `data/practice.json` (`bp.ccdv`) lên v1.1 (`items: 70`, 60 scored / 10 unscored, 8 domains trọng số nguyên, 24 skill nguyên văn PDF, bỏ trường `w` con do v1.1 không cung cấp sub-weight).
+- Đã cập nhật `data/manifest.json` (`certs.ccdv.domains`) khớp trọng số v1.1 và đổi tên Domain 8 `en` thành `"Tools and MCP"`.
+- Đã tạo `docs/CCDV_DOCS_REFERENCE_MAP.md` neo 29/29 labs (24 skill chính + 5 bài bổ trợ) tới kho tài liệu local Anthropic (`platform.claude.com/` & `code.claude.com/`), không sử dụng URL ngoài Anthropic.
+
+---
+Made by Anh Tu - Share to be share
+
